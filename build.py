@@ -38,7 +38,7 @@ def main():
     site = ROOT / "site"
     site.mkdir(exist_ok=True)
     shutil.copy2(out, site / "index.html")
-    for name in ["manifest.webmanifest", "sw.js", "icon.svg", "README.md"]:
+    for name in ["manifest.webmanifest", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "README.md"]:
         src_file = ROOT / name
         if src_file.exists():
             shutil.copy2(src_file, site / name)

@@ -4,6 +4,7 @@
  */
 
 export type Sex = 'male' | 'female';
+export type SchoolPreference = 'balanced' | 'tiaohou' | 'geju' | 'fuyi';
 export type HeavenlyStem = string;
 export type EarthlyBranch = string;
 
@@ -21,8 +22,8 @@ export interface EngineData {
 export interface ComputeInput {
   /** ISO 本地日期时间，如 "2026-03-01T12:00" 或 "2026-03-01 12:00" */
   dateTime: string;
-  /** 默认 civil（北京时间/民用时）；trueSolar 表示输入本身为真太阳时 */
-  timeType?: 'civil' | 'trueSolar' | string;
+  /** 默认 civil（北京时间/民用时）；true_solar（兼容别名 trueSolar）表示输入本身为真太阳时 */
+  timeType?: 'civil' | 'true_solar' | 'trueSolar' | string;
   /** 经度，东经为正 */
   longitude?: number;
   latitude?: number;
@@ -33,6 +34,8 @@ export interface ComputeInput {
   errorMinutes?: number;
   /** 直接指定四柱（古籍命例/测试常用），绕过时间排盘 */
   chartOverride?: ChartOverride;
+  /** 三派喜用排序偏好：默认 balanced 保持基线不变 */
+  schoolPreference?: SchoolPreference;
   samePillarPolicy?: 'allow' | 'forbid' | string;
   preferYear?: number;
   [key: string]: unknown;
@@ -78,7 +81,7 @@ export interface Scores {
   research_comparison_eligible: boolean;
   tracks: ScoreTracks;
   ge_quality_shadow: GeQualityShadow | null;
-  zeri: number;
+  zeri: Record<string, unknown>;
   shensha_total: number;
   flow_bonus: number;
   [key: string]: unknown;
@@ -115,7 +118,7 @@ export interface ComputeResult {
   shensha: Record<string, unknown>;
   scores: Scores;
   unknown_parts: unknown[];
-  flags: unknown[];
+  flags: Record<string, unknown>;
   explain: unknown;
   [key: string]: unknown;
 }

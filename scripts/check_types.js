@@ -29,6 +29,11 @@ for (const k of ['mingju_quality_low', 'mingju_quality_high', 'zeri_score', 'com
   assert(dts.includes(k), `engine.d.ts 缺字段声明 ${k}`);
 }
 assert(dts.includes('used_in_total') && dts.includes('used_in_total: false'), 'engine.d.ts 缺影子分使用标记');
+assert(dts.includes('schoolPreference') && dts.includes("'balanced'"), 'engine.d.ts 缺流派偏好字段');
+assert.strictEqual(typeof sample.flags, 'object', 'flags 实际应为对象');
+assert.strictEqual(typeof sample.scores.zeri, 'object', 'scores.zeri 实际应为择日明细对象');
+assert(!Array.isArray(sample.flags), 'flags 不能声明为数组');
+assert(dts.includes('flags: Record<string, unknown>') && dts.includes('zeri: Record<string, unknown>'), 'engine.d.ts 的 flags/zeri 类型需与实际对象对齐');
 // 用神流派偏好（第 98 轮真实参数）：同一命例在调候优先下喜用排序应可与三派综合不同
 const eng2 = eng.createEngine({
   solarTerms: require(path.join(root, 'src/solar_terms.json')),

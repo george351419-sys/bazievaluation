@@ -20,13 +20,14 @@
     const state = geju.resolved_state;
     const base = GE_QUALITY_BASE[state] ?? 0, span = GE_QUALITY_SPAN[state] ?? 0;
     const pd = (peihe && peihe.detail) || {};
+    const safeRoot = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
     let root = 0;
     if (gejuDetail && gejuDetail.special_ge) {
-      root = Number(gejuDetail.ge_root || 0);
+      root = safeRoot(gejuDetail.ge_root, 0);
     } else {
       const ms = gejuDetail && gejuDetail.main_xiang_stem;
       const xe = (pd.xiang_eval || []).find(x => x.stem === ms);
-      root = Number((xe && xe.root != null) ? xe.root : ((gejuDetail && gejuDetail.ge_root) || 0));
+      root = safeRoot((xe && xe.root != null) ? xe.root : ((gejuDetail && gejuDetail.ge_root) || 0), 0);
     }
     const rootScore = clamp(root / 0.6, 0, 1);
 
@@ -41,8 +42,12 @@
     }
     const purity = clamp(1 - threatPenalty, 0, 1);
 
-    const q61 = (s61 && s61.score != null) ? clamp(s61.score / 6, 0, 1) : 0.5;
-    const q62 = (s62 && s62.score != null) ? clamp(s62.score / 8, 0, 1) : 0.5;
+    const numericScore = (x, max) => {
+      const v = x && typeof x.score === 'number' && Number.isFinite(x.score) ? x.score : null;
+      return v == null ? 0.5 : clamp(v / max, 0, 1);
+    };
+    const q61 = numericScore(s61, 6);
+    const q62 = numericScore(s62, 8);
     const structure = clamp(0.5 * q61 + 0.5 * q62, 0, 1);
 
     let stability = 1;

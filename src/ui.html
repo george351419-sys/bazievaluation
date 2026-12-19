@@ -9,8 +9,6 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#1a4d40">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="preconnect" href="https://miaoda.feishu.cn">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap">
 <style>
 :root{
   --paper:#f4efe6; --paper-deep:#ebe3d5; --card:#fbf9f4; --card-2:#f6f1e8;
@@ -624,7 +622,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
         <summary>更多条件（选填）</summary>
         <div class="adv-grid">
           <div class="field"><label class="field-label" for="errorMinutes">时间误差 ± 分钟</label><input type="number" id="errorMinutes" min="0" max="120" step="1" value="30"></div>
-          <div class="field"><label class="field-label" for="longitude">经度 °E</label><input type="number" id="longitude" step="0.01" min="60" max="150" value="116.41"></div>
+          <div class="field"><label class="field-label" for="longitude">经度 °E</label><input type="number" id="longitude" step="0.01" min="60" max="150" value="121.42"></div>
         </div>
         <div class="adv-grid pref-grid">
           <div class="field"><label class="field-label" for="prefScoreMode">排序口径</label><select id="prefScoreMode"><option value="comprehensive">综合评分（命局 + 神煞 + 择日）</option><option value="mingju">命局质量分（不含神煞 / 择日）</option></select></div>
@@ -705,7 +703,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
           </div>
           <div class="field f-bz-lon">
             <label class="field-label" for="bzLongitude">出生地经度 <small>°E · 用于真太阳时换算</small></label>
-            <input type="number" id="bzLongitude" step="0.01" min="60" max="150" value="121.42">
+            <input type="number" id="bzLongitude" step="0.01" min="60" max="150" value="116.41">
           </div>
         </div>
         <div id="bzError" class="form-error hidden"></div>
@@ -1142,8 +1140,8 @@ function scoreBand(v){
   return {...b, cls:`score-band-${b.id}`};
 }
 function scoreLegendHTML(){
-  return `<div class="score-legend" aria-label="综合评分分数段颜色说明">
-    <div class="score-legend-title"><strong>分数段配色</strong><span>不同颜色代表综合评分在近5年全部时辰中的百分位区间（以 P20 / P50 / P80 / P90 为界；百分位越高，分数越高）</span></div>
+  return `<div class="score-legend" aria-label="${esc(metricLabel())}分数段颜色说明">
+    <div class="score-legend-title"><strong>分数段配色</strong><span>不同颜色代表综合评分在近5年全部时辰中的百分位区间（当前口径：${metricLabel()}；以 P20 / P50 / P80 / P90 为界；百分位越高，分数越高）</span></div>
     <div class="score-legend-items">${SCORE_BANDS.map(b=>`<span class="score-legend-item score-band-${b.id}"><i></i><b>${b.range}</b><em>${b.pct}</em></span>`).join('')}</div>
   </div>`;
 }
@@ -1359,7 +1357,7 @@ function renderHistoryList(){
 }
 function formParamsEqual(a, b){
   if(!a || !b) return false;
-  const keys = ['start','end','province','city','longitude','sex','fatherBranch','motherBranch','errorMinutes'];
+  const keys = ['start','end','province','city','longitude','sex','fatherBranch','motherBranch','errorMinutes','schoolPreference'];
   return keys.every(k => String(a[k] ?? '') === String(b[k] ?? ''));
 }
 function saveCurrentProject(){

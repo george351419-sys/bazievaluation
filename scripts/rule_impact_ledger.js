@@ -46,10 +46,13 @@ try {
   const { createEngine } = require(path.join(ROOT, 'src', 'engine.js'));
   const data = { solarTerms: require(path.join(ROOT,'src','solar_terms.json')), lunarStarts: require(path.join(ROOT,'src','lunar_starts.json')), tiaohou: require(path.join(ROOT,'src','tiaohou.json')), cities: require(path.join(ROOT,'src','cities.json')) };
   const eng = createEngine(data);
-  const raw = require(path.join(ROOT,'research','raw','dts_new_candidates.json'));
-  // 只作轻量抽样自检，不重建 474 例，避免脚本过重
-  cur.engine_has_shadow = typeof eng.computeAll === 'function';
-} catch (e) { cur.engine_has_shadow = false; }
+  const sample = eng.computeAll({
+    dateTime: '2026-03-01T12:00', timeType: 'civil', longitude: 116.41,
+    sex: 'male', parentBranches: [], errorMinutes: 30
+  });
+  cur.engine_has_shadow = !!(sample.scores && sample.scores.tracks && sample.scores.ge_quality_shadow);
+  cur.shadow_used_in_total = sample.scores.ge_quality_shadow ? sample.scores.ge_quality_shadow.used_in_total : null;
+} catch (e) { cur.engine_has_shadow = false; cur.shadow_used_in_total = null; }
 
 const histPath = path.join(ROOT, 'research', 'rule_ledger_history.json');
 let hist = [];
@@ -79,7 +82,8 @@ const md = `# 规则影响台账\n\n` +
 `| AUC（T1+T2 vs T3） | ${cur.auc_good_vs_t3} | ${deltas?deltas.auc:'—'} |\n` +
 `| 假低（<56）/ 假高（>64） | ${cur.false_low_lt56} / ${cur.false_high_gt64} | ${deltas?`${deltas.false_low} / ${deltas.false_high}`:'—'} |\n` +
 `| 命局质量分均值 | ${cur.mingju_avg} | — |\n` +
-`| 择日分均值 / 负分例数 | ${cur.zeri_avg} / ${cur.zeri_negative} | — |\n\n` +
+`| 择日分均值 / 负分例数 | ${cur.zeri_avg} / ${cur.zeri_negative} | — |\n` +
+`| 影子分接入 / 是否进正式总分 | ${cur.engine_has_shadow ? '已接入' : '未接入'} / ${cur.shadow_used_in_total === false ? '否（仅诊断）' : fmt(cur.shadow_used_in_total)} | — |\n\n` +
 `## 已落地规则与影响说明\n\n` +
 `| 轮次 | 变更 | 是否进正式总分 | 台账观察 |\n| --- | --- | --- | --- |\n` +
 `| 第 97 轮 | 三轨拆分：命局质量分 / 择日分 / 综合分 | 否（口径拆分） | 校准仪表盘可见择日负分 ${cur.zeri_negative} 例 |\n` +

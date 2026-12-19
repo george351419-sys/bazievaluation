@@ -33,6 +33,7 @@
     "zeri_avg": -3.1,
     "zeri_negative": 130,
     "shadow_note": "ge_quality_shadow 仅诊断，未进 final",
-    "engine_has_shadow": true
+    "engine_has_shadow": true,
+    "shadow_used_in_total": false
   }
 ]

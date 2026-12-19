@@ -41,7 +41,7 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 
 | | 亮点 | 说明 |
 |---|---|---|
-| 🧮 | **完整本地排盘引擎** | 1901–2099 年节气、农历、真太阳时、早晚子时、起运方向与交节切换全部在本地完成 |
+| 🧮 | **完整本地排盘引擎** | 界面覆盖 1901–2099；内嵌节气 1900–2101、农历 1900–2100；真太阳时、早晚子时、起运方向与交节切换全部在本地完成 |
 | 🧭 | **真太阳时与 13 时辰** | 经纬度 + NOAA 均时差近似；每天拆成早子、丑……亥、晚子 13 段，并反推对应北京时间区间 |
 | 🪜 | **分层计分与显式否决** | 原局 4.1–4.5、岁运 5.2、结构补充 6.1–6.3、神煞、择日 B1–B7 分账；V1–V3 触发上限明示 |
 | 🔀 | **多派喜用融合** | 扶抑、格局相神、调候三派独立出候选，按季节主序与结构位排序，输出第一/第二/第三喜用及权重 |
@@ -326,14 +326,15 @@ const { createEngine } = require('./src/engine.js');
 const data = require('./data_bundle.json');
 
 const engine = createEngine(data);
-const res = engine.computeAll({
+const input = {
   dateTime: '2026-12-19T12:00',
   timeType: 'civil',
   longitude: 121.42,
   sex: 'female',
   parentBranches: ['子', '丑'],
   errorMinutes: 30,
-});
+};
+const res = engine.computeAll(input);
 
 console.log(res.chartText);     // 四柱
 console.log(res.geju_detail);   // 格局与成败状态

@@ -48,4 +48,12 @@ assert(src.includes('五行能量占比') && src.includes('占比≥68%'), '6.1 
 for (const t of ['原局评分','岁运评分','结构补充','规则封顶','择日口径','神煞口径','百分位色带']) {
   assert(src.includes(t), `评分细则缺少条目：${t}`);
 }
+// PWA / 离线链路：图标资源存在，构建脚本复制 PNG，且应用源码与产物不残留外部字体依赖
+const buildPy = fs.readFileSync(path.join(root, 'build.py'), 'utf8');
+for (const asset of ['icon-192.png', 'icon-512.png']) {
+  assert(fs.existsSync(path.join(root, asset)), `PWA 图标缺失：${asset}`);
+  assert(buildPy.includes(asset), `build.py 未复制 ${asset}`);
+}
+assert(!src.includes('miaoda.feishu.cn') && !built.includes('miaoda.feishu.cn'), '应用不应残留外部字体域名');
+
 console.log('ui score bands tests passed');
