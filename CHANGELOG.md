@@ -59,6 +59,7 @@
 - 择时计算在校验失败或异步异常时清空上一次推荐候选、对比面板与详情上下文，避免旧结果与新错误提示同屏残留；静态站点 `site/` 复建前先清空旧产物，防止源码已删除的报告或截图在本地构建中残留。
 - CI 复现检查补入《名人八字评分对照.md》《古籍命例分类评分统计.md》与 `research/category_stats.json` 的刷新和 diff 校验；`package.json` 增加 `npm run category` 脚本，README 同步订正 Pages 产物部署口径。
 - 第十二轮工程护栏：CI E2E 固定 Playwright 1.64.1；新增 README 本地相对链接与 `npm run` 脚本登记一致性静态检查；订正开发日志与校准报告的过期轮次描述。
+- 第十三轮工程护栏：CI 复现检查补跑成格质量影子分锚点脚本与留出集构建脚本，并把对应报告、JSON、`holdout_cases.js` / `holdout_cases.json` 纳入 diff 校验；`package.json` 补登 `repository` / `homepage` / `bugs` / `keywords` 与 `anchors` / `holdout` 脚本；README 去掉过期轮次表述并补充锚点/留出集再生成命令。
 
 ### Known Limitations
 - 当前综合分对古籍 T1+T2 vs T3 的 AUC 约 0.57–0.62，仅具弱判别力，不应称为预测准确率。

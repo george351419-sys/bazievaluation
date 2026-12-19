@@ -4,6 +4,15 @@
   "private": true,
   "description": "Explainable, testable, pure-frontend BaZi scoring & caesarean timing rule engine.",
   "license": "MIT",
+  "keywords": ["bazi", "ba-zi", "chinese-astrology", "rule-engine", "pure-frontend", "timing"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/george351419-sys/bazievaluation.git"
+  },
+  "homepage": "https://george351419-sys.github.io/bazievaluation/#readme",
+  "bugs": {
+    "url": "https://github.com/george351419-sys/bazievaluation/issues"
+  },
   "scripts": {
     "build": "python3 build.py",
     "test": "node tests/test_engine.js && node tests/test_core_modules.js && node tests/test_regression_consistency.js && node tests/test_holdout_integrity.js && node tests/test_ui_bands.js && node tests/test_data_integrity.js && node scripts/check_types.js",
@@ -11,6 +20,8 @@
     "ledger": "node scripts/rule_impact_ledger.js",
     "report": "node gen_report.js",
     "category": "node research/category_stats.js",
+    "anchors": "node research/ge_quality_anchors.js",
+    "holdout": "node research/build_holdout.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:perf": "node tests/perf_zeri.js",
     "test:e2e": "python3 tests/e2e_smoke.py"

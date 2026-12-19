@@ -62,10 +62,15 @@ assert(built.includes('function resetTimingResult()'), '构建产物应包含择
 assert(buildPy.includes('shutil.rmtree(site)') && buildPy.includes('site.mkdir'), '静态站点复建前应清空旧 site 产物，避免残留已删除文档');
 const ci = fs.readFileSync(path.join(root, 'ci/workflows/ci.yml'), 'utf8');
 assert(ci.includes('node gen_report.js') && ci.includes('node research/category_stats.js'), 'CI 复现检查应刷新名人对照与分类统计产物');
+assert(ci.includes('node research/ge_quality_anchors.js') && ci.includes('node research/build_holdout.js'), 'CI 复现检查应刷新影子分锚点与留出集产物');
 assert(ci.includes('名人八字评分对照.md') && ci.includes('古籍命例分类评分统计.md') && ci.includes('research/category_stats.json'), 'CI diff 应覆盖回归报告与分类统计产物');
+assert(ci.includes('成格质量影子评分与锚点报告.md') && ci.includes('research/ge_quality_anchors.json') && ci.includes('holdout_cases.js') && ci.includes('holdout_cases.json'), 'CI diff 应覆盖影子分锚点与留出集产物');
 assert(ci.includes('playwright==1.64.1'), 'CI E2E 应固定 Playwright 版本，避免运行环境漂移');
 // README 文档护栏：本地相对链接必须存在，npm 脚本必须在 package.json 中登记，避免文档命令/链接漂移
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+assert(pkg.repository?.url && pkg.repository.url.includes('bazievaluation'), 'package.json 应登记仓库地址');
+assert(pkg.homepage && pkg.homepage.includes('bazievaluation'), 'package.json 应登记在线 Demo 首页');
+assert(pkg.bugs?.url && pkg.bugs.url.includes('bazievaluation'), 'package.json 应登记 Issue 反馈地址');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 const readmeLinks = [...readme.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)].map(m => m[1]).filter(u => !u.startsWith('http') && !u.startsWith('#'));
 for (const link of [...new Set(readmeLinks)]) {

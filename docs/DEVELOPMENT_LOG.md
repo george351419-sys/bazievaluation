@@ -614,3 +614,13 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **README 文档漂移护栏**：`tests/test_ui_bands.js` 新增静态检查，解析 README 中的本地相对链接并要求文件存在；解析 `npm run <script>` 并要求对应脚本已在 `package.json` 登记。避免文档命令或报告链接随重构失效。
 - **过期描述订正**：README 目录结构中开发日志改为“规则轮次与工程审计记录”，校准仪表盘描述去掉过期的“第 98 轮”口径，避免把历史规则轮次误读为当前产物版本。
 - **验收**：`npm test` 全绿（78 引擎测试 + 核心模块 + 474 回归 + 120 留出集 + UI 分档 + 数据完整性 + 类型契约）；`npm run typecheck` 通过；`npm run test:perf` 780 槽位 970ms；`npm run test:e2e` 通过；台账、校准、名人对照、分类统计与单文件构建连续运行无 diff。本轮未改 UI 运行时，`index.html` 保持 647,356 bytes（md5 `0699b51ea70a3401a1b73aecf5d98575`）。
+
+## 第十三轮整体审计：影子分/留出集 CI 复现覆盖与开源包元数据（不改规则基线）
+
+> 本轮继续不改 `src/engine.js` 规则与权重，`engine_md5` 保持 `b9087cc8fcc73f7b0219bafd1a954081`；474 例开发集与 120 例留出集基线不变。
+
+- **CI 生成产物补齐**：`ci/workflows/ci.yml` 的可复现步骤新增 `node research/ge_quality_anchors.js` 与 `node research/build_holdout.js`，并把《成格质量影子评分与锚点报告.md》、`research/ge_quality_anchors.json`、`holdout_cases.js`、`holdout_cases.json` 纳入 `git diff --exit-code` 清单。此前 CI 已覆盖台账、校准、名人对照与分类统计，但影子分锚点和留出集生成脚本一旦改动，跟踪产物仍可能 stale。
+- **开源包元数据补登**：`package.json` 补充 `keywords`、`repository`、`homepage`、`bugs`，仓库地址指向 GitHub，在线首页指向 GitHub Pages；新增 `npm run anchors` 与 `npm run holdout` 两个离线脚本入口。
+- **文档漂移订正**：README 中一处“第 98 轮”的过期总述改为通用规则轮次表述，并在再生成命令中补入影子分锚点与留出集构建脚本。
+- **护栏补充**：`tests/test_ui_bands.js` 增加 CI 刷新并 diff 影子分锚点/留出集产物的静态断言，以及包元数据仓库地址、Demo 首页、Issue 反馈地址断言。
+- **验收**：`npm test` 全绿（78 引擎测试 + 核心模块 + 474 回归 + 120 留出集 + UI 分档 + 数据完整性 + 类型契约）；`npm run typecheck` 通过；`npm run test:perf` 780 槽位 939ms；`npm run test:e2e` 通过；台账、校准、名人对照、分类统计、影子分锚点、留出集与单文件构建连续运行无 diff。本轮未改 UI 运行时，`index.html` 保持 647,356 bytes（md5 `0699b51ea70a3401a1b73aecf5d98575`）。

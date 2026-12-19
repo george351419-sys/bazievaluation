@@ -323,6 +323,8 @@ npm run category                        # 刷新《古籍命例分类评分统�
 node famous_bazi_check.js
 node gen_report.js
 node research/category_stats.js
+node research/ge_quality_anchors.js
+node research/build_holdout.js
 ```
 
 ### Node 侧调用引擎
@@ -387,7 +389,7 @@ const tiaohou = engine.computeAll({ ...input, schoolPreference: 'tiaohou' });
 
 ## 完整迭代记录
 
-从第一版排盘到第 98 轮口径拆分与工程化，完整开发日志保留在：
+从第一版排盘到后续规则轮次拆分与工程化，完整开发日志保留在：
 
 👉 [`docs/DEVELOPMENT_LOG.md`](./docs/DEVELOPMENT_LOG.md)
 
