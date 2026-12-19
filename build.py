@@ -42,6 +42,18 @@ def main():
         src_file = ROOT / name
         if src_file.exists():
             shutil.copy2(src_file, site / name)
+    # README 引用的根目录研究报告随静态站点一并发布，避免文档相对链接 404
+    for markdown in ROOT.glob("*.md"):
+        shutil.copy2(markdown, site / markdown.name)
+    # README 预览截图与开发日志随静态站点一并发布，避免 site/README.md 文档链接图片 404
+    docs_dir = ROOT / "docs"
+    if docs_dir.exists():
+        site_docs = site / "docs"
+        site_docs.mkdir(exist_ok=True)
+        for markdown in docs_dir.glob("*.md"):
+            shutil.copy2(markdown, site_docs / markdown.name)
+        for preview in docs_dir.glob("preview-*.png"):
+            shutil.copy2(preview, site_docs / preview.name)
     print(f"prepared {site}")
 
 if __name__ == "__main__":

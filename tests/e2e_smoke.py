@@ -154,6 +154,8 @@ def main():
             page.wait_for_timeout(900)
             bazi_text = page.locator("#baziResult").inner_text()
             assert "命局质量" in bazi_text, "八字结果应显示命局质量分"
+            saved_chart = page.evaluate("JSON.parse(localStorage.getItem('ct_v33_bazi_input'))")
+            assert saved_chart.get("mode") == "chart" and saved_chart.get("longitude") == 120, f"四柱草稿应固定记录 120°E：{saved_chart}"
             with page.expect_download() as di2:
                 page.click("#exportBaziJson")
             bdata = json.loads(Path(di2.value.path()).read_text(encoding="utf-8"))
@@ -169,6 +171,7 @@ def main():
             assert not page.locator("#bzRunBtn").is_disabled(), "八字校验失败后 bzRunBtn 不应保持禁用"
             assert page.locator("#bzCalcState").is_hidden(), "八字校验失败后计算状态应隐藏"
             assert page.locator("#bzError").inner_text().strip() != ""
+            assert page.locator("#baziResult .bz-res-summary").count() == 0, "八字校验失败应清空上一次结果，避免旧命盘残留"
             page.fill("#bzChartInput", "甲辰 甲戌 丁酉 庚戌")
             page.click("#bzRunBtn")
             page.wait_for_timeout(900)

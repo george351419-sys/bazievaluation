@@ -2749,6 +2749,16 @@ const BAZI_STORAGE_KEY = 'ct_v33_bazi_input';
 const BAZI_STATE = {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', province:'北京市', city:'北京', longitude:116.41, result:null, candidate:null, params:null, modalCtx:null, meta:null};
 let baziComputeSeq = 0;
 
+function resetBaziResult(){
+  BAZI_STATE.result = null;
+  BAZI_STATE.candidate = null;
+  BAZI_STATE.params = null;
+  BAZI_STATE.modalCtx = null;
+  BAZI_STATE.meta = null;
+  renderBaziResult();
+  renderBaziRules();
+}
+
 function setActiveTab(tab){
   const t = tab === 'bazi' ? 'bazi' : 'timing';
   document.querySelectorAll('[data-app-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.appTab === t)));
@@ -2771,6 +2781,7 @@ function normalizeBaziSaved(raw){
   const city = cs.some(x => x.c === raw.city) ? raw.city : cs[0].c;
   const cityLon = (cs.find(x => x.c === city) || cs[0]).lon;
   const lon = Number(raw.longitude);
+  const longitude = mode === 'chart' ? 120 : ((Number.isFinite(lon) && lon >= 60 && lon <= 150) ? lon : cityLon);
   return {
     mode,
     timeType: raw.timeType === 'true_solar' ? 'true_solar' : 'civil',
@@ -2778,7 +2789,7 @@ function normalizeBaziSaved(raw){
     date: (() => { const dp = parseYMD(raw.date); return dp && dp.y >= 1901 && dp.y <= 2099 ? raw.date : d.date; })(),
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.time || '')) ? raw.time : d.time,
     chartInput: typeof raw.chartInput === 'string' ? raw.chartInput.slice(0, 40) : d.chartInput,
-    province: prov, city, longitude: (Number.isFinite(lon) && lon >= 60 && lon <= 150) ? lon : cityLon
+    province: prov, city, longitude
   };
 }
 function loadBaziSaved(){
@@ -2908,6 +2919,7 @@ function runBaziCompute(){
     showBaziError(e.message || String(e));
     $('bzRunBtn').disabled = false;
     stateEl.classList.add('hidden');
+    resetBaziResult();
     return;
   }
   showBaziError('');
@@ -2956,7 +2968,7 @@ function runBaziCompute(){
       BAZI_STATE.sex = p.sex; BAZI_STATE.province = p.province; BAZI_STATE.city = p.city;
       renderBaziResult();
       saveBaziLast();
-    } catch(e){ showBaziError(e.message || String(e)); }
+    } catch(e){ showBaziError(e.message || String(e)); resetBaziResult(); }
     finally { if(seq === baziComputeSeq){ $('bzRunBtn').disabled = false; stateEl.classList.add('hidden'); } }
   }, 20);
 }

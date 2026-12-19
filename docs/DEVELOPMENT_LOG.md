@@ -585,3 +585,13 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **八字导出文件名口径**：四柱模式导出 JSON 优先使用 `matchedDate` 作为文件名日期，缺少匹配日期时回退为 `chart`；此前无论是否命中代表时刻，四柱模式都固定写成 `bazi-score-chart.json`。
 - **护栏补充**：`test_ui_bands.js` 增加四柱模式隐藏经度、固定 120°E 参考经度、清除输入复位保存态的静态断言；E2E 补充四柱模式经度字段隐藏、导出 meta 经度为 120°E，并把出生地持久化断言明确放在出生时间模式下，避免四柱模式固定经度干扰城市经度跟随断言。
 - **验收**：`npm test`、`npm run typecheck`、`npm run test:perf`（780 槽位约 0.95s）、`npm run test:e2e` 通过；台账、校准、报告、分类统计与单文件构建二次运行无 diff，规则基线 md5 未变。
+
+## 第十轮整体审计：八字失败态复位、草稿经度归一与静态站点截图链路（不改规则基线）
+
+> 本轮继续不改 `src/engine.js` 规则与权重，`engine_md5` 保持 `b9087cc8fcc73f7b0219bafd1a954081`；474 例开发集与 120 例留出集基线不变。
+
+- **八字失败态不再残留旧结果**：`runBaziCompute` 的同步校验失败与异步计算失败路径统一调用 `resetBaziResult()`，清空 `result / candidate / params / modalCtx / meta` 并重渲染空态与细则；此前首次成功后再次输入非法四柱/时间时，错误提示会与上一次命盘、候选和详情上下文同屏残留。
+- **四柱草稿旧经度归一**：`normalizeBaziSaved` 在 `mode === 'chart'` 时无论旧草稿记录何值，都固定归一为参考经度 `120`；出生时间模式才沿用本地城市经度或合法手动经度。配合第九轮已落地的四柱模式隐藏/固定 120°E 口径，避免旧草稿把出生地经度误读为四柱参考时刻经度。
+- **静态站点文档链路补齐**：`build.py` 生成 `site/` 时复制根目录 README 引用的研究报告、`docs/preview-*.png` 与 `docs/DEVELOPMENT_LOG.md` 到对应产物路径，修复 `site/README.md` 引用研究报告、预览截图和开发日志时在静态产物目录内 404 的问题。
+- **护栏补充**：`tests/test_ui_bands.js` 增加四柱草稿经度归一、失败态复位函数存在且两处调用、产物含复位逻辑、预览截图随站点复制的静态断言；`tests/e2e_smoke.py` 增加四柱草稿保存经度为 120°E、非法四柱计算后旧结果卡清空的端到端断言。
+- **验收**：`npm test` 全绿（78 引擎测试 + 核心模块 + 474 回归 + 120 留出集 + UI 分档 + 数据完整性 + 类型契约）；`npm run typecheck` 通过；`npm run test:perf` 780 槽位 894ms；`npm run test:e2e` 通过；台账、校准、报告、分类统计与单文件构建连续运行无 diff。`index.html` 647,037 bytes（md5 `a373ee78ee37920b1a403b9ff0622c80`）。

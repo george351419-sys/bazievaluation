@@ -4,6 +4,7 @@ const assert = require('assert');
 const root = path.resolve(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'src/ui.html'), 'utf8');
 const built = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const buildPy = fs.readFileSync(path.join(root, 'build.py'), 'utf8');
 
 // 提取并执行 UI 中的分段函数，验证边界值
 const blockMatch = src.match(/const SCORE_BANDS = \[[\s\S]*?\nfunction scoreLegendHTML/);
@@ -51,6 +52,19 @@ assert(src.includes('class="field f-bz-lon bz-birth-only"'), '直接输入四柱
 assert(src.includes("return {mode, chart: parseChartInput($('bzChartInput').value), timeType, sex, province, city, longitude:120};"), '四柱参考时刻应固定使用 120°E 经度');
 assert(src.includes("meta = {mode:'chart', chart:p.chart, province:p.province, city:p.city, longitude:120"), '四柱模式导出的 meta 经度应记录固定参考经度 120°E');
 assert(src.includes("const saveState = $('saveState');") && src.includes("saveState.textContent=''; saveState.className='save-state';"), '清除最近表单输入时应复位保存状态文案');
+// 第十轮审计：四柱草稿旧经度归一为 120°E；计算失败时清掉上一次八字结果，避免旧命盘与错误提示同屏
+assert(src.includes('const longitude = mode === \'chart\' ? 120 :'), '四柱模式保存草稿经度应归一为固定 120°E');
+assert(src.includes('function resetBaziResult()') && (src.match(/resetBaziResult\(\);/g) || []).length >= 2, '八字计算失败路径应复位并清空上一次结果/详情上下文');
+assert(built.includes('function resetBaziResult()'), '构建产物应包含八字结果复位逻辑');
+assert(buildPy.includes('docs_dir.glob("preview-*.png")'), '构建脚本应随静态站点复制 README 预览截图');
+assert(buildPy.includes('ROOT.glob("*.md")'), '构建脚本应随静态站点复制 README 引用的根目录研究报告');
+for (const report of ['古籍案例对照规则升级总览.md', '名人八字评分对照.md', '古籍命例分类评分统计.md', '背离分流表.md', '成格质量病药轻重离线试算报告.md']) {
+  assert(fs.existsSync(path.join(root, 'site', report)), `静态站点缺少 README 链接报告：${report}`);
+}
+for (const preview of ['preview-timing.png', 'preview-bazi.png']) {
+  assert(fs.existsSync(path.join(root, 'site', 'docs', preview)), `静态站点缺少 README 预览截图：docs/${preview}`);
+}
+assert(fs.existsSync(path.join(root, 'site', 'docs', 'DEVELOPMENT_LOG.md')), '静态站点缺少 README 链接的开发日志：docs/DEVELOPMENT_LOG.md');
 assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}</em>') && src.includes("'顺势喜用'"), '格局卡缺少相神/外格顺势喜用补充行');
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');
@@ -71,7 +85,6 @@ for (const t of ['原局评分','岁运评分','结构补充','规则封顶','�
   assert(src.includes(t), `评分细则缺少条目：${t}`);
 }
 // PWA / 离线链路：图标资源存在，构建脚本复制 PNG，且应用源码与产物不残留外部字体依赖
-const buildPy = fs.readFileSync(path.join(root, 'build.py'), 'utf8');
 for (const [asset, size] of [['icon-192.png', 192], ['icon-512.png', 512]]) {
   const iconPath = path.join(root, asset);
   assert(fs.existsSync(iconPath), `PWA 图标缺失：${asset}`);
