@@ -49,9 +49,12 @@ def main():
             assert page.locator("[data-compare-slot]").count() == 4, "应提供 4 个候选对比位"
 
             # 2) 切换第 3 个候选 → 3 列并排
-            page.locator("[data-compare-slot]").nth(2).select_option(index=2)
+            page.locator("[data-compare-slot]").nth(2).select_option(index=3)
             page.wait_for_timeout(300)
             assert page.locator(".compare-card").count() == 3, "切换候选后应出现 3 列对比"
+            page.locator("[data-compare-slot]").nth(3).select_option(index=1)
+            page.wait_for_timeout(250)
+            assert page.locator(".compare-card").count() == 3, "重复选择同一候选不应产生重复对比卡"
 
             # 3) 导出 JSON（含三轨口径与对比对象）
             with page.expect_download() as di:
@@ -167,6 +170,16 @@ def main():
             assert page.evaluate("fetch('./sw.js').then(r => r.status)") == 200
             sw_ok = page.evaluate("navigator.serviceWorker ? navigator.serviceWorker.ready.then(r => !!r.active) : false")
             assert sw_ok, "Service Worker 应注册成功"
+            page.reload(wait_until="load")
+            page.wait_for_timeout(300)
+            assert page.evaluate("!!(navigator.serviceWorker && navigator.serviceWorker.controller)"), "Service Worker 应接管页面"
+            ctx.set_offline(True)
+            miss = page.evaluate("fetch('./not-cached-offline.png').then(r => r.status).catch(() => -1)")
+            assert miss == 503, f"离线未缓存静态资源应返回 503 文本而非回退 HTML，实际 {miss}"
+            page.reload(wait_until="load")
+            page.wait_for_timeout(300)
+            assert page.locator("#runBtn").count() == 1, "离线时页面导航应回退到缓存的应用外壳"
+            ctx.set_offline(False)
 
             assert not errors, f"页面运行时报错：{errors}"
             browser.close()

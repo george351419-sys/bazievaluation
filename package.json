@@ -10,8 +10,12 @@
     "calibrate": "node gen_calibration.js",
     "ledger": "node scripts/rule_impact_ledger.js",
     "report": "node gen_report.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:perf": "node tests/perf_zeri.js",
     "test:e2e": "python3 tests/e2e_smoke.py"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
   },
   "engines": {
     "node": ">=18"

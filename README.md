@@ -163,10 +163,10 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 
 ### 产品体验升级（第 98 轮）
 
-- **候选时辰并排对比**：默认对比 Top2，可从下拉框选 2–4 个候选并排查看四柱、综合分 / 区间、命局质量分、择日分、百分位与格局；
+- **候选时辰并排对比**：默认对比 Top2，可从 4 个下拉位选 1–4 个候选并排查看四柱、综合分 / 区间、命局质量分、择日分、百分位与格局；
 - **分数区间与百分位**：不完整评分显示区间；色带阈值按近 5 年综合评分分布标定（P20 / P50 / P80 / P90），切换到命局质量分口径时沿用同一阈值仅作同尺对照；
 - **报告导出**：择时方案与八字评分均可一键下载 JSON（含 `scores.tracks`、口径标记、参数与偏好），也可调用打印样式导出 PDF；
-- **离线 PWA**：`manifest.webmanifest` + `sw.js`，应用外壳网络优先、静态资源缓存优先、断网回退缓存，可安装到桌面/主屏并离线使用，同时保证发布新版后能及时更新；
+- **离线 PWA**：`manifest.webmanifest` + `sw.js`，应用外壳与 manifest 网络优先、静态资源缓存优先，断网回退缓存（静态资源离线缺失时返回 503 文本而非误回 HTML），可安装到桌面/主屏并离线使用，同时保证发布新版后能及时更新；
 - **移动端 Top3 快捷条**：窄屏底部固定显示前 3 名，点击直接打开评分详情；
 - **高级偏好**：排序口径（综合分 / 命局质量分）、分数色带（百分位 / 朴素）、用神流派侧重（三派综合 / 调候优先 / 格局优先 / 扶抑优先）；偏好只存本机，切换流派会真实重算三派候选次序。
 
@@ -249,6 +249,7 @@ flowchart LR
 │   │   └── calendar.js               # 日期/13 时辰遍历辅助
 │   ├── ui.html                       # 前端界面源码（对比/导出/偏好/PWA/移动 Top3）
 │   ├── solar_terms.json / lunar_starts.json / tiaohou.json / cities.json
+├── tsconfig.json                     # tsc --strict 类型检查配置
 ├── manifest.webmanifest / sw.js / icon.svg / icon-192.png / icon-512.png  # PWA
 ├── site/                             # build.py 生成的 GitHub Pages 静态目录
 ├── tests/
@@ -257,6 +258,7 @@ flowchart LR
 │   ├── test_regression_consistency.js# 474 例回归一致性与词典护栏
 │   ├── test_data_integrity.js        # 数据完整性与真太阳时往返测试
 │   ├── test_ui_bands.js              # UI 分档与关键结构测试
+│   ├── typecheck.ts                  # 编译期类型契约（tsc --strict，不参与运行）
 │   ├── perf_zeri.js                  # 60 天 780 时辰性能预算
 │   └── e2e_smoke.py                  # Playwright 端到端冒烟
 ├── scripts/
@@ -297,14 +299,15 @@ python3 build.py
 
 `build.py` 只依赖 Python 标准库，会把 `src/` 下的数据、核心模块、喜用模块、引擎与 UI 内联到单个 `index.html`，并生成 `site/` 供静态托管；GitHub Pages 已启用 `main` 分支根目录部署，Demo 地址见顶部徽章。
 
-> CI 说明：`.github/workflows` 模板放在 `ci/workflows/`（当前 OAuth App token 缺 `workflow` scope，无法通过 API 直接写入工作流）。授权后执行 `mkdir -p .github/workflows && cp ci/workflows/*.yml .github/workflows/ && git add .github && git commit -m "ci: enable workflows" && git push` 即可启用；本地等价检查为 `npm test && npm run test:perf && npm run test:e2e`。
+> CI 说明：`.github/workflows` 模板放在 `ci/workflows/`（当前 OAuth App token 缺 `workflow` scope，无法通过 API 直接写入工作流）。授权后执行 `mkdir -p .github/workflows && cp ci/workflows/*.yml .github/workflows/ && git add .github && git commit -m "ci: enable workflows" && git push` 即可启用；本地等价检查为 `npm test && npm run typecheck && npm run test:perf && npm run test:e2e`（`typecheck` 需先 `npm install` 或全局安装 TypeScript）。
 
 ### 运行测试
 
-需要 Node.js 18+（无 npm 依赖）：
+需要 Node.js 18+（核心测试无 npm 依赖；`typecheck` 需要 TypeScript）：
 
 ```bash
-npm test                                # 引擎 78 + 核心模块 + 回归 + UI + 数据 + 类型契约
+npm test                                # 引擎 78 + 核心模块 + 回归 + UI + 数据 + 无依赖类型契约
+npm run typecheck                       # tsc --strict 检查 engine.d.ts 与 tests/typecheck.ts
 npm run test:perf                       # 60 天 × 13 时辰 = 780 次 computeAll，预算 25s
 npm run test:e2e                        # Playwright 端到端冒烟（需 playwright + chromium）
 npm run calibrate                       # 刷新《评分校准仪表盘.md》
@@ -357,9 +360,10 @@ const tiaohou = engine.computeAll({ ...input, schoolPreference: 'tiaohou' });
 | `test_data_integrity.js` | 节气 4848 / 农历月 2486（闰 74）/ 调候 121 / 城市 392 / 真太阳时往返 1680 次 | passed |
 | `test_ui_bands.js` | 百分位分档阈值、UI 关键结构、八字结果卡口径跟随、PWA 资源与 Service Worker 网络优先策略、单文件构建产物 | passed |
 | `test_core_modules.js` + `check_types.js` | chart/score/calendar 模块、engine.d.ts 导出契约、三派/流派偏好真实分支 | passed |
+| `tsc --strict`（`tests/typecheck.ts`） | 用真实 TypeScript 编译器检查公开导出、默认导出、核心入参/返回值、三轨分与喜用结构 | passed |
 | `perf_zeri.js` | 60 天 × 13 时辰 = 780 次 computeAll 性能预算（25s） | 约 1.2s（1.5ms/slot） |
 | `e2e_smoke.py` | 择时计算 → 候选对比 → JSON 导出 → 偏好切换 → 打印媒体 → 八字评分 → 移动 Top3 → PWA/SW | passed |
-| `ci/workflows/ci.yml` + `pages.yml` | 每次 push 跑测试/构建/性能/E2E；自动部署 `site/`；模板已随仓库提供 | 本地等价命令全部通过；GitHub Pages 已启用 legacy 根目录部署 |
+| `ci/workflows/ci.yml` + `pages.yml` | 每次 push 跑测试/类型检查/构建/性能/E2E；自动部署 `site/`；模板已随仓库提供 | 本地等价命令全部通过；GitHub Pages 已启用 legacy 根目录部署 |
 
 测试不是装饰：它们曾捕获过节气窗口、农历闰月、回归行陈旧、归因词典孤儿键、假从 4.3 公式复用等真实问题。
 

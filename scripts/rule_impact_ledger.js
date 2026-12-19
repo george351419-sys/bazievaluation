@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 规则影响台账：每次修改引擎后运行，自动记录 474 例基线与双轨指标相对上一版的漂移。
+// 规则影响台账：每次修改引擎后运行，自动记录 474 例基线与三轨指标相对上一版的漂移。
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -8,7 +8,9 @@ const { rows } = require(path.join(ROOT, 'famous_bazi_check.js'));
 
 const enginePath = path.join(ROOT, 'src', 'engine.js');
 const engineMd5 = crypto.createHash('md5').update(fs.readFileSync(enginePath)).digest('hex');
-const DATE = process.argv[2] || new Date().toISOString().slice(0, 10);
+const now = new Date();
+const localDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+const DATE = process.argv[2] || localDate;
 
 function mean(a){ return a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0; }
 function round1(x){ return Math.round(x*10)/10; }
@@ -57,9 +59,20 @@ try {
 const histPath = path.join(ROOT, 'research', 'rule_ledger_history.json');
 let hist = [];
 if (fs.existsSync(histPath)) hist = JSON.parse(fs.readFileSync(histPath, 'utf8'));
-const prev = hist[hist.length - 1] || null;
-if (!prev || prev.engine_md5 !== cur.engine_md5) hist.push(cur);
-else { cur.generated_at = prev.generated_at; hist[hist.length - 1] = cur; }
+const last = hist[hist.length - 1] || null;
+const sameAsLast = !!(last && last.engine_md5 === engineMd5);
+// 同一 engine_md5 幂等覆盖最后一条，并保留首次生成日期；漂移始终相对上一个不同引擎版本计算。
+let prev = last;
+if (sameAsLast) {
+  prev = null;
+  for (let i = hist.length - 2; i >= 0; i--) {
+    if (hist[i].engine_md5 !== engineMd5) { prev = hist[i]; break; }
+  }
+  cur.generated_at = last.generated_at || cur.generated_at;
+  hist[hist.length - 1] = cur;
+} else {
+  hist.push(cur);
+}
 fs.writeFileSync(histPath, JSON.stringify(hist, null, 2) + '\n');
 
 const deltas = prev ? {

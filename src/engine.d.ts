@@ -198,4 +198,10 @@ export function createEngine(data: EngineData): Engine;
 export const xiyong: XiyongModule;
 export function findXiyong(input: ComputeResult | Record<string, unknown>, opts?: Record<string, unknown>): XiyongDirectionResult;
 export const constants: Engine['constants'];
-export default { createEngine, xiyong, findXiyong, constants };
+declare const _default: {
+  createEngine: typeof createEngine;
+  xiyong: typeof xiyong;
+  findXiyong: typeof findXiyong;
+  constants: typeof constants;
+};
+export default _default;

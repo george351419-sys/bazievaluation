@@ -14,7 +14,7 @@
 - 成对锚点报告《成格质量影子评分与锚点报告.md》与 `research/ge_quality_anchors.js`。
 - 自动规则影响台账 `scripts/rule_impact_ledger.js`，输出《规则影响台账.md》与 `research/rule_ledger_history.json`。
 - 开源工程文件：`LICENSE`（MIT）、`package.json`、`README.md`、`docs/DEVELOPMENT_LOG.md`、`docs/preview-*.png`、GitHub Pages 在线 Demo、Playwright E2E、PWA manifest 与 Service Worker；GitHub Actions 工作流模板放在 `ci/workflows/`（需 workflow scope 复制到 `.github/workflows` 启用）。
-- 产品体验：候选时辰并排对比（2–4 个）、分数区间/百分位展示、报告导出（打印/PDF 与 JSON 下载）、移动端 Top3 快捷条、流派偏好设置。
+- 产品体验：候选时辰并排对比（1–4 个，默认前 2 名）、分数区间/百分位展示、报告导出（打印/PDF 与 JSON 下载）、移动端 Top3 快捷条、流派偏好设置。
 
 ### Changed
 - 评分原则：**先离线试算、过护栏，再进入正式总分**；影子分与校准口径与正式分隔离。
@@ -37,6 +37,11 @@
 - 择时方案导出的候选新增 `slotName` / `slotRange`（可读时辰名与时段），避免只有内部 `slotKey` 难以人工核对。
 - 择时详情弹窗副标题明确标注「综合评分（正式）」，命局质量分口径下追加「当前排序口径：命局质量分 X.X」，避免把命局分误读为综合分。
 - 《规则影响台账》中「三轨拆分」轮次由第 97 轮订正为第 98 轮，与开发日志口径一致。
+- `src/engine.d.ts` 默认导出改为合法的 ambient 具名声明（修复真实 TypeScript 编译器 TS2714），新增 `tsconfig.json`、`tests/typecheck.ts` 与 `npm run typecheck`，并补入 CI 工作流模板。
+- PWA Service Worker 缓存版本升至 `bazi-evaluation-v1.0.2`：离线匹配忽略查询串、缓存回写由 `waitUntil` 托管、`manifest.webmanifest` 改为网络优先；静态资源在离线且未缓存时返回 503 文本响应，不再把图片等资源错误回退成 `index.html`；应用清单图标移除不安全的 `maskable` 声明（当前图标铺满画布未留安全区）。
+- 规则影响台账相对上一版本的漂移改为始终对比上一个不同 `engine_md5` 的快照，同版本重复运行保持幂等，日期改用本地日期。
+- 候选时辰对比对重复选择去重并同步导出 `compare` 列表，避免界面卡数（3 张）与导出条数（4 条）不一致；界面与 README 文案统一为可选 1–4 个候选；历史记录标题为空白的条目在载入时丢弃。
+- 刷新 README 的择时与八字详情预览截图至当前三轨口径界面。
 - 八字评分 JSON 导出补齐 `metric_mode` / `metric_label` / `tracks_note`，与择时方案导出口径一致；类型契约脚本补充 `findTimeForChart` 真实验证与非法四柱错误路径。
 
 ### Known Limitations

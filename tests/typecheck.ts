@@ -1,0 +1,75 @@
+/**
+ * 编译期类型契约用例：只做类型检查（tsc --noEmit），不参与运行。
+ * 覆盖 engine.d.ts 的公开导出、默认导出、核心入参/返回值、三轨分、影子分与喜用结构。
+ */
+import engineDefault, {
+  createEngine,
+  xiyong,
+  findXiyong,
+  constants,
+  type Engine,
+  type EngineData,
+  type ComputeInput,
+  type ComputeResult,
+  type Scores,
+  type ScoreTracks,
+  type GeQualityShadow,
+  type ChartFourPillars,
+  type FindTimeOptions,
+  type FindTimeResult,
+  type XiyongDirectionResult,
+  type XiyongModule,
+  type SchoolPreference,
+} from '../src/engine';
+
+const school: SchoolPreference = 'tiaohou';
+const data = {
+  solarTerms: { names: [], years: [], start: 1900 },
+  lunarStarts: {},
+  tiaohou: {},
+  cities: {},
+} satisfies EngineData;
+const engine: Engine = createEngine(data);
+const input: ComputeInput = {
+  dateTime: '2026-03-01T12:00',
+  timeType: 'civil',
+  longitude: 116.41,
+  sex: 'male',
+  parentBranches: [],
+  errorMinutes: 30,
+  schoolPreference: school,
+};
+const result: ComputeResult = engine.computeAll(input);
+const scores: Scores = result.scores;
+const tracks: ScoreTracks = scores.tracks;
+const mingjuLow: number = tracks.mingju_quality_low;
+const zeri: number = tracks.zeri_score;
+const shadow: GeQualityShadow | null = scores.ge_quality_shadow;
+if (shadow) {
+  const total: number = shadow.components.root + shadow.components.purity + shadow.components.structure + shadow.components.stability;
+  const neverFormal: false = shadow.used_in_total;
+  void total;
+  void neverFormal;
+}
+const chart: ChartFourPillars = {
+  year: { gan: '甲', zhi: '辰' },
+  month: { gan: '甲', zhi: '戌' },
+  day: { gan: '丁', zhi: '酉' },
+  hour: { gan: '庚', zhi: '戌' },
+};
+const options: FindTimeOptions = { preferYear: 2000 };
+const found: FindTimeResult = engine.findTimeForChart(chart, options);
+if (found.found && found.matches) {
+  const firstYear: number = found.matches[0].year;
+  void firstYear;
+}
+const direction: XiyongDirectionResult = engine.findXiyongFromResult(result);
+const direction2: XiyongDirectionResult = engine.findXiyong(result, {});
+const xiyongModule: XiyongModule = xiyong;
+const direction3: XiyongDirectionResult = xiyongModule.findXiyong(result);
+const direction4: XiyongDirectionResult = findXiyong(result);
+const favored: string[] = direction.favored.concat(direction.secondary, direction.disliked);
+const stem: string = constants.STEMS[0];
+const engineDefaultCheck: Engine = engineDefault.createEngine(data);
+const defaultDirection: XiyongDirectionResult = engineDefault.findXiyong(result);
+void [mingjuLow, zeri, found, direction2, direction3, direction4, favored, stem, engineDefaultCheck, defaultDirection];

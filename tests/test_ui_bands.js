@@ -66,8 +66,13 @@ assert(!src.includes('miaoda.feishu.cn') && !built.includes('miaoda.feishu.cn'),
 // Service Worker：应用外壳须网络优先（缓存优先会让已安装用户长期停留在旧 index.html），并清理旧版本缓存
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert(sw.includes('网络优先') && sw.includes('req.mode === \'navigate\''), 'Service Worker 页面导航应采用网络优先策略');
-assert(!/CACHE = 'bazi-evaluation-v1\.0\.0'/.test(sw), 'Service Worker 缓存版本需随发布更新，避免旧缓存滞留');
+assert(!/CACHE = 'bazi-evaluation-v1\.0\.[01]'/.test(sw), 'Service Worker 缓存版本需随发布更新，避免旧缓存滞留');
 assert(sw.includes("caches.delete(k)"), 'Service Worker 激活时应清理旧缓存');
 assert(sw.includes("resp.status !== 200"), 'Service Worker 不应缓存非 200 响应');
+assert(sw.includes('ignoreSearch: true'), 'Service Worker 离线匹配应忽略查询串，避免带参导航无法回退缓存');
+assert(sw.includes('status: 503') && !sw.includes('catch(() => caches.match(SHELL_FALLBACK))'), '静态资源离线失败不应回退为 index.html，应返回 503 文本响应');
+assert(sw.includes('event.waitUntil(') && sw.includes('cache.put(req, copy)'), 'Service Worker 回写缓存应通过 waitUntil 维持生命周期');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+assert(manifest.icons && manifest.icons.length >= 2 && manifest.icons.every(i => !i.purpose || String(i.purpose).split(/\s+/).includes('any')), 'PWA 图标应声明 any；当前图标铺满画布未留安全区，不能声明 maskable');
 
 console.log('ui score bands tests passed');

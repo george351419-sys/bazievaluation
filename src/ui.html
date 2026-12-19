@@ -885,6 +885,8 @@ function unpackCandidate(x){
 }
 function normalizeHistoryRecord(raw){
   if(!raw || typeof raw!=='object' || !raw.id || !raw.title) return null;
+  const title = String(raw.title).trim().slice(0,60);
+  if(!title) return null;
   const p = normalizeSaved(raw.params);
   if(!p) return null;
   p.days = daysInclusive(p.start, p.end);
@@ -903,7 +905,7 @@ function normalizeHistoryRecord(raw){
     top = [...pool].sort((a,b)=> (b.score-a.score) || a.date.localeCompare(b.date) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key]))
       .slice(0,5).map((c,i)=>({...c, rank:i+1}));
   }
-  return {id:String(raw.id), title:String(raw.title).trim().slice(0,60), savedAt:Number(raw.savedAt)||Date.now(), params:p,
+  return {id:String(raw.id), title, savedAt:Number(raw.savedAt)||Date.now(), params:p,
     days, candidates, top, total:candidates.length, completeCount:candidates.filter(c=>!c.error && c.complete).length};
 }
 function loadHistory(){
@@ -1184,7 +1186,12 @@ function buildCompareHTML(candidates, selectedIds, interactive){
   const valid = (candidates || []).filter(c => c && !c.error);
   if(!valid.length) return '';
   const sortedAll = [...valid].sort((a,b)=> (displayScore(b)-displayScore(a)) || a.id.localeCompare(b.id));
-  const selected = selectedIds.map(id => valid.find(c => c.id === id)).filter(Boolean).slice(0,4);
+  const seen = new Set();
+  const selected = selectedIds.map(id => valid.find(c => c.id === id)).filter(c => {
+    if (!c || seen.has(c.id)) return false;
+    seen.add(c.id);
+    return true;
+  }).slice(0,4);
   if(!selected.length && interactive && sortedAll[0]) selected.push(sortedAll[0]);
   let selects = '';
   if(interactive){
@@ -1210,7 +1217,7 @@ function buildCompareHTML(candidates, selectedIds, interactive){
       <div class="cmp-row"><span>格局</span><b>${esc(c.geju || '—')}</b></div>
       <div class="cmp-actions"><button type="button" class="tool-btn" data-id="${esc(c.id)}">查看详情</button></div>
     </article>`;
-  }).join('') : `<div class="empty-state">选择 2–4 个候选时辰开始并排对比。</div>`;
+  }).join('') : `<div class="empty-state">选择 1–4 个候选时辰开始并排对比。</div>`;
   return `<section class="compare-panel" id="comparePanel" aria-label="候选时辰并排对比">
     <div class="compare-head"><div><h3>候选时辰并排对比</h3><span class="muted">最多 4 个 · 默认对比前 2 名 · 可切换候选</span></div>${selects}</div>
     <div class="compare-grid" id="compareGrid">${cards}</div>
@@ -1218,7 +1225,12 @@ function buildCompareHTML(candidates, selectedIds, interactive){
 }
 function refreshComparePanel(){
   const panel = $('comparePanel'); if(!panel) return;
-  const vals = [...document.querySelectorAll('[data-compare-slot]')].map(el => el.value).filter(Boolean);
+  const seen = new Set();
+  const vals = [...document.querySelectorAll('[data-compare-slot]')].map(el => el.value).filter(id => {
+    if(!id || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
   STATE.compareIds = vals;
   panel.outerHTML = buildCompareHTML(STATE.candidates, vals, true);
 }

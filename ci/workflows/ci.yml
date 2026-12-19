@@ -23,12 +23,16 @@ jobs:
           node tests/test_data_integrity.js
           node scripts/check_types.js
           node scripts/rule_impact_ledger.js
+      - name: Type declarations (tsc --strict)
+        run: npx --yes -p typescript@5.6.3 tsc --noEmit -p tsconfig.json
       - name: Build single-file HTML
         run: python3 build.py
       - name: Performance budget (780 slots)
         run: node tests/perf_zeri.js
-      - name: Build output is up to date
+      - name: Generated artifacts are reproducible and up to date
         run: |
+          node scripts/rule_impact_ledger.js
+          python3 build.py
           git diff --exit-code index.html data_bundle.json 规则影响台账.md research/rule_ledger_history.json
 
   e2e:
