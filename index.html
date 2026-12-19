@@ -4557,7 +4557,7 @@ function fmtSavedAt(ts){
   return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
 }
 function packCandidate(c){
-  const o = {id:c.id, date:c.date, weekday:c.weekday, slotKey:c.slot && c.slot.key || '', chart:c.chart||'',
+  const o = {id:c.id, date:c.date, weekday:c.weekday, slotKey:c.slot && c.slot.key || '', slotName:c.slot && c.slot.name || '', slotRange:c.slot && c.slot.range || '', chart:c.chart||'',
     score:c.score, scoreHigh:c.scoreHigh, complete:!!c.complete, core:c.core, luck:c.luck, supp:c.supp, zeri:c.zeri,
     mingjuLow:c.mingjuLow, mingjuHigh:c.mingjuHigh, mingju:c.mingju, zeriScore:c.zeriScore,
     geju:c.geju||'', bj:c.bj||null};
@@ -6328,7 +6328,7 @@ function renderDetailHTML(c, r){
       <div>
         <div class="modal-kicker">评分详情</div>
         <div class="modal-title" id="modalTitle">${esc(dateCN(c.date))} · ${esc(c.slot.name)}</div>
-        <div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)} · 综合评分</div>
+        <div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)} · 综合评分（正式）${PREFS.scoreMode === 'mingju' && c.mingjuLow != null ? ` · 当前排序口径：命局质量分 ${esc(rangeText(c.mingjuLow, c.mingjuHigh))}` : ''}</div>
         <div class="modal-time-note">对应北京时间：<b>${esc(bjRangeText(c))}</b></div>
       </div>
       <div class="modal-head-right">

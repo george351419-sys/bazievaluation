@@ -34,6 +34,9 @@
 - 色带说明明确阈值按近 5 年综合评分分布标定，命局质量分口径沿用同一阈值仅作同尺对照；README 订正 474 例样本来源（5 部典籍 470 例 + 传世记载 / 故宫档案 4 例）。
 - 修复八字评分「查看完整命盘」弹窗在出生时间模式下回落到时辰中点样本重算的问题：原逻辑只有四柱输入模式携带原始输入，出生时间模式（如北京时间 13:05 @116.41°E）在弹窗内会按未时中点 14:00 重算，排盘时刻与真太阳时/北京时间（12:36 / 13:05）显示不一致；现所有模式均携带原始输入重算。
 - `src/engine.d.ts` 对齐真实 API：`findTimeForChart(targetChart: ChartFourPillars, options?: FindTimeOptions)` 双参签名与 `matches` 明细；`findXiyong` / `findXiyongFromResult` 返回结构化 `XiyongDirectionResult`，并通过 `tsc --strict` 类型检查。
+- 择时方案导出的候选新增 `slotName` / `slotRange`（可读时辰名与时段），避免只有内部 `slotKey` 难以人工核对。
+- 择时详情弹窗副标题明确标注「综合评分（正式）」，命局质量分口径下追加「当前排序口径：命局质量分 X.X」，避免把命局分误读为综合分。
+- 《规则影响台账》中「三轨拆分」轮次由第 97 轮订正为第 98 轮，与开发日志口径一致。
 - 八字评分 JSON 导出补齐 `metric_mode` / `metric_label` / `tracks_note`，与择时方案导出口径一致；类型契约脚本补充 `findTimeForChart` 真实验证与非法四柱错误路径。
 
 ### Known Limitations

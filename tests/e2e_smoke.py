@@ -62,6 +62,7 @@ def main():
             assert len(payload["candidates"]) == 39, "3 天 × 13 时辰 = 39"
             assert len(payload["compare"]) == 3
             assert "mingjuLow" in payload["candidates"][0] and "zeriScore" in payload["candidates"][0]
+            assert payload["candidates"][0].get("slotName") and payload["candidates"][0].get("slotRange"), "导出候选应包含可读时辰名与时段"
             assert payload["metric_mode"] == "comprehensive"
 
             # 4) 偏好切换：命局质量分 + 调候优先

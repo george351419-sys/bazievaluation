@@ -36,6 +36,7 @@ assert(src.includes("if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) ret
 // 八字详情弹窗与导出：弹窗必须用原始输入重算（不能回落到时辰中点样本）；导出须携带口径标记
 assert(src.includes('c._inputOverride = {...input};') && !src.includes("if(meta.mode === 'chart') c._inputOverride"), '八字详情弹窗须固定携带原始输入重算');
 assert(src.includes('metric_mode:PREFS.scoreMode, metric_label:metricLabel()'), '八字评分导出缺少口径标记');
+assert(src.includes('当前排序口径：命局质量分') && src.includes('slotName:c.slot && c.slot.name'), '详情弹窗口径提示或导出候选时辰名缺失');
 assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}</em>') && src.includes("'顺势喜用'"), '格局卡缺少相神/外格顺势喜用补充行');
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');
