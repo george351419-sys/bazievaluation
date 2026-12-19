@@ -13,7 +13,7 @@
 - **成格质量连续影子分** `scores.ge_quality_shadow`（14–20 为成格无破区间，含根气/清纯度/结构病神/稳定性四分量），仅诊断，不进入正式总分。
 - 成对锚点报告《成格质量影子评分与锚点报告.md》与 `research/ge_quality_anchors.js`。
 - 自动规则影响台账 `scripts/rule_impact_ledger.js`，输出《规则影响台账.md》与 `research/rule_ledger_history.json`。
-- 开源工程文件：`LICENSE`（MIT）、`package.json`、`README.md`、`docs/DEVELOPMENT_LOG.md`、`docs/preview-*.png`、GitHub Actions CI、GitHub Pages、Playwright E2E、PWA manifest 与 Service Worker。
+- 开源工程文件：`LICENSE`（MIT）、`package.json`、`README.md`、`docs/DEVELOPMENT_LOG.md`、`docs/preview-*.png`、GitHub Pages 在线 Demo、Playwright E2E、PWA manifest 与 Service Worker；GitHub Actions 工作流模板放在 `ci/workflows/`（需 workflow scope 复制到 `.github/workflows` 启用）。
 - 产品体验：候选时辰并排对比（2–4 个）、分数区间/百分位展示、报告导出（打印/PDF 与 JSON 下载）、移动端 Top3 快捷条、流派偏好设置。
 
 ### Changed

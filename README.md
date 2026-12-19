@@ -1,7 +1,6 @@
 # BaziEvaluation · 八字评分与剖腹产择时
 
 <p align="center">
-  <a href="https://github.com/george351419-sys/bazievaluation/actions/workflows/ci.yml"><img src="https://github.com/george351419-sys/bazievaluation/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://george351419-sys.github.io/bazievaluation/"><img src="https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f" alt="Live Demo"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/tests-78%20engine%20%2B%20regression%20%2B%20UI-brightgreen" alt="Tests">
@@ -263,7 +262,7 @@ flowchart LR
 ├── scripts/
 │   ├── check_types.js                # 无依赖类型/导出契约检查
 │   └── rule_impact_ledger.js         # 自动规则影响台账
-├── .github/workflows/ci.yml + pages.yml
+├── ci/workflows/ci.yml + pages.yml  # GitHub Actions 模板（需 workflow scope 后复制到 .github/workflows）
 ├── famous_bazi_check.js              # 474 例古籍命例回归入口
 ├── holdout_cases.js / .json          # 120 例独立留出集
 ├── gen_report.js                     # 生成《名人八字评分对照.md》
@@ -296,7 +295,9 @@ python3 build.py
 # built .../index.html (约 640 KB) + prepared .../site
 ```
 
-`build.py` 只依赖 Python 标准库，会把 `src/` 下的数据、喜用模块、引擎与 UI 内联到单个 `index.html`。
+`build.py` 只依赖 Python 标准库，会把 `src/` 下的数据、核心模块、喜用模块、引擎与 UI 内联到单个 `index.html`，并生成 `site/` 供静态托管；GitHub Pages 已启用 `main` 分支根目录部署，Demo 地址见顶部徽章。
+
+> CI 说明：`.github/workflows` 模板放在 `ci/workflows/`（当前 OAuth App token 缺 `workflow` scope，无法通过 API 直接写入工作流）。授权后执行 `mkdir -p .github/workflows && cp ci/workflows/*.yml .github/workflows/ && git add .github && git commit -m "ci: enable workflows" && git push` 即可启用；本地等价检查为 `npm test && npm run test:perf && npm run test:e2e`。
 
 ### 运行测试
 
@@ -357,7 +358,7 @@ const tiaohou = engine.computeAll({ ...input, schoolPreference: 'tiaohou' });
 | `test_core_modules.js` + `check_types.js` | chart/score/calendar 模块、engine.d.ts 导出契约、三派/流派偏好真实分支 | passed |
 | `perf_zeri.js` | 60 天 × 13 时辰 = 780 次 computeAll 性能预算（25s） | 约 1.2s（1.5ms/slot） |
 | `e2e_smoke.py` | 择时计算 → 候选对比 → JSON 导出 → 偏好切换 → 打印媒体 → 八字评分 → 移动 Top3 → PWA/SW | passed |
-| `.github/workflows/ci.yml` + `pages.yml` | 每次 push 跑测试/构建/性能/E2E；main 自动部署 GitHub Pages | 见仓库 Actions |
+| `ci/workflows/ci.yml` + `pages.yml` | 每次 push 跑测试/构建/性能/E2E；自动部署 `site/`；模板已随仓库提供 | 本地等价命令全部通过；GitHub Pages 已启用 legacy 根目录部署 |
 
 测试不是装饰：它们曾捕获过节气窗口、农历闰月、回归行陈旧、归因词典孤儿键、假从 4.3 公式复用等真实问题。
 
