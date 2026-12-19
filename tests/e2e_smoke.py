@@ -97,6 +97,28 @@ def main():
             bdata = json.loads(Path(di2.value.path()).read_text(encoding="utf-8"))
             assert "tracks" in bdata["scores"] and "mingju_quality_low" in bdata["scores"]["tracks"]
             assert bdata.get("ge_quality_shadow") is not None, "导出应包含成格质量影子分"
+            assert page.locator("#baziResult .bz-score-head").inner_text().strip() == "综合评分", "综合口径下八字结果卡标题应为综合评分"
+
+            # 6b) 全局切换到命局质量分口径后，八字结果卡主分数与标题应跟随
+            page.click("#tabTiming")
+            page.wait_for_timeout(300)
+            page.select_option("#prefScoreMode", "mingju")
+            page.wait_for_timeout(900)
+            page.click("#tabBazi")
+            page.wait_for_timeout(400)
+            assert page.locator("#baziResult .bz-score-head").inner_text().strip() == "命局质量分", "命局口径下八字结果卡标题应切换"
+            tr = bdata["scores"]["tracks"]
+            lo, hi = tr["mingju_quality_low"], tr["mingju_quality_high"]
+            expect = f"{lo:.1f}" if abs(hi - lo) < 0.05 else f"{lo:.1f}–{hi:.1f}"
+            shown = page.locator("#baziResult .bz-score-line strong").inner_text().strip()
+            assert shown == expect, f"命局口径下八字主分数应为 {expect}，实际 {shown}"
+            page.click("#tabTiming")
+            page.wait_for_timeout(200)
+            page.select_option("#prefScoreMode", "comprehensive")
+            page.wait_for_timeout(700)
+            page.click("#tabBazi")
+            page.wait_for_timeout(300)
+
             page.click("#bzDetailBtn")
             page.wait_for_timeout(300)
             assert page.locator("#detailModal").is_visible(), "八字详情弹窗应打开"

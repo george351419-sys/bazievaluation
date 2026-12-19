@@ -4796,7 +4796,7 @@ function displayScore(c){
 }
 function displayScoreHigh(c){
   if(!c) return NaN;
-  if(PREFS.scoreMode === 'mingju' && c.mingjuHigh != null) return c.mingjuHigh;
+  if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) return c.mingjuHigh != null ? c.mingjuHigh : c.mingjuLow;
   return c.scoreHigh != null ? c.scoreHigh : c.score;
 }
 function metricLabel(){ return PREFS.scoreMode === 'mingju' ? '命局质量分' : '综合评分'; }
@@ -4835,7 +4835,7 @@ function scoreBand(v){
 }
 function scoreLegendHTML(){
   return `<div class="score-legend" aria-label="${esc(metricLabel())}分数段颜色说明">
-    <div class="score-legend-title"><strong>分数段配色</strong><span>不同颜色代表当前口径分数在近5年全部时辰中的百分位区间（当前口径：${metricLabel()}；以 P20 / P50 / P80 / P90 为界；百分位越高，分数越高）</span></div>
+    <div class="score-legend-title"><strong>分数段配色</strong><span>色带阈值按近5年全部时辰的综合评分分布标定（以 P20 / P50 / P80 / P90 为界；当前展示口径：${metricLabel()}${PREFS.scoreMode === 'mingju' ? '，沿用同一阈值作同尺对照' : ''}；百分位越高，分数越高）</span></div>
     <div class="score-legend-items">${SCORE_BANDS.map(b=>`<span class="score-legend-item score-band-${b.id}"><i></i><b>${b.range}</b><em>${b.pct}</em></span>`).join('')}</div>
   </div>`;
 }
@@ -6607,8 +6607,11 @@ function renderBaziResult(){
   const favored = fd.benming || [];
   const disliked = fd.luck_disliked || fd.disliked || [];
   const c = S.candidate;
-  const low = c ? displayScore(c) : r.scores.final_low;
-  const high = c ? displayScoreHigh(c) : r.scores.final_high;
+  const tr0 = r.scores.tracks || {};
+  const fallbackLow = (PREFS.scoreMode === 'mingju' && tr0.mingju_quality_low != null) ? tr0.mingju_quality_low : r.scores.final_low;
+  const fallbackHigh = (PREFS.scoreMode === 'mingju' && tr0.mingju_quality_high != null) ? tr0.mingju_quality_high : r.scores.final_high;
+  const low = c ? displayScore(c) : fallbackLow;
+  const high = c ? displayScoreHigh(c) : fallbackHigh;
   const complete = Number.isFinite(low) && Number.isFinite(high) && Math.abs(high - low) < 0.05;
   const band = scoreBand(Number.isFinite(low) ? low : 0), bandH = scoreBand(Number.isFinite(high) ? high : 0);
   const scoreTxt = complete ? num1(low) : `${num1(low)}–${num1(high)}`;
@@ -6671,7 +6674,7 @@ function renderBaziResult(){
         <span class="bz-score-head">${esc(metricLabel())}</span>
         <div class="bz-score-line"><strong>${esc(scoreTxt)}</strong><span>/ 100</span><span class="top-band">${esc(bandPct)}</span></div>
         <div class="bz-parts">${parts}</div>
-        <span class="field-hint">评分色带按近 5 年全时辰分布划分百分位区间，与择时系统同一口径。</span>
+        <span class="field-hint">色带阈值按近 5 年全部时辰综合评分分布标定，与择时系统同一口径${PREFS.scoreMode === 'mingju' ? '；命局质量分沿用同一阈值仅作同尺对照' : ''}。</span>
       </div>
       <div class="bz-xy-card">
         <div class="bz-xy-row"><span class="bz-xy-label">喜用神</span><div class="bz-xy-pills">${favPills}</div></div>
@@ -6715,7 +6718,7 @@ function renderBaziRules(){
     '<b>流通口径</b>：只有形成有效相生链或完整五行循环才加分，没有流通记 0 分、不扣分。',
     '<b>择日口径</b>：B1–B7 独立记账；民俗项（B1–B6）小计最低 −20 分，含 B7 合计最低 −28 分。',
     '<b>神煞口径</b>：吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分。',
-    '<b>百分位色带</b>：按近 5 年全部时辰的综合评分分布，以 P20 / P50 / P80 / P90 为界划分五段。'
+    '<b>百分位色带</b>：色带阈值按近 5 年全部时辰的综合评分分布标定，以 P20 / P50 / P80 / P90 为界划分五段；切换到命局质量分口径时沿用同一阈值，仅作同尺对照。'
   ].map(t => `<li>${t}</li>`).join('');
   const detail = r
     ? `<details class="bz-rule-detail"><summary>本造逐项得分与计算过程</summary><div class="bz-rule-detail-body">${scoreRulesHTML(r, complete)}</div></details>`

@@ -28,7 +28,11 @@ for (const cls of ['score-band-1', 'score-band-2', 'score-band-3', 'score-band-4
   assert(built.includes(cls), `构建产物缺少颜色类：${cls}`);
 }
 assert(built.includes('scoreLegendHTML()'), '结果渲染未插入颜色图例');
-assert(src.includes('不同颜色代表当前口径分数在近5年全部时辰中的百分位区间'), '缺少百分位说明');
+assert(src.includes('色带阈值按近5年全部时辰的综合评分分布标定'), '缺少百分位说明');
+// 八字评分结果卡：主分数与标题须跟随全局排序口径，候选缺失时按三轨分兜底
+assert(src.includes("const low = c ? displayScore(c) : fallbackLow;") && src.includes("const high = c ? displayScoreHigh(c) : fallbackHigh;"), '八字结果卡主分数未复用全局排序口径');
+assert(src.includes('<span class="bz-score-head">${esc(metricLabel())}</span>'), '八字结果卡标题未随排序口径切换');
+assert(src.includes("if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) return c.mingjuHigh != null ? c.mingjuHigh : c.mingjuLow;"), '命局口径区间高限回退不得混用综合分');
 assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}</em>') && src.includes("'顺势喜用'"), '格局卡缺少相神/外格顺势喜用补充行');
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');
@@ -55,5 +59,11 @@ for (const asset of ['icon-192.png', 'icon-512.png']) {
   assert(buildPy.includes(asset), `build.py 未复制 ${asset}`);
 }
 assert(!src.includes('miaoda.feishu.cn') && !built.includes('miaoda.feishu.cn'), '应用不应残留外部字体域名');
+// Service Worker：应用外壳须网络优先（缓存优先会让已安装用户长期停留在旧 index.html），并清理旧版本缓存
+const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+assert(sw.includes('网络优先') && sw.includes('req.mode === \'navigate\''), 'Service Worker 页面导航应采用网络优先策略');
+assert(!/CACHE = 'bazi-evaluation-v1\.0\.0'/.test(sw), 'Service Worker 缓存版本需随发布更新，避免旧缓存滞留');
+assert(sw.includes("caches.delete(k)"), 'Service Worker 激活时应清理旧缓存');
+assert(sw.includes("resp.status !== 200"), 'Service Worker 不应缓存非 200 响应');
 
 console.log('ui score bands tests passed');
