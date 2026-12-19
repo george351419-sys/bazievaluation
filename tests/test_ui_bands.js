@@ -58,9 +58,13 @@ for (const t of ['原局评分','岁运评分','结构补充','规则封顶','�
 }
 // PWA / 离线链路：图标资源存在，构建脚本复制 PNG，且应用源码与产物不残留外部字体依赖
 const buildPy = fs.readFileSync(path.join(root, 'build.py'), 'utf8');
-for (const asset of ['icon-192.png', 'icon-512.png']) {
-  assert(fs.existsSync(path.join(root, asset)), `PWA 图标缺失：${asset}`);
+for (const [asset, size] of [['icon-192.png', 192], ['icon-512.png', 512]]) {
+  const iconPath = path.join(root, asset);
+  assert(fs.existsSync(iconPath), `PWA 图标缺失：${asset}`);
   assert(buildPy.includes(asset), `build.py 未复制 ${asset}`);
+  const buf = fs.readFileSync(iconPath);
+  assert(buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), `${asset} 不是有效 PNG`);
+  assert(buf.readUInt32BE(16) === size && buf.readUInt32BE(20) === size, `${asset} 实际尺寸应为 ${size}×${size}`);
 }
 assert(!src.includes('miaoda.feishu.cn') && !built.includes('miaoda.feishu.cn'), '应用不应残留外部字体域名');
 // Service Worker：应用外壳须网络优先（缓存优先会让已安装用户长期停留在旧 index.html），并清理旧版本缓存

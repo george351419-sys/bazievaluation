@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/test_engine.js && node tests/test_core_modules.js && node tests/test_regression_consistency.js && node tests/test_ui_bands.js && node tests/test_data_integrity.js && node scripts/check_types.js",
+    "test": "node tests/test_engine.js && node tests/test_core_modules.js && node tests/test_regression_consistency.js && node tests/test_holdout_integrity.js && node tests/test_ui_bands.js && node tests/test_data_integrity.js && node scripts/check_types.js",
     "calibrate": "node gen_calibration.js",
     "ledger": "node scripts/rule_impact_ledger.js",
     "report": "node gen_report.js",

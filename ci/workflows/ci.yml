@@ -19,6 +19,7 @@ jobs:
           node tests/test_engine.js
           node tests/test_core_modules.js
           node tests/test_regression_consistency.js
+          node tests/test_holdout_integrity.js
           node tests/test_ui_bands.js
           node tests/test_data_integrity.js
           node scripts/check_types.js
@@ -32,8 +33,9 @@ jobs:
       - name: Generated artifacts are reproducible and up to date
         run: |
           node scripts/rule_impact_ledger.js
+          node gen_calibration.js
           python3 build.py
-          git diff --exit-code index.html data_bundle.json 规则影响台账.md research/rule_ledger_history.json
+          git diff --exit-code index.html data_bundle.json 规则影响台账.md research/rule_ledger_history.json research/calibration_report.json 评分校准仪表盘.md
 
   e2e:
     runs-on: ubuntu-latest

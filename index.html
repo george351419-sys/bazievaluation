@@ -206,6 +206,7 @@ input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,inp
 .history-detail{padding:0 12px 14px; border-top:1px dashed var(--line); background:rgba(255,253,248,.36)}
 .history-params{display:flex; gap:5px 13px; flex-wrap:wrap; padding:10px 2px 4px; font-size:11px; color:var(--muted); line-height:1.65}
 .history-params b{color:var(--ink-2); font-weight:600}
+.history-legacy{color:#9a4a2f}
 .history-detail .result-summary{margin:8px 0 10px; align-items:center}
 .history-detail .result-summary h2{font-size:19px}
 .history-detail .sec-head{margin-top:18px}
@@ -4599,14 +4600,23 @@ function normalizeHistoryRecord(raw){
     top = [...pool].sort((a,b)=> (b.score-a.score) || a.date.localeCompare(b.date) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key]))
       .slice(0,5).map((c,i)=>({...c, rank:i+1}));
   }
-  return {id:String(raw.id), title, savedAt:Number(raw.savedAt)||Date.now(), params:p,
+  const legacyNoTracks = candidates.some(c => c.mingjuLow == null || c.mingjuHigh == null || c.zeriScore == null);
+  return {id:String(raw.id), title, savedAt:Number(raw.savedAt)||Date.now(), params:p, legacyNoTracks,
     days, candidates, top, total:candidates.length, completeCount:candidates.filter(c=>!c.error && c.complete).length};
 }
 function loadHistory(){
   let arr;
   try { arr = JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); } catch(e){ arr = []; }
   if(!Array.isArray(arr)) arr = [];
-  return arr.map(normalizeHistoryRecord).filter(Boolean).slice(0, HISTORY_MAX);
+  return arr.map(normalizeHistoryRecord).filter(Boolean).slice(0, HISTORY_MAX).map(rankHistoryRecord);
+}
+function rankHistoryRecord(rec){
+  const candidates = rec.candidates || [];
+  const completeList = candidates.filter(c=>!c.error && c.complete);
+  const pool = completeList.length ? completeList : candidates.filter(c=>!c.error);
+  rec.top = [...pool].sort((a,b)=> (displayScore(b)-displayScore(a)) || a.date.localeCompare(b.date) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key]))
+    .slice(0,5).map((c,i)=>({...c, rank:i+1}));
+  return rec;
 }
 function saveHistory(){
   try {
@@ -5036,6 +5046,7 @@ function renderSavedRecordHTML(rec){
       <span>时间误差 <b>±${esc(p.errorMinutes)} 分钟</b></span>
       <span>父母生肖 <b>父 ${esc(branchTxt(p.fatherBranch))} · 母 ${esc(branchTxt(p.motherBranch))}</b></span>
       <span>共 <b>${rec.total}</b> 个时辰 · 可完整评分 <b>${rec.completeCount}</b> 个</span>
+      ${rec.legacyNoTracks ? '<span class="history-legacy">旧版记录未含命局质量分 / 择日分，命局口径下暂按综合分展示</span>' : ''}
     </div>
     ${buildResultHTML(p, rec)}`;
 }
@@ -6374,9 +6385,11 @@ function renderDetailHTML(c, r){
 function renderErrorDetail(c){
   return `<div class="modal-head"><div><div class="modal-kicker">评分详情</div><div class="modal-title" id="modalTitle">${esc(dateCN(c.date))} · ${esc(c.slot.name)}</div><div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)}</div><div class="modal-time-note">对应北京时间：<b>${esc(bjRangeText(c))}</b></div></div><div class="modal-head-right"><button type="button" class="modal-close" data-close-modal aria-label="关闭">×</button></div></div><div class="modal-body"><div class="empty-state">${esc(c.error||'无法计算该时辰')}</div></div>`;
 }
+let modalReturnFocus = null;
 function openModal(id, record){
   const c = record ? (record.candidates||[]).find(x=>x.id===id) : STATE.byId.get(id);
   if(!c) return;
+  if($('detailModal').hidden) modalReturnFocus = document.activeElement;
   const p = record ? record.params : STATE.params;
   let html;
   if(c.error){ html = renderErrorDetail(c); }
@@ -6399,6 +6412,8 @@ function closeModal(){
   $('detailModal').hidden = true;
   document.body.classList.remove('modal-open');
   STATE.modalId = null;
+  if(modalReturnFocus && typeof modalReturnFocus.focus === 'function' && document.contains(modalReturnFocus)) modalReturnFocus.focus();
+  modalReturnFocus = null;
 }
 
 /* ===== 八字评分 Tab ===== */
@@ -6890,6 +6905,8 @@ document.addEventListener('click', e => {
     PREFS.bands = $('prefBands').value === 'plain' ? 'plain' : 'color';
     savePrefs();
     applyPrefsUI();
+    HISTORY.records.forEach(rankHistoryRecord);
+    renderHistoryList();
     runCompute();
     runBaziCompute();
   });

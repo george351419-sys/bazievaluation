@@ -4,6 +4,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import socketserver
 import threading
 from pathlib import Path
@@ -83,6 +84,21 @@ def main():
             assert not page.locator("#inputForm").is_visible(), "打印时表单应隐藏"
             assert page.locator("#result").is_visible()
             page.emulate_media(media="screen")
+            page.select_option("#prefScoreMode", "comprehensive")
+            page.wait_for_timeout(700)
+
+            # 5b) 历史记录：保存后切换排序口径，历史 Top5 应按当前展示口径重排
+            page.fill("#projectTitle", "历史测试方案")
+            page.click("#saveProjectBtn")
+            page.wait_for_timeout(400)
+            assert page.locator(".history-item").count() == 1, "保存后应出现 1 条历史记录"
+            assert "1 条" in page.locator("#historyCount").inner_text()
+            page.select_option("#prefScoreMode", "mingju")
+            page.wait_for_timeout(900)
+            hist = page.locator("[data-history-record]")
+            assert hist.count() == 1 and "命局质量分" in hist.inner_text(), "历史记录应随当前口径显示命局质量分"
+            hist_scores = [float(re.search(r"[0-9.]+", t).group()) for t in hist.locator(".top-card .top-score strong").all_inner_texts()]
+            assert len(hist_scores) == 5 and hist_scores == sorted(hist_scores, reverse=True), f"历史 Top5 未按当前口径重排：{hist_scores}"
             page.select_option("#prefScoreMode", "comprehensive")
             page.wait_for_timeout(700)
 

@@ -151,7 +151,7 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 - 选择出生地（34 个省级行政区、392 个城市/地区）、宝宝性别，可选填父母生肖与时间误差；
 - 每天 13 个真太阳时时辰逐一评分，给出**最佳前 5 个时辰**；
 - 全部时辰按日期分组，标注生肖日最高时辰，点击任意时辰查看评分详情与对应北京时间；
-- 结果按近 5 年全部时辰的百分位区间分色：`<34` / `34–60` / `60–70` / `70–75` / `>75`，避免只看绝对分。
+- 结果按近 5 年全部时辰的百分位区间分色：`<34` / `34–60` / `60–70` / `70–75` / `≥75`，避免只看绝对分。
 
 ### 八字评分
 
@@ -256,6 +256,7 @@ flowchart LR
 │   ├── test_engine.js                # 78 项引擎规则与边界测试
 │   ├── test_core_modules.js          # 核心模块单测
 │   ├── test_regression_consistency.js# 474 例回归一致性与词典护栏
+│   ├── test_holdout_integrity.js     # 120 例留出集唯一性 / 与开发集零重叠 / 四柱合法 / 口径一致
 │   ├── test_data_integrity.js        # 数据完整性与真太阳时往返测试
 │   ├── test_ui_bands.js              # UI 分档与关键结构测试
 │   ├── typecheck.ts                  # 编译期类型契约（tsc --strict，不参与运行）
@@ -306,7 +307,7 @@ python3 build.py
 需要 Node.js 18+（核心测试无 npm 依赖；`typecheck` 需要 TypeScript）：
 
 ```bash
-npm test                                # 引擎 78 + 核心模块 + 回归 + UI + 数据 + 无依赖类型契约
+npm test                                # 引擎 78 + 核心模块 + 回归 + 留出集完整性 + UI + 数据 + 无依赖类型契约
 npm run typecheck                       # tsc --strict 检查 engine.d.ts 与 tests/typecheck.ts
 npm run test:perf                       # 60 天 × 13 时辰 = 780 次 computeAll，预算 25s
 npm run test:e2e                        # Playwright 端到端冒烟（需 playwright + chromium）
@@ -358,6 +359,7 @@ const tiaohou = engine.computeAll({ ...input, schoolPreference: 'tiaohou' });
 | `test_engine.js` | 排盘、真太阳时、旺衰、格局、喜用、岁运、神煞、择日、边界命例 | 78 tests passed |
 | `test_regression_consistency.js` | 474 例四柱合法、无重复、引擎复算一致、假高假低归因词典双向对应、干支规则白名单 | 474 例 / 假低 65 / 假高 54；466 合规 + 8 白名单 |
 | `test_data_integrity.js` | 节气 4848 / 农历月 2486（闰 74）/ 调候 121 / 城市 392 / 真太阳时往返 1680 次 | passed |
+| `test_holdout_integrity.js` | 120 例留出集数量与 meta、名称/四柱唯一、与 474 例开发集零重叠、四柱全合法、JS/JSON 判词摘要一致 | passed |
 | `test_ui_bands.js` | 百分位分档阈值、UI 关键结构、八字结果卡口径跟随、PWA 资源与 Service Worker 网络优先策略、单文件构建产物 | passed |
 | `test_core_modules.js` + `check_types.js` | chart/score/calendar 模块、engine.d.ts 导出契约、三派/流派偏好真实分支 | passed |
 | `tsc --strict`（`tests/typecheck.ts`） | 用真实 TypeScript 编译器检查公开导出、默认导出、核心入参/返回值、三轨分与喜用结构 | passed |
