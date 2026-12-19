@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>剖腹产择时 · 时辰评分与推荐</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap">
+<style>
+:root{
+  --paper:#f4efe6; --paper-deep:#ebe3d5; --card:#fbf9f4; --card-2:#f6f1e8;
+  --ink:#142a23; --ink-2:#28433a; --muted:#6d7169; --faint:#96988f;
+  --line:rgba(20,42,35,.13); --line-strong:rgba(20,42,35,.24);
+  --jade:#1e5a4a; --jade-soft:#dfece5; --cinnabar:#b34b36; --cinnabar-soft:#f6e3dc;
+  --gold:#a97d3f; --gold-soft:#f3e9d6; --sky:#3c6880; --sky-soft:#e1edf2;
+  --el-木:#3a7a46; --el-火:#b34b36; --el-土:#6f4224; --el-金:#d19b0e; --el-水:#1f63b0;
+  --shadow:0 18px 46px -30px rgba(20,42,35,.45), 0 2px 8px rgba(20,42,35,.04);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background:
+    radial-gradient(1200px 500px at 85% -6%, rgba(179,75,54,.09), transparent 60%),
+    radial-gradient(900px 480px at -8% 12%, rgba(30,90,74,.11), transparent 60%),
+    linear-gradient(180deg,#f8f4ec 0%,var(--paper) 46%,#efe7da 100%);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.65; -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.35; z-index:0;
+  background-image:linear-gradient(rgba(20,42,35,.035) 1px, transparent 1px),linear-gradient(90deg, rgba(20,42,35,.035) 1px, transparent 1px);
+  background-size:42px 42px; mask-image:linear-gradient(180deg, rgba(0,0,0,.75), transparent 78%);
+}
+body.modal-open{overflow:hidden}
+button,input,select{font:inherit; color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--cinnabar); outline-offset:2px}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC","STSong",serif; margin:0; letter-spacing:-.01em}
+p{margin:0}
+.serif{font-family:"Noto Serif SC","Songti SC","STSong",serif}
+.mono{font-variant-numeric:tabular-nums; font-feature-settings:"tnum"}
+.wrap{width:min(1240px, calc(100% - 40px)); margin:0 auto; position:relative; z-index:1}
+.hidden{display:none !important}
+
+/* ===== 顶栏 ===== */
+.topbar{position:sticky; top:0; z-index:30; border-bottom:1px solid rgba(20,42,35,.1); background:rgba(248,244,236,.9); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px)}
+.topbar-inner{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:62px}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.brand-seal{width:34px; height:34px; border-radius:9px; background:var(--cinnabar); color:#fff7ef; display:grid; place-items:center; font-family:"Noto Serif SC",serif; font-size:18px; font-weight:700; box-shadow:inset 0 0 0 1px rgba(255,255,255,.25), 0 5px 12px -6px rgba(179,75,54,.7); flex:none}
+.brand-text{display:flex; flex-direction:column; line-height:1.25; min-width:0}
+.brand-title{font-family:"Noto Serif SC",serif; font-weight:700; font-size:16px; white-space:nowrap}
+.brand-sub{font-size:10.5px; color:var(--muted); letter-spacing:.08em}
+.top-chip{display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:99px; border:1px solid var(--line); background:rgba(255,255,255,.55); font-size:11px; color:var(--muted); white-space:nowrap}
+.top-chip b{color:var(--jade); font-weight:600}
+.tab-switch{display:flex; gap:3px; padding:3px; background:rgba(20,42,35,.07); border-radius:11px; flex:none}
+.tab-btn{border:0; background:transparent; border-radius:8px; padding:7px 15px; font-size:12.5px; font-weight:500; color:var(--muted); transition:.18s ease; white-space:nowrap}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn[aria-selected="true"]{background:var(--jade); color:#fbf7ee; font-weight:600; box-shadow:0 4px 10px -7px rgba(30,90,74,.95)}
+
+/* ===== 首屏 ===== */
+.hero{padding:38px 0 18px; display:flex; align-items:flex-end; justify-content:space-between; gap:30px; flex-wrap:wrap}
+.hero-main{max-width:780px}
+.hero-kicker{display:inline-flex; align-items:center; gap:8px; color:var(--cinnabar); font-size:11.5px; font-weight:600; letter-spacing:.16em; margin-bottom:10px}
+.hero-kicker::before{content:""; width:30px; height:1px; background:var(--cinnabar); opacity:.7}
+.hero h1{font-size:clamp(34px,5vw,58px); line-height:1.15; font-weight:900; letter-spacing:-.02em}
+.hero h1 em{font-style:normal; color:var(--jade)}
+.hero-sub{margin-top:14px; font-size:14.5px; color:var(--muted); max-width:640px; line-height:1.8}
+
+/* ===== 表单 ===== */
+.card{background:rgba(251,249,244,.86); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(4px)}
+.form-card{padding:22px 24px 20px; margin-top:8px}
+.card-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap}
+.card-head h2{font-size:18px; font-weight:700}
+.card-head .muted{font-size:12px; color:var(--muted)}
+.form-grid{display:grid; grid-template-columns:repeat(12,1fr); gap:14px 16px}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0; grid-column:span 4}
+.field.label-mb{margin-bottom:0}
+.f-date{grid-column:span 7}
+.f-type{grid-column:span 5}
+.f-loc{grid-column:span 5}
+.f-sex{grid-column:span 3}
+.f-adv{grid-column:span 4}
+.f-parent{grid-column:span 2}
+.field-label{font-size:12px; font-weight:600; color:var(--ink-2); display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.field-label small{font-weight:400; color:var(--faint); font-size:11px}
+.date-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.date-row input{flex:1; min-width:145px}
+input[type="date"],input[type="number"],input[type="text"],input[type="time"],select{
+  height:40px; width:100%; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.78);
+  padding:0 10px; font-size:13px; color:var(--ink); transition:.18s ease;
+}
+input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,input[type="time"]:focus,select:focus{border-color:var(--jade); outline:none; box-shadow:0 0 0 3px rgba(30,90,74,.1)}
+.f-title{grid-column:span 12}
+.title-save-row{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.title-save-row input[type="text"]{flex:1 1 240px; min-width:0}
+.btn-save{border:0; border-radius:10px; height:40px; padding:0 18px; background:linear-gradient(180deg,#bf614a,#9d3f2c); color:#fff8ef; font-size:13px; font-weight:600; letter-spacing:.02em; box-shadow:0 8px 18px -12px rgba(157,63,44,.9); transition:.18s ease; white-space:nowrap}
+.btn-save:hover{transform:translateY(-1px); box-shadow:0 12px 22px -12px rgba(157,63,44,.85)}
+.save-state{font-size:11.5px; color:var(--jade); min-height:1em}
+.save-state.err{color:var(--cinnabar)}
+.f-bz-full{grid-column:span 12}
+.f-bz-loc{grid-column:span 5}
+.f-bz-sex{grid-column:span 3}
+.f-bz-lon{grid-column:span 4}
+.bz-mode-seg{max-width:360px}
+.bz-birth-row{display:grid; grid-template-columns:1.2fr .85fr 1.35fr; gap:10px; align-items:stretch}
+.bz-tt-seg{min-width:0}
+.field-hint{font-size:11px; color:var(--muted); line-height:1.6}
+.bz-meta-line{font-size:11.5px; color:var(--muted); margin:-6px 0 12px; line-height:1.65}
+.bz-summary-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.45fr); gap:12px; margin-bottom:12px}
+.bz-score-card{position:relative; display:flex; flex-direction:column; gap:8px; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(165deg,#fffdf8 0%,#f7f0e3 100%); box-shadow:0 14px 30px -26px rgba(20,42,35,.5); min-width:0}
+.bz-score-head{font-size:11px; color:var(--muted); font-weight:600; letter-spacing:.12em}
+.bz-score-line{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
+.bz-score-line strong{font-family:"Noto Serif SC",serif; font-size:48px; line-height:1.05; font-weight:900; color:var(--score-band-color,var(--cinnabar)); font-variant-numeric:tabular-nums}
+.bz-score-line > span:not(.top-band){font-size:11.5px; color:var(--muted)}
+.bz-score-line .top-band{margin-left:0}
+.bz-parts{display:flex; flex-wrap:wrap; gap:5px 6px; margin-top:2px}
+.bz-part{display:inline-flex; align-items:baseline; gap:3px; padding:3px 8px; border-radius:99px; background:rgba(20,42,35,.055); font-size:10.5px; color:var(--muted); white-space:nowrap}
+.bz-part b{font-family:"Noto Serif SC",serif; font-size:12px; color:var(--ink); font-weight:700}
+.bz-xy-card{display:flex; flex-direction:column; gap:10px; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.56); min-width:0}
+.bz-xy-row{display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap}
+.bz-xy-label{flex:none; min-width:54px; padding-top:5px; font-size:11px; color:var(--muted); font-weight:600}
+.bz-xy-pills{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+.bz-el-pill{display:inline-flex; align-items:baseline; gap:4px; padding:3px 11px; border-radius:99px; border:1.5px solid var(--jade); background:rgba(255,255,255,.62); font-family:"Noto Serif SC",serif; font-size:17px; font-weight:700; line-height:1.45}
+.bz-el-pill small{font-family:"Noto Sans SC",sans-serif; font-size:9.5px; font-weight:500; color:var(--muted)}
+.bz-el-pill.bad{border-color:rgba(179,75,54,.65); background:var(--cinnabar-soft); color:#8b3423}
+.bz-el-pill.none{border-color:var(--line); color:var(--muted); font-size:12px; font-family:inherit; font-weight:500; padding:5px 11px}
+.bz-xy-note{font-size:11px; color:var(--muted); line-height:1.65}
+.bz-detail-btn{align-self:flex-start; margin-top:1px; border:1px solid rgba(30,90,74,.28); background:rgba(255,255,255,.6); border-radius:9px; padding:7px 13px; font-size:12px; color:var(--jade); font-weight:600; transition:.18s ease}
+.bz-detail-btn:hover{background:var(--jade); color:#fbf7ee; border-color:var(--jade)}
+.bz-section{margin-top:12px}
+.bz-sec-card{padding:15px 17px 16px; border:1px solid var(--line); border-radius:16px; background:rgba(251,249,244,.84)}
+.bz-sec-title{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+.bz-sec-title h2{font-size:18px; font-weight:700}
+.bz-sec-title span{font-size:11.5px; color:var(--muted)}
+.bz-result-empty{margin-top:18px}
+.bz-rules-card{margin-top:12px; padding:16px 18px 18px; border:1px solid var(--line); border-radius:16px; background:rgba(251,249,244,.9)}
+.bz-rule-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:10px 0 12px}
+.bz-rule-group{padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.62); min-width:0}
+.bz-rule-group-head{display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin-bottom:6px; font-size:11px; color:var(--muted); font-weight:600}
+.bz-rule-group-head b{font-family:"Noto Serif SC",serif; font-size:12.5px; color:var(--ink); font-weight:700; white-space:nowrap}
+.bz-rule-group ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.bz-rule-group li{display:flex; align-items:baseline; justify-content:space-between; gap:6px; font-size:10.5px; line-height:1.5; color:var(--ink-2)}
+.bz-rule-group li b{font-variant-numeric:tabular-nums; font-weight:700; color:var(--jade); white-space:nowrap}
+.bz-rule-notes{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; font-size:11.5px; line-height:1.7; color:var(--muted)}
+.bz-rule-notes li{position:relative; padding-left:11px}
+.bz-rule-notes li::before{content:""; position:absolute; left:0; top:9px; width:4px; height:4px; border-radius:50%; background:rgba(30,90,74,.45)}
+.bz-rule-notes b{color:var(--ink-2); font-weight:700}
+.bz-rule-detail{margin-top:12px; padding-top:10px; border-top:1px dashed rgba(20,42,35,.16)}
+.bz-rule-detail > summary{cursor:pointer; font-size:12px; font-weight:600; color:var(--jade); list-style:none}
+.bz-rule-detail > summary::-webkit-details-marker{display:none}
+.bz-rule-detail > summary::before{content:"＋ "; font-weight:700}
+.bz-rule-detail[open] > summary::before{content:"－ "}
+.bz-rule-detail-body{margin-top:10px}
+.bz-rule-empty{margin-top:11px; padding:10px 12px; border:1px dashed rgba(20,42,35,.16); border-radius:11px; font-size:11.5px; color:var(--muted); text-align:center}
+.date-sep{color:var(--faint); font-size:12px}
+.quick-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px}
+.quick-btn{border:1px solid var(--line); background:rgba(255,255,255,.55); border-radius:99px; padding:3px 11px; font-size:11.5px; color:var(--muted); transition:.18s ease}
+.quick-btn:hover{color:var(--ink); border-color:var(--line-strong)}
+.quick-btn[aria-pressed="true"]{background:var(--jade); border-color:var(--jade); color:#fbf7ee}
+.range-count{font-size:11.5px; color:var(--muted); margin-left:4px}
+.range-count.warn{color:var(--cinnabar); font-weight:600}
+.seg{display:flex; background:rgba(20,42,35,.07); padding:3px; border-radius:11px; gap:2px; width:100%}
+.seg-btn{flex:1; border:0; background:transparent; padding:8px 8px; border-radius:8px; font-size:12.5px; font-weight:500; color:var(--muted); transition:.18s ease; white-space:nowrap}
+.seg-btn:hover{color:var(--ink)}
+.seg-btn[aria-pressed="true"]{background:var(--jade); color:#fbf7ee; box-shadow:0 4px 10px -7px rgba(30,90,74,.9); font-weight:600}
+.location-row{display:flex; gap:8px}
+.location-row select{flex:1; min-width:0}
+.adv-box{margin-top:14px; border-top:1px dashed var(--line); padding-top:12px}
+.adv-box summary{cursor:pointer; font-size:12px; color:var(--muted); font-weight:500; list-style:none; display:flex; align-items:center; gap:6px; user-select:none}
+.adv-box summary::-webkit-details-marker{display:none}
+.adv-box summary::before{content:"＋"; color:var(--jade); font-weight:700}
+.adv-box[open] summary::before{content:"－"}
+.adv-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px}
+.adv-grid .field{grid-column:span 1}
+.adv-actions{display:flex; align-items:center; gap:12px; margin-top:12px}
+.ghost-btn{border:1px solid var(--line); background:transparent; border-radius:9px; padding:6px 12px; font-size:11.5px; color:var(--muted)}
+.ghost-btn:hover{color:var(--cinnabar); border-color:rgba(179,75,54,.35)}
+.form-footer{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
+.btn-primary{border:0; border-radius:12px; padding:11px 26px; background:linear-gradient(180deg,#236455,#1a4d40); color:#fbf7ee; font-size:14px; font-weight:600; letter-spacing:.04em; box-shadow:0 10px 22px -14px rgba(20,60,50,.9); transition:.18s ease}
+.btn-primary:hover{transform:translateY(-1px); box-shadow:0 14px 26px -14px rgba(20,60,50,.85)}
+.btn-primary:disabled{opacity:.55; cursor:wait; transform:none}
+.form-note{font-size:12px; color:var(--muted)}
+.calc-state{font-size:12px; color:var(--cinnabar); font-weight:500}
+.form-error{margin-top:12px; padding:9px 12px; border-radius:10px; background:var(--cinnabar-soft); color:#8b3423; font-size:12.5px; border:1px solid rgba(179,75,54,.22)}
+
+/* ===== 结果 ===== */
+#result{padding:26px 0 60px}
+.history-card{padding:18px 22px 20px; margin-top:14px}
+.history-empty{padding:16px; border:1px dashed var(--line); border-radius:13px; color:var(--muted); font-size:12.5px; background:rgba(255,255,255,.42); line-height:1.75}
+.history-list{display:flex; flex-direction:column; gap:8px}
+.history-item{border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.56); overflow:hidden; transition:.18s ease}
+.history-item.is-open{border-color:rgba(30,90,74,.36); box-shadow:0 10px 26px -24px rgba(20,42,35,.55)}
+.history-item-head{width:100%; border:0; background:transparent; text-align:left; padding:11px 13px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; transition:.15s ease}
+.history-item-head:hover{background:rgba(255,255,255,.82)}
+.history-head-main{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 260px}
+.history-title{font-family:"Noto Serif SC","Songti SC","STSong",serif; font-size:15px; font-weight:700; color:var(--ink); overflow-wrap:anywhere; line-height:1.4}
+.history-meta{font-size:11px; color:var(--muted); line-height:1.5}
+.history-best{font-size:11.5px; color:var(--muted); white-space:nowrap}
+.history-best b{font-family:"Noto Serif SC",serif; font-size:15px; font-weight:700; color:var(--ink)}
+.history-best b.score-colored{color:var(--score-band-color)}
+.history-toggle{font-size:11px; color:var(--jade); font-weight:600; border:1px solid rgba(30,90,74,.24); padding:3px 10px; border-radius:99px; white-space:nowrap; background:rgba(255,255,255,.4)}
+.history-detail{padding:0 12px 14px; border-top:1px dashed var(--line); background:rgba(255,253,248,.36)}
+.history-params{display:flex; gap:5px 13px; flex-wrap:wrap; padding:10px 2px 4px; font-size:11px; color:var(--muted); line-height:1.65}
+.history-params b{color:var(--ink-2); font-weight:600}
+.history-detail .result-summary{margin:8px 0 10px; align-items:center}
+.history-detail .result-summary h2{font-size:19px}
+.history-detail .sec-head{margin-top:18px}
+.history-detail .score-legend{margin-bottom:4px}
+.history-detail .day-list{gap:10px}
+.result-summary{display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:18px}
+.summary-kicker{font-size:11.5px; color:var(--cinnabar); font-weight:600; letter-spacing:.14em}
+.result-summary h2{font-size:25px; margin-top:4px; font-weight:700}
+.summary-facts{display:flex; gap:8px; flex-wrap:wrap}
+.fact{display:inline-flex; align-items:baseline; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:99px; background:rgba(255,255,255,.55); font-size:11.5px; color:var(--muted)}
+.fact b{font-family:"Noto Serif SC",serif; font-size:15px; color:var(--ink); font-weight:700}
+.fact b[class*="score-band-"]{color:var(--score-band-color)}
+/* 综合评分百分位色带（按近5年全时辰分布 P20/P50/P80/P90 分段） */
+.score-band-0{--score-band-color:var(--ink); --score-band-bg:rgba(20,42,35,.07)}
+.score-band-1{--score-band-color:#66717e; --score-band-bg:rgba(102,113,126,.12)}
+.score-band-2{--score-band-color:#2b6f8c; --score-band-bg:rgba(43,111,140,.12)}
+.score-band-3{--score-band-color:#1f7a5c; --score-band-bg:rgba(31,122,92,.12)}
+.score-band-4{--score-band-color:#bd7116; --score-band-bg:rgba(189,113,22,.14)}
+.score-band-5{--score-band-color:#b5342a; --score-band-bg:rgba(181,52,42,.12)}
+.score-legend{display:flex; flex-direction:column; gap:7px; margin:0 0 6px; padding:10px 12px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.48)}
+.score-legend-title{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; line-height:1.5}
+.score-legend-title strong{font-size:12px; color:var(--ink); font-weight:700; white-space:nowrap}
+.score-legend-title span{font-size:11px; color:var(--muted)}
+.score-legend-items{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.score-legend-item{display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:99px; background:var(--score-band-bg); font-size:11px; line-height:1.45; color:var(--ink-2); white-space:nowrap}
+.score-legend-item i{width:8px; height:8px; border-radius:50%; background:var(--score-band-color); flex:none}
+.score-legend-item b{font-weight:700; color:var(--score-band-color)}
+.score-legend-item em{font-style:normal; font-size:10px; color:var(--muted)}
+.sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:26px 0 12px}
+.sec-head h2{font-size:20px; font-weight:700}
+.sec-head span{font-size:12px; color:var(--muted)}
+.top-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:12px}
+.top-card{position:relative; display:flex; flex-direction:column; align-items:stretch; gap:6px; text-align:left; padding:15px 15px 13px; border:1px solid rgba(169,125,63,.28); border-radius:16px; background:linear-gradient(165deg,#fffdf8 0%,#f8f1e3 100%); box-shadow:0 14px 30px -24px rgba(20,42,35,.5); transition:.18s ease; overflow:hidden; min-width:0}
+.top-card:hover{transform:translateY(-2px); border-color:rgba(169,125,63,.55); box-shadow:0 18px 34px -22px rgba(20,42,35,.55)}
+.top-card::after{content:""; position:absolute; right:-32px; top:-42px; width:110px; height:110px; border-radius:50%; background:radial-gradient(circle, rgba(169,125,63,.15), transparent 70%); pointer-events:none}
+.top-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.top-rank{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:var(--cinnabar); color:#fff7ef; font-family:"Noto Serif SC",serif; font-weight:700; font-size:12.5px}
+.top-card:nth-child(1) .top-rank{background:var(--gold)}
+.top-date{font-size:11px; color:var(--muted); white-space:nowrap}
+.top-slot{display:flex; align-items:baseline; gap:7px; margin-top:2px}
+.top-slot strong{font-family:"Noto Serif SC",serif; font-size:19px; font-weight:700; color:var(--ink)}
+.top-slot span{font-size:11px; color:var(--muted); white-space:nowrap}
+.top-chart{font-size:14.5px; font-weight:600; letter-spacing:.03em; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.top-score{display:flex; align-items:center; gap:4px; margin-top:1px}
+.top-score strong{font-family:"Noto Serif SC",serif; font-size:31px; line-height:1.1; color:var(--score-band-color,var(--cinnabar)); font-weight:900}
+.top-score > span:not(.top-band){font-size:11px; color:var(--muted)}
+.top-band{margin-left:auto; padding:2px 7px; border-radius:99px; background:var(--score-band-bg); color:var(--score-band-color); font-size:9.5px; font-weight:700; line-height:1.45; white-space:nowrap}
+.top-parts{display:flex; gap:5px 9px; flex-wrap:wrap; font-size:10px; color:var(--muted)}
+.top-more{font-size:11px; color:var(--jade); font-weight:600; margin-top:3px}
+.top-empty{padding:20px; border:1px dashed var(--line); border-radius:14px; color:var(--muted); font-size:13px; background:rgba(255,255,255,.45)}
+
+.day-list{display:flex; flex-direction:column; gap:12px}
+.day-card{padding:13px 15px 14px; border:1px solid var(--line); border-radius:16px; background:rgba(251,249,244,.72)}
+.day-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:9px; flex-wrap:wrap}
+.day-title{display:flex; align-items:baseline; gap:9px}
+.day-title strong{font-family:"Noto Serif SC",serif; font-size:16px; font-weight:700}
+.day-title span{font-size:11.5px; color:var(--muted)}
+.day-best{font-size:11px; color:var(--muted)}
+.day-best b{color:var(--gold); font-weight:600}
+.day-best b.score-colored{color:var(--score-band-color)}
+.slot-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(146px,1fr)); gap:7px}
+.slot{position:relative; display:flex; flex-direction:column; align-items:stretch; gap:3px; text-align:left; padding:7px 9px 7px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.62); transition:.15s ease; min-width:0}
+.slot:hover{border-color:var(--jade); background:#fffdf8; transform:translateY(-1px); box-shadow:0 8px 18px -15px rgba(20,42,35,.55)}
+.slot.is-top{border-color:rgba(169,125,63,.55); background:linear-gradient(165deg,#fffdf8,#f8f0df)}
+.slot-top{display:flex; align-items:baseline; justify-content:space-between; gap:5px}
+.slot-name{font-family:"Noto Serif SC",serif; font-size:12.5px; font-weight:700; color:var(--ink); white-space:nowrap}
+.slot-time{font-size:9.5px; color:var(--faint); white-space:nowrap}
+.slot-chart{font-size:11.5px; color:var(--ink-2); letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.slot-bottom{display:flex; align-items:baseline; justify-content:space-between; gap:5px}
+.slot-score{display:inline-flex; align-items:baseline; gap:2px}
+.slot-score strong{font-family:"Noto Serif SC",serif; font-size:16.5px; font-weight:700; color:var(--score-band-color,var(--ink)); line-height:1.15}
+.slot.is-top .slot-score strong{color:var(--score-band-color,var(--cinnabar))}
+.slot-score small{font-size:9.5px; color:var(--faint)}
+.slot.is-partial .slot-score strong{font-size:11.5px}
+.slot-star{font-size:10px; color:var(--gold); line-height:1}
+.slot-err{font-size:10.5px; color:var(--cinnabar)}
+.empty-state{padding:34px 20px; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:16px; background:rgba(255,255,255,.4)}
+
+/* ===== 详情弹窗 ===== */
+.modal{position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:18px}
+.modal[hidden]{display:none !important}
+.modal-backdrop{position:absolute; inset:0; background:rgba(12,26,22,.56); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
+.modal-panel{position:relative; z-index:1; width:min(980px,100%); max-height:93vh; overflow:auto; background:var(--card); border-radius:20px; box-shadow:0 34px 90px -24px rgba(0,0,0,.55); padding:22px 24px 26px; border:1px solid rgba(255,255,255,.5); -webkit-overflow-scrolling:touch}
+.modal-head{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding-bottom:14px; border-bottom:1px solid var(--line)}
+.modal-kicker{font-size:11px; color:var(--cinnabar); font-weight:600; letter-spacing:.14em}
+.modal-title{font-family:"Noto Serif SC",serif; font-size:23px; font-weight:700; margin-top:2px; line-height:1.3}
+.modal-sub{font-size:12px; color:var(--muted); margin-top:3px}
+.modal-time-note{display:inline-block; margin-top:5px; padding:4px 9px; border-radius:8px; background:rgba(30,90,74,.075); color:var(--ink-2); font-size:12px; line-height:1.5}
+.modal-time-note b{color:var(--ink); font-weight:700}
+.type-fixed{margin-top:0; padding:8px 10px; border-radius:8px; background:rgba(20,42,35,.045); font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.35}
+.modal-head-right{display:flex; align-items:flex-start; gap:10px; flex:none}
+.modal-score{text-align:right; line-height:1.15}
+.modal-score strong{display:block; font-family:"Noto Serif SC",serif; font-size:34px; font-weight:900; color:var(--score-band-color,var(--cinnabar))}
+.modal-score > span{font-size:11px; color:var(--muted)}
+.modal-band{display:inline-block; margin-top:4px; padding:2px 7px; border-radius:99px; background:var(--score-band-bg); color:var(--score-band-color); font-size:10px; font-weight:700; white-space:nowrap}
+.modal-close{width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.65); font-size:18px; line-height:1; color:var(--muted); display:grid; place-items:center; flex:none}
+.modal-close:hover{color:var(--ink); border-color:var(--line-strong)}
+.modal-body{display:flex; flex-direction:column; gap:14px; margin-top:14px}
+
+.d-sec{border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.5); padding:13px 15px 14px}
+.d-sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap}
+.d-sec-head h3{font-size:15.5px; font-weight:700}
+.d-sec-total{font-size:11.5px; color:var(--muted)}
+.d-sec-total strong{font-family:"Noto Serif SC",serif; font-size:18px; color:var(--ink); font-weight:700}
+
+.qz-wrap{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:rgba(255,255,255,.58)}
+.qz-row{display:grid; grid-template-columns:58px repeat(4,minmax(0,1fr)); border-bottom:1px solid rgba(20,42,35,.07)}
+.qz-row:last-child{border-bottom:none}
+.qz-label{display:flex; align-items:center; justify-content:center; padding:6px 3px; font-size:10.5px; color:var(--faint); letter-spacing:.05em; background:rgba(20,42,35,.028); border-right:1px solid rgba(20,42,35,.06)}
+.qz-cell{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 4px; border-right:1px solid rgba(20,42,35,.05); text-align:center; min-width:0; font-size:11.5px; color:var(--ink-2); line-height:1.45}
+.qz-cell:last-child{border-right:none}
+.qz-cell.day{background:rgba(169,125,63,.035)}
+.qz-head .qz-label,.qz-head .qz-cell{background:rgba(20,42,35,.022); color:var(--muted); font-size:11px; font-weight:600; padding:7px 4px}
+.qz-main .qz-cell{font-size:12px; font-weight:600; color:var(--ink)}
+.qz-main .qz-cell.day{font-weight:700}
+.qz-gz .qz-cell{padding:5px 4px}
+.qz-char{font-family:"Noto Serif SC",serif; font-size:30px; font-weight:700; line-height:1.12}
+.qz-hidden{display:flex; flex-wrap:wrap; justify-content:center; gap:3px 4px}
+.qz-hid{display:inline-flex; align-items:baseline; gap:2px; padding:1px 4px; border-radius:4px; background:rgba(20,42,35,.05); white-space:nowrap; font-size:10px; line-height:1.45}
+.qz-hid b{font-family:"Noto Serif SC",serif; font-size:11.5px; font-weight:700}
+.qz-hid em{font-style:normal; color:var(--muted); font-size:9.5px}
+.qz-meta{font-size:10.5px; color:var(--muted)}
+.qz-ss-cell{padding-top:7px; padding-bottom:8px}
+.qz-ss{display:flex; flex-wrap:wrap; justify-content:center; gap:3px}
+.qz-ss-tag{padding:1px 5px; border-radius:4px; background:var(--gold-soft); color:#7a5723; font-size:9.5px; line-height:1.45; white-space:nowrap}
+.qz-empty{font-size:10px; color:var(--faint)}
+.xk-line{margin-top:8px; font-size:10.5px; color:var(--muted); line-height:1.6}
+.mini-details{margin-top:7px}
+.mini-details summary{cursor:pointer; font-size:10.5px; color:var(--muted); list-style:none; display:flex; align-items:center; gap:5px}
+.mini-details summary::-webkit-details-marker{display:none}
+.mini-details summary::before{content:"＋"; color:var(--jade); font-weight:700}
+.mini-details[open] summary::before{content:"－"}
+.mini-list{margin:6px 0 0; padding-left:16px; display:flex; flex-direction:column; gap:2px; font-size:10.5px; color:var(--muted); line-height:1.6}
+.mini-list b{color:var(--ink-2); font-weight:600}
+
+.key-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.key-card{display:flex; flex-direction:column; gap:2px; padding:9px 10px; border-radius:10px; background:rgba(20,42,35,.045); border:1px solid rgba(20,42,35,.07); min-width:0}
+.key-label{font-size:10px; color:var(--faint); letter-spacing:.08em}
+.key-title{font-family:"Noto Serif SC",serif; font-size:14px; font-weight:700; color:var(--ink); line-height:1.4}
+.key-sub{font-size:10.5px; color:var(--muted); line-height:1.5}
+.key-extra{display:flex; align-items:baseline; gap:5px; margin-top:4px; padding-top:5px; border-top:1px dashed rgba(20,42,35,.12); font-size:10.5px; line-height:1.5; overflow-wrap:anywhere}
+.key-extra em{flex:none; font-style:normal; font-size:10px; font-weight:700; color:var(--jade); letter-spacing:.02em}
+.key-extra > span{color:var(--ink-2); font-weight:500}
+.key-note{margin-top:8px; font-size:11px; color:#7d5a25; background:var(--gold-soft); border-radius:8px; padding:7px 9px; line-height:1.65}
+.key-xy{margin-top:8px}
+.key-xy .acc-body{gap:8px}
+
+.luck-meta{font-size:11.5px; color:var(--muted); line-height:1.7; margin-bottom:9px}
+.dy-wrap{margin-top:11px; border:1px solid var(--line); border-radius:12px; overflow-x:auto; background:rgba(255,255,255,.58); -webkit-overflow-scrolling:touch}
+.dy-table{min-width:860px}
+.dy-row{display:grid; grid-template-columns:56px repeat(8,minmax(96px,1fr)); border-bottom:1px solid rgba(20,42,35,.07)}
+.dy-row:last-child{border-bottom:none}
+.dy-label{display:flex; align-items:center; justify-content:center; padding:6px 3px; font-size:10.5px; color:var(--faint); letter-spacing:.05em; background:rgba(20,42,35,.028); border-right:1px solid rgba(20,42,35,.06)}
+.dy-cell{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 4px; border-right:1px solid rgba(20,42,35,.05); text-align:center; min-width:0; font-size:10.5px; color:var(--ink-2); line-height:1.45}
+.dy-cell:last-child{border-right:none}
+.dy-head .dy-label,.dy-head .dy-cell{background:rgba(20,42,35,.022); color:var(--muted); font-weight:600; padding:7px 4px}
+.dy-char{font-family:"Noto Serif SC",serif; font-size:22px; font-weight:700; line-height:1.12}
+.dy-god{display:flex; flex-direction:column; gap:0; font-size:10px; line-height:1.5}
+.dy-god span{white-space:nowrap}
+.dy-god i{font-style:normal; color:var(--faint); margin-right:2px}
+.dy-cell .qz-hidden{gap:2px 3px}
+.dy-cell .qz-hid{font-size:9px; padding:1px 3px}
+.dy-cell .qz-hid b{font-size:10px}
+.dy-cell .qz-hid em{font-size:8.5px}
+.dy-ss{display:flex; flex-wrap:wrap; justify-content:center; gap:2px 3px}
+.dy-ss .qz-ss-tag{font-size:8.5px; padding:1px 3px}
+.dy-p{font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums}
+
+.d-formula{font-size:12px; color:var(--ink-2); line-height:1.75; background:rgba(30,90,74,.06); border-radius:10px; padding:8px 11px; margin-bottom:10px}
+.acc-group-title{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:13px 0 7px}
+.acc-group-title span{font-family:"Noto Serif SC",serif; font-size:13.5px; font-weight:700; color:var(--ink)}
+.acc-group-title strong{font-family:"Noto Serif SC",serif; font-size:16px; color:var(--ink); font-weight:700}
+.acc-group-title em{font-style:normal; font-size:11px; color:var(--muted)}
+.acc-group-title em b{font-family:"Noto Serif SC",serif; font-size:15px; color:var(--ink)}
+.score-list{display:flex; flex-direction:column; gap:7px}
+details.acc{border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.62); overflow:hidden}
+details.acc>summary{list-style:none; cursor:pointer; padding:9px 34px 9px 11px; display:flex; flex-direction:column; gap:5px; position:relative; transition:background .15s ease}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary:hover{background:rgba(255,255,255,.9)}
+details.acc>summary::after{content:"＋"; position:absolute; right:12px; top:8px; color:var(--jade); font-size:15px; font-weight:600; line-height:1.2}
+details.acc[open]>summary::after{content:"－"}
+details.acc[open]>summary{background:rgba(255,255,255,.92); border-bottom:1px dashed var(--line)}
+.acc-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.acc-hint{font-size:10px; color:var(--jade); opacity:.85}
+details.acc[open] .acc-hint{display:none}
+.s-name{font-size:13px; font-weight:600; color:var(--ink)}
+.s-val{font-size:11px; color:var(--muted); white-space:nowrap}
+.s-val strong{font-family:"Noto Serif SC",serif; font-size:16px; color:var(--ink); font-weight:700}
+.s-bar{display:block; height:5px; border-radius:99px; background:rgba(20,42,35,.08); overflow:hidden}
+.s-bar span{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#2d7360,#b34b36); opacity:.85}
+.s-sub{font-size:10.5px; color:var(--muted); line-height:1.5}
+.acc-body{padding:10px 12px 12px; display:flex; flex-direction:column; gap:8px}
+.why-lead{font-size:12.5px; color:var(--ink-2); line-height:1.7}
+.why-list{margin:0; padding-left:16px; display:flex; flex-direction:column; gap:5px; font-size:11.5px; color:var(--muted); line-height:1.7}
+.why-list b{color:var(--ink-2); font-weight:600}
+.why-quote{font-size:11.5px; color:#7d5a25; background:var(--gold-soft); border-radius:8px; padding:7px 9px; line-height:1.65}
+.why-rule{font-size:10.5px; color:var(--faint); line-height:1.65; border-top:1px dashed var(--line); padding-top:6px}
+.why-headline{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch}
+.why-score-box{flex:0 0 auto; min-width:116px; display:flex; flex-direction:column; justify-content:center; gap:1px; padding:7px 11px; border-radius:9px; background:rgba(30,90,74,.07); border:1px solid rgba(30,90,74,.13)}
+.why-score-box span{font-size:10px; color:var(--muted); letter-spacing:.07em}
+.why-score-box strong{font-family:"Noto Serif SC",serif; font-size:22px; line-height:1.2; color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums}
+.why-score-box strong em{font-style:normal; font-size:11px; color:var(--muted); font-weight:400; margin-left:2px}
+.why-formula-box{flex:1 1 240px; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px; padding:7px 10px; border-radius:9px; background:rgba(169,125,63,.07); border:1px solid rgba(169,125,63,.16)}
+.why-formula-box span{font-size:10px; color:#8a6a33; letter-spacing:.07em}
+.why-formula-box div{font-size:11.5px; color:var(--ink-2); line-height:1.65; word-break:break-word}
+.why-block{border-top:1px dashed var(--line); padding-top:8px}
+.why-block-title{display:flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:var(--jade); letter-spacing:.08em; margin-bottom:4px}
+.why-block-title::before{content:""; width:3px; height:11px; border-radius:2px; background:var(--jade); opacity:.75}
+.why-block .why-list{margin-top:0; font-size:11.5px; line-height:1.72}
+.why-block .why-rule{border-top:none; padding-top:0}
+.why-step-title{margin:9px 0 5px; font-size:11px; font-weight:600; color:var(--ink-2); letter-spacing:.03em}
+.why-step{border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.62); padding:7px 9px 6px; margin-top:6px}
+.why-step-head{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; padding-bottom:4px; margin-bottom:3px; border-bottom:1px dashed var(--line)}
+.why-step-head .ws-name{font-family:"Noto Serif SC",serif; font-size:12.5px; font-weight:700; color:var(--ink)}
+.why-step-head .ws-age{font-size:10px; color:var(--faint)}
+.why-step-head .ws-p{margin-left:auto; font-size:10.5px; color:var(--ink-2); font-weight:600; font-variant-numeric:tabular-nums}
+.why-step-list{margin:0; padding-left:15px; display:flex; flex-direction:column; gap:3px; font-size:10.8px; color:var(--muted); line-height:1.65}
+.why-step-list b{color:var(--ink-2); font-weight:600; white-space:nowrap}
+.why-half{padding-top:4px; margin-top:4px; border-top:1px dashed var(--line)}
+.why-half:first-of-type{border-top:none; padding-top:0; margin-top:0}
+.why-half-head{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:2px}
+.why-half-head .wh-name{font-size:10.8px; font-weight:700; color:var(--ink-2)}
+.why-half-head .ws-age{font-size:10px; color:var(--faint)}
+.why-half-head .ws-p{margin-left:auto; font-size:10.5px; color:var(--ink-2); font-weight:600; font-variant-numeric:tabular-nums}
+
+
+.acc-sm>summary{padding:7px 30px 7px 10px; gap:3px}
+.acc-sm .s-name{font-size:12px}
+.acc-sm .s-val strong{font-size:13px}
+.acc-sm>summary::after{top:5px; right:10px; font-size:13px}
+.z-status{padding:1px 7px; border-radius:99px; font-size:10px; background:var(--jade-soft); color:var(--jade); white-space:nowrap}
+.z-status.hit{background:var(--cinnabar-soft); color:#8b3423}
+.z-status.na{background:rgba(20,42,35,.06); color:var(--muted)}
+.z-status.unknown{background:rgba(20,42,35,.06); color:var(--muted)}
+
+@media(max-width:1080px){
+  .f-date,.f-type,.f-loc,.f-sex,.f-adv,.f-parent,.f-bz-loc,.f-bz-sex,.f-bz-lon{grid-column:span 12}
+  .top-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px){
+  .wrap{width:calc(100% - 24px)}
+  .hero{padding:26px 0 12px}
+  .hero-sub{font-size:13px}
+  .form-card{padding:16px 14px 14px}
+  .top-chip{display:none}
+  .brand-sub{display:none}
+  .topbar-inner{gap:8px}
+  .tab-btn{padding:7px 11px; font-size:12px}
+  .bz-birth-row{grid-template-columns:1fr 1fr}
+  .bz-tt-seg{grid-column:span 2}
+  .bz-summary-grid{grid-template-columns:1fr}
+  .bz-score-line strong{font-size:42px}
+  .bz-sec-card{padding:13px 11px 14px}
+  .bz-rule-grid{grid-template-columns:1fr 1fr}
+  .bz-rules-card{padding:13px 11px 15px}
+  .history-card{padding:15px 13px 15px}
+  .history-item-head{padding:10px 11px}
+  .history-detail{padding:0 8px 11px}
+  .history-best{white-space:normal}
+  .top-grid{grid-template-columns:repeat(2,1fr)}
+  .adv-grid{grid-template-columns:repeat(2,1fr)}
+  .modal{padding:8px}
+  .modal-panel{padding:16px 14px 18px; max-height:94vh; border-radius:16px}
+  .modal-title{font-size:19px}
+  .modal-score strong{font-size:27px}
+  .d-sec{padding:11px 10px 12px}
+  .qz-row{grid-template-columns:40px repeat(4,minmax(0,1fr))}
+  .qz-label{font-size:9px; padding:5px 1px}
+  .qz-cell{padding:5px 2px; font-size:10px; gap:1px}
+  .qz-head .qz-label,.qz-head .qz-cell{font-size:10px; padding:6px 2px}
+  .qz-main .qz-cell{font-size:10.5px}
+  .qz-char{font-size:25px}
+  .qz-hidden{gap:2px 3px}
+  .qz-hid{padding:1px 3px; font-size:9px; gap:1px}
+  .qz-hid b{font-size:10px}
+  .qz-hid em{font-size:8.5px}
+  .qz-meta{font-size:9.5px}
+  .qz-ss-tag{font-size:8.5px; padding:1px 3px}
+  .key-grid{grid-template-columns:repeat(2,1fr)}
+  .d-sec-head h3{font-size:14px}
+  .day-card{padding:11px 10px 11px}
+  .slot-grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:6px}
+}
+@media(max-width:420px){
+  .top-grid{grid-template-columns:1fr}
+  .adv-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="brand-seal">八</span>
+      <span class="brand-text"><span class="brand-title">八字评分</span><span class="brand-sub">择时 · 单盘评分</span></span>
+    </div>
+    <nav class="tab-switch" role="tablist" aria-label="功能切换">
+      <button type="button" class="tab-btn" id="tabTiming" role="tab" data-app-tab="timing" aria-selected="true" aria-controls="viewTiming">剖腹产择时</button>
+      <button type="button" class="tab-btn" id="tabBazi" role="tab" data-app-tab="bazi" aria-selected="false" aria-controls="viewBazi">八字评分</button>
+    </nav>
+    <span class="top-chip"><b>同一套规则</b>· 喜用与综合评分</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="viewTiming" class="tab-view" role="tabpanel" aria-labelledby="tabTiming">
+  <section class="hero">
+    <div class="hero-main">
+      <div class="hero-kicker">择时评分</div>
+      <h1>选一段时间，<br>比较<em>每个时辰</em>。</h1>
+      <p class="hero-sub">选择日期范围与出生地，按真太阳时排出范围内每个时辰的八字，计算综合评分，并给出最佳前 5 个时辰推荐。</p>
+    </div>
+  </section>
+
+  <section class="card form-card" aria-label="时间段与条件">
+    <div class="card-head"><h2>选择时间段</h2><span class="muted">最长可选 60 天</span></div>
+    <form id="inputForm" autocomplete="off" novalidate>
+      <div class="form-grid">
+        <div class="field f-title">
+          <label class="field-label" for="projectTitle">项目标题 <small>用于保存到历史记录，最多 60 字</small></label>
+          <div class="title-save-row">
+            <input type="text" id="projectTitle" maxlength="60" autocomplete="off" placeholder="例如：宝宝择时方案 A">
+            <button type="button" class="btn-save" id="saveProjectBtn">保存到历史</button>
+            <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="field f-date">
+          <span class="field-label">日期范围 <small>真太阳时日期 · 最多 60 天</small></span>
+          <div class="date-row">
+            <input type="date" id="startDate" min="1901-01-01" max="2099-12-31" aria-label="开始日期">
+            <span class="date-sep">至</span>
+            <input type="date" id="endDate" min="1901-01-01" max="2099-12-31" aria-label="结束日期">
+          </div>
+          <div class="quick-row" id="quickRow">
+            <button type="button" class="quick-btn" data-quick="7">7 天</button>
+            <button type="button" class="quick-btn" data-quick="15">15 天</button>
+            <button type="button" class="quick-btn" data-quick="30">30 天</button>
+            <button type="button" class="quick-btn" data-quick="60">60 天</button>
+            <span class="range-count" id="rangeCount"></span>
+          </div>
+        </div>
+        <div class="field f-type">
+          <span class="field-label">排盘口径 <small>剖腹产以真太阳时为准</small></span>
+          <div class="type-fixed">真太阳时 · 按出生地经度换算</div>
+        </div>
+        <div class="field f-loc">
+          <span class="field-label">出生地点 <small>真太阳时需选择出生城市</small></span>
+          <div class="location-row">
+            <select id="province" aria-label="省份"></select>
+            <select id="city" aria-label="城市"></select>
+          </div>
+        </div>
+        <div class="field f-sex">
+          <span class="field-label">宝宝性别</span>
+          <div class="seg" id="sexSeg" role="group" aria-label="宝宝性别">
+            <button type="button" class="seg-btn" data-sex="female" aria-pressed="true">女</button>
+            <button type="button" class="seg-btn" data-sex="male" aria-pressed="false">男</button>
+          </div>
+        </div>
+        <div class="field f-parent"><label class="field-label" for="fatherBranch">父亲生肖 <small>选填</small></label><select id="fatherBranch"></select></div>
+        <div class="field f-parent"><label class="field-label" for="motherBranch">母亲生肖 <small>选填</small></label><select id="motherBranch"></select></div>
+      </div>
+
+      <details class="adv-box" id="advBox">
+        <summary>更多条件（选填）</summary>
+        <div class="adv-grid">
+          <div class="field"><label class="field-label" for="errorMinutes">时间误差 ± 分钟</label><input type="number" id="errorMinutes" min="0" max="120" step="1" value="30"></div>
+          <div class="field"><label class="field-label" for="longitude">经度 °E</label><input type="number" id="longitude" step="0.01" min="60" max="150" value="116.41"></div>
+        </div>
+        <div class="adv-actions"><button type="button" class="ghost-btn" id="clearSaved">清除最近表单输入</button></div>
+      </details>
+
+      <div id="formError" class="form-error hidden"></div>
+      <div class="form-footer">
+        <button type="submit" class="btn-primary" id="runBtn">开始计算</button>
+        <span class="calc-state hidden" id="calcState"></span>
+        <span class="form-note" id="formNote"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="card history-card" aria-label="历史记录">
+    <div class="card-head"><h2>历史记录</h2><span class="muted" id="historyCount">本地保存 · 点击条目展开当时的记录</span></div>
+    <div id="historyList"></div>
+  </section>
+
+  <section id="result" aria-live="polite"></section>
+  </section>
+
+  <section id="viewBazi" class="tab-view hidden" role="tabpanel" aria-labelledby="tabBazi">
+    <section class="hero bz-hero">
+      <div class="hero-main">
+        <div class="hero-kicker">单盘评分</div>
+        <h1>输入一个八字，<br>看<em>喜用与整体评分</em>。</h1>
+        <p class="hero-sub">输入出生时间或直接输入四柱八字，选择性别与出生地，得出喜用神、格局旺衰与综合评分。</p>
+      </div>
+    </section>
+
+    <section class="card form-card" aria-label="八字评分输入">
+      <div class="card-head"><h2>八字信息</h2><span class="muted">支持输入生辰或直接输入四柱</span></div>
+      <form id="baziForm" autocomplete="off" novalidate>
+        <div class="form-grid">
+          <div class="field f-bz-full">
+            <span class="field-label">输入方式</span>
+            <div class="seg bz-mode-seg" role="group" aria-label="输入方式">
+              <button type="button" class="seg-btn" data-bz-mode="birth" aria-pressed="true">输入生辰</button>
+              <button type="button" class="seg-btn" data-bz-mode="chart" aria-pressed="false">直接输入八字</button>
+            </div>
+          </div>
+          <div class="field f-bz-full bz-birth-only">
+            <span class="field-label">出生时间 <small>公历 · 支持 1901–2099 年</small></span>
+            <div class="bz-birth-row">
+              <input type="date" id="bzDate" min="1901-01-01" max="2099-12-31" aria-label="出生日期">
+              <input type="time" id="bzTime" step="60" aria-label="出生时间">
+              <div class="seg bz-tt-seg" role="group" aria-label="时间口径">
+                <button type="button" class="seg-btn" data-bz-timetype="civil" aria-pressed="true">北京时间</button>
+                <button type="button" class="seg-btn" data-bz-timetype="true_solar" aria-pressed="false">真太阳时</button>
+              </div>
+            </div>
+            <span class="field-hint" id="bzTimeHint">按北京时间输入时，会结合出生地经度换算真太阳时排盘。</span>
+          </div>
+          <div class="field f-bz-full bz-chart-only hidden">
+            <label class="field-label" for="bzChartInput">四柱八字 <small>年柱 · 月柱 · 日柱 · 时柱</small></label>
+            <input type="text" id="bzChartInput" maxlength="40" autocomplete="off" placeholder="例：甲辰 甲戌 丁酉 庚戌">
+            <span class="field-hint" id="bzChartHint">四柱已定，出生地不改四柱与喜用；岁运与择日按同八字代表时刻推算。</span>
+          </div>
+          <div class="field f-bz-loc">
+            <span class="field-label">出生地点 <small>选择城市后自动填入经度</small></span>
+            <div class="location-row">
+              <select id="bzProvince" aria-label="出生省份"></select>
+              <select id="bzCity" aria-label="出生城市"></select>
+            </div>
+          </div>
+          <div class="field f-bz-sex">
+            <span class="field-label">性别</span>
+            <div class="seg" id="bzSexSeg" role="group" aria-label="性别">
+              <button type="button" class="seg-btn" data-bz-sex="male" aria-pressed="true">男</button>
+              <button type="button" class="seg-btn" data-bz-sex="female" aria-pressed="false">女</button>
+            </div>
+          </div>
+          <div class="field f-bz-lon">
+            <label class="field-label" for="bzLongitude">出生地经度 <small>°E · 用于真太阳时换算</small></label>
+            <input type="number" id="bzLongitude" step="0.01" min="60" max="150" value="121.42">
+          </div>
+        </div>
+        <div id="bzError" class="form-error hidden"></div>
+        <div class="form-footer">
+          <button type="submit" class="btn-primary" id="bzRunBtn">开始评分</button>
+          <span class="calc-state hidden" id="bzCalcState"></span>
+          <span class="form-note">综合评分与择时系统共用同一套规则引擎</span>
+        </div>
+      </form>
+    </section>
+
+    <section id="baziResult" aria-live="polite"></section>
+    <section class="card bz-rules-card" id="baziRules" aria-label="评分细则"></section>
+  </section>
+</main>
+
+<div class="modal" id="detailModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 内嵌数据 ===== */
+const CT_DATA = __CT_DATA__;
+
+/* ===== 喜用神独立模块 ===== */
+__XIYONG_JS__
+
+/* ===== 规则引擎 ===== */
+__ENGINE_JS__
+
+const ENGINE = CTEngine.createEngine(CT_DATA);
+const {STEMS, BRANCHES, STEM_EL, BRANCH_EL, HIDDEN, PILLARS} = CTEngine.constants;
+const ROLE_CN = {year:'年柱', month:'月柱', day:'日柱', hour:'时柱'};
+const ZERI_NAMES = {B1:'年破', B2:'月破', B3:'四离四绝', B4:'杨公忌日', B5:'十恶大败', B6:'冲父母生肖', B7:'节气交界'};
+const ZODIAC = {子:'鼠',丑:'牛',寅:'虎',卯:'兔',辰:'龙',巳:'蛇',午:'马',未:'羊',申:'猴',酉:'鸡',戌:'狗',亥:'猪'};
+const FLOW_CN = {valid_cycle:'五行循环', valid_chain:'相生流通链', no_flow:'无明显流通', __default:'—'};
+const STORAGE_KEY = 'ct_v32_last_input';
+const HISTORY_KEY = 'ct_v32_project_history';
+const HISTORY_MAX = 30;
+const HISTORY = {records:[], expandedId:null};
+const CITIES = CT_DATA.cities;
+
+/* 每个公历日内按 12 时辰拆成 13 段：早子与晚子分别独立成段，每段内八字一致 */
+const SLOT_DEFS = [
+  {key:'zi_early', name:'早子时', range:'00:00–00:59', sample:'00:30', startMin:0,    endMin:59},
+  {key:'chou',     name:'丑时',   range:'01:00–02:59', sample:'02:00', startMin:60,   endMin:179},
+  {key:'yin',      name:'寅时',   range:'03:00–04:59', sample:'04:00', startMin:180,  endMin:299},
+  {key:'mao',      name:'卯时',   range:'05:00–06:59', sample:'06:00', startMin:300,  endMin:419},
+  {key:'chen',     name:'辰时',   range:'07:00–08:59', sample:'08:00', startMin:420,  endMin:539},
+  {key:'si',       name:'巳时',   range:'09:00–10:59', sample:'10:00', startMin:540,  endMin:659},
+  {key:'wu',       name:'午时',   range:'11:00–12:59', sample:'12:00', startMin:660,  endMin:779},
+  {key:'wei',      name:'未时',   range:'13:00–14:59', sample:'14:00', startMin:780,  endMin:899},
+  {key:'shen',     name:'申时',   range:'15:00–16:59', sample:'16:00', startMin:900,  endMin:1019},
+  {key:'you',      name:'酉时',   range:'17:00–18:59', sample:'18:00', startMin:1020, endMin:1139},
+  {key:'xu',       name:'戌时',   range:'19:00–20:59', sample:'20:00', startMin:1140, endMin:1259},
+  {key:'hai',      name:'亥时',   range:'21:00–22:59', sample:'22:00', startMin:1260, endMin:1379},
+  {key:'zi_late',  name:'晚子时', range:'23:00–23:59', sample:'23:30', startMin:1380, endMin:1439}
+];
+const SLOT_INDEX = Object.fromEntries(SLOT_DEFS.map((s,i)=>[s.key,i]));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num1 = n => (n==null || Number.isNaN(Number(n))) ? '—' : Number(n).toFixed(1);
+const num2 = n => (n==null || Number.isNaN(Number(n))) ? '—' : Number(n).toFixed(2);
+const numT = n => (n==null || Number.isNaN(Number(n))) ? '—' : String(Math.round(Number(n)*1000)/1000);
+const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
+
+/* ===== 日期工具 ===== */
+function parseYMD(str){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str||''));
+  if(!m) return null;
+  const y=+m[1], mo=+m[2], d=+m[3];
+  const dt = new Date(Date.UTC(y, mo-1, d));
+  if(dt.getUTCFullYear()!==y || dt.getUTCMonth()+1!==mo || dt.getUTCDate()!==d) return null;
+  return {y, m:mo, d, utc:dt.getTime()};
+}
+function ymdFromUTC(ms){
+  const dt = new Date(ms);
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;
+}
+function addDays(dateStr, n){ const p=parseYMD(dateStr); return p ? ymdFromUTC(p.utc + n*86400000) : dateStr; }
+function daysInclusive(a, b){ const A=parseYMD(a), B=parseYMD(b); if(!A||!B) return null; return Math.round((B.utc-A.utc)/86400000)+1; }
+function todayYMD(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function weekdayCN(dateStr){ const p=parseYMD(dateStr); return '周'+'日一二三四五六'[new Date(p.utc).getUTCDay()]; }
+function dateCN(dateStr){ const p=parseYMD(dateStr); return `${p.y}年${p.m}月${p.d}日`; }
+function shortDateCN(dateStr){ const p=parseYMD(dateStr); return `${p.m}月${p.d}日`; }
+
+function makeDefault(){
+  const start = todayYMD();
+  return {start, end: addDays(start, 59), timeType:'true_solar', province:'浙江省', city:'台州', longitude:121.42, sex:'female', fatherBranch:'', motherBranch:'', errorMinutes:30, projectTitle:''};
+}
+function normalizeSaved(p){
+  if(!p || typeof p!=='object') return null;
+  const start=p.start, end=p.end;
+  if(!parseYMD(start) || !parseYMD(end)) return null;
+  const days = daysInclusive(start, end);
+  if(!(days>=1 && days<=60)) return null;
+  const tt = 'true_solar'; // 剖腹产择时统一按真太阳时排盘（兼容旧保存数据）
+  const sx = p.sex==='male' ? 'male' : 'female';
+  const prov = CITIES.some(x=>x.p===p.province) ? p.province : '浙江省';
+  const cs = CITIES.filter(x=>x.p===prov);
+  const city = cs.some(x=>x.c===p.city) ? p.city : cs[0].c;
+  const cityLon = (cs.find(x=>x.c===city)||cs[0]).lon;
+  const lonNum = Number(p.longitude);
+  const longitude = (Number.isFinite(lonNum) && lonNum>=60 && lonNum<=150) ? lonNum : cityLon;
+  const errNum = Number(p.errorMinutes);
+  const errorMinutes = (Number.isFinite(errNum) && errNum>=0 && errNum<=120) ? errNum : 30;
+  const validBranch = b => BRANCHES.includes(b) ? b : '';
+  const projectTitle = typeof p.projectTitle === 'string' ? p.projectTitle.trim().slice(0,60) : '';
+  return {
+    start, end, timeType:tt, province:prov, city, longitude,
+    sex:sx, fatherBranch:validBranch(p.fatherBranch), motherBranch:validBranch(p.motherBranch),
+    errorMinutes, projectTitle
+  };
+}
+function loadSaved(){ try{ return normalizeSaved(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')); }catch(e){ return null; } }
+function saveLast(p){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }catch(e){} }
+
+/* ===== 历史记录 ===== */
+function fmtSavedAt(ts){
+  const d = new Date(ts);
+  if(Number.isNaN(d.getTime())) return '—';
+  const z = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+function packCandidate(c){
+  const o = {id:c.id, date:c.date, weekday:c.weekday, slotKey:c.slot && c.slot.key || '', chart:c.chart||'',
+    score:c.score, scoreHigh:c.scoreHigh, complete:!!c.complete, core:c.core, luck:c.luck, supp:c.supp, zeri:c.zeri,
+    geju:c.geju||'', bj:c.bj||null};
+  if(c.rank) o.rank = c.rank;
+  if(c.error) o.error = c.error;
+  return o;
+}
+function unpackCandidate(x){
+  if(!x || typeof x!=='object' || !x.id || !x.date) return null;
+  const slot = SLOT_DEFS.find(s=>s.key===x.slotKey);
+  if(!slot) return null;
+  const c = {id:x.id, date:x.date, weekday:x.weekday||weekdayCN(x.date), slot, bj:x.bj||null, chart:x.chart||'',
+    score:x.score, scoreHigh:x.scoreHigh, complete:!!x.complete, core:x.core, luck:x.luck, supp:x.supp,
+    zeri:x.zeri, geju:x.geju||''};
+  if(x.rank) c.rank = x.rank;
+  if(x.error) c.error = x.error;
+  return c;
+}
+function normalizeHistoryRecord(raw){
+  if(!raw || typeof raw!=='object' || !raw.id || !raw.title) return null;
+  const p = normalizeSaved(raw.params);
+  if(!p) return null;
+  p.days = daysInclusive(p.start, p.end);
+  const candidates = Array.isArray(raw.candidates) ? raw.candidates.map(unpackCandidate).filter(Boolean) : [];
+  if(!candidates.length) return null;
+  const byId = new Map(candidates.map(c=>[c.id,c]));
+  const days = [];
+  for(let i=0;i<p.days;i++){
+    const date = addDays(p.start, i);
+    days.push({date, weekday:weekdayCN(date), slots:candidates.filter(c=>c.date===date)});
+  }
+  let top = (Array.isArray(raw.topIds)?raw.topIds:[]).map(id=>byId.get(id)).filter(Boolean).map((c,i)=>({...c, rank:i+1}));
+  if(!top.length){
+    const completeList = candidates.filter(c=>!c.error && c.complete);
+    const pool = completeList.length ? completeList : candidates.filter(c=>!c.error);
+    top = [...pool].sort((a,b)=> (b.score-a.score) || a.date.localeCompare(b.date) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key]))
+      .slice(0,5).map((c,i)=>({...c, rank:i+1}));
+  }
+  return {id:String(raw.id), title:String(raw.title).trim().slice(0,60), savedAt:Number(raw.savedAt)||Date.now(), params:p,
+    days, candidates, top, total:candidates.length, completeCount:candidates.filter(c=>!c.error && c.complete).length};
+}
+function loadHistory(){
+  let arr;
+  try { arr = JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); } catch(e){ arr = []; }
+  if(!Array.isArray(arr)) arr = [];
+  return arr.map(normalizeHistoryRecord).filter(Boolean).slice(0, HISTORY_MAX);
+}
+function saveHistory(){
+  try {
+    const payload = HISTORY.records.map(rec=>({
+      id:rec.id, title:rec.title, savedAt:rec.savedAt, params:rec.params,
+      topIds:(rec.top||[]).map(c=>c.id),
+      candidates:(rec.candidates||[]).map(packCandidate)
+    }));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(payload));
+    return true;
+  } catch(e){ return false; }
+}
+function persistHistoryWithTrim(){
+  if(saveHistory()) return true;
+  while(HISTORY.records.length > 1){
+    HISTORY.records.pop();
+    if(saveHistory()) return true;
+  }
+  return false;
+}
+
+/* ===== 表单 ===== */
+function populateSelects(){
+  const provs = [...new Set(CITIES.map(x=>x.p))];
+  $('province').innerHTML = provs.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  const branchOpts = `<option value="">未填写</option>` + BRANCHES.map(b=>`<option value="${b}">属${ZODIAC[b]}（年支${b}）</option>`).join('');
+  $('fatherBranch').innerHTML = branchOpts;
+  $('motherBranch').innerHTML = branchOpts;
+}
+function populateCities(prov, selectedCity, keepLongitude){
+  const cs = CITIES.filter(x=>x.p===prov);
+  $('city').innerHTML = cs.map(x=>`<option value="${esc(x.c)}" data-lon="${x.lon}">${esc(x.c)}</option>`).join('');
+  const match = cs.find(x=>x.c===selectedCity) || cs[0];
+  if(match){
+    $('city').value = match.c;
+    if(!keepLongitude) $('longitude').value = match.lon;
+  }
+}
+function fillForm(p){
+  $('startDate').value = p.start;
+  $('endDate').value = p.end;
+  document.querySelectorAll('[data-timetype]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.timetype===p.timeType)));
+  document.querySelectorAll('[data-sex]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.sex===p.sex)));
+  $('province').value = p.province;
+  if(!$('province').value){ $('province').selectedIndex = 0; }
+  populateCities($('province').value, p.city, true);
+  if(!CITIES.some(x=>x.p===$('province').value && x.c===$('city').value)){
+    const opt = $('city').selectedOptions[0];
+    $('longitude').value = (opt && opt.dataset.lon) ? opt.dataset.lon : (p.longitude ?? 121.42);
+  } else {
+    $('longitude').value = p.longitude;
+  }
+  $('fatherBranch').value = p.fatherBranch || '';
+  $('motherBranch').value = p.motherBranch || '';
+  $('errorMinutes').value = p.errorMinutes;
+  $('projectTitle').value = p.projectTitle || '';
+  updateRangeMeta();
+}
+function activeValue(selector){ const el=document.querySelector(selector+'[aria-pressed="true"]'); return el ? el.dataset : null; }
+function readForm(){
+  const start = $('startDate').value, end = $('endDate').value;
+  if(!parseYMD(start)) throw new Error('请选择开始日期');
+  if(!parseYMD(end)) throw new Error('请选择结束日期');
+  const sp=parseYMD(start), ep=parseYMD(end);
+  if(sp.y<1901 || ep.y>2099) throw new Error('日期范围需在 1901–2099 年之间');
+  const days = daysInclusive(start, end);
+  if(days<1) throw new Error('结束日期不能早于开始日期');
+  if(days>60) throw new Error(`时间段最长为 60 天，当前为 ${days} 天`);
+  const ttEl = activeValue('[data-timetype]'), sxEl = activeValue('[data-sex]');
+  const timeType = 'true_solar'; // 固定按真太阳时排盘
+  const sex = sxEl ? sxEl.sex : 'female';
+  const province = $('province').value, city = $('city').value;
+  if(!city) throw new Error('请选择出生城市');
+  const longitude = Number($('longitude').value);
+  if(!Number.isFinite(longitude) || longitude<60 || longitude>150) throw new Error('经度需在 60–150°E 之间');
+  const errorMinutes = Number($('errorMinutes').value);
+  if(!Number.isFinite(errorMinutes) || errorMinutes<0 || errorMinutes>120) throw new Error('时间误差需在 0–120 分钟之间');
+  return {start, end, days, timeType, province, city, longitude, sex, fatherBranch:$('fatherBranch').value, motherBranch:$('motherBranch').value, errorMinutes,
+    projectTitle: ($('projectTitle').value || '').trim().slice(0,60)};
+}
+function updateRangeMeta(){
+  const start=$('startDate').value, end=$('endDate').value;
+  const days=daysInclusive(start,end);
+  const el=$('rangeCount');
+  if(days==null){ el.textContent=''; el.className='range-count'; }
+  else {
+    el.textContent = `已选 ${days} 天${days>60?'（超过 60 天上限）':''}`;
+    el.className = 'range-count' + (days>60||days<1 ? ' warn' : '');
+  }
+  document.querySelectorAll('[data-quick]').forEach(b=>b.setAttribute('aria-pressed', String(days===Number(b.dataset.quick))));
+  $('formNote').textContent = '按真太阳时排盘 · 详情中标注对应北京时间';
+}
+
+/* ===== 计算 ===== */
+let computeTimer=null, computeSeq=0;
+const STATE = {params:null, days:[], candidates:[], byId:new Map(), top:[], total:0, completeCount:0, modalId:null};
+
+function scheduleCompute(delay=140){ clearTimeout(computeTimer); computeTimer=setTimeout(runCompute, delay); }
+function showFormError(msg){ const el=$('formError'); if(msg){ el.textContent=msg; el.classList.remove('hidden'); } else { el.textContent=''; el.classList.add('hidden'); } }
+function runCompute(){
+  clearTimeout(computeTimer);
+  const seq = ++computeSeq;
+  let p;
+  try { p = readForm(); } catch(e){ showFormError(e.message||String(e)); return; }
+  showFormError('');
+  const stateEl = $('calcState');
+  stateEl.textContent = `正在计算 ${p.days} 天…`; stateEl.classList.remove('hidden');
+  $('runBtn').disabled = true;
+  setTimeout(()=>{
+    if(seq!==computeSeq) return;
+    try {
+      const res = buildRange(p);
+      applyResult(p, res);
+      saveLast(p);
+    } catch(e){ showFormError(e.message||String(e)); }
+    finally { if(seq===computeSeq){ $('runBtn').disabled=false; stateEl.classList.add('hidden'); } }
+  }, 20);
+}
+function makeInput(p, date, sample){
+  return {dateTime:`${date}T${sample}`, timeType:p.timeType, longitude:p.longitude, city:p.city, sex:p.sex,
+    parentBranches:[p.fatherBranch||'', p.motherBranch||''], errorMinutes:p.errorMinutes};
+}
+function buildRange(p){
+  const days=[], candidates=[];
+  for(let i=0;i<p.days;i++){
+    const date = addDays(p.start, i);
+    const day = {date, weekday:weekdayCN(date), slots:[]};
+    for(const sd of SLOT_DEFS){
+      const id = `${date}|${sd.key}`;
+      let bj=null;
+      try { bj = ENGINE.trueSolarWindowToCivil(date, sd.startMin, sd.endMin, p.longitude); } catch(err){}
+      let r;
+      try { r = ENGINE.computeAll(makeInput(p, date, sd.sample)); }
+      catch(err){ const c={id, date, weekday:day.weekday, slot:sd, bj, error:err.message||String(err)}; day.slots.push(c); candidates.push(c); continue; }
+      const low = r.scores.final_low, high = r.scores.final_high;
+      const c = {
+        id, date, weekday:day.weekday, slot:sd, bj, chart:r.chartText,
+        score:low, scoreHigh:high, complete:Math.abs(high-low)<0.05,
+        core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
+        geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju||''}${r.four['4.1'].resolved_state?' · '+r.four['4.1'].resolved_state:''}` : ''
+      };
+      day.slots.push(c); candidates.push(c);
+    }
+    days.push(day);
+  }
+  const completeList = candidates.filter(c=>!c.error && c.complete);
+  const pool = completeList.length ? completeList : candidates.filter(c=>!c.error);
+  const top = [...pool].sort((a,b)=> (b.score-a.score) || a.date.localeCompare(b.date) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key])).slice(0,5);
+  top.forEach((c,i)=>{ c.rank = i+1; });
+  return {days, candidates, top, total:candidates.length, completeCount:completeList.length};
+}
+function applyResult(p, res){
+  closeModal();
+  STATE.params = p; STATE.days = res.days; STATE.candidates = res.candidates;
+  STATE.byId = new Map(res.candidates.map(c=>[c.id,c])); STATE.top = res.top;
+  STATE.total = res.total; STATE.completeCount = res.completeCount;
+  renderResult();
+}
+
+/* ===== 结果渲染 ===== */
+function bjRangeText(c){
+  const w=c && c.bj; if(!w) return '—';
+  if(w.start_date===c.date && w.end_date===c.date) return `${w.start_time}–${w.end_time}`;
+  const rel=ds=>{
+    if(ds===c.date) return '';
+    if(ds===addDays(c.date,1)) return '次日 ';
+    if(ds===addDays(c.date,-1)) return '前一日 ';
+    const q=parseYMD(ds); return `${q.m}月${q.d}日 `;
+  };
+  const sd=rel(w.start_date), ed=rel(w.end_date);
+  if(sd===ed && sd) return `${sd}${w.start_time}–${w.end_time}`;
+  return `${sd}${w.start_time}–${ed}${w.end_time}`;
+}
+function slotBeijingTip(c){
+  const w=c && c.bj; if(!w) return '';
+  return `真太阳时（当地时间）${c.slot.range}，对应北京时间 ${bjRangeText(c)}`;
+}
+function scoreText(c){
+  if(c.error) return '—';
+  return c.complete ? c.score.toFixed(1) : `${c.score.toFixed(1)}–${c.scoreHigh.toFixed(1)}`;
+}
+// 近5年（2022-01-01 ~ 2026-12-18）全时辰综合评分分布：P20≈34、P50≈60、P80≈70、P90≈75
+const SCORE_BANDS = [
+  {id:1, range:'低于 34', pct:'后20%'},
+  {id:2, range:'34–60', pct:'P20–P50'},
+  {id:3, range:'60–70', pct:'P50–P80'},
+  {id:4, range:'70–75', pct:'P80–P90'},
+  {id:5, range:'75 以上', pct:'P90以上'}
+];
+function scoreBand(v){
+  const n = Number(v);
+  let b;
+  if(!Number.isFinite(n)) b = {id:0, range:'—', pct:'—'};
+  else if(n < 34) b = SCORE_BANDS[0];
+  else if(n < 60) b = SCORE_BANDS[1];
+  else if(n < 70) b = SCORE_BANDS[2];
+  else if(n < 75) b = SCORE_BANDS[3];
+  else b = SCORE_BANDS[4];
+  return {...b, cls:`score-band-${b.id}`};
+}
+function scoreLegendHTML(){
+  return `<div class="score-legend" aria-label="综合评分分数段颜色说明">
+    <div class="score-legend-title"><strong>分数段配色</strong><span>不同颜色代表综合评分在近5年全部时辰中的百分位区间（以 P20 / P50 / P80 / P90 为界；百分位越高，分数越高）</span></div>
+    <div class="score-legend-items">${SCORE_BANDS.map(b=>`<span class="score-legend-item score-band-${b.id}"><i></i><b>${b.range}</b><em>${b.pct}</em></span>`).join('')}</div>
+  </div>`;
+}
+function slotHTML(c, topIds, bestId){
+  if(c.error){
+    return `<button type="button" class="slot is-partial" data-id="${esc(c.id)}" title="${esc(slotBeijingTip(c))}" aria-label="${esc(shortDateCN(c.date)+' '+c.slot.name+' '+slotBeijingTip(c)+' 计算失败')}"><span class="slot-top"><span class="slot-name">${esc(c.slot.name)}</span><span class="slot-time">${esc(c.slot.range)}</span></span><span class="slot-err">—</span></button>`;
+  }
+  const isTop = topIds.has(c.id);
+  const band = scoreBand(c.score);
+  const cls = 'slot' + (isTop?' is-top':'') + (c.complete?'':' is-partial');
+  const label = `${shortDateCN(c.date)} ${c.slot.name} ${slotBeijingTip(c)}，八字 ${c.chart}，评分 ${scoreText(c)}，${band.pct}`;
+  return `<button type="button" class="${cls}" data-id="${esc(c.id)}" title="${esc(slotBeijingTip(c))}" aria-label="${esc(label)}">
+    <span class="slot-top"><span class="slot-name">${esc(c.slot.name)}</span><span class="slot-time">${esc(c.slot.range)}</span></span>
+    <span class="slot-chart mono">${esc(c.chart)}</span>
+    <span class="slot-bottom"><span class="slot-score"><strong class="${band.cls}">${esc(scoreText(c))}</strong><small>分</small></span>${isTop?'<span class="slot-star" title="前5推荐">★</span>':''}</span>
+  </button>`;
+}
+function topCardHTML(c){
+  const band = scoreBand(c.score);
+  return `<button type="button" class="top-card" data-id="${esc(c.id)}" title="${esc(slotBeijingTip(c))}" aria-label="第${c.rank}名 ${esc(dateCN(c.date)+' '+c.slot.name)} ${esc(slotBeijingTip(c))} 评分 ${esc(scoreText(c))}，${band.pct}">
+    <span class="top-head"><span class="top-rank">${c.rank}</span><span class="top-date">${esc(dateCN(c.date))} · ${esc(c.weekday)}</span></span>
+    <span class="top-slot"><strong>${esc(c.slot.name)}</strong><span>${esc(c.slot.range)}</span></span>
+    <span class="top-chart mono">${esc(c.chart)}</span>
+    <span class="top-score ${band.cls}"><strong>${esc(scoreText(c))}</strong><span>/ 100</span><span class="top-band">${band.pct}</span></span>
+    <span class="top-parts"><span>原局 ${num1(c.core)}</span><span>岁运 ${num1(c.luck)}</span><span>补充 ${num1(c.supp)}</span></span>
+    <span class="top-more">查看评分详情 →</span>
+  </button>`;
+}
+function dayCardHTML(day, topIds){
+  const okSlots=day.slots.filter(c=>!c.error);
+  const completeSlots=okSlots.filter(c=>c.complete);
+  const bestPool=completeSlots.length?completeSlots:okSlots;
+  const best=bestPool.length ? [...bestPool].sort((a,b)=> (b.score-a.score) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key]))[0] : null;
+  const head = `<div class="day-head"><span class="day-title"><strong>${esc(shortDateCN(day.date))}</strong><span>${esc(day.weekday)}</span></span>${best?`<span class="day-best">当日最高 <b class="score-colored ${scoreBand(best.score).cls}">${esc(best.slot.name)} ${esc(scoreText(best))}</b></span>`:''}</div>`;
+  return `<article class="day-card">${head}<div class="slot-grid">${day.slots.map(c=>slotHTML(c, topIds, best&&best.id)).join('')}</div></article>`;
+}
+function buildResultHTML(p, data){
+  const top = data.top || [];
+  const days = data.days || [];
+  const total = data.total != null ? data.total : (data.candidates||[]).length;
+  const topIds = new Set(top.map(c=>c.id));
+  const bestTxt = top.length ? scoreText(top[0]) : null;
+  const bestBand = top.length ? scoreBand(top[0].score) : null;
+  const topHTML = top.length
+    ? `<div class="top-grid">${top.map(topCardHTML).join('')}</div>`
+    : `<div class="top-empty">当前范围内没有可完整评分的时辰，请调整日期或条件。</div>`;
+  const daysHTML = days.map(d=>dayCardHTML(d, topIds)).join('');
+  return `
+    <div class="result-summary">
+      <div><span class="summary-kicker">评分结果</span><h2>${esc(dateCN(p.start))} — ${esc(dateCN(p.end))}</h2></div>
+      <div class="summary-facts">
+        <span class="fact">共 <b>${p.days}</b> 天</span>
+        <span class="fact"><b>${total}</b> 个时辰</span>
+        ${bestTxt!=null?`<span class="fact">最高 <b class="${bestBand.cls}">${esc(bestTxt)}</b> 分</span>`:''}
+        <span class="fact">按 <b>真太阳时</b> 排盘</span>
+      </div>
+    </div>
+    ${scoreLegendHTML()}
+    <div class="sec-head"><h2>最佳前 5 个时辰</h2><span>时辰为真太阳时 · 综合评分从高到低 · 点击查看对应北京时间</span></div>
+    ${topHTML}
+    <div class="sec-head"><h2>全部时辰评分</h2><span>共 ${days.length} 天 · 时辰为真太阳时 · 点击查看详情与对应北京时间</span></div>
+    <div class="day-list">${daysHTML}</div>`;
+}
+function renderResult(){
+  const box = $('result');
+  if(!STATE.params){ box.innerHTML = '<div class="empty-state">选择时间段后点击“开始计算”。</div>'; return; }
+  box.innerHTML = buildResultHTML(STATE.params, STATE);
+}
+function renderSavedRecordHTML(rec){
+  const p = rec.params;
+  const sexTxt = p.sex==='male' ? '男' : (p.sex==='female' ? '女' : '未定');
+  const branchTxt = b => b ? `${b}（属${ZODIAC[b]||'—'}）` : '未填';
+  return `<div class="history-params">
+      <span>项目标题 <b>${esc(rec.title)}</b></span>
+      <span>保存时间 <b>${esc(fmtSavedAt(rec.savedAt))}</b></span>
+      <span>宝宝性别 <b>${esc(sexTxt)}</b></span>
+      <span>出生地 <b>${esc(p.province)} · ${esc(p.city)}</b></span>
+      <span>经度 <b>${esc(p.longitude)}°E</b></span>
+      <span>时间误差 <b>±${esc(p.errorMinutes)} 分钟</b></span>
+      <span>父母生肖 <b>父 ${esc(branchTxt(p.fatherBranch))} · 母 ${esc(branchTxt(p.motherBranch))}</b></span>
+      <span>共 <b>${rec.total}</b> 个时辰 · 可完整评分 <b>${rec.completeCount}</b> 个</span>
+    </div>
+    ${buildResultHTML(p, rec)}`;
+}
+function renderHistoryList(){
+  const box = $('historyList'), countEl = $('historyCount');
+  if(!box) return;
+  const recs = HISTORY.records || [];
+  if(countEl) countEl.textContent = recs.length ? `本地保存 ${recs.length} 条 · 点击条目展开当时的记录` : '本地保存 · 点击条目展开当时的记录';
+  if(!recs.length){
+    box.innerHTML = `<div class="history-empty">还没有保存记录。填写项目标题后点击「保存到历史」，即可在这里查看当时的完整评分记录。</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="history-list">${recs.map(rec=>{
+    const open = rec.id === HISTORY.expandedId;
+    const best = rec.top && rec.top[0];
+    const bestHTML = best ? `<span class="history-best">最高 <b class="score-colored ${scoreBand(best.score).cls}">${esc(scoreText(best))}</b> 分 · ${esc(best.slot.name)}</span>` : '';
+    const meta = `保存于 ${fmtSavedAt(rec.savedAt)} · ${dateCN(rec.params.start)}—${dateCN(rec.params.end)} · ${rec.params.city} · ${rec.params.sex==='male'?'男':'女'} · ${rec.params.days} 天`;
+    return `<article class="history-item${open?' is-open':''}" data-history-item="${esc(rec.id)}">
+      <button type="button" class="history-item-head" data-history-toggle="${esc(rec.id)}" aria-expanded="${open}">
+        <span class="history-head-main"><span class="history-title">${esc(rec.title)}</span><span class="history-meta">${esc(meta)}</span></span>
+        ${bestHTML}
+        <span class="history-toggle">${open?'收起记录':'展开记录'}</span>
+      </button>
+      ${open ? `<div class="history-detail" data-history-record="${esc(rec.id)}">${renderSavedRecordHTML(rec)}</div>` : ''}
+    </article>`;
+  }).join('')}</div>`;
+}
+function formParamsEqual(a, b){
+  if(!a || !b) return false;
+  const keys = ['start','end','province','city','longitude','sex','fatherBranch','motherBranch','errorMinutes'];
+  return keys.every(k => String(a[k] ?? '') === String(b[k] ?? ''));
+}
+function saveCurrentProject(){
+  const stateEl = $('saveState');
+  const setMsg = (msg, isErr) => { if(stateEl){ stateEl.textContent = msg || ''; stateEl.className = 'save-state' + (isErr ? ' err' : ''); } };
+  let p;
+  try { p = readForm(); } catch(e){ setMsg(e.message||String(e), true); return; }
+  const title = ($('projectTitle').value || '').trim().slice(0,60);
+  if(!title){ setMsg('请先填写项目标题', true); $('projectTitle').focus(); return; }
+  try {
+    let data;
+    if(STATE.params && formParamsEqual(STATE.params, p)){
+      data = {days:STATE.days, candidates:STATE.candidates, top:STATE.top, total:STATE.total, completeCount:STATE.completeCount};
+    } else {
+      data = buildRange(p);
+      applyResult(p, data);
+      saveLast(p);
+    }
+    const record = {
+      id: 'h_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7),
+      title, savedAt: Date.now(), params: {...p, projectTitle:title},
+      days:data.days, candidates:data.candidates, top:data.top, total:data.total, completeCount:data.completeCount
+    };
+    const prev = HISTORY.records.slice();
+    HISTORY.records.unshift(record);
+    if(HISTORY.records.length > HISTORY_MAX) HISTORY.records.length = HISTORY_MAX;
+    if(!persistHistoryWithTrim()){
+      HISTORY.records = prev;
+      setMsg('本地存储空间不足，保存失败', true);
+      renderHistoryList();
+      return;
+    }
+    HISTORY.expandedId = record.id;
+    saveLast(p);
+    renderHistoryList();
+    setMsg('已保存到历史记录', false);
+  } catch(e){ setMsg(e.message||String(e), true); }
+}
+
+/* ===== 评分详情 ===== */
+const PILLAR_SHORT = {year:'年',month:'月',day:'日',hour:'时'};
+const SEVERITY_CN = {severe:'严重', moderate:'中等', mild:'轻微', mitigated:'已救应', unknown:'未知'};
+const BLOCK_CN = {none:'无阻断', mild:'轻度阻断', moderate:'中度阻断', severe:'重度阻断', not_applicable:'不适用（无流通）'};
+const RESCUE_CN = {not_applicable:'不适用', effective:'有可用替代路径', partial:'部分救应', none:'无救应'};
+const STATUS_CN = {hit:'命中', not_hit:'未命中', not_applicable:'不适用', unknown:'未知', triggered:'触发', not_triggered:'未触发'};
+const VETO_BASIS_CN = {follow_structure_exempt:'外格/从格顺势结构豁免', root_zero:'日主判为身弱且根气为 0', has_some_root:'日主判为身弱但仍有根气（根气>0）', not_weak:'日主未判为身弱'};
+const CLASH_SET = new Set(['子午','午子','丑未','未丑','寅申','申寅','卯酉','酉卯','辰戌','戌辰','巳亥','亥巳']);
+const FLOW_TXT = {valid_cycle:'五行循环', valid_chain:'相生流通链', no_flow:'无明显流通'};
+const STATE_CN = {透干:'透干', 仅藏:'仅藏于地支', 原局无:'原局不见'};
+
+function listCN(arr, empty='—'){ return (arr && arr.length) ? arr.join('、') : empty; }
+function sexCN(r){ const s=r && r.paipan_meta ? r.paipan_meta['性别'] : ''; return s==='female' ? '女命' : s==='male' ? '男命' : ''; }
+function whyLead(t){ return `<div class="why-lead">${t}</div>`; }
+function whyQuote(t){ return `<div class="why-quote">${t}</div>`; }
+function whyRule(t){ return `<div class="why-rule">${t}</div>`; }
+function whyList(items){
+  const arr = (items||[]).filter(Boolean);
+  return arr.length ? `<ul class="why-list">${arr.map(x=>`<li>${x}</li>`).join('')}</ul>` : '';
+}
+function pctOf(val, max){ return (val==null || Number.isNaN(Number(val))) ? 0 : clamp(Number(val)/max*100, 0, 100); }
+function accItem(o){
+  const valTxt = o.val==null ? '—' : num1(o.val);
+  return `<details class="acc" data-acc="${esc(o.key)}">
+    <summary>
+      <span class="acc-top"><span class="s-name">${esc(o.name)}</span><span class="s-val"><strong>${valTxt}</strong><small> / ${o.max}</small></span></span>
+      <span class="s-bar"><span style="width:${pctOf(o.val,o.max)}%"></span></span>
+      ${o.sub?`<span class="s-sub">${esc(o.sub)}</span>`:''}
+      <span class="acc-hint">点击展开评分说明</span>
+    </summary>
+    <div class="acc-body">${o.body||''}</div>
+  </details>`;
+}
+
+/* ---------- 四柱 / 神煞（问真式排盘表） ---------- */
+function chartTableHTML(r){
+  const bd = r.bazi_detail;
+  if(!bd) return '';
+  const sx = sexCN(r);
+  const dayLabel = sx==='女命' ? '元女' : sx==='男命' ? '元男' : '日主';
+  const cell = (inner, day, extra='') => `<div class="qz-cell${day?' day':''}${extra?' '+extra:''}">${inner}</div>`;
+  const row = (label, cells, cls='') => `<div class="qz-row${cls?' '+cls:''}"><div class="qz-label">${label}</div>${cells.join('')}</div>`;
+  const col = k => PILLARS.map(p=>p===k);
+  const head = row('', PILLARS.map(k=>`<div class="qz-cell">${ROLE_CN[k]}</div>`), 'qz-head');
+  const mainRow = row('主星', PILLARS.map(k=>{
+    const p=bd.pillars[k];
+    return cell(esc(k==='day' ? dayLabel : (p.ten_god||'—')), k==='day');
+  }), 'qz-main');
+  const ganRow = row('天干', PILLARS.map(k=>cell(`<span class="qz-char" style="color:var(--el-${bd.pillars[k].gan_el})">${esc(bd.pillars[k].gan)}</span>`, k==='day')), 'qz-gz');
+  const zhiRow = row('地支', PILLARS.map(k=>cell(`<span class="qz-char" style="color:var(--el-${bd.pillars[k].zhi_el})">${esc(bd.pillars[k].zhi)}</span>`, k==='day')), 'qz-gz');
+  const hidRow = row('藏干', PILLARS.map(k=>{
+    const hid = (bd.pillars[k].hidden||[]).map(h=>`<span class="qz-hid"><b style="color:var(--el-${h.el})">${esc(h.gan)}</b><em>${esc(h.ten_god)}</em></span>`).join('');
+    return cell(`<span class="qz-hidden">${hid||'<span class="qz-empty">—</span>'}</span>`, k==='day');
+  }));
+  const xingRow = row('星运', PILLARS.map(k=>cell(esc(bd.pillars[k].xingyun||'—'), k==='day')));
+  const ziRow = row('自坐', PILLARS.map(k=>cell(esc(bd.pillars[k].zizuo||'—'), k==='day')));
+  const xkRow = row('空亡', PILLARS.map(k=>{
+    const p=bd.pillars[k];
+    const xk = (p.xunkong && p.xunkong.length) ? p.xunkong : ((bd.xunkong&&bd.xunkong.day)||[]);
+    return cell(esc(xk.join('')||'—'), k==='day');
+  }));
+  const nayRow = row('纳音', PILLARS.map(k=>cell(esc(bd.pillars[k].nayin||'—'), k==='day')));
+  const ssRow = row('神煞', PILLARS.map(k=>{
+    const arr = (bd.shensha && bd.shensha[k]) || [];
+    const tags = arr.length ? arr.map(x=>`<span class="qz-ss-tag" title="${esc(x.basis)}">${esc(x.name)}</span>`).join('') : '<span class="qz-empty">—</span>';
+    return cell(`<span class="qz-ss">${tags}</span>`, k==='day', 'qz-ss-cell');
+  }));
+  const xk = bd.xunkong || {day:[], xun:'', hit_pillars:[]};
+  const xkHit = xk.hit_pillars && xk.hit_pillars.length ? `（命中${xk.hit_pillars.map(p=>ROLE_CN[p]).join('、')}）` : '';
+  const xkText = xk.day && xk.day.length ? `日柱${bd.pillars.day.gan}${bd.pillars.day.zhi}属${xk.xun||''}旬，空亡 ${xk.day.join('、')}${xkHit}` : '';
+  const entries = PILLARS.flatMap(k=>((bd.shensha&&bd.shensha[k])||[]).map(x=>({pillar:ROLE_CN[k], name:x.name, basis:x.basis})));
+  return `<div class="qz-wrap">${head}${mainRow}${ganRow}${zhiRow}${hidRow}${xingRow}${ziRow}${xkRow}${nayRow}${ssRow}</div>
+    ${xkText?`<div class="xk-line">${esc(xkText)}</div>`:''}
+    ${entries.length?`<details class="mini-details"><summary>神煞取法（${entries.length} 条）</summary><ul class="mini-list">${entries.map(x=>`<li><b>${esc(x.pillar)} · ${esc(x.name)}</b>：${esc(x.basis)}</li>`).join('')}</ul></details>`:''}`;
+}
+
+function keyPointsHTML(r){
+  const g41=r.four['4.1']||{}, g44=r.four['4.4']||{}, sd=r.strength_detail||{}, gd=r.geju_detail||{}, fd=r.favored_detail||{};
+  const geTitle = g41.primary_geju || '—';
+  const geTen = gd.ge_ten || gd.month_ten || '';
+  const spInfo = gd.special_ge_info || g41.special_ge_info || null;
+  const geSub = spInfo
+    ? `${g41.resolved_state||''}${spInfo.type?` · ${spInfo.type}`:''}${spInfo.core_el?` · 顺势核心${spInfo.core_el}`:''}${spInfo.favored_els&&spInfo.favored_els.length?` · 用神${spInfo.favored_els[0]}${spInfo.favored_els.length>1?`、喜神${spInfo.favored_els.slice(1).join('、')}`:''}`:''}`
+    : `${g41.resolved_state||''}${gd.ge_variant&&gd.ge_variant!=='禄刃'?` · ${gd.ge_variant}`:''}${gd.ge_shen?` · 格神${gd.ge_shen}${geTen?`（${geTen}）`:''}`:''}${gd.month_zhi?` · 月令${gd.month_zhi}`:''}`;
+  const wxTitle = sd.tag || (r.bazi_core && r.bazi_core.tag) || '—';
+  const wxSub = `F ${num1(sd.F)} / K ${num1(sd.K)} · F占比 ${sd.share_f!=null?(sd.share_f*100).toFixed(1)+'%':'—'}`;
+  const thTitle = g44.primary && g44.primary!=='—' ? `主用 ${g44.primary}（${g44.primary_state}）` : '调候表无匹配';
+  const thSub = g44.secondary ? `次用 ${g44.secondary}（${g44.secondary_state}）` : '';
+  const fus=fd.fusion||{};
+  const tierW=[1,0.75,0.55];
+  const tierCN=['第一','第二','第三'];
+  const tierOrd=['一','二','三'];
+  const tieredTxt=arr=>(arr&&arr.length)?arr.map((el,i)=>`${tierCN[i]||`第${i+1}`}喜用${el}（权重${tierW[i]??tierW[2]}）`).join('、'):'—';
+  const DIM_CN={geju:'格局',tiaohou:'调候',fuyi:'扶抑'};
+  const ROLE_CN_X={selected_remedy_candidate:'救应药神',structure_primary:'相神主用',structure_secondary:'相神次用',potential_yong_shen:'相神潜在（待透）',special_primary_yong:'外格顺势用神',special_secondary_xi:'外格顺势喜神'};
+  const priTxt=fus.priority?(fus.priority.map(d=>DIM_CN[d]||d).join(' ＞ ')):'—';
+  const gejRec=(fus.geju_records||[]).map(x=>`${x.ten_god}${x.stem}（${x.wuxing}·${ROLE_CN_X[x.role]||x.role}${x.current_support?'':'，原局未透'}）`).join('、')||'无（格局不可用或无合格相神候选）';
+  const NEXT_UI={木:'火',火:'土',土:'金',金:'水',水:'木'};
+  const CTRL_UI={木:'土',土:'水',水:'火',火:'金',金:'木'};
+  const relTenGod=(day,el)=>{ if(!day||!el) return ''; if(el===day) return '比劫'; if(NEXT_UI[el]===day) return '印'; if(NEXT_UI[day]===el) return '食伤'; if(CTRL_UI[day]===el) return '财'; if(CTRL_UI[el]===day) return '官杀'; return ''; };
+  const dayEl=fd.day_el||'';
+  const dayGan=r.chart&&r.chart.day?r.chart.day.gan:'';
+  const tenGodStem=(st)=>{
+    if(!dayGan||!st) return '';
+    try{ return (typeof CTXiyong!=='undefined'&&CTXiyong.tenGod)?CTXiyong.tenGod(dayGan,st):''; }catch(e){ return ''; }
+  };
+  const geState=g41.resolved_state||'';
+  const xiangList=gd.xiang_shen_list||[];
+  const backupList=gd.backup_xiang_shen||[];
+  let xiangDisplay;
+  const xiangLabel = spInfo ? '顺势喜用' : '相神';
+  if(spInfo){
+    const favEls=spInfo.favored_els||[], jiEls=spInfo.ji_els||[];
+    xiangDisplay=`顺势用神 ${favEls[0]||'—'}${favEls.length>1?`、喜神 ${favEls.slice(1).join('、')}`:''}${jiEls.length?`；逆势忌神 ${jiEls.join('、')}`:''}`;
+  }
+  else if(geState==='待确认') xiangDisplay='—（格局待确认）';
+  else {
+    const routePrefix=(gd.route_label&&!['顺用','逆用','禄刃取相神'].includes(gd.route_label))?`${gd.route_label} · `:'';
+    const rankList=(gd.xiang_rank||[]);
+    let base;
+    if(!xiangList.length) base='无（原局未见）';
+    else if(rankList.length){
+      const rkMain=rankList.find(x=>x.main)||rankList[0];
+      const rkSec=rankList.filter(x=>!x.main);
+      const rkFmt=x=>`${x.stem}（${x.ten_god}${x.visible?'':'·藏'}）`;
+      base = routePrefix + `主 ${rkFmt(rkMain)}` + (rkSec.length?`；次 ${rkSec.map(rkFmt).join('、')}`:'') + (geState==='真破格'?' · 真破格不取':'');
+    } else {
+      base = routePrefix+xiangList.map(st=>`${st}${tenGodStem(st)?`（${tenGodStem(st)}）`:''}`).join('、')+(geState==='真破格'?' · 真破格不取':'');
+    }
+    if(backupList.length){
+      const bTxt=backupList.map(x=>{
+        const mark=x.xiang_war?'·相战':((x.mid_root&&x.pure_control&&x.far_two)?'·遥隔':(x.he_with_main?'·合绊':''));
+        const tg=tenGodStem(x.stem);
+        return `${x.stem}（${tg?tg+'·':''}${x.route}${mark}）`;
+      }).join('、');
+      base += `；备选：${bTxt}`;
+    }
+    xiangDisplay=base;
+  }
+  const fuyiEls=(fus.fuyi_favored&&fus.fuyi_favored.length)?fus.fuyi_favored:(fd.fill||[]);
+  const fuyiDisplay=fuyiEls.length
+    ? fuyiEls.map(el=>`${el}${relTenGod(dayEl,el)?`（${relTenGod(dayEl,el)}）`:''}`).join('、')
+    : '—';
+  // 三派当前条件下各自支持的喜用（不是最终排序，只列每派自己的候选）
+  const gejuRecs=fus.geju_records||[];
+  const gejuEff=gejuRecs.filter(x=>x.current_support);
+  const gejuPot=gejuRecs.filter(x=>!x.current_support);
+  const gjRoleOrder=['selected_remedy_candidate','special_primary_yong','special_secondary_xi','structure_primary','structure_secondary'];
+  let gejuSupTxt;
+  if(!fus.version || !gejuRecs.length){
+    const reason=(g41.resolved_state==='真破格')?`${g41.primary_geju||'格局'}真破格，不取格局候选`:'格局不可用或无合格相神候选';
+    gejuSupTxt=`无（${reason}）`;
+  } else {
+    const parts=[];
+    gjRoleOrder.forEach(role=>{
+      const xs=gejuEff.filter(x=>x.role===role);
+      if(xs.length) parts.push(`${ROLE_CN_X[role]||role}：${xs.map(x=>`${x.ten_god}${x.stem}（${x.wuxing}）`).join('、')}`);
+    });
+    if(gejuPot.length) parts.push(`潜在待透（不作当前有效支持）：${gejuPot.map(x=>`${x.ten_god}${x.stem}（${x.wuxing}）`).join('、')}`);
+    gejuSupTxt=parts.join('；')||'无（格局不可用或无合格相神候选）';
+  }
+  const thSupTxt=(fus.tiaohou_els&&fus.tiaohou_els.length)
+    ? fus.tiaohou_els.map(el=>{
+        const isP=el===fus.tiaohou_primary_el;
+        const gs=(fus.tiaohou_gans||[]).filter(g=>STEM_EL[g]===el).join('、');
+        return `${el}（${isP?'首用':'次用'}${gs?`，调候表天干${gs}`:''}）`;
+      }).join('、')
+    : '无（调候表无匹配）';
+  const fuyiArr=fus.fuyi_favored||[];
+  const fySupTxt=fuyiArr.length
+    ? `${fuyiArr.map(el=>`${el}${relTenGod(dayEl,el)?`（${relTenGod(dayEl,el)}）`:''}`).join('、')}（日主${fd.tag||sd.tag||'—'}；按扶抑喜用次序）`
+    : '无（扶抑未取到喜用）';
+  const rowLines=(fus.candidates||[]).map(x=>{
+    const sup=(x.support||[]).map(d=>{
+      if(d==='geju') return spInfo ? `外格（${x.primary_structure?'顺势用神':x.secondary_structure?'顺势喜神':'候选'}）` : `格局（${x.primary_structure?'相神主用':x.secondary_structure?'相神次用':'候选'}）`;
+      if(d==='tiaohou') return `调候（${x.wuxing===fus.tiaohou_primary_el?'首用':'次用'}）`;
+      if(d==='fuyi') return '扶抑';
+      return d;
+    }).join('＋');
+    const sel=x.selected?` → 入选第${tierOrd[x.order-1]||'三'}顺位`:' → 未入选';
+    return `<b>${esc(x.wuxing)}</b>：支持 ${esc(sup||'—')}${x.against_fuyi?'；扶抑反向':''}${x.structural?'；格局结构位 '+x.structural:''} → 层级 ${x.tier!==undefined?x.tier:'—'}、权重 ${x.weight}${esc(sel)}`;
+  });
+  const xyCur=[
+    `<b>喜用（原局与岁运共用）</b>：${esc(tieredTxt(fd.benming))}`,
+    `<b>岁运忌神</b>：${esc(listCN(fd.luck_disliked||fd.disliked))}（${spInfo?'由外格逆势核心忌神与已触发条件忌剔除已入喜用者':'由扶抑反向五行与格局透干忌神剔除已入喜用者'}；喜用与忌神互斥）`,
+    fus.version?`<b>格局派当前支持</b>：${esc(gejuSupTxt)}`:'',
+    fus.version?`<b>调候派当前支持</b>：${esc(thSupTxt)}`:'',
+    fus.version?`<b>扶抑派当前支持</b>：${esc(fySupTxt)}`:'',
+    fus.version?`<b>本造取用参数</b>：${spInfo?'外格另论（顺势用神/喜神优先，不叠加调候/扶抑）':`${esc(fus.season||'—')}季${fus.winter_summer?'（冬夏月）':'（非冬夏月）'}；主序 ${esc(priTxt)}${fus.balanced?'；中和区扶抑降权×0.5':''}`}`:'<b>本造取用参数</b>：—'
+  ].filter(Boolean);
+  const xyBen=[];
+  if(fus.version){
+    xyBen.push(`本造${fus.season==='冬'||fus.season==='夏'?'为冬/夏月，调候优先':'非冬夏月，格局优先'}；当前排序为 <b>${esc(priTxt)}</b>${fus.balanced?'，且日主处中和区，扶抑只作降权参考（×0.5）':''}。`);
+    xyBen.push(`逐五行：${rowLines.join('；')}。`);
+  }
+  const xyRules=[];
+  xyRules.push(
+    '<b>候选来源</b>：三类独立列候选，互不覆盖——① 格局相神（主用/次用；有救应时把救应药神一并列入）；② 《穷通宝鉴》日干×月支调候候选（首用等级3、其余2）；③ 身强身弱扶抑喜用（强档食伤→财→官杀，弱档印→比劫）。',
+    '<b>季节主序</b>：冬夏月（亥子丑、巳午未）调候＞格局＞扶抑；春秋月（寅卯辰、申酉戌）格局＞扶抑＞调候。中和偏旺/中和偏弱时扶抑移到最后且计权×0.5。',
+    '<b>排序规则</b>：先看格局结构位（仅当格局为主序：相神主用>相神次用>其他）；再看各派交集层级——格局+调候双派支持=3，单核心派+扶抑（非中和）=2，单核心派=1，仅扶抑=0；再依次比较格局、调候、扶抑各派等级、扶抑内部次序（弱档印先于比劫）和累计权重；同分按五行固定顺序（木火土金水）并列，取前3名为第一至第三喜用。',
+    '<b>岁运使用</b>：原局喜用与岁运喜用现已合并为同一组三派融合结果、同一顺位，不再分列两套；原局侧用于判断「原局有喜用」，岁运侧用于大运评分。大运五行命中第一/第二/第三喜用分别按1.00/0.75/0.55计正面，同一半段只取一个五行、不叠加；命中岁运忌神则负面优先。',
+    '<b>边界</b>：正格沿用本系统既定的取格与相神口径；外格（化气/从格/专旺/两气成象）改按顺势用神、喜神与逆势忌神列格局候选，不套八格相神表；真破格或格局不可评时不取格局候选；未透的次要相神只列为待透潜在，不作为当前有效支持。'
+  );
+  return `<div class="key-grid">
+    <div class="key-card"><span class="key-label">格局</span><span class="key-title">${esc(geTitle)}</span><span class="key-sub">${esc(geSub)}</span><span class="key-extra" title="格局所选${esc(xiangLabel)}：${esc(xiangDisplay)}"><em>${esc(xiangLabel)}</em><span>${esc(xiangDisplay)}</span></span></div>
+    <div class="key-card"><span class="key-label">身强身弱</span><span class="key-title">${esc(wxTitle)}</span><span class="key-sub">${esc(wxSub)}</span><span class="key-extra" title="身强身弱格局下的扶抑所需五行：${esc(fuyiDisplay)}"><em>扶抑所需</em><span>${esc(fuyiDisplay)}</span></span></div>
+    <div class="key-card"><span class="key-label">调候</span><span class="key-title">${esc(thTitle)}</span><span class="key-sub">${esc(thSub||'—')}</span></div>
+    <div class="key-card"><span class="key-label">喜用</span><span class="key-title">${esc(listCN(fd.benming))}</span><span class="key-sub">原局与岁运共用 · 忌神 ${esc(listCN(fd.luck_disliked||fd.disliked))}</span></div>
+  </div>${g44.quote_full?`<div class="key-note">《穷通宝鉴》调候：${esc(g44.quote_full)}</div>`:''}
+  <details class="acc key-xy" data-acc="xiyong">
+    <summary>
+      <span class="acc-top"><span class="s-name">喜用取用说明</span><span class="s-val">喜用 <strong>${esc(listCN(fd.benming))}</strong></span></span>
+      <span class="s-sub">原局与岁运共用 · 忌神 ${esc(listCN(fd.luck_disliked||fd.disliked))}</span>
+      <span class="acc-hint">点击展开当前取值与取用逻辑</span>
+    </summary>
+    <div class="acc-body">
+      <div class="why-block"><div class="why-block-title">当前取值</div>${whyList(xyCur)}</div>
+      <div class="why-block"><div class="why-block-title">本造取用过程</div>${whyList(xyBen)}</div>
+      <div class="why-block"><div class="why-block-title">取用规则</div>${whyList(xyRules)}</div>
+    </div>
+  </details>`;
+}
+
+/* ---------- 大运排盘（问真式横表） ---------- */
+function luckChartHTML(r){
+  const x = r.luck || {};
+  const ls = x.luck_start || {};
+  if(ls.status !== 'ok'){
+    return `<div class="luck-meta">岁运排盘未定：${ls.reason==='sex_unknown'?'缺少性别信息':'缺少所需节气信息'}。</div>`;
+  }
+  const db = x.direction_basis || {};
+  const dir = ls.direction==='forward' ? '顺排' : '逆排';
+  const yearYang = db.year_yang != null ? db.year_yang : (STEMS.indexOf(r.chart.year.gan)%2===0);
+  const sx = sexCN(r) || '性别未定';
+  const meta = `年干${r.chart.year.gan}为${yearYang?'阳':'阴'}年，${sx} → ${dir}。从出生时刻${ls.direction==='forward'?'顺数到下一节':'逆数到上一节'}「${ls.reference_term}」（${ls.term_instant_local}），相差 ${num2(ls.minutes_to_term)} 分钟；按 3 天折 1 年（4320 分钟 = 1 岁），起运 ${num2(ls.start_age_exact)} 岁，交运时间约 ${ls.start_datetime_display}。`;
+  const steps = x.steps || [];
+  const row = (label, cells, cls='') => `<div class="dy-row${cls?' '+cls:''}"><div class="dy-label">${label}</div>${cells.join('')}</div>`;
+  const cell = (inner, cls='') => `<div class="dy-cell${cls?' '+cls:''}">${inner}</div>`;
+  const head = row('大运', steps.map((st,i)=>cell(`第${i+1}步`)), 'dy-head');
+  const ageRow = row('年龄', steps.map(st=>cell(`${st.start_age.toFixed(1)}–${st.end_age.toFixed(1)} 岁`)));
+  const godRow = row('十神', steps.map(st=>cell(`<span class="dy-god"><span><i>干</i>${esc(st.gan_ten_god||'—')}</span><span><i>支</i>${esc(st.zhi_ten_god||'—')}</span></span>`)));
+  const ganRow = row('天干', steps.map(st=>cell(`<span class="dy-char" style="color:var(--el-${STEM_EL[st.gan]})">${esc(st.gan)}</span>`)));
+  const zhiRow = row('地支', steps.map(st=>cell(`<span class="dy-char" style="color:var(--el-${BRANCH_EL[st.zhi]})">${esc(st.zhi)}</span>`)));
+  const hidRow = row('藏干', steps.map(st=>{
+    const hid=(st.hidden||[]).map(h=>`<span class="qz-hid"><b style="color:var(--el-${h.el})">${esc(h.gan)}</b><em>${esc(h.ten_god)}</em></span>`).join('');
+    return cell(`<span class="qz-hidden">${hid||'<span class="qz-empty">—</span>'}</span>`);
+  }));
+  const ssRow = row('神煞', steps.map(st=>{
+    const arr = st.shensha || [];
+    const show = arr.slice(0,6).map(s=>`<span class="qz-ss-tag" title="${esc(s.basis)}">${esc(s.name)}</span>`).join('');
+    const more = arr.length>6 ? `<span class="qz-ss-tag">+${arr.length-6}</span>` : '';
+    return cell(`<span class="dy-ss">${show||'<span class="qz-empty">—</span>'}${more}</span>`);
+  }));
+  const pRow = row('半段p', steps.map(st=>cell(`<span class="dy-p">干 ${st.p_gan==null?'—':num2(st.p_gan)}<br>支 ${st.p_zhi==null?'—':num2(st.p_zhi)}</span>`)));
+  return `<div class="luck-meta">${esc(meta)}</div><div class="luck-meta" style="margin-top:-2px">每步大运前5年由天干主管、后5年由地支主管，分别计分后按年龄月权重汇总；冲刑遇合优先论合，影响减半。</div><div class="dy-wrap"><div class="dy-table">${head}${ageRow}${godRow}${ganRow}${zhiRow}${hidRow}${ssRow}${pRow}</div></div>`;
+}
+
+/* ---------- 评分说明：统一“得分 + 公式 → 计算逻辑 → 计分规则”结构 ---------- */
+function expHead(label, value, max, formula){
+  return `<div class="why-headline">
+    <div class="why-score-box"><span>${label||'当前得分'}</span><strong>${value}${max?`<em>${max}</em>`:''}</strong></div>
+    <div class="why-formula-box"><span>计算公式</span><div>${formula}</div></div>
+  </div>`;
+}
+function expLogic(items){ return `<div class="why-block"><div class="why-block-title">计算逻辑（本造）</div>${whyList(items)}</div>`; }
+function expRules(items){ return `<div class="why-block"><div class="why-block-title">计分规则</div>${whyList(items)}</div>`; }
+
+function exp41(r){
+  const g=r.four['4.1']||{}, gd=r.geju_detail||{}, sd=r.strength_detail||{};
+  const rules=[
+    '取格：月令藏干（本气→中气→余气）中若有非比劫藏干透出年/月/时干，取透出者为格神（多透按本气→中气→余气顺序取靠前）；若透出的只有比劫或全不透，则取月令本气为格神，并标为「暗格」。若月令本气为比劫，或月支为日主禄/阳刃/阴干帝旺，则整盘归禄刃格（建禄/阳刃/月劫），不按八格取本气、不标暗格。',
+    '根气口径（格局成败、格局配合、调候质量共用）：地支藏干本气 0.60、中气 0.30、余气 0.10，月支再×1.20，所在支逢六冲×0.70，累加后封顶 1.00。根气>0 即「通根」；≥0.30 为「有效根」；≥0.60 为「强根」。按「五行同气」计根：藏干与所评天干同五行且同阴阳为同气根，系数 1.00；同五行但异阴阳为偏根，系数 0.80。例如乙见寅藏甲：0.60×1.20×0.80=0.576；甲见寅藏甲仍为 0.72。',
+    '忌神与成破：按格局忌神表核查透干忌神（如正官格忌伤官、七杀）。忌神透干且通根（根气>0）→看救神：救神透干有根（根气>0）且能制化→败中有救；否则→真破格。忌神仅虚透无根→成中有败。无透干忌神→先记成格，但若为暗格（格神未透）、格神根气<0.30、或月支逢冲→降为成中有败；根气<0.30且有相神/救应→败中有救。',
+    '禄刃格忌神口径：不固定把印星列忌；先按相神规则定相神，再取该相神十神之忌（相神食神→忌偏印/枭神；正官→忌伤官、七杀；正财/偏财→忌比肩、劫财；正印→忌正财、偏财；偏印→忌食神；七杀/伤官按对应喜忌路线取忌；相神为比劫或规则表无对应项时不设独立忌神）。相神所忌透干有根则「格局配合」忌神项得 0 分，虚透无根得 1 分；只影响「格局配合」忌神项，不破「格局成败」；阳刃格无官杀制刃仍判真破格。',
+    '得分对照：成格无破 20 分、成中有败 14 分、败中有救 11 分、真破格 0 分。',
+    '外格 / 特殊格局：按 Step1.5 优先顺序筛查——① 化气格：日主参与的相邻天干五合严格成化，且日主孤立（无禄刃/帝旺/长生强根，印比透干而在有效藏干中无根）；② 从格 / 专旺：旺衰判真从（克泄耗或印比占比≥85%且无破从强根）；真从弱按克泄耗主导分从财/从杀/从儿（并列则从弱），真从强在地支成木火土金水本方局时细分五类专旺（曲直/炎上/稼穑/从革/润下），否则从强格；③ 两气成象：全局有效五行只现两行（或允许一行下游泄秀），主体两行相生且各≥2分。通过严格门槛即按外格成格无破计 20 分；假从/不成立者回八格流程，不再留空置占位。'
+  ];
+  if(gd.special_ge_info){
+    const sp=gd.special_ge_info, ev=sp.evidence||{};
+    const fav=(sp.favored_els||[]), ji=(sp.ji_els||[]), cj=(sp.conditional_ji_els||[]);
+    const evTxt=[];
+    if(ev.hua_members) evTxt.push(`五合${ev.hua_members.join('')}化${ev.hua_base}成功、日主孤立=${ev.isolated?'是':'否'}`);
+    if(ev.dom_scores) evTxt.push(`克泄耗各气：${Object.keys(ev.dom_scores).map(k=>`${k}${num2(ev.dom_scores[k])}`).join('、')}${ev.winners?`，主导=${ev.winners.join('、')}`:''}`);
+    if(ev.zhuanwang_basis) evTxt.push(ev.zhuanwang_basis);
+    if(ev.pair) evTxt.push(`主体两行 ${ev.pair.join('、')}（各≥2分）${ev.third?`，第三行${ev.third}作${ev.third_role&&ev.third_role.role||'条件行'}`:''}`);
+    evTxt.push(`日主有效根档 ${gd.day_root_label||sd.day_root_label||'—'}、F占比 ${sd.share_f!=null?(sd.share_f*100).toFixed(1)+'%':'—'}`);
+    const logic=[
+      `<b>外格识别</b>：${esc(sp.type)} → <b>${esc(g.primary_geju)}</b>。${esc(gd.status_note||gd.basis||'')}。`,
+      `<b>门槛证据</b>：${esc(evTxt.join('；'))}。`,
+      `<b>顺势取用</b>：用神 ${esc(fav[0]||'—')}${fav.length>1?`、喜神 ${esc(fav.slice(1).join('、'))}`:''}；逆势忌神 ${esc(ji.join('、')||'无')}${cj.length?`；条件忌 ${esc(cj.map(x=>`${x.wuxing}（${x.reason||x.condition||''}）`).join('、'))}`:''}。`,
+      `<b>判定结果</b>：外格门槛全部满足，按「成格无破」计 ${num1(g.score)} 分（外格不再套用八格忌神表判破格）。`
+    ];
+    return expHead('当前得分', num1(g.score), ' / 20', `外格「${esc(g.primary_geju)}」→ 成格无破 = ${num1(g.score)}`) + expLogic(logic) + expRules(rules);
+  }
+  if(g.score==null){
+    return expHead('当前得分','—',' / 20', `暂不计分（${esc(g.resolved_state||'待确认')}）`)
+      + expLogic([
+        `<b>格局状态</b>：${esc(g.primary_geju||'待定')} · ${esc(g.resolved_state||'待确认')}。`,
+        `<b>识别依据</b>：格局状态未进入可评分支，本项暂不计分。`
+      ]) + expRules(rules);
+  }
+  const logic=[];
+  const variantTxt = gd.ge_variant==='暗格' ? '暗格（格神未透干）' : (gd.ge_variant==='禄刃' ? '禄刃格' : '明格（格神透干）');
+  if(gd.lu_ren){
+    const basisTxt = gd.lu_ren_basis==='lu' ? `月令${esc(gd.month_zhi)}为日主${esc(gd.ge_shen)}之禄`
+      : gd.lu_ren_basis==='yang_ren' ? `月令${esc(gd.month_zhi)}为日主${esc(gd.ge_shen)}之阳刃`
+      : gd.lu_ren_basis==='yin_diwang' ? `月令${esc(gd.month_zhi)}为日主${esc(gd.ge_shen)}之帝旺（月劫）`
+      : `月令${esc(gd.month_zhi)}本气为日主${esc(gd.ge_shen)}之比劫`;
+    logic.push(`<b>取格</b>：${basisTxt}，归<b>${esc(g.primary_geju)}</b>论（非八格）；格神取日主${esc(gd.ge_shen)}，相神候选：${esc((gd.xiang_shen_list||[]).join('、')||'无')}。`);
+  } else {
+    const validVis = gd.ge_valid_visible||[];
+    const bj = gd.bijiao_visible||[];
+    const takeTxt = validVis.length
+      ? `月令${esc(gd.month_zhi)}藏干中透出${esc(validVis.join('、'))}，取透出者${esc(gd.ge_shen)}为格神`
+      : `月令${esc(gd.month_zhi)}藏干${((gd.month_hide||[]).join('、')||'—')}${bj.length?`，仅透比劫${esc(bj.join('、'))}（比劫不取格）`:'均未透干'}，取本气${esc(gd.month_main_gan)}（${esc(gd.month_ten)}）为格神`;
+    logic.push(`<b>取格</b>：${takeTxt} → <b>${esc(g.primary_geju)}</b> · ${esc(variantTxt)}；格神 ${esc(gd.ge_shen)}（${esc(gd.ge_ten||gd.month_ten||'—')}）。`);
+  }
+  if(gd.lu_ren){
+    logic.push(`<b>格神状态</b>：禄刃格以日主${esc(gd.ge_shen)}本身为格神（不按“透干/藏支”另论），日主五行根气 ${num2(gd.ge_root)}（>0 即通根；≥0.30 为有效根；≥0.60 为强根）。`);
+  } else {
+    logic.push(`<b>格神状态</b>：${esc(gd.ge_shen)}${gd.ge_visible?'透干':'未透干'}、${gd.ge_hidden?'藏于地支':'地支未藏'}，根气 ${num2(gd.ge_root)}（>0 即通根；≥0.30 为有效根；≥0.60 为强根）。`);
+  }
+  const xiangTxt = (gd.xiang_shen_list||[]).join('、');
+  const xiangRuleTxt = gd.xiang_rule_text || ((gd.xiang_rule_ten_gods||[]).join('、') || '无');
+  const jiRuleTxt = (gd.ji_rule_ten_gods||[]).join('、') || '无';
+  const jiEffTxt = (gd.ji_effective_ten_gods||[]).join('、') || '无';
+  logic.push(`<b>相神 / 忌神规则</b>：${esc(xiangRuleTxt)}；本造原局相神候选：${esc(xiangTxt||'无')}。忌神规则${gd.lu_ren&&xiangTxt?'（按所取相神之忌导出）':''}：${esc(jiRuleTxt)}（备选相神默认不命中主路线忌神，实际核验忌神：${esc(jiEffTxt)}）。`);
+  if(gd.route_choice_reason) logic.push(`<b>格局路线</b>：${esc(gd.route_choice_reason)}。`);
+  const xRank=(gd.xiang_rank||[]);
+  if(xRank.length){
+    const main=xRank.find(x=>x.main)||xRank[0];
+    const secs=xRank.filter(x=>!x.main);
+    const fmtRk=x=>`${x.stem}（${x.ten_god}，${x.visible?`${PILLAR_SHORT[x.pillar]||x.pillar}干透出`:'仅藏支'}，根气 ${num2(x.root)}）`;
+    logic.push(`<b>相神主次</b>：主相神 ${fmtRk(main)}${secs.length?`；次相神 ${secs.map(fmtRk).join('、')}`:''}；主相神按「透干优先、根气最高」取定。`);
+  }
+  const bXiang=(gd.backup_xiang_shen||[]);
+  if(bXiang.length){
+    const bTxt=bXiang.map(x=>{
+      const warTxt=x.xiang_war?' → 相克/敌对且有中根（≥0.40），降为成中有败'
+        :((x.mid_root&&x.pure_control&&x.far_two)?' → 年时遥隔两位，不降格':((x.he_with_main)?' → 与主相神逢合，不相战，不降格':' → 不判相战'));
+      const rel=x.hostile_pair?'、与主相神构成十神敌对对'
+        :(x.controls_main?'、克主相神':(x.pure_control?'、与主相神相克':'、不克主相神'));
+      const rootTxt=x.mid_root?'中根（≥0.40）':(x.strong_root?'强根（≥0.60）':'无根（不足0.40）');
+      return `${x.stem}（${x.ten_god}，来自「${x.route}」路线，根气 ${num2(x.root)}，${rootTxt}${rel}${x.waived_ji?'、已豁免主路线忌神':''}${warTxt}）`;
+    }).join('；');
+    logic.push(`<b>备选相神</b>：${esc(bTxt)}。`);
+  }
+  const jiEv = gd.ji_eval||[];
+  if(jiEv.length){
+    const jiTxt = jiEv.map(e=>{
+      if(!e.visible) return `${e.ten_god}：原局未透干`;
+      if(e.strong){
+        if(gd.lu_ren) return `${e.stem}（${e.ten_god}）透干且根气 ${num2(e.root)} → 相神之忌（仅计入「格局配合」忌神项，不破「格局成败」成格）`;
+        return `${e.stem}（${e.ten_god}）透干且根气 ${num2(e.root)} → 有力伤格${e.savior?`；救应取${e.savior}（${e.savior_stems&&e.savior_stems.length?e.savior_stems.join('、')+'透干有根':'未透或无力'}）`:'；无对应救神'}`;
+      }
+      if(gd.lu_ren) return `${e.stem}（${e.ten_god}）透干但无根 → 相神之忌虚透（仅计入「格局配合」忌神项，不破「格局成败」成格）`;
+      return `${e.stem}（${e.ten_god}）透干但无根 → 虚透`;
+    }).join('；');
+    logic.push(`<b>忌神核验</b>：${esc(jiTxt)}。`);
+  }
+  if(gd.lu_ren){
+    logic.push(`<b>月令与救应</b>：月支${esc(gd.month_zhi)}：${gd.month_clashed?'逢冲':'未逢冲'}；相神候选${esc(xiangTxt||'无')}在原局${gd.rescue_present?'有气':'未见有气'}${((gd.ji_eval||[]).some(e=>e.strong))?'；相神所忌透干有根只计入「格局配合」忌神项，不参与「格局成败」成破判定':''}。`);
+  } else {
+    logic.push(`<b>月令与救应</b>：月支${esc(gd.month_zhi)}：${gd.month_clashed?'逢冲':'未逢冲'}；相神候选${esc(xiangTxt||'无')}在原局${gd.rescue_present?`有气（可见或藏而有根${(gd.xiang_strong_stems&&gd.xiang_strong_stems.length)?`，其中透干有根：${esc(gd.xiang_strong_stems.join('、'))}`:''}）`:'未见有根之候'}；${((gd.ji_eval||[]).some(e=>e.strong))?`救神${(gd.rescue_summary&&gd.rescue_summary.saviour_ten_gods&&gd.rescue_summary.saviour_ten_gods.length)?'（'+esc(gd.rescue_summary.saviour_ten_gods.join('、'))+'）':''}：${(gd.savior_strong_stems&&gd.savior_strong_stems.length)?`透干有根 ${esc(gd.savior_strong_stems.join('、'))}`:'未见透干有根'}。`:''}`);
+  }
+  if(gd.lu_xiang_eval && gd.lu_xiang_eval.length){
+    const chTxt = gd.lu_xiang_eval.map(x=>`${x.stem}（${x.ten_god}，透于${(x.pillars||[]).map(p=>(PILLAR_SHORT[p]||p)+'干').join('、')}，根气 ${numT(x.root)}${x.picked?'，取为相神':''}）`).join('；');
+    logic.push(`<b>相神候选比较</b>：${esc(chTxt)}${gd.lu_xiang_eval.length>1?'；按根气由高到低取第 1 位（根气相同比透干次数，再按年→月→时取先见）。':''}`);
+  }
+  if(gd.status_note) logic.push(`<b>判定说明</b>：${esc(gd.status_note)}。`);
+  logic.push(`<b>判定结果</b>：${esc(g.resolved_state)}（${num1(g.score)} 分）。`);
+  const formula = `格局成败 =「${esc(g.resolved_state)}」对应分值 = ${num1(g.score)}`;
+  return expHead('当前得分', num1(g.score), ' / 20', formula) + expLogic(logic) + expRules(rules);
+}
+function exp42(r){
+  const x=r.four['4.2']||{};
+  const rules=[
+    '格局核心（0–4）= 力量（0–2）+ 状态（0–2）：格神即月干，或透干且根气≥0.60 → 力量得 2 分；仅透干，或藏支且根气≥0.30 → 力量得 1 分；其余得 0 分。力量为 0 时状态也为 0；否则成格无破/败中有救状态得 2 分、成中有败得 1 分、真破格得 0 分。注：禄刃格格神为日主，不适用“格神即月干”的直得 2 分，仍按日主根气≥0.60 得 2、否则得 1 判定。',
+    '相神（0–4）：按格局相神表取原局出现的十神——正官：财/印；正财、偏财：食伤/正官，日主身弱侧（中和偏弱/身弱）时加取正印/偏印，身强侧不加；正印：官杀/食神/伤官（印配食伤），日主身弱侧（中和偏弱/身弱）时加取比肩/劫财，身强侧不加；食神：财/七杀（食神制杀）/正印（食神佩印），日主身弱侧（中和偏弱/身弱）时加取比肩/劫财，身强侧不加；七杀：多条路线看哪条透干，食神制杀取食神、杀印相生取正偏印、伤官制杀取伤官、羊刃驾杀取劫财；伤官：多条路线看哪条透干，伤官配印取正偏印、伤官生财取正偏财、伤官制杀取七杀；偏印：财/正官（官印相生）/伤官（枭印配伤官）。多路线同时透出时，比较各路线透干字中最高的根气，根气最高路线为主；根气相同比该路线透干次数，仍相同按年→月→时透出位置取先，全部不透才按默认路线（七杀默认食神制杀、伤官默认伤官配印）。禄刃格相神：建禄/月劫优先取月支藏干在年/月/时干透出的非比劫十神；多透时逐项按根气口径计算力量，取根气最高者，根气相同取透干次数较多者，仍相同按年→月→时取先见；否则与阳刃同按 官杀>财>食伤>比劫 的顺序取透干；均无则补月支藏干非比劫（本→中→余）或月令本气。逐项打分：透干且根气≥0.60=4；透干有根=3；透干无根=2；藏支且根气≥0.60=3；藏支=1；取最高项，无候选=0。',
+    '忌神（0–2）：按格局忌神表逐项核查——正官忌伤官/七杀；正财、偏财忌比劫；正印忌正偏财；食神忌偏印；七杀各路均忌正官（官杀混杂），食神制杀另忌偏印/正偏财，杀印相生另忌正偏财，伤官制杀另忌正偏财，羊刃驾杀另忌正偏财；伤官各路线均忌正官（伤官见官），伤官配印另忌正偏财、伤官生财以正官为忌、伤官制杀另忌正偏财；偏印忌食神；禄刃格按所取相神之忌取忌（如相神食神忌偏印、相神正官忌伤官/七杀）。其它已激活路线透干的相神、以及单路线格局的次相神记为「备选相神」：备选相神默认不命中主路线忌神，也不触发真破格；若备选相神与主相神五行相克，或构成十神敌对对（伤官↔正官、比劫↔财、食神↔偏印、官杀混杂、贪财坏印等，对称判定不分方向），且无天干五合牵制、备选有中根（根气≥0.40）、与主相神非年干↔时干遥隔两位（中间隔月干、日干两位），则主路线不判真破格，若原为「成格」则降为「成中有败」；若备选与主相神相隔两位、或两者逢天干五合（非相克/敌对），则不影响成格。忌神透干且通根（根气>0）→威胁成立，本项得 0 分；仅虚透无根（根气=0）→有隐患但未成势，本项得 1 分；原局不透或规则表未列独立忌神→无威胁，本项得 2 分。',
+    '完整度（0–2）：成格无破 / 败中有救=2；成中有败=1；真破格=0。',
+    '根气口径与「格局成败」「调候质量」相同：本气 0.60 / 中气 0.30 / 余气 0.10，月支×1.20，逢冲×0.70，封顶 1.00；同五行同阴阳系数 1.00，异阴阳偏根系数 0.80（如乙见寅中甲：0.60×1.20×0.80=0.576）；≥0.60 为强根。',
+    '外格（化气/从格/专旺/两气成象）：本项按外格顺势口径计分——格局核心（0–4）取顺势核心五行力量 P（透干且根气≥0.60=2；透干，或藏而有根≥0.30，或核心即日主且有根=1；否则0）+ 状态 F（成格无破/败中有救=2）；顺势喜神（0–4）取用神之外的喜神五行在原局逐项打分（透干且根气≥0.60=4；透干有根=3；透干无根=2；藏支且根气≥0.60=3；藏支=1），取最高项；逆势忌神（0–2）按外格核心忌神五行核验客位天干（年/月/时干，不含日主自身）——客位透干有根=0、虚透无根=1、未透=2；完整度成格无破=2。',
+    '真破格：核心、相神、忌神、完整度全部按 0 分，整项 0/12。'
+  ];
+  if(x.score==null){
+    return expHead('当前得分','—',' / 12','暂不计分（格局不可评）')
+      + expLogic(['「格局成败」不可评，本项不强行计分。']) + expRules(rules);
+  }
+  const dt=x.detail||{};
+  if(dt.special_ge){
+    const sp=dt.special_ge_info||r.geju_detail.special_ge_info||{};
+    const A=dt.A_raw??x.A??0, B=dt.B_raw??x.B??0, C=dt.C_raw??x.C??0, D=dt.D_raw??x.D??0;
+    const coreP=dt.special_core_presence||{};
+    const xiTxt=(dt.xiang_eval||[]).map(e=>`${e.ten_god}${e.stem}（${e.wuxing||e.element}）：${e.visible?'透干':'仅藏支'}，根气 ${numT(e.root)} → ${e.score} 分`).join('；');
+    const jiTxt=(dt.ji_eval||[]).map(e=>`${e.wuxing||e.element}${e.visible?`（客位${e.stem}·${e.ten_god}）`:''}：${!e.visible?'客位未透干':(e.strong?'客位透干有根，构成破势威胁':'客位透干无根，威胁有限')} → ${!e.visible?2:(e.strong?0:1)} 分`).join('；');
+    const logic=[
+      `<b>格局核心 ${A}/4</b>（力量 ${dt.P??0}/2 + 状态 ${dt.F??0}/2）：外格核心五行为 ${esc(dt.ge_element||sp.core_el||'—')}，${coreP.visible?'原局透干':'原局未见透干'}、根气 ${num2(dt.ge_root||coreP.root||0)}、${coreP.hidden?'地支有藏':'地支无藏'} → 力量得 ${dt.P??0} 分；外格按「${esc(dt.D_state||'—')}」给状态分 ${dt.F??0}。`,
+      `<b>顺势喜神 ${B}/4</b>（用神为 ${esc((sp.favored_els||[])[0]||'—')}，喜神：${esc((sp.favored_els||[]).slice(1).join('、')||'无')}）：${esc(xiTxt||'原局未见喜神 → 0 分')}，取最高项。`,
+      `<b>逆势忌神 ${C}/2</b>（核心忌神：${esc((sp.ji_els||[]).join('、')||'无')}）：${esc(jiTxt||'规则未列独立忌神 → 2 分')}。`,
+      `<b>完整度 ${D}/2</b>：${esc(dt.D_state||'—')} → ${D} 分。`
+    ];
+    return expHead('当前得分', num1(x.score), ' / 12', `格局核心(${A}) + 顺势喜神(${B}) + 逆势忌神(${C}) + 完整度(${D}) = ${num1(x.score)}`) + expLogic(logic) + expRules(rules);
+  }
+  const fmtRootEv = evs => (evs&&evs.length) ? evs.map(e=>`${PILLAR_SHORT[e.pillar]||e.pillar}支${e.branch}藏${e.hidden_stem}（${e.hidden_level}气${e.polarity_factor!=null&&e.polarity_factor<1?'·异阴阳×0.80':''}，计${numT(e.weight)}）`).join('、') : '未见同五行藏干';
+  const fmtXiang = (dt.xiang_eval||[]).map(e=>`${e.stem}（${e.ten_god}）：${e.visible?'透干':'仅藏支'}，根气 ${numT(e.root)}${e.root_evidence&&e.root_evidence.length?`（来源：${fmtRootEv(e.root_evidence)}）`:''} → ${e.score} 分`).join('；');
+  const fmtJi = (dt.ji_eval||[]).map(e=>{
+    if(!e.visible) return `${e.ten_god}：原局未透干，不构成威胁 → 2 分`;
+    if(e.threat) return `${e.stem}（${e.ten_god}）：透干且根气 ${num2(e.root)}，构成威胁 → 0 分`;
+    return `${e.stem}（${e.ten_god}）：透干但无根（虚透），未成势 → 1 分`;
+  }).join('；');
+  if(x.status==='not_applicable'){
+    const rs=dt.raw_scores||{};
+    const pre = rs.A!=null ? `${rs.A} + ${rs.B} + ${rs.C} + ${rs.D} = ${rs.A+rs.B+rs.C+rs.D}` : '—';
+    const logic=[
+      `<b>整项归零</b>：「格局成败」已判「真破格」，按规则本项不再单独计分，整项记 0/12。`,
+      `<b>前置核算（仅说明）</b>：格局核心 ${rs.A??'—'}/4（力量 ${dt.P??'—'} + 状态 ${dt.F??'—'}）；相神 ${rs.B??'—'}/4（${esc(fmtXiang||'无相神记录')}）；忌神 ${rs.C??'—'}/2（${esc(fmtJi||'无独立忌神条目')}）；完整度 ${rs.D??'—'}/2（真破格→0）。`,
+      `<b>归零前合计</b>：${pre} → 因真破格归零 → 0/12。`
+    ];
+    return expHead('当前得分','0.0',' / 12','真破格 → 整项 0/12（前置核算 '+pre+'，按规则归零）')
+      + expLogic(logic) + expRules(rules);
+  }
+  const A = x.A ?? 0, B = x.B ?? 0, C = x.C ?? 0, D = x.D ?? 0;
+  const logic = [];
+  const aPower = dt.P ?? x.A_P ?? 0, aState = dt.F ?? x.A_F ?? 0;
+  const luRen42 = !!(r.geju_detail&&r.geju_detail.lu_ren);
+  const aDetail = dt.month_stem_is_ge
+    ? `格神${esc(dt.ge_stem||'—')}即为月干，力量分直接得 2 分`
+    : luRen42
+      ? `格神为日主${esc(dt.ge_stem||'—')}（日主本身透干），日主五行根气 ${num2(dt.ge_root)}，${dt.ge_root>=0.60?'≥0.60 得 2 分':'<0.60 得 1 分'}`
+      : `格神${esc(dt.ge_stem||'—')}${dt.ge_visible?'透干':'未透干'}、${dt.ge_hidden?'地支有藏':'地支无藏'}，根气 ${num2(dt.ge_root)}`;
+  logic.push(`<b>格局核心 ${A}/4</b>（力量 ${aPower}/2 + 状态 ${aState}/2）：${aDetail}；状态按「${esc(dt.D_state||'—')}」取分。`);
+  logic.push(`<b>相神 ${B}/4</b>（规则：${esc(dt.xiang_rule_text || (dt.xiang_rule_ten_gods||[]).join('、') || '无')}）：${esc(fmtXiang||'原局无相神候选 → 0 分')}，取最高项。`);
+  if(dt.ji_eval&&dt.ji_eval.length){
+    const cReason = dt.ji_threat ? '存在透干有根的忌神 → 0 分' : (dt.ji_eval.some(e=>e.visible) ? '忌神仅虚透无根 → 1 分' : '忌神未透干 → 2 分');
+    logic.push(`<b>忌神 ${C}/2</b>（忌神规则：${esc((dt.ji_rule_ten_gods||[]).join('、')||'无')}）：${esc(fmtJi)}；${cReason}。`);
+  } else {
+    logic.push(`<b>忌神 ${C}/2</b>：本格局规则表未列独立忌神条目，视为无忌神威胁，按规则给 2 分。`);
+  }
+  const dReason = (dt.D_state||x.D_state)==='成格无破' ? '成格无破 → 2 分' : (dt.D_state||x.D_state)==='败中有救' ? '败中有救 → 2 分' : (dt.D_state||x.D_state)==='成中有败' ? '成中有败 → 1 分' : '真破格 → 0 分';
+  logic.push(`<b>完整度 ${D}/2</b>：${esc(dReason)}。`);
+  const formula = `格局核心(${A}) + 相神(${B}) + 忌神(${C}) + 完整度(${D}) = ${num1(x.score)}`;
+  return expHead('当前得分', num1(x.score), ' / 12', formula) + expLogic(logic) + expRules(rules);
+}
+function exp43(r){
+  const x=r.four['4.3']||{}, sd=r.strength_detail||{}, fd=r.favored_detail||{};
+  const rules=[
+    '旺衰能量账（bazixiyong V1.3.2 核心口径）：F = 印星 + 比劫能量，K = 食伤 + 财星 + 官杀能量。天干基量 60，按通根档折减（本气/实际藏干的长生=1.00，中气=0.80，余气/微根=0.60，无根=0.20）；地支按藏干序位取 100（单藏）/ 70+30（双藏）/ 60+30+10（三藏），再乘柱位系数（年 0.80、月 0.90、日 1.00、时 0.90）与冲折系数（被六冲且冲支未化×0.50）。全部再乘月令季节系数（寅月示例：木 1.30、火 1.15、水 1.00、金 0.85、土 0.70；辰戌丑未月取两季系数折中且土固定 1.30）。日主天干也按同法计入 F。',
+    '旺衰分档：F ÷ (F+K) ≥60% → 身旺；≥50% → 中和偏旺；≥40% → 中和偏弱；<40% → 身弱（对应 bazixiyong fuyi_policy 的 60 / 50 / 40 分档）。',
+    '日主根档：本气或十干长生且该支实际藏有同五行为强根（折算根气 0.80）；中气根 0.45；余气/微根 0.25；无根 0。只有强根（≥0.60）才算根气足够。',
+    '喜用参考（三派方向融合）：格局相神/药神、调候表候选、扶抑喜用三类分别列候选，再统一排序取前 3 个。季节主序：冬夏月（亥子丑/巳午未）为调候＞格局＞扶抑；春秋月为格局＞扶抑＞调候；中和偏旺/中和偏弱时扶抑降为最后且权重×0.5。排序先看格局结构位（格局主序时，相神主用＞相神次用＞其他），再看「同时得到几派支持」的层级，再依次比较各派等级与权重；同分按五行固定顺序并列。原局任一喜用五行在日主之外的透干、藏干或合化中出现，即算“有喜用”（只看有无，不看旺弱）。',
+    '外格另论：化气/从格/专旺/两气成象成立时，格局候选只取外格顺势用神与喜神（顺序固定为用神第一、喜神按顺势次序），不混入调候/扶抑候选；岁运忌神取外格逆势忌神与已触发的条件忌。',
+    '格局适配（0–8）：判断对象是「格局用字」的根气——八格取格神（格局核心），禄刃格因格神为日主，取所取相神（避免与日主承载重复）。「格局成败」真破格 = 0；格局用字有强根（根气≥0.60）且原局有喜用 = 8；格局用字有根（0<根气<0.60）或原局有喜用 = 4；无根且原局无喜用 = 0。',
+    '禄刃格月令保护（仅禄刃格）：禄刃格还要求月令不被冲——其他地支若见直接六冲月令的字，且该冲支与月令均未被其他地支六合/三合/三会合住，则格局适配得分 ×0.50；若冲支被其他地支合住，或月令本身被其他地支合住，则 ×0.80；月令无冲或非禄刃格 ×1.00（不折减）。',
+    '禄刃格月令刑伤保护（仅禄刃格）：月令参与三刑全组时，未被刑组外其他地支合住 ×0.80，被合住 ×0.90；月令构成相刑时，未被其他地支合住 ×0.90，被合住 ×1.00；自刑不折减。若同时命中冲与刑，两个系数连乘。',
+    '日主承载（0–4）：判断对象是日主本身。本气/长生强根（本项折算根气 0.80，≥0.60）= 4；中气 0.45 / 余气·微根 0.25 = 2；无根 = 0。',
+    '能量账已含三会/三合/五合/六合的合化置换与合绊折扣（合绊：三会/三合×0.80，六合/五合×0.90；合化成功：三会×1.80、三合×1.60、六合×1.30、五合×1.40），并含四库逢冲开库（库中余气 10→30）。',
+    '尺度区分：「日主承载」的根档（强/中/余/无 → 能量折减 1.00/0.80/0.60/0.20）只用于 F/K 旺衰能量账；「格局适配」的格局用字根气与「格局成败」「格局配合」「调候质量」同用连续根气口径（本气0.60 / 中气0.30 / 余气0.10 × 月支1.20 × 冲0.70 × 阴阳系数同阴阳1.00、异阴阳0.80），两者不要混用。正格取格仍按原藏干十神、不随合化置换；外格（化气/从格/专旺/两气成象）按 Step1.5 另判，成立时顺势核心五行作为「格局用字」评根气。'
+  ];
+  if(x.score==null){
+    return expHead('当前得分','—',' / 12','暂不计分（格局不可评）')
+      + expLogic(['「格局成败」不可评，本项不强行计分。']) + expRules(rules);
+  }
+  const logic = [];
+  const pct = sd.share_f!=null ? (sd.share_f*100).toFixed(1)+'%' : '—';
+  const sfTxt = sd.season_factors ? ['木','火','土','金','水'].map(el=>`${el} ${Number(sd.season_factors[el]).toFixed(2)}`).join('、') : '—';
+  logic.push(`<b>能量账参数</b>：月令${esc(r.chart.month.zhi)}季节系数 ${esc(sfTxt)}；地支六冲按 ×0.50 折减。`);
+  const heTxt = (sd.he_groups||[]).map(h=>h.hua_success?`${h.type}（${(h.members||[]).join('、')}）合化成功 → 化神${h.hua_wuxing}`:`${h.type}（${(h.members||[]).join('、')}）合而不化/成绊${h.reason?'（'+h.reason+'）':''} → 参与支按折扣计`).join('；');
+  logic.push(`<b>合局判定</b>：${esc(heTxt||'原局无三会/三合/五合/六合')}。`);
+  const stemTxt = (sd.stem_items||[]).map(it=>`${PILLAR_SHORT[it.pillar]||''}干${it.char}（${it.element}·${it.category}/${it.side}）60×根档${Number(it.root_factor).toFixed(2)}×季${Number(it.season_factor).toFixed(2)}=${num2(it.contribution)}`).join('；');
+  logic.push(`<b>天干能量</b>：${esc(stemTxt||'无')}。`);
+  const branchTxt = (sd.branch_items||[]).map(b=>{
+    const tags=[];
+    if(b.ban) tags.push(`合绊×${b.mag}`);
+    if(b.chonged) tags.push(b.ban ? '兼冲（合绊优先，不叠乘）' : '逢冲×0.50');
+    const tagTxt = tags.length ? `（${tags.join('，')}）` : '';
+    const inner = (b.items||[]).map(it=>`${it.hidden}${it.tier}×柱位${b.dist_factor}${b.chong_factor!==1?`×折${b.chong_factor}`:''}×季${Number(it.season_factor).toFixed(2)}=${num2(it.contribution)}（${it.category}/${it.side}）`).join('、');
+    return `${PILLAR_SHORT[b.pillar]||''}支${b.branch}${tagTxt}：${inner}`;
+  }).join('；');
+  logic.push(`<b>地支能量</b>：${esc(branchTxt||'无')}。`);
+  logic.push(`<b>身强身弱判定</b>：F（印+比劫）=${num2(sd.F)}，K（食伤+财+官杀）=${num2(sd.K)}，F占比 ${pct} → <b>${esc(x.tag||sd.tag||'—')}</b>（分档：≥60% 身旺 / ≥50% 中和偏旺 / ≥40% 中和偏弱 / <40% 身弱）。`);
+  const rootEv = (sd.day_root_evidence||[]).map(e=>`${PILLAR_SHORT[e.pillar]||''}支${e.branch}${e.transformed?`合化为${e.hidden}`:`藏${e.hidden}`}（${e.level}${e.chong?'，逢冲':''}${e.is_changsheng?'，十干长生':''}）`);
+  logic.push(`<b>日主有效根档</b>：${esc(sd.day_root_label||'—')}（藏干：${esc(rootEv.join('、')||'无')}；折算根气 ${num2(sd.day_root)}）。`);
+  const fitEv=(x.fit_root_evidence||[]).map(e=>`${PILLAR_SHORT[e.pillar]||''}支${e.branch}藏${e.hidden_stem}（${e.hidden_level}${e.same_polarity?'':'·异阴阳×0.80'}，计${num2(e.weight)}）`);
+  const fitStrongTxt=x.fit_root>=0.6?'强根':(x.fit_root>0?'有根不足0.60':'无根');
+  logic.push(`<b>格局用字根气</b>：${esc(x.fit_stem||'—')}（${esc(x.fit_role||'格神（格局核心）')}），根气 ${num2(x.fit_root)} → ${fitStrongTxt}；来源：${esc(fitEv.join('、')||'无')}。`);
+  logic.push(`<b>原局喜用出现情况</b>：喜用候选为 ${esc(listCN(fd.benming))}（${r.geju_detail&&r.geju_detail.special_ge?'外格另论：顺势用神/喜神':'三派方向融合：格局相神/药神＋调候＋扶抑'}）；原局${x.has_support?`出现 ${esc(listCN(x.support_els))}`:'未见喜用五行'}。`);
+  const guard=x.fit_month_guard;
+  if(guard && guard.lu_ren){
+    if(!guard.clashed) logic.push(`<b>禄刃月令保护（冲）</b>：月支${esc(guard.month_zhi)}未逢六冲 → 系数 ×1.00。`);
+    else {
+      const cps=(guard.clash_pillars||[]).map(pp=>PILLAR_SHORT[pp]||pp).join('、');
+      const rb=(guard.resolved_by||[]).map(r=>`${r.target==='month'?'月令':'冲支'}得${PILLAR_SHORT[r.pillar]||r.pillar}支${r.zhi}（${r.type}）`).join('、');
+      logic.push(`<b>禄刃月令保护（冲）</b>：月支${esc(guard.month_zhi)}被${esc(cps)}支${esc(guard.clash_zhi)}直接六冲，${guard.resolved?`${esc(rb)} → 系数 ×${guard.factor.toFixed(2)}`:'冲支与月令均未见其他地支来合 → 系数 ×0.50'}。`);
+    }
+    if(guard.xing_type && guard.xing_type!=='none'){
+      if(guard.xing_type==='自刑'){
+        logic.push(`<b>禄刃月令保护（刑）</b>：月支${esc(guard.month_zhi)}自刑，按规则不折减 → 系数 ×1.00。`);
+      } else {
+        const inv=(guard.xing_involved||[]).join('、');
+        const rb=(guard.xing_resolved_by||[]).map(r=>`${PILLAR_SHORT[r.pillar]||r.pillar}支${r.zhi}（${r.type}合${r.branch||''}）`).join('、');
+        logic.push(`<b>禄刃月令保护（刑）</b>：月支${esc(guard.month_zhi)}构成${esc(guard.xing_type)}（${esc(inv)}），${guard.xing_resolved?`刑支得刑组外其他地支合住（${esc(rb)}）→ 系数 ×${guard.xing_factor.toFixed(2)}`:`刑支未见刑组外其他地支来合 → 系数 ×${guard.xing_factor.toFixed(2)}`}。`);
+      }
+    }
+  }
+  const baseA = x.a_base!=null ? x.a_base : x.a;
+  let aReason;
+  if(x.is_follow) aReason = (x.fit_root>=0.6 || x.ge_state==='成格无破') ? '外格/从格顺势且格局用字根气≥0.60或格局成格 → 8 分' : '外格/从格顺势但条件不足 → 4 分';
+  else if(x.ge_state==='真破格') aReason = '「格局成败」已判真破格，按规则格局适配直接记 0 分';
+  else if(x.fit_root>=0.6 && x.has_support) aReason = `格局用字${x.fit_stem}（${x.fit_role}）有强根（根气≥0.60），且原局有喜用（${listCN(x.support_els)}）→ ${baseA} 分`;
+  else if(x.fit_root>0 || x.has_support) aReason = `格局用字${x.fit_stem}（${x.fit_role}）${x.fit_root>0?'有根但不足0.60':'无根'}，${x.has_support?'原局有喜用（'+listCN(x.support_els)+'）':'原局未见喜用'} → ${baseA} 分`;
+  else aReason = `格局用字${x.fit_stem}（${x.fit_role}）无根且原局未见喜用 → ${baseA} 分`;
+  const guardTotal = guard && guard.lu_ren ? (guard.total_factor!=null?guard.total_factor:(Math.round((guard.factor||1)*(guard.xing_factor||1)*100)/100)) : 1;
+  if(guard && guard.lu_ren && guardTotal!==1 && baseA>0){
+    const parts=[];
+    if(guard.factor!==1){
+      const byMonth=(guard.resolved_by||[]).some(r=>r.target==='month');
+      const byClash=(guard.resolved_by||[]).some(r=>r.target==='clash');
+      const resTxt=guard.resolved?(byMonth&&byClash?'冲支/月令被合':(byMonth?'月令被合':'冲支被合')):'冲未合';
+      parts.push(`${resTxt}×${guard.factor.toFixed(2)}`);
+    }
+    if(guard.xing_factor!==1) parts.push(`${guard.xing_type}${guard.xing_resolved?'被合':'未合'}×${guard.xing_factor.toFixed(2)}`);
+    aReason += `；禄刃格月令保护：${parts.join('、')} → ${num1(baseA)}×${guardTotal.toFixed(2)}=${num1(x.a)} 分`;
+  }
+  logic.push(`<b>格局适配 ${num1(x.a)}/8</b>：${esc(aReason)}。`);
+  let bReason;
+  if(x.is_follow) bReason = '外格/从格按格局状态给 4 或 2 分';
+  else if(x.day_root>=0.6) bReason = `日主有效根档为${sd.day_root_label||'强根'}（折算${num2(x.day_root)}≥0.60）→ 4 分`;
+  else if(x.day_root>0) bReason = `日主有效根档为${sd.day_root_label||'有根'}（折算${num2(x.day_root)}<0.60）→ 2 分`;
+  else bReason = '日主无根 → 0 分';
+  logic.push(`<b>日主承载 ${x.b}/4</b>：${esc(bReason)}。`);
+  const formula = `格局适配(${num1(x.a)}) + 日主承载(${x.b}) = ${num1(x.score)}`;
+  return expHead('当前得分', num1(x.score), ' / 12', formula) + expLogic(logic) + expRules(rules);
+}
+function exp44(r){
+  const x=r.four['4.4']||{};
+  const rules=[
+    '一档得 10 分：主用透干且五行根气≥0.60，原局无克制（或主用为月令本气）。',
+    '二档得 7 分：主用透干但根气<0.60，且无克制或克制有救。',
+    '三档得 7 分：主用透干且根气≥0.60，虽受克制但救应有效。',
+    '四档得 7 分：主用仅藏于地支，且无克制或克制有救。',
+    '五档得 4 分：主用未达 D1–D4，次用透干且五行根气≥0.60。',
+    '六档得 0 分：主用不透或受制无救，次用也未达“透干且有根”。',
+    '根气口径与「格局成败」「格局配合」相同：本气 0.60 / 中气 0.30 / 余气 0.10，月支×1.20，所在支逢六冲×0.70，累加后封顶 1.00；主用/次用为具体天干时，同阴阳藏干系数 1.00、异阴阳偏根系数 0.80；≥0.60 为强根（有根足够）。',
+    '天干受克：主用透干，且原局天干也透出克主用的五行，即在天干受克。',
+    '地支受克：克主用的五行未透天干（或主用本身不透）时，看原局带克主用五行的地支，与主用根所在的地支是否同支、六冲、六合、六害、相刑，或两支同属一个三支俱全的三合局；有其一即在地支受克。主用不透时不看天干克神，只按地支判。',
+    '天干受克的救应：天干出现五合把主用天干或克干之一合住（若正好是主用干与克干本身相合则不算），或天干透出救应五行（生主用者，或克克神者）。',
+    '地支受克的救应：地支见六合或完整三合局把主用根支、克支之一合住（若两支本身正好六合、或同属一个三合局则不算），或用神根支、克支的藏干中出现救应五行。',
+    '救应按受克所在层级判断：天干受克只查天干；地支受克（含主用透干但克神不透、由地支作用成克）只查地支。主用为月令本气时不按受克扣分；主用原局完全不透不藏时不判受克/救应，直接按次用落入五档或六档。'
+  ];
+  if(x.primary==='—'){
+    return expHead('当前得分','0.0',' / 10','调候表无匹配条目 → 0 分')
+      + expLogic(['当前《穷通宝鉴》调候表未匹配到该日主与月支的组合，因此本项不计分。']) + expRules(rules);
+  }
+  const logic = [];
+  logic.push(`<b>调候用神</b>：${esc(r.chart.day.gan)}日主生于${esc(r.chart.month.zhi)}月，按《穷通宝鉴》取 ${esc(listCN((x.candidates&&x.candidates.length?x.candidates:[x.primary,x.secondary].filter(Boolean))))}；首用 <b>${esc(x.primary)}</b>，次用 ${esc(x.secondary||'—')}。`);
+  if(x.quote_full) logic.push(`<b>典籍依据</b>：${esc(x.quote_full.startsWith('《')?x.quote_full:'《穷通宝鉴》'+x.quote_full)}。`);
+  logic.push(`<b>原局状态</b>：主用 ${esc(x.primary)}（${esc(STATE_CN[x.primary_state]||x.primary_state||'—')}，五行根气 ${num2(x.primary_root)}，根支 ${esc(listCN(x.root_branches,'无'))}）；次用 ${esc(x.secondary||'—')}（${esc(STATE_CN[x.secondary_state]||x.secondary_state||'—')}，五行根气 ${num2(x.secondary_root)}）。`);
+  let restrictTxt;
+  if(!x.p_visible && !x.p_hidden) restrictTxt = `主用${esc(x.primary)}在原局天干不透、地支不藏（原局无），不作受克/得救判断；本项按次用${x.secondary?'是否透干且根气≥0.60':'情况'}落入五档或六档。`;
+  else if(x.primary_el===x.month_main_el) restrictTxt = '主用五行为月令本气，不按受克制扣分。';
+  else if(x.restriction==='none'){
+    restrictTxt = x.p_visible
+      ? `主用${esc(x.primary)}透干；原局天干未透克制的${esc(x.controller)}，地支带${esc(x.controller)}的 ${esc(listCN(x.controller_branches,'无'))} 与用神根支 ${esc(listCN(x.root_branches,'无'))} 之间未见同支、六冲、六合、六害、相刑或三合关系，未构成受制。`
+      : `主用${esc(x.primary)}仅藏于地支；原局带克制的${esc(x.controller)}的地支 ${esc(listCN(x.controller_branches,'无'))} 与用神根支 ${esc(listCN(x.root_branches,'无'))} 之间未见同支、六冲、六合、六害、相刑或三合关系，未构成受制。`;
+  } else {
+    const where = x.restriction_scope==='stem'
+      ? `在天干受克（${esc((x.attack_evidence||[]).join('；'))}）`
+      : `在地支受克（${esc((x.attack_evidence||[]).join('；'))}）`;
+    if(x.restriction==='rescued') restrictTxt = `${where}；救应有效（${esc((x.rescue_evidence||[]).join('；'))}）。`;
+    else restrictTxt = `${where}；未见救应（${x.restriction_scope==='stem'?'天干无五合合住主用/克干，也未见救应五行透干':'地支无六合/三合合住根支或克支，根支与克支藏干中也未见救应五行'}），判受制无救。`;
+  }
+  logic.push(`<b>克制与救应</b>：${restrictTxt}`);
+  const rowReason = {D0:'调候表无匹配条目，按中性计',D1:'主用透干且根气≥0.60，原局无克制',D2:'主用透干但根气<0.60，且无克制或克制有救',D3:'主用透干且根气≥0.60，虽受克制但救应有效',D4:'主用仅藏于地支，且无克制或克制有救',D5:'主用未达上述条件，次用透干且根气≥0.60',D6:'主用不透或受制无救，次用也未达透干有根'}[x.row] || '';
+  const rowCN = {D0:'中性',D1:'一档',D2:'二档',D3:'三档',D4:'四档',D5:'五档',D6:'六档'}[x.row] || x.row;
+  logic.push(`<b>落档结果</b>：主用${esc(x.primary)}落 ${esc(rowCN)}（${esc(rowReason)}）。`);
+  const formula = `档位 ${esc(x.row)} 对应分值 = ${num1(x.score)}`;
+  return expHead('当前得分', num1(x.score), ' / 10', formula) + expLogic(logic) + expRules(rules);
+}
+function flowNodeShort(nodeId){
+  const p = String(nodeId||'').split('.');
+  return p.length>=3 ? `${PILLAR_SHORT[p[0]]||p[0]}${p[1]==='stem'?'干':'支'}${p[2]}` : nodeId;
+}
+function exp45(r){
+  const x=r.four['4.5']||{};
+  const stateTxt = FLOW_TXT[x.flow_state] || x.flow_state || '—';
+  const val = x.score==null ? 0 : x.score;
+  const rules=[
+    '本项为额外加分，不占 100 分基础盘：原局形成有效相生链或完整五行循环时加分；没有流通记 0 分，不扣分。',
+    '节点：排除格神、相神天干后，其余四柱天干 + 四支本气作为节点；同一柱干支相生允许连边。',
+    '连边条件：两节点五行依次相生；起点根气≥0.60 或为月令透干；终点根气≥0.30 或为月支本气；节点受强克不预先删边，统一在阻断环节按路径判断。',
+    '流通成立：存在 3–4 步且五行各异的相生链，或完整五行循环（5 个不同五行首尾相生）。',
+    '阻断判定：逐条路径检查“路径之外”的第三方五行（不含本路径节点）——克被生方五行且根气≥0.60 记为强克阻断；仅有克该行的五行但根气<0.60 记为削弱；无第三方克为完好路径。',
+    '加分规则：全部路径完好 → +6；存在完好路径但另有路径受克 → +6（轻度阻断，以完好路径为救应）；无完好路径但仍有仅被削弱的路径 → +3（中度阻断，以削弱路径承接）；所有路径均被强克 → 0（重度阻断）；无流通 → 0。'
+  ];
+  const logic = [];
+  logic.push(`<b>项目性质</b>：整体流通作为额外加分项，只在有流通时加分；无流通时记 0 分，不影响基础得分。`);
+  const nodeTxt = (x.nodes||[]).map(n=>{
+    const ch = String(n.node_id||'').split('.')[2] || '';
+    return `${PILLAR_SHORT[n.pillar]}${n.kind==='stem'?'干':'支'}${ch}（${n.element}，根气${num2(n.root_level)}${n.month_exposed?'，月令透干':''}）`;
+  }).join('、');
+  logic.push(`<b>参与节点</b>（${(x.nodes||[]).length} 个）：${esc(nodeTxt||'无')}。`);
+  let connTxt = `有效相生链 ${x.flow_path_count??0} 条、完整五行循环 ${x.flow_cycle_count??0} 个，涉及节点 ${x.flow_node_count??0} 个`;
+  const pc = x.path_status_counts;
+  if(pc) connTxt += `；其中完好路径 ${pc.intact} 条、仅削弱 ${pc.weakened} 条、被强克阻断 ${pc.blocked} 条`;
+  logic.push(`<b>连通结果</b>：${esc(connTxt)}。`);
+  const stCN={intact:'完好',weakened:'仅削弱',blocked:'被强克阻断'};
+  const nodeById={}; (x.nodes||[]).forEach(n=>nodeById[n.node_id]=n);
+  const nInfo=id=>{
+    const parts=String(id).split('.');
+    if(nodeById[id]) return Object.assign({}, nodeById[id], {char:nodeById[id].char || parts[2] || ''});
+    const nf=(x.nodes||[]).find(n=>n.node_id===id);
+    return {pillar:parts[0], kind:parts[1]==='stem'?'stem':'branch_main', char:parts[2]||'', element:nf?nf.element:''};
+  };
+  const nShort=n=>`${PILLAR_SHORT[n.pillar]||n.pillar}${n.kind==='stem'?'干':'支'}${n.char}${n.element?`（${n.element}）`:''}`;
+  const nCE=n=>`${n.char}${n.element||''}`;
+  const pathLine=p=>{
+    const ns=(p.nodes&&p.nodes.length?p.nodes:(p.node_ids||[]).map(nInfo));
+    const labels=ns.map(nShort);
+    const seqTxt=p.is_cycle ? labels.slice(0,-1).concat(`回到${labels[0]}`).join(' → ') : labels.join(' → ');
+    const edgeTxt=(p.edges||[]).map(e=>`${nCE(nInfo(e.from))}生${nCE(nInfo(e.to))}`).join('、');
+    let t=`${seqTxt}${edgeTxt?`（依次相生：${edgeTxt}）`:''}`;
+    if(p.blocked_edges && p.blocked_edges.length) t+=`；强克阻断边：${p.blocked_edges.map(e=>`${nShort(nInfo(e.from))}→${nShort(nInfo(e.to))}`).join('、')}`;
+    if(p.weakened_edges && p.weakened_edges.length) t+=`；仅削弱边：${p.weakened_edges.map(e=>`${nShort(nInfo(e.from))}→${nShort(nInfo(e.to))}`).join('、')}`;
+    return t;
+  };
+  const flowPaths=x.flow_paths||[];
+  const flowChains=flowPaths.filter(p=>!p.is_cycle), flowCycles=flowPaths.filter(p=>p.is_cycle);
+  if(flowChains.length){
+    logic.push(`<b>相生链明细</b>（共 ${flowChains.length} 条，按节点从少到多、同长按固定顺序列示）：`);
+    flowChains.forEach((p,i)=>logic.push(`链 ${i+1}（${esc(stCN[p.status]||p.status||'—')}）：${esc(pathLine(p))}。`));
+  }
+  if(flowCycles.length){
+    logic.push(`<b>五行循环明细</b>（共 ${flowCycles.length} 个）：`);
+    flowCycles.forEach((p,i)=>logic.push(`循环 ${i+1}（${esc(stCN[p.status]||p.status||'—')}）：${esc(pathLine(p))}。`));
+  }
+  let blockTxt = `阻断情况：${BLOCK_CN[x.blockage_state]||x.blockage_state||'—'}；救应：${RESCUE_CN[x.rescue_state]||x.rescue_state||'—'}。`;
+  if(x.blocked_edges && x.blocked_edges.length) blockTxt += `被强克阻断的边：${x.blocked_edges.map(([u,v])=>`${flowNodeShort(u)}→${flowNodeShort(v)}`).join('、')}。`;
+  if(x.weakened_edges && x.weakened_edges.length) blockTxt += `被削弱（遇非强根克制）的边：${x.weakened_edges.map(([u,v])=>`${flowNodeShort(u)}→${flowNodeShort(v)}`).join('、')}。`;
+  logic.push(blockTxt);
+  if(x.flow_state==='no_flow') logic.push('本造未形成 3–4 步不同五行的连续相生链，也没有完整五行循环，因此无明显流通，加成记 0 分（不扣分）。');
+  logic.push(`<b>判定结果</b>：${esc(stateTxt)} → 额外加成 +${num1(val)} 分。`);
+  const formula = `整体流通额外加成（${esc(stateTxt)}${x.flow_state!=='no_flow'?` · ${esc(BLOCK_CN[x.blockage_state]||'')}`:''}）= +${num1(val)}`;
+  return expHead('当前加成', `+${num1(val)}`, ' / 6 额外', formula) + expLogic(logic) + expRules(rules);
+}
+
+/* ---------- 5.2 岁运说明 ---------- */
+const EL_CTRL = {木:'土', 火:'金', 土:'水', 金:'木', 水:'火'};
+function stepEventText(sign, code, st, r, ev){
+  const parts = String(code||'').split(':');
+  const tag = parts[2];
+  const gd = r.geju_detail || {};
+  const geStem = gd.ge_shen || '';
+  const geEl = geStem ? STEM_EL[geStem] : null;
+  const stepEls = st.step_els || [ ...new Set([STEM_EL[st.gan], BRANCH_EL[st.zhi]]) ];
+  const hitParts = els => {
+    const want = (Array.isArray(els)?els:[els]).filter(Boolean);
+    const out = [];
+    stepEls.forEach(el=>{
+      if(!want.includes(el)) return;
+      if(st.focus!=='zhi' && STEM_EL[st.gan]===el) out.push(`大运天干${st.gan}（${el}）`);
+      if(st.focus!=='gan' && BRANCH_EL[st.zhi]===el) out.push(`大运地支${st.zhi}（${el}）`);
+    });
+    return out.join('、');
+  };
+  const bingInfo = r.bingyao_detail || {};
+  const favored = (r.luck && r.luck.favored_used) || (r.favored_detail && r.favored_detail.luck) || [];
+  const disliked = (r.favored_detail && (r.favored_detail.luck_disliked || r.favored_detail.disliked)) || [];
+  const tierWeights = (r.luck && r.luck.tier_weights) || [1, 0.75, 0.55];
+  const favoredHits = favored.filter(e=>stepEls.includes(e));
+  const topFav = favoredHits[0] || null;
+  const topRank = topFav ? favored.indexOf(topFav) + 1 : 0;
+  const topW = topRank ? (tierWeights[topRank-1] ?? tierWeights[tierWeights.length-1]) : 0;
+  const tierName = topRank ? (['第一','第二','第三'][topRank-1] || `第${topRank}`) : '';
+  const favoredDesc = favoredHits.length ? `${hitParts(favoredHits)}命中岁运喜用（${listCN(favored)}）` : `大运${st.focus==='gan'?'天干':'地支'}五行（${listCN(stepEls)}）未直接命中岁运喜用（${listCN(favored)}）`;
+  const favWeightTxt = topFav ? `，按顺位取${tierName}喜用${topFav}（权重${num2(topW)}）` : '';
+  if(tag==='gj'){
+    if(sign==='positive') return `${hitParts(geEl)}与格神${geStem}（${geEl}）同五行 → 助格神`;
+    const ctrlEls = stepEls.filter(e=>EL_CTRL[e]===geEl);
+    return `${hitParts(ctrlEls)}属${ctrlEls.join('、')}，克格神${geStem}（${geEl}）→ 克格神`;
+  }
+  if(tag==='xiang'){
+    const xiang = gd.xiang_shen_list || [];
+    const hits = xiang.filter(x=>stepEls.includes(STEM_EL[x]));
+    const names = hits.map(x=>`${x}（${STEM_EL[x]}）`).join('、');
+    return `${hitParts([...new Set(hits.map(x=>STEM_EL[x]))])}与相神候选${names}同五行 → 助相神`;
+  }
+  if(tag==='favored') return `${favoredDesc}${favWeightTxt} → 喜用得助`;
+  if(tag==='avoid'){ const hit=stepEls.filter(e=>disliked.includes(e)); return `${hitParts(hit)}命中岁运忌神五行（${listCN(disliked)}）→ 日主受制`; }
+  if(tag==='bing'){
+    const hitEl=parts[3];
+    const bi=(bingInfo.bing_list||[]).find(x=>x.element===hitEl)||(bingInfo.bing_list||[])[0]||{};
+    return `${hitParts(hitEl)}属病神五行（${hitEl||''}），引动病神${bi.ten_god||''}${bi.stem||''}（${bi.element||hitEl||''}）→ 病处加重${bingInfo.bing_label?`（${bingInfo.bing_label}）`:''}`;
+  }
+  if(tag==='clash'){ const p=parts[3]; return `大运地支${st.zhi}冲原局${PILLAR_SHORT[p]||''}支${(r.chart[p]&&r.chart[p].zhi)||''} → 病药受损`; }
+  if(tag==='cure'){
+    if(bingInfo.source==='geju_ji'){
+      const hitEl=parts[3];
+      const yTg=(bingInfo.yao_ten_gods||[]).join('/');
+      const bEls=(bingInfo.bing_elements||[]).join('、');
+      const yW=bingInfo.yao_weights && hitEl!=null ? bingInfo.yao_weights[hitEl] : null;
+      return `${hitParts(hitEl)}命中病药之药「${yTg||'药神'}（${hitEl||''}）」→ ${hitEl||'药'}克${bEls||'病神'}、制病护格${yW!=null?`（药神权重${num2(yW)}）`:''}`;
+    }
+    return `${favoredDesc}${favWeightTxt}，且未命中岁运忌神 → 喜用解病`;
+  }
+  if(tag==='stem_clash'){
+    const p=parts[3], reason=parts[4]||'', pg=(r.chart[p]&&r.chart[p].gan)||'';
+    const ptxt=`原局${PILLAR_SHORT[p]||''}干${pg}`;
+    if(reason==='month') return `大运天干${st.gan}冲${ptxt} → 冲月干，结构受冲`;
+    if(reason==='geju') return `大运天干${st.gan}冲${ptxt}（格神/相神透干）→ 冲格局用神，结构受冲`;
+    return `大运天干${st.gan}冲${ptxt}（未涉月干及格神/相神透干）→ 天干相冲小损`;
+  }
+  if(tag==='struct_clash'){
+    const p=parts[3], reason=parts[4]||'', pz=(r.chart[p]&&r.chart[p].zhi)||'';
+    const ptxt=`原局${PILLAR_SHORT[p]||''}支${pz}`;
+    if(reason==='month') return `大运地支${st.zhi}冲${ptxt}（月令）→ 冲月令，结构受冲`;
+    if(reason==='geju') return `大运地支${st.zhi}冲${ptxt}（藏格神/相神同五行之气，属格局根气）→ 冲格局根气，结构受冲`;
+    return `大运地支${st.zhi}冲${ptxt}（未涉月令及格神/相神之根）→ 六冲小损`;
+  }
+  if(tag==='xing3' || tag==='xing3_aggravate'){
+    const g=parts[3]||'', z=parts[4]||st.zhi;
+    const gn= ['寅巳申'].includes(g) ? '无恩之刑' : (['丑戌未'].includes(g) ? '恃势之刑' : '三刑');
+    const hard = sign!=='penalty';
+    if(tag==='xing3_aggravate') return `大运地支${z}再加临原局${g.split('').join('、')}三刑全组（${gn}）${hard?'（涉及月令）→ 三刑加剧':'（未涉月令）→ 三刑小损'}`;
+    return `大运地支${z}补齐原局${g.split('').join('、')}三刑全组（${gn}）${hard?'（涉及月令）→ 结构受刑':'（未涉月令）→ 三刑小损'}`;
+  }
+  if(tag==='xing2'){
+    const pair=parts[3]||'', p=parts[4];
+    const other=pair[0]===st.zhi?pair[1]:pair[0];
+    const pp=other?PILLARS.find(x=>r.chart[x]&&r.chart[x].zhi===other):null;
+    return `大运地支${st.zhi}与原局${PILLAR_SHORT[pp||p]||''}支${other||''}相刑 → 相刑小损`;
+  }
+  if(tag==='self'){
+    const b=parts[3]||st.zhi, agg=parts[4]==='1';
+    const cp=PILLARS.find(x=>r.chart[x]&&r.chart[x].zhi===b);
+    const pos=cp?`${PILLAR_SHORT[cp]||''}支`:'支';
+    return `大运地支${b}与原局${pos}${b}构成${b}${b}自刑${agg?'（原局已有自刑，再遇加剧）':''} → 自刑小损`;
+  }
+  if(tag==='struct_support') return `${favoredDesc}${favWeightTxt} → 喜用助结构`;
+  return `${sign==='negative'?'负面':(sign==='penalty'?'小损扣分':'正面')}事件：${tag||'未知'}`;
+}
+function stepDimLines(st, r){
+  const dims = st.dims || {};
+  const bases = (r.luck && r.luck.baselines) || {};
+  const baseMap = {'格局维护':'B_gj','日主喜用':'B_fit','病药':'B_bing','结构变化':'B_struct'};
+  return ['格局维护','日主喜用','病药','结构变化'].map(dim=>{
+    const evs = (st.events && st.events[dim]) || [];
+    const v = dims[dim];
+    const valTxt = typeof v==='number' ? num2(v) : '—';
+    let desc;
+    if(evs.length){
+      const hardNegEvs = evs.filter(ev=>ev[0]==='negative');
+      const halfNegEvs = evs.filter(ev=>ev[0]==='negative_half');
+      const penEvs = evs.filter(ev=>ev[0]==='penalty');
+      const posEvs = evs.filter(ev=>ev[0]==='positive');
+      desc = evs.map(ev=>{
+        const pref = ev[0]==='positive' ? '＋' : '−';
+        const extra = ev[0]==='penalty' ? `（小损扣 ${num2(typeof ev[2]==='number'?ev[2]:0.2)}）` : (ev[0]==='negative_half' ? '（硬负面·有合减半）' : '');
+        const heSuffix = ev[3] ? `〔${ev[3]}〕` : '';
+        return `${pref} ${stepEventText(ev[0], ev[1], st, r, ev)}${extra}${heSuffix}`;
+      }).join('；');
+      const posW = posEvs.length ? Math.max(...posEvs.map(ev=>typeof ev[2]==='number'?ev[2]:1)) : null;
+      const bBase = bases[baseMap[dim]];
+      const baseVal = posW!=null ? posW : bBase;
+      if(hardNegEvs.length){
+        const causes = hardNegEvs.map(ev=>stepEventText(ev[0], ev[1], st, r, ev)).join('；');
+        desc += posEvs.length
+          ? `（本维取 0 的直接原因：${causes}；硬负面优先，正面事件不抵消${penEvs.length||halfNegEvs.length?'；其余项仅列触发，不重复扣':''}）`
+          : `（负面事件触发，本维取 0；原因：${causes}${penEvs.length||halfNegEvs.length?'；其余项仅列触发，不重复扣':''}）`;
+      } else if(halfNegEvs.length){
+        const causes = halfNegEvs.map(ev=>stepEventText(ev[0], ev[1], st, r, ev)).join('；');
+        let calcTxt='';
+        if(typeof v==='number'){
+          const baseName = dim==='结构变化' ? '结构基线' : (dim==='病药' ? '病药基线' : '基线');
+          const baseTxt = posW!=null ? `正面分 ${num2(posW)}` : (typeof bBase==='number' ? `${baseName} ${num2(bBase)}` : '原值');
+          calcTxt = `计分：${baseTxt} × 0.5${penEvs.length?` − 小损扣分 ${num2(penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0),0))}`:''} = ${num2(v)}（下限 0）`;
+        }
+        desc += `（硬负面因参与方有合而影响减半，不直接取 0；${causes}${calcTxt?`；${calcTxt}`:''}）`;
+      } else if(penEvs.length){
+        const penSum = penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.2),0);
+        let calcTxt = '';
+        if(typeof v==='number' && typeof baseVal==='number'){
+          calcTxt = `${posW!=null?`正面分 ${num2(posW)}`:(dim==='结构变化'?`结构基线 ${num2(bBase)}`:`基线 ${num2(bBase)}`)} − 小损扣分 ${num2(penSum)} ${v>0?'=':'≤ 0，下限 0 ='} ${num2(v)}`;
+        }
+        desc += `（小损为扣分项、不触发一票否决${calcTxt?`；计分：${calcTxt}`:''}）`;
+      } else if(evs.length>1){
+        desc += '（同维多条正面事件取最高权重，不重复累加）';
+      }
+    } else {
+      const b = bases[baseMap[dim]];
+      if(dim==='病药' && r.bingyao_detail && r.bingyao_detail.baseline_reason && b!=null){
+        desc = `无新触发事件，取原局病药基线 ${num2(b)}（${r.bingyao_detail.baseline_reason}）`;
+      } else if(dim==='结构变化' && typeof b==='number' && b===0.5){
+        desc = `无触发事件，取结构基线 0.50（原局「格局外协调」满分且无未化解中重度「格局外协调/关键干支结构」事件）`;
+      } else if(dim==='结构变化' && b===0){
+        desc = `无触发事件，取结构基线 0.00（原局结构有破或有未化解中重度「格局外协调/关键干支结构」事件）`;
+      } else {
+        desc = `无触发事件，取基线 ${b==null?'—':num2(b)}`;
+      }
+    }
+    return `<li><b>${dim} ${valTxt}</b>：${esc(desc)}</li>`;
+  });
+}
+function exp52(r){
+  const x=r.luck||{}, ls=x.luck_start||{}, fd=r.favored_detail||{};
+  const rules=[
+    '大运拆半：每步大运前5年由天干主管，只取大运天干的五行参与格局维护、日主喜用、病药、结构变化；后5年由地支主管，只取大运地支的五行参与四维，并在该半段另计地支六冲、三刑/相刑、自刑等结构变化。天干半段与地支半段分别评分（p_干 / p_支），互不拿对方五行作负面；总分按年龄月落在哪个半段取对应的 p。',
+    '半段单步质量 p = 格局维护×0.40 + 日主喜用×0.25 + 病药×0.20 + 结构变化×0.15。',
+    '格局维护：半段五行与格神同五行 → 正面（助格神）；与相神候选同五行 → 正面（助相神）；半段五行克格神且该五行不属于相神候选 → 负面（克格神）。若克格神的五行本身就是相神候选（如偏印格用财、七杀格食神制杀、伤官配印、禄刃用官杀），按助相神正面计，不再判克格神。同一维内正负并见时负面优先。',
+    '喜用顺位权重：岁运喜用按第一 / 第二 / 第三顺位分别取 1.00 / 0.75 / 0.55（不足三个按实际顺位）；同一半段只取一个五行，因此当该五行命中喜用时直接取对应顺位权重，不重复累加。',
+    '日主喜用：半段五行命中岁运喜用 → 正面，取该喜用的顺位权重；命中岁运忌神五行 → 负面（0）；同一维正负并见时负面优先。岁运喜用与原局喜用同源，均采用三派方向融合结果，不再另设冬夏补足近似；喜用与忌神互斥。',
+    '三派方向融合（移植 bazixiyong direction_v7）：格局候选取相神（主用/次用）与救应药神；调候候选取《穷通宝鉴》日干×月支候选五行（首用等级3、其余2）；扶抑候选取身强身弱喜用。季节主序：冬夏月调候＞格局＞扶抑，春秋月格局＞扶抑＞调候；中和偏旺/偏弱时扶抑移到最后且计权×0.5。每个五行按「格局结构位（主用2/次用1）→ 同时支持的派数层级（格局+调候双派3；单派+扶抑且非中和2；单派1；仅扶抑0）→ 各派等级 → 扶抑内部次序 → 派系权重」排序，前3名为第一至第三喜用；格局忌神与扶抑反向五行剔除已入喜用者后列为岁运忌神。',
+    '病药（独立于日主喜用）：病神取「格局成败」「格局配合」忌神表中透干的忌神（如正官格的伤官、七杀）；透干有根为重病，虚透无根为轻病。药神优先取救神表（如正官格伤官见官取正印/偏印，即印克食伤），无救神条目时取克病神的五行；药在原局仅藏支未透只算潜在药、不算有效救应。半段五行引动病神五行 → 负面（病处加重）；半段见药神五行 → 正面（取药神权重，通常沿用该五行的喜用顺位权重）；同一半段病药并见仍按负面优先（天干半段与地支半段分开判断，不互相压制）。',
+    '病药基线：格局重病（如伤官见官透干有根、未得有效救应）→ 0；仅轻病且原局已有透干有根救神 → 0.50；无透干格局忌神时，若存在未化解的「格局外协调/关键干支结构」中重度事件 → 0，否则 → 0.50。',
+    '次要结构病口径：若格局忌神表未取到透干忌神（无格局病），但原局存在未化解的「格局外协调/关键干支结构」中重度事件，则按该事件记病；仅后5年地支半段计「大运地支冲原局日支或月支 → 负面（病药受损）」；任一半段命中岁运喜用且未命中岁运忌神 → 正面（喜用解病），否则取基线。',
+    '结构变化（前5年天干半段计天干相冲；后5年地支半段计地支六冲、三刑/相刑、自刑；两半段都含喜用助结构正面）：先取本半段结构基线（原局结构无破时 0.50，否则 0）或喜用助结构正面分（命中第一 / 第二 / 第三喜用取 1.00 / 0.75 / 0.55），再做扣分 / 清零判定。',
+    '天干相冲（前5年）：只论四组甲庚、乙辛、丙壬、丁癸；大运天干冲原局月干、或冲非禄刃格的格神透干、或冲相神透干 → 硬负面；冲其余原局天干（含禄刃格冲日主而不涉相神透干）→ 天干相冲小损，每项扣 0.30。',
+    '地支六冲与刑（后5年）：硬负面——① 大运地支冲原局月令（月支）；② 大运地支冲其他地支，但该支藏有格神或相神候选同五行之气（即格神/相神之根，冲伤格局根气）；③ 大运地支补齐原局三刑全组（寅巳申 / 丑戌未），或原局已有三刑全组、大运再见其中一支（三刑加剧），且三刑全组涉及月令（原局月支在全组内）。小损扣分（不直接清零）——④ 六冲未涉月令、也未冲格神/相神之根，每项扣 0.30；⑤ 三刑全组不涉及月令，每项扣 0.40；⑥ 大运地支与原局支构成相刑（子卯、寅巳、巳申、丑戌、戌未；已计入三刑全组时不重复），每项扣 0.20；⑦ 大运地支与原局同属自刑支（辰、午、酉、亥）构成自刑，每项扣 0.20。三刑全组内的寅申 / 丑未冲并入三刑一次，不重复扣六冲。',
+    '有合先论合（冲刑减半规则）：判断一项冲或刑时，看所有参与方（大运字＋被冲/被刑的原局字；三刑全组看全组三支）中是否有任一字在「原局四柱＋本步大运同层字」里参与了合——天干论五合（甲己、乙庚、丙辛、丁壬、戊癸，只看配对同现、不论是否化气）；地支论六合（两支同现）、三合全组或三会全组（三支齐现）。只要有一个参与方参与了合，该项冲/刑影响×0.50：小损扣分减半（六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10）；硬负面不再直接取 0，改为按原正面分或结构基线×0.50 计分（其余小损再扣，下限 0）。所有参与方都无合时，按原规则全额计。',
+    '结构计分：无合硬负面存在时直接为 0，不再扣小损；没有无合硬负面时，以正面分或结构基线为底，先乘有合硬负面的 0.5，再减小损扣分合计，下限 0；完全无喜用正面时从结构基线起扣。',
+    '单维取值：同维先看无合硬负面——只要出现无合硬负面事件（格局维护被克、日主喜用命中忌神、病药引动病神、结构变化冲月令/格神相神根气或涉月令三刑且无合），该维=0；有合硬负面与正面/基线按×0.5 计；没有硬负面时，正面事件取其中最高权重（格局维护=1.00；喜用相关=命中的喜用顺位权重 1.00 / 0.75 / 0.55），结构变化再以正面分或结构基线减去小损扣分；完全无正面/硬负面/小损事件才取基线（0 / 0.5 / 1）。同一维命中多条正面事件只取最高权重，不重复累加。',
+    '结构变化的边界：本项前5年计大运天干与原局四干的四组天干相冲，后5年计大运地支与原局四支的六冲及三刑/相刑/自刑增量；六害不在岁运结构变化重复计分（留在「关键干支结构」评分）；不重新取格，不模拟从格/化气格/专旺因大运改格，也不模拟合化改五行或合会解冲（只按「有合先论合」对参与冲刑的字做影响减半）；外格成立后按外格顺势喜忌参与格局维护、日主喜用与病药评分；大运天干在所属前5年仍通过上述各维影响评分；大运地支在所属后5年同理，并另计上述六冲、三刑/相刑、自刑。',
+    '负面优先的设计原理（短板 / 一票否决）：三个核心维度对应不可替代条件——格局维护看「格神是否被克」、日主喜用看「是否直中岁运忌神」、病药看「是否引动病神/加重病处，或药是否到位」；硬负面表示核心条件被破坏，正面事件不能抵消，所以同一维正负并见时直接取 0，避免十年大运中“一边得助、一边受损”被平均分掩盖风险。结构变化中只有「冲月令、冲格神/相神之根、涉及月令的三刑全组」属硬负面；其余六冲（每项 0.30）、不涉月令的三刑（每项 0.40）、相刑/自刑（每项 0.20）只是小损扣分，从正面分或基线中扣除，不触发一票否决。',
+    '无事件基线：格局维护 — 成格无破/败中有救=0.5，成中有败/真破格=0；日主喜用 — 格局适配≥4 且日主承载≥2=0.5，否则 0；病药 — 无明确病处或轻病已有有效救应=0.5，重病/未解或无格局忌神但存在未化解的「格局外协调/关键干支结构」中重度事件=0；结构变化 — 「格局外协调」满分且无上述事件=0.5，否则 0。',
+    '年龄权重：0–6 岁 0.2；6–18 岁 0.4；18–20 岁 0.5；20–23 岁 0.8；23–39 岁 1.2；39–50 岁 1.0；50–55 岁 0.4。按 0–55 岁共 660 个年龄月累计，权重合计 499.2；55 岁后不再计权。',
+    '总分公式：Σ(年龄月权重 × 该月所在大运半段 p（前5年 p_干 / 后5年 p_支）或起运前基线 p_pre) ÷ 499.2 × 25，结果区间 0–25。'
+  ];
+  if(x.score==null){
+    let whyTxt;
+    if(ls.status!=='ok'){
+      whyTxt = ls.reason==='sex_unknown' ? '未提供性别，无法判断大运顺逆与起运年龄。' : '缺少所需节气数据，无法确定起运。';
+    } else {
+      const bs0 = x.baselines || {};
+      const miss = [];
+      if(bs0.B_gj==null) miss.push('格局维护（「格局成败」基线未知）');
+      if(bs0.B_fit==null) miss.push('日主喜用（「日主适配」未计分，基线未知）');
+      if(bs0.B_bing==null || bs0.B_struct==null) miss.push('病药/结构变化（「格局外协调/关键干支结构」信息不足，基线未知）');
+      whyTxt = `起运已可计算（参考节气「${ls.reference_term||'—'}」，起运 ${num2(ls.start_age_exact)} 岁），但${miss.length?miss.join('、'):'部分无事件基线'}为未知，单步质量无法合成单一数值，故本项暂不计分；其 0–25 分的影响已通过最终分区间体现。`;
+    }
+    return expHead('当前得分','—',' / 25', ls.status==='ok' ? '岁运含未知基线，暂不计分' : '暂不计分（岁运未定）')
+      + expLogic([whyTxt]) + expRules(rules);
+  }
+  const db=x.direction_basis||{};
+  const dir = ls.direction==='forward' ? '顺排' : '逆排';
+  const yearYang = db.year_yang != null ? db.year_yang : (STEMS.indexOf(r.chart.year.gan)%2===0);
+  const bs = x.baselines || {};
+  const baseTxt = `格局维护 ${bs.B_gj==null?'—':num2(bs.B_gj)}、日主喜用 ${bs.B_fit==null?'—':num2(bs.B_fit)}、病药 ${bs.B_bing==null?'—':num2(bs.B_bing)}、结构变化 ${bs.B_struct==null?'—':num2(bs.B_struct)}`;
+  const cb = x.contribution_breakdown || {};
+  const bd = r.bingyao_detail || {};
+  let bingLogic;
+  if(bd.source==='geju_ji'){
+    const bingList=(bd.bing_list||[]).map(z=>`${z.ten_god}${z.stem}（${z.element}，根气${num2(z.root)}）`).join('、');
+    const yaoTg=(bd.yao_ten_gods||[]).join('/')||'—';
+    const yaoEls=(bd.yao_elements||[]).join('、')||'—';
+    const yaoNatal=bd.yao_natal||{};
+    const rescueTxt=bd.bing_rescue_state==='effective'?'已得有效救应':bd.bing_rescue_state==='partial'?'仅部分/藏而未透，救应不足':'未得有效救应';
+    const bingStateTxt=bd.bing_state==='severe'?`重病（透干有根，${rescueTxt}）`:bd.bing_state==='mild'?(bd.source==='geju_ji'&&r.geju_detail&&r.geju_detail.special_ge?`轻病（逆势忌神虚透无根，${rescueTxt}）`:`轻病（虚透无根，${rescueTxt}）`):'—';
+    bingLogic = `<b>病药口径（本造）</b>：病处判定为「${esc(bd.bing_label||'格局忌神')}」——病神${esc(bingList)}，属${esc(bingStateTxt)}；${r.geju_detail&&r.geju_detail.special_ge?'药神取外格顺势用神/喜神':'药神取救神表'}「${esc(yaoTg)}」对应五行「${esc(yaoEls)}」${r.geju_detail&&r.geju_detail.special_ge?'（顺势必胜逆势）':(bd.bing_label==='伤官见官'?'（印克食伤、制伤官护正官）':'（克病神、制病护格）')}。药在原局${esc(yaoNatal.state||'—')}${yaoNatal.desc?`（${esc(yaoNatal.desc)}）`:''}。原局病药基线=${bd.baseline==null?'—':num2(bd.baseline)}（${esc(bd.baseline_reason||'')}）。`;
+  } else if(bd.source==='secondary'){
+    bingLogic = `<b>病药口径（本造）</b>：格局忌神表未取到透干忌神，沿用未化解的中重度结构事件作次要病处：${esc(bd.bing_desc||'—')}。原局病药基线=${bd.baseline==null?'—':num2(bd.baseline)}（${esc(bd.baseline_reason||'')}）。`;
+  } else if(bd.source==='none'){
+    bingLogic = `<b>病药口径（本造）</b>：格局忌神表未取到透干忌神，也无未化解中重度结构事件 → 无明确病处，原局病药基线=${bd.baseline==null?'—':num2(bd.baseline)}。`;
+  } else {
+    bingLogic = `<b>病药口径（本造）</b>：${esc(bd.baseline_reason||'病药未定。')}`;
+  }
+  const tierWeights = x.tier_weights || [1, 0.75, 0.55];
+  const tierTxt = (x.favored_used||[]).map((el,i)=>`${['第一','第二','第三'][i]||`第${i+1}`}喜用${el}（权重${num2(tierWeights[i] ?? tierWeights[tierWeights.length-1])}）`).join('、') || '—';
+  const fus=fd.fusion||{};
+  const DIM_CN={geju:'格局',tiaohou:'调候',fuyi:'扶抑'};
+  const ROLE_CN2={selected_remedy_candidate:'救应药神',structure_primary:'相神主用',structure_secondary:'相神次用',potential_yong_shen:'相神潜在',special_primary_yong:'外格顺势用神',special_secondary_xi:'外格顺势喜神'};
+  let fusTxt='';
+  if(fus.version){
+    const priTxt=(fus.priority||[]).map(d=>DIM_CN[d]||d).join(' ＞ ');
+    const gRec=(fus.geju_records||[]).map(x=>`${x.ten_god}${x.stem}（${x.wuxing}·${ROLE_CN2[x.role]||x.role}${x.current_support?'':'·待透'}）`).join('、')||'无（格局不可用或真破格）';
+    const rowsTxt=(fus.candidates||[]).map(x=>`${x.wuxing}[支持:${(x.support||[]).map(d=>DIM_CN[d]||d).join('+')||'—'}${x.against_fuyi?'；扶抑反向':''}${x.structural?'；格局结构位'+x.structural:''}]`).join('；');
+    fusTxt=`<b>三派方向融合</b>：${fus.season}季${fus.winter_summer?'（冬夏月）':''}，排序优先级 ${esc(priTxt)}${fus.balanced?'（中和区扶抑降权×0.5）':''}。格局候选：${esc(gRec)}；调候候选：${esc(listCN(fus.tiaohou_els))}；扶抑候选：${esc(listCN(fus.fuyi_favored))}。逐五行：${esc(rowsTxt)}；取前3 → ${esc(listCN(fus.favored))}。`;
+  }
+  const logicItems = [
+    `<b>整体思路</b>：把 0–55 岁看成一条时间轴，先按起运岁数排出 8 步大运，并把每步拆成前5年（只看天干）与后5年（只看地支）；半段五行分别对照原局的格神、相神、岁运喜用和四支冲刑（六冲、三刑/相刑/自刑），给「格局维护、日主喜用、病药、结构变化」四维打分（格局维护 0 / 0.5 / 1；喜用相关按第一 / 第二 / 第三顺位取 1.00 / 0.75 / 0.55，忌神为 0；结构变化中冲月令/格神相神根气或涉月令三刑取 0，其余六冲扣 0.30、三刑扣 0.40、相刑/自刑扣 0.20），合成半段质量 p；最后按年龄权重对 660 个年龄月取所在半段的 p 做加权平均，再换算成 25 分。`,
+    `<b>排运方向</b>：年干${esc(r.chart.year.gan)}为${yearYang?'阳':'阴'}年，${sexCN(r)||'性别未定'} → ${dir}（阳年男/阴年女顺排，阴年男/阳年女逆排）。`,
+    `<b>起运计算</b>：从出生时刻${ls.direction==='forward'?'顺数到下一节':'逆数到上一节'}「${esc(ls.reference_term||'—')}」（${esc(ls.term_instant_local||'—')}），相差 ${num2(ls.minutes_to_term)} 分钟；按 3 天折 1 年（4320 分钟 = 1 岁），起运 ${num2(ls.start_age_exact)} 岁，交运时间约 ${esc(ls.start_datetime_display||'—')}。`,
+    `<b>岁运喜用口径</b>：本项按「${esc(tierTxt)}」判断。${fusTxt}原局喜用：${esc(listCN(fd.benming))}；岁运喜用沿用同一顺位：${esc(listCN(x.favored_used))}；岁运忌神：${esc(listCN(fd.luck_disliked||fd.disliked))}（已剔除与岁运喜用重合者）。`,
+    bingLogic,
+    `<b>起运前基线</b>：未交大运时按 ${baseTxt} 计，p_pre=${cb.p_pre==null?'—':num2(cb.p_pre)}；起运前贡献 ${cb.pre_start_contribution==null?'—':num1(cb.pre_start_contribution)} 分，大运阶段贡献 ${cb.luck_incremental_contribution==null?'—':num1(cb.luck_incremental_contribution)} 分。`
+  ];
+  const halfBlock=(hs)=>{
+    if(!hs) return '';
+    const dimLines = stepDimLines(hs, r).join('');
+    const isGan=hs.focus==='gan';
+    return `<div class="why-half">
+      <div class="why-half-head"><span class="wh-name">${isGan?`前5年 · 大运天干${esc(hs.gan)}（${esc(hs.element)}）`:`后5年 · 大运地支${esc(hs.zhi)}（${esc(hs.element)}）`}</span><span class="ws-age">${hs.start_age.toFixed(1)}–${hs.end_age.toFixed(1)} 岁</span><span class="ws-p">${isGan?'p_干':'p_支'} = ${hs.p==null?'—':num2(hs.p)}</span></div>
+      <ul class="why-step-list">${dimLines}</ul>
+    </div>`;
+  };
+  const stepCards = (x.steps||[]).map((st,i)=>{
+    return `<div class="why-step">
+      <div class="why-step-head"><span class="ws-name">第${i+1}步 ${esc(st.gan+st.zhi)}</span><span class="ws-age">${st.start_age.toFixed(1)}–${st.end_age.toFixed(1)} 岁</span><span class="ws-p">干 ${st.p_gan==null?'—':num2(st.p_gan)} ／ 支 ${st.p_zhi==null?'—':num2(st.p_zhi)}</span></div>
+      ${halfBlock(st.gan_step)}${halfBlock(st.zhi_step)}
+    </div>`;
+  }).join('');
+  const logicHTML = `<div class="why-block"><div class="why-block-title">计算逻辑（本造）</div>${whyList(logicItems)}<div class="why-step-title">8 步大运 × 前后半段逐维判定（前5年只看天干、后5年只看地支，两半段分别取 p_干 / p_支；＋正面 / −负面 / 无事件取基线；喜用按第一 1.00 / 第二 0.75 / 第三 0.55 计权；同维无合硬负面优先取 0；前5年计天干相冲，后5年计地支六冲、三刑全组、相刑/自刑；六冲/天干冲小损 0.30、三刑 0.40、相刑/自刑 0.20；有合先论合：任一参与方参与合则该项影响减半，硬负面改为按原值×0.5）</div>${stepCards}</div>`;
+  const formula = `Σ(年龄权重 × 该年龄所在半段 p) ÷ 499.2 × 25 = ${num1(x.score)}`;
+  return expHead('当前得分', num1(x.score), ' / 25', formula) + logicHTML + expRules(rules);
+}
+
+/* ---------- 6.1–6.3 说明 ---------- */
+function eventText(e){
+  const ev=(e.evidence&&e.evidence[0])||{};
+  const pTxt = (ev.pillars||[]).map(p=>PILLAR_SHORT[p]||p).join('、');
+  const brTxt = ev.bridge ? (e.rescue_state==='effective' ? `（冲支之外见${ev.bridge}通关）` : `（通关需${ev.bridge}，冲支之外未见）`) : '';
+  switch(e.relation_type){
+    case '六冲': return `${PILLAR_SHORT[ev.pillars?.[0]]||''}支${ev.branches?.[0]||''}冲${PILLAR_SHORT[ev.pillars?.[1]]||''}支${ev.branches?.[1]||''}${brTxt}`;
+    case '六冲兼相刑': return `${PILLAR_SHORT[ev.pillars?.[0]]||''}支${ev.branches?.[0]||''}与${PILLAR_SHORT[ev.pillars?.[1]]||''}支${ev.branches?.[1]||''}六冲兼相刑${brTxt}`;
+    case '三刑': return `三刑（${(ev.branches||[]).join('')}${ev.xing_name?`·${ev.xing_name}`:''}）`;
+    case '相刑': return `${ev.xing_name?ev.xing_name+'·':''}相刑（${(ev.branches||[]).join('')}）`;
+    case '六害': return `六害（${(ev.branches||[]).join('')}）`;
+    case '相刑兼六害': return `相刑兼六害（${(ev.branches||[]).join('')}）`;
+    case '自刑': return `自刑（${(ev.branches||[]).join('')}，${pTxt}）`;
+    case '天干逢合': return `天干${(ev.pair||[]).join('')}相合`;
+    case '伤官见官': case '枭印夺食': case '比劫夺财': case '财党七杀': case '官杀混杂': case '财来坏印':
+      return `${e.relation_type}（${pTxt}干 ${(ev.stems||[]).join('')}）`;
+    case '五行缺两行': return `五行缺${(ev.missing_elements||[]).join('、')}`;
+    case '身弱无依': return '身弱无依（日主无根，无印星生扶、无比劫帮身）';
+    case '夫星受刑克': return `夫星受刑克（官杀根气 ${ev.husband_root!=null?ev.husband_root:'—'}，夫妻宫${ev.palace_branch||'—'}支逢${(ev.xing_group||[]).join('')}三刑）`;
+    case '五行过旺': return `五行${ev.element}过旺（能量占比 ${ev.share!=null?(ev.share*100).toFixed(1)+'%':'—'}、月令系数 ${ev.season_factor!=null?Number(ev.season_factor).toFixed(2):'—'}、共 ${ev.count} 见）`;
+    default: return e.relation_type||e.causal_event_id||'事件';
+  }
+}
+function eventLine(e){
+  return `${eventText(e)}（${SEVERITY_CN[e.effective_severity]||e.effective_severity||'—'}${e.resolved?'，不计分':''}）`;
+}
+function exp61(r){
+  const x=r.four['6.1']??r.scores.supplement_parts['6.1'];
+  const det=r.six['6.1']||{};
+  const rules=[
+    '检查范围：五行缺两行（原局（含藏干）只见 ≤3 行）、五行过旺（某一行能量独大）、低位病灶（身弱无依、女命夫星受刑克）。',
+    '低位病灶：身弱无依＝非从格、日主无根、无印星生扶、无比劫帮身，且无制杀 / 护格相神成势 → 重病（严重）；女命夫星受刑克＝非从格、官杀（夫星）根气 <0.35，且日支夫妻宫逢完整三刑（寅巳申 / 丑戌未）→ 中等。',
+    '五行过旺按旺衰能量账的「五行能量占比 + 月令系数」判定，不再按出现次数计数：严重＝占比≥68%，或占比≥58% 且月令系数≥1.30；中等＝占比≥62%，或占比≥55% 且月令系数≥1.15；轻微＝占比≥48% 且月令系数≥1.30。',
+    '严重事件 ≥1 个 → 0 分。',
+    '无中等、无轻微事件 → 6 分。',
+    '仅有 1 个中等事件，或仅有 1 个轻微事件 → 3 分。',
+    '其他组合 → 0 分；已救应 / 已化解事件不计。'
+  ];
+  if(x==null) return expHead('当前得分','—',' / 6','暂不计分（信息不足）') + expLogic(['缺少「格局外协调」所需事件信息。']) + expRules(rules);
+  const evs=(r.events||[]).filter(e=>e.score_owner==='6.1');
+  const sd61=r.strength_detail||{};
+  const shares61=(()=>{ const items=[...(sd61.stem_items||[]), ...((sd61.branch_items||[]).flatMap(b=>b.items||[]))]; const by={}; items.forEach(it=>{ if(!it||!it.element) return; by[it.element]=(by[it.element]||0)+(Number(it.contribution)||0); }); const total=Object.values(by).reduce((a,b)=>a+b,0); const o={}; if(total>0) Object.keys(by).forEach(k=>{o[k]=by[k]/total;}); return o; })();
+  const shareTxt=['木','火','土','金','水'].map(el=>`${el} ${shares61[el]!=null?(shares61[el]*100).toFixed(1)+'%':'—'}`).join('、');
+  const sf61=sd61.season_factors?['木','火','土','金','水'].map(el=>`${el} ${Number(sd61.season_factors[el]).toFixed(2)}`).join('、'):'—';
+  const logic = [
+    `<b>检查事件</b>：五行缺两行、五行过旺、低位病灶（身弱无依、女命夫星受刑克）。`,
+    `<b>能量占比</b>：${esc(shareTxt)}（月令${esc(r.chart.month.zhi)}季节系数 ${esc(sf61)}）。`,
+    `<b>统计</b>：严重 ${det.N_sev??0} 个、中等 ${det.N_mod??0} 个、轻微 ${det.N_mild??0} 个；已救应排除 ${det.resolved_excluded??0} 个。`,
+    `<b>事件明细</b>：${evs.length ? esc(evs.map(eventLine).join('；')) : '未发现整体失衡或低位病灶事件'}。`
+  ];
+  return expHead('当前得分', num1(x), ' / 6', `按事件组合取对应档位 = ${num1(x)}`) + expLogic(logic) + expRules(rules);
+}
+function exp62(r){
+  const x=r.scores.supplement_parts['6.2'];
+  const det=r.six['6.2']||{};
+  const sx = sexCN(r);
+  const rules=[
+    '基础分 8 分；每个严重事件扣 3 分，每个中等事件扣 2 分，每个轻微事件扣 1 分，最低 0 分；已救应 / 已化解事件不计。',
+    '地支检查范围：六冲；三刑全组（寅巳申·无恩之刑、丑戌未·恃势之刑）；相刑（子卯·无礼之刑、寅巳、巳申、丑戌、戌未）；自刑（辰 / 午 / 酉 / 亥同支出现 ≥2 次）；六害（子未、丑午、卯辰、申亥、酉戌）。',
+    '天干关键结构：日主（日干）不参与敌对结构（日干是日主自身，不能视为比肩）；仅在外三干（年干、月干、时干）之间判定 伤官见官（伤官↔正官）、枭印夺食（偏印↔食神）、比劫夺财（比肩 / 劫财↔正财 / 偏财）、财党七杀（正财 / 偏财↔七杀）、官杀混杂（正官↔七杀）、财来坏印（财↔正印）。严重度按两干所在柱位距离：相邻（年-月）= 严重，相隔 1 柱（月-时）= 中等，相隔 2 柱（年-时）= 轻微。',
+    '合并口径：同一地支组合在多柱重复出现只计 1 个事件；三刑全组出现时组内双刑 / 六害不重复扣；寅巳兼“相刑+六害”合并为 1 个事件；寅申、丑未已在六冲中合并为“六冲兼相刑”只计 1 次。',
+    '宫位加权：女命日支为夫妻宫，日支逢冲（未化解且计入的六冲）额外扣 2 分；男命月支为月令（事业宫），月支逢冲额外扣 2 分；同一命盘各自只加一次；未提供性别时不加。',
+    '扣分：六冲按目标支受损程度落“严重（扣 3 分）”或“中等（扣 2 分）”；相刑、自刑、六害事件按“中等”各扣 2 分。',
+    '六冲目标与严重度：目标支优先取日支，其次月支，否则取靠前柱（年/时）；目标支五行在原局喜用中或目标为日支 → 严重（扣 3 分），否则中等（扣 2 分）。',
+    '六冲救应：原局天干或相冲两支之外的其他地支（含藏干）出现通关五行（如寅申冲见水、巳亥冲见木、子午冲见木）→ 救应有效，不计分；通关五行仅藏于相冲两支自身（如申中壬、亥中甲）不算通关。'
+  ];
+  if(x==null) return expHead('当前得分','—',' / 8','暂不计分（信息不足）') + expLogic(['缺少「关键干支结构」所需事件信息。']) + expRules(rules);
+  const rawEvs=(r.events||[]).filter(e=>e.score_owner==='6.2');
+  const evRank={severe:4,moderate:3,mild:2,mitigated:1,unknown:0};
+  const evMap=new Map();
+  rawEvs.forEach(e=>{ const p=evMap.get(e.causal_event_id); if(!p || (evRank[e.effective_severity]??0)>(evRank[p.effective_severity]??0)) evMap.set(e.causal_event_id,e); });
+  const evs=[...evMap.values()];
+  const nsev=det.N_sev_62??0, nmod=det.N_mod_62??0;
+  const sevPen=det.sev_penalty_62??(3*nsev+2*nmod), focusPen=det.focus_penalty_62??0, pen=det.penalty_62??0;
+  const per=det.event_penalties||{};
+  const evTxt = evs.map(e=>{
+    let tail;
+    if(e.resolved) tail = '，不计分';
+    else if(per[e.causal_event_id]!=null) tail = `，扣 ${per[e.causal_event_id]} 分`;
+    else tail = ['severe','moderate'].includes(e.effective_severity) ? '，并入同链不重复扣' : '，未达扣分档不计分';
+    return `${eventText(e)}（${SEVERITY_CN[e.effective_severity]||e.effective_severity||'—'}${tail}）`;
+  }).join('；');
+  let focusTxt;
+  if(sx==='女命') focusTxt = det.focus_penalty_62 ? '女命日支（夫妻宫）逢冲 → 额外扣 2 分' : '女命日支（夫妻宫）未逢计入的六冲 → 不加';
+  else if(sx==='男命') focusTxt = det.focus_penalty_62 ? '男命月支（月令 / 事业宫）逢冲 → 额外扣 2 分' : '男命月支（月令 / 事业宫）未逢计入的六冲 → 不加';
+  else focusTxt = '未提供性别 → 宫位加权不适用（不加）';
+  const logic = [
+    `<b>检查范围</b>：六冲、三刑全组、相刑（双刑）、自刑、六害；同一地支组合只计一次。`,
+    `<b>事件统计</b>：计入严重 ${nsev} 个、中等 ${nmod} 个；基础扣分 = 3×严重${nsev} + 2×中等${nmod} = ${sevPen} 分。`,
+    `<b>宫位加权</b>：${esc(focusTxt)}（+${focusPen} 分）。`,
+    `<b>合计扣分</b>：${sevPen} + ${focusPen} = ${pen} 分；得分 = max(0, 8 − ${pen}) = ${num1(x)}。`,
+    `<b>事件明细</b>：${evs.length ? esc(evTxt) : '未发现六冲、三刑、相刑、自刑或六害等关键干支事件'}。`
+  ];
+  const formula = `max(0, 8 − 3×严重${nsev} − 2×中等${nmod} − 宫位加重${focusPen}) = ${num1(x)}`;
+  return expHead('当前得分', num1(x), ' / 8', formula) + expLogic(logic) + expRules(rules);
+}
+function specialRuleText(rule){
+  const ev=(rule.evidence&&rule.evidence[0])||{};
+  if(rule.rule_id==='SP-HEHUA') return `${ev.type||'合'}${ev.element||''} ${(ev.branches||[]).join('')}`;
+  if(rule.rule_id==='SP-BRIDGE') return `五行通关：${ev.from||''}（根气${ev.attacker_root!=null?num2(ev.attacker_root):'—'}）克${ev.to||''}（根气${ev.defender_root!=null?num2(ev.defender_root):'—'}），以${ev.bridge||''}（根气${ev.bridge_root!=null?num2(ev.bridge_root):'—'}）通关`;
+  return rule.causal_event_id||rule.rule_id||'特殊结构';
+}
+function exp63(r){
+  const x=r.scores.supplement_parts['6.3'];
+  const det=r.six['6.3']||{};
+  const rules=r.special_rules||[];
+  const ruleList = [
+    '三合、三会（完整结构，按 4 分计）与六合（部分结构，按 2 分计）。',
+    '五行通关桥接：克方五行根气≥0.60、被克方五行根气<0.30，且桥五行根气≥0.60、两端五行存在，记部分结构 2 分；「整体流通」已计入流通链/环时不再重复加分。',
+    '同一因果链合并去重后累加，最高 4 分。'
+  ];
+  if(x==null) return expHead('当前得分','—',' / 4','暂不计分（信息不足）') + expLogic(['缺少「特殊结构保护」所需信息。']) + expRules(ruleList);
+  const ruleTxt = rules.length ? rules.map(ru=>`${specialRuleText(ru)} → ${ru.natal_effect==='complete'?'完整':'部分'}（${ru.natal_effect==='complete'?4:2} 分）`).join('；') : '无';
+  const rs=det.rule_scores||{};
+  const scoreTxt = Object.keys(rs).length ? Object.keys(rs).map(k=>`${k==='SP-HEHUA'?'三合/三会/六合':k==='SP-BRIDGE'?'通关桥接':k} ${rs[k]} 分`).join('；') : '无';
+  const logic = [
+    `<b>结构明细</b>：${esc(ruleTxt)}。`,
+    `<b>合并计分</b>：${esc(scoreTxt)}；封顶前合计 ${det.sum_before_cap??0} 分。`,
+    `<b>封顶结果</b>：min(4, ${det.sum_before_cap??0}) = ${num1(x)} 分。`
+  ];
+  const formula = `min(4, 特殊结构合计 ${det.sum_before_cap??0}) = ${num1(x)}`;
+  return expHead('当前得分', num1(x), ' / 4', formula) + expLogic(logic) + expRules(ruleList);
+}
+
+/* ---------- 神煞辅助调整 ---------- */
+function shenshaAccHTML(r){
+  const s=r.shensha||{}; const sc=s.score??0; const raw=s.raw??0;
+  const sign=v=>v>0?`+${num1(v)}`:v<0?`−${num1(Math.abs(v))}`:'0';
+  const ps=arr=>(arr||[]).map(x=>`${x.name}（${(x.pillars||[]).map(p=>PILLAR_SHORT[p]||p).join('、')}）`).join('；');
+  const b=s.bonuses||[], p=s.penalties||[];
+  const body = expHead('当前调整', sign(sc), ' 分', `原始合计 ${sign(raw)} → 封顶 [−5, +5] = ${sign(sc)}`)
+    + expLogic([
+      `<b>命中吉神</b>：${b.length?esc(ps(b)):'无'} → 原始 +${num1(b.length*0.5)}。`,
+      `<b>命中凶煞</b>：${p.length?esc(ps(p)):'无'} → 原始 −${num1(p.length*0.5)}。`,
+      `<b>封顶结果</b>：min(5, max(−5, ${sign(raw)})) = ${sign(sc)} 分。`
+    ])
+    + expRules([
+      '吉神（每个 +0.5）：天乙贵人、天德贵人、月德贵人、文昌贵人、太极贵人、国印贵人、禄神、金舆、将星、红鸾、天喜。',
+      '凶煞（每个 −0.5）：羊刃、劫煞、灾煞、孤辰、寡宿。',
+      '同一神煞在四柱多柱出现只计一次；桃花、驿马、华盖、空亡仅展示不计分；大运神煞不计分。',
+      '神煞净调整封顶 −5 至 +5 分（下限 −5、上限 +5），在规则封顶之后、与择日调整一并加到总分上，最终限制在 0–100 分。'
+    ]);
+  const sub = `吉神 ${b.length} 个 · 凶煞 ${p.length} 个 · 影响范围 −5 至 +5 · 当前 ${sign(sc)} 分`;
+  return `<details class="acc acc-sm" data-acc="shensha">
+    <summary>
+      <span class="acc-top"><span class="s-name">神煞加减分（辅助参考）</span><span class="s-val"><strong>${sign(sc)}</strong><small> 分</small></span></span>
+      <span class="s-sub">${esc(sub)}</span>
+      <span class="acc-hint">点击展开神煞计分明细</span>
+    </summary>
+    <div class="acc-body">${body}</div>
+  </details>`;
+}
+
+/* ---------- 择日 / 封顶 ---------- */
+function zeriItemsHTML(r){
+  const items=r.zeri.items||{};
+  const dayZ=r.chart.day.zhi, yearZ=r.chart.year.zhi, monthZ=r.chart.month.zhi;
+  const zeriInputs=(r.zeri&&r.zeri.inputs)||{};
+  const errMin=zeriInputs.error_minutes!=null ? zeriInputs.error_minutes : ((STATE.params&&STATE.params.errorMinutes)||30);
+  const fatherZ=('father_branch' in zeriInputs) ? zeriInputs.father_branch : ((STATE.params&&STATE.params.fatherBranch) || '');
+  const motherZ=('mother_branch' in zeriInputs) ? zeriInputs.mother_branch : ((STATE.params&&STATE.params.motherBranch) || '');
+  const b6parts=[];
+  if(fatherZ) b6parts.push(`父亲属${ZODIAC[fatherZ]||''}（${fatherZ}）${CLASH_SET.has(dayZ+fatherZ)?'相冲':'不相冲'}`);
+  if(motherZ) b6parts.push(`母亲属${ZODIAC[motherZ]||''}（${motherZ}）${CLASH_SET.has(dayZ+motherZ)?'相冲':'不相冲'}`);
+  const data = {
+    B1:{rule:'日支冲年支（六冲）→ 命中扣 15 分，未命中不扣。', check:`日支${dayZ}、年支${yearZ}：${CLASH_SET.has(dayZ+yearZ)?'相冲':'不相冲'}`},
+    B2:{rule:'日支冲月支（六冲）→ 命中扣 12 分，未命中不扣。', check:`日支${dayZ}、月支${monthZ}：${CLASH_SET.has(dayZ+monthZ)?'相冲':'不相冲'}`},
+    B3:{rule:'四离日（春分/秋分/夏至/冬至前一日）或四绝日（立春/立夏/立秋/立冬前一日）→ 命中扣 10 分。', check:'按出生当天与节气交节日期核对'},
+    B4:{rule:'杨公忌日（农历正月十三、二月十一、三月初九、四月初七、五月初五、六月初三、七月初一/廿九、八月廿七、九月廿五、十月廿三、十一月廿一、十二月十九）→ 命中扣 8 分。', check:'按农历月日核对'},
+    B5:{rule:'十恶大败日（甲辰、乙巳、丙申、丁亥、戊戌、己丑、庚辰、辛巳、壬申、癸亥）→ 命中扣 8 分。', check:`日柱为${r.chart.day.gan}${dayZ}`},
+    B6:{rule:'日支冲父亲或母亲生肖对应的年支 → 命中扣 10 分；未填写父母生肖时不适用。', check: b6parts.length ? `日支${dayZ}：${b6parts.join('；')}` : '未填写父母生肖 → 不适用'},
+    B7:{rule:`出生时刻前后 ${errMin} 分钟窗口（左闭右开 [t−误差, t+误差)）内遇到节气 → 命中扣 8 分。`, check:`按 ±${errMin} 分钟窗口检查`}
+  };
+  return ['B1','B2','B3','B4','B5','B6','B7'].map(id=>{
+    const it=items[id]||{status:'unknown', penalty:0, evidence:[]};
+    const st=it.status||'unknown';
+    const cls = st==='hit' ? 'hit' : (st==='not_applicable' || st==='unknown') ? 'na' : 'ok';
+    const label = st==='hit' ? '命中' : st==='not_applicable' ? '不适用' : st==='not_hit' ? '未命中' : '未知';
+    const pen = st==='hit' ? Math.abs(it.penalty||0) : 0;
+    const penTxt = pen ? `−${pen}` : '0';
+    const ev = Array.isArray(it.evidence) ? it.evidence.join('；') : (it.evidence ? String(it.evidence) : '');
+    const d = data[id];
+    const body = expHead('当前扣分', penTxt, ' 分', st==='hit' ? `命中 → 按规则扣 ${pen} 分` : `未命中 / 不适用 → 扣 0 分`)
+      + expLogic([
+        `<b>判定结果</b>：${label}${st==='hit'?`，扣 ${pen} 分`:'，不扣分'}。`,
+        `<b>本造核对</b>：${esc(d.check)}${ev?`；${esc(ev)}`:''}。`
+      ])
+      + expRules([d.rule]);
+    return `<details class="acc acc-sm" data-acc="zeri:${id}">
+      <summary>
+        <span class="acc-top"><span class="s-name"><span class="z-status ${cls}" style="margin-right:6px">${label}</span>${id} ${ZERI_NAMES[id]}</span><span class="s-val"><strong>${penTxt}</strong><small> 分</small></span></span>
+        <span class="acc-hint">点击展开判定依据</span>
+      </summary>
+      <div class="acc-body">${body}</div>
+    </details>`;
+  }).join('');
+}
+function vetoAccHTML(r){
+  const v=r.veto||{}, sts=v.statuses||{}, v1=sts.V1||{}, v2=sts.V2||{}, v3=sts.V3||{};
+  const overall = v.overall==='triggered' ? '已触发' : v.overall==='unknown' ? '待定' : '未触发';
+  const countTxt = v.veto_count!=null ? `，共 ${v.veto_count} 项触发` : '';
+  const v2e=v2.evidence||{};
+  const v2tag = v2e['wangshuai.tag']!=null ? v2e['wangshuai.tag'] : (v2e.wangshuai && v2e.wangshuai.tag);
+  const v2root = v2e.root_level;
+  const v1txt = v1.rule_id ? `检查月令${v1.month_branch||r.chart.month.zhi}对应${v1.checked_elements||'—'}：可见 ${v1.visible_count??0}、藏干 ${v1.hidden_count??0}、共 ${v1.total_count??0}；${v1.total_count===0?'原局不见该五行 → 触发':'原局可见该五行 → 未触发'}。` : `月支${r.chart.month.zhi}不在 V1 的月令检查范围内，本项不检查。`;
+  const v2basis = VETO_BASIS_CN[v2.v2_basis] || v2.v2_basis || '未满足 V2 触发条件';
+  const v2txt = `旺衰标签「${v2tag??'—'}」，日主根气 ${v2root==null?'—':num2(v2root)}（根气为 0 才视为无根）；判定依据：${v2basis} → ${STATUS_CN[v2.status]||v2.status||'—'}。`;
+  const v3txt = `格局状态「${(r.four['4.1']&&r.four['4.1'].resolved_state)||'—'}」；仅真破格触发 → ${STATUS_CN[v3.status]||v3.status||'—'}。`;
+  const capTxt = v.cap==null ? '—' : String(v.cap);
+  const formula = v.cap==null ? '否决状态待定（存在未决否决项），封顶上限暂无法确定；上限可能区间 45–100 分，不按单一上限强行截断' : `${v.veto_count} 项触发 → 对应上限 ${v.cap} 分`;
+  const body = expHead('当前上限', capTxt, ' / 100', formula)
+    + expLogic([
+      `<b>V1 月令调候检查</b>：${esc(v1txt)}`,
+      `<b>V2 日主根气检查</b>：${esc(v2txt)}`,
+      `<b>V3 格局硬伤检查</b>：${esc(v3txt)}`
+    ])
+    + expRules([
+      'V1：巳午未月查原局是否有水，亥子丑月查原局是否有火；对应五行完全不见则触发。',
+      'V2：日主判为身弱且根气为 0 时触发；身弱但仍有根气、或并非身弱标签时不触发；外格（从财/从杀/从儿/从弱/从强/专旺/化气/两气成象）及假从结构已启用顺势豁免，不触发 V2。',
+      'V3：格局判为真破格时触发。',
+      '上限对照：0 项触发=100 分；1 项=60 分；2 项=50 分；3 项=45 分。封顶在“原局 + 岁运 + 结构”基础合计（满分 97）之后生效；流通加成、择日调整、神煞调整在封顶后计入。'
+    ]);
+  return `<details class="acc acc-sm" data-acc="veto">
+    <summary>
+      <span class="acc-top"><span class="s-name">规则封顶（否决检查）</span><span class="s-val"><strong>${capTxt}</strong><small> / 100 上限</small></span></span>
+      <span class="s-sub">${overall}${countTxt}</span>
+      <span class="acc-hint">点击展开检查过程</span>
+    </summary>
+    <div class="acc-body">${body}</div>
+  </details>`;
+}
+
+/* ---------- 评分细则（弹窗与八字评分页共用同一份渲染） ---------- */
+function scoreRulesHTML(r, complete){
+  const finalText = complete ? r.scores.final_low.toFixed(1) : `${num1(r.scores.final_low)}–${num1(r.scores.final_high)}`;
+  const cp=r.scores.core_parts, sp=r.scores.supplement_parts, g=r.four;
+  const gd=r.geju_detail||{};
+  const g41=g['4.1']||{}, g42=g['4.2']||{}, g43=g['4.3']||{}, g44=g['4.4']||{}, g45=g['4.5']||{};
+  const ls=r.luck.luck_start||{};
+  const dir = ls.direction==='forward' ? '顺排' : ls.direction==='backward' ? '逆排' : '—';
+  const core=r.scores.core_total??0, luckT=r.scores.luck_total, supp=r.scores.supplement_total??0;
+  const flowVal=r.scores.flow_bonus??(g45.score??0);
+  const flowTxt=flowVal>0?`+${num1(flowVal)}`:'0';
+  const cap = r.veto.cap==null ? 100 : r.veto.cap;
+  const ztot = r.zeri.zeri_total==null ? 0 : r.zeri.zeri_total;
+  const shen = r.scores.shensha_total==null ? 0 : r.scores.shensha_total;
+  const shenTxt = shen>0?`+${num1(shen)}`:shen<0?`−${num1(Math.abs(shen))}`:'0';
+  const luckKnown = luckT != null;
+  const vetoUnknown = r.veto && r.veto.overall==='unknown';
+  const raw = Number(core||0) + Number(luckT||0) + Number(supp||0);
+  let formula;
+  if(luckKnown){
+    formula = `原局 ${num1(core)} + 岁运 ${num1(luckT)} + 结构 ${num1(supp)} = ${num1(raw)}`;
+    if(vetoUnknown) formula += ` → 封顶待定（上限 45–100 保守区间）`;
+    else if(cap < raw) formula += ` → 封顶 ${num1(cap)}`;
+  } else {
+    const rawLow = Number(core||0) + Number(supp||0);
+    const rawHigh = r.scores.raw_quality_high!=null ? r.scores.raw_quality_high : Math.min(100, rawLow + 25);
+    const missMax = {'4.1':'4.1 0–20','4.2':'4.2 0–12','4.3':'4.3 0–12','4.4':'4.4 0–10','6.1':'6.1 0–6','6.2':'6.2 0–8','6.3':'6.3 0–4'};
+    const unkCore = (r.unknown_parts||[]).filter(k=>missMax[k]);
+    formula = `原局已计 ${num1(core)} + 岁运 未定（0–25 区间）+ 结构已计 ${num1(supp)}${unkCore.length?` + 未定分项上限（${unkCore.map(k=>missMax[k]).join('、')}）`:''} → 基础区间 ${num1(rawLow)}–${num1(rawHigh)}`;
+    if(vetoUnknown) formula += ` → 封顶待定（上限 45–100 保守区间）`;
+    else if(cap < rawHigh) formula += ` → 封顶 ${num1(cap)}`;
+  }
+  if(ztot) formula += ` · 择日 ${ztot>0?'+':'−'} ${Math.abs(ztot)}`;
+  if(flowVal) formula += ` · 流通 +${num1(flowVal)}`;
+  if(shen) formula += ` · 神煞 ${shenTxt}`;
+  formula += ` → 最终 ${finalText}`;
+
+  const sub41 = `${g41.primary_geju||'—'}${gd.ge_variant&&gd.ge_variant!=='禄刃'?'（'+gd.ge_variant+'）':''}${g41.resolved_state?' · '+g41.resolved_state:''}`;
+  const sub42 = g42 && g42.A!=null ? `格局核心 ${g42.A}/4 · 相神 ${g42.B??'—'}/4 · 忌神 ${g42.C??'—'}/2 · 完整度 ${g42.D??'—'}/2` : '';
+  const fmt43a = g43 && g43.a!=null ? (Math.round(Number(g43.a)*100)/100) : '—';
+  const sub43 = g43 && g43.a!=null ? `格局适配 ${fmt43a}/8 · 日主承载 ${g43.b??'—'}/4` : '';
+  const sub44 = g44 ? `主用 ${g44.primary||'—'}${g44.primary_state?`（${g44.primary_state}）`:''}${g44.secondary?` · 次用 ${g44.secondary}`:''}` : '';
+  const sub45 = FLOW_TXT[g45.flow_state] || g45.flow_state || '';
+  const sub52 = ls.status==='ok' ? `起运 ${num1(ls.start_age_exact)} 岁 · ${dir}` : '岁运未定';
+  const det61=r.six['6.1']||{}, det62=r.six['6.2']||{}, det63=r.six['6.3']||{};
+  const sub61 = `严重 ${det61.N_sev??0} · 中等 ${det61.N_mod??0} · 轻微 ${det61.N_mild??0}`;
+  const sub62 = `严重 ${det62.N_sev_62??0} · 中等 ${det62.N_mod_62??0} · 轻微 ${det62.N_mild_62??0} · 扣分 ${det62.penalty_62??0}`;
+  const sub63 = `特殊结构 ${(r.special_rules||[]).length} 个`;
+
+  const accCore = [
+    accItem({key:'4.1', name:'格局成败', val:cp['4.1'], max:20, sub:sub41, body:exp41(r)}),
+    accItem({key:'4.2', name:'格局配合', val:cp['4.2'], max:12, sub:sub42, body:exp42(r)}),
+    accItem({key:'4.3', name:'日主适配', val:cp['4.3'], max:12, sub:sub43, body:exp43(r)}),
+    accItem({key:'4.4', name:'调候质量', val:cp['4.4'], max:10, sub:sub44, body:exp44(r)})
+  ].join('');
+  const accLuck = accItem({key:'5.2', name:'岁运适配', val:luckT, max:25, sub:sub52, body:exp52(r)});
+  const accSupp = [
+    accItem({key:'6.1', name:'格局外协调', val:sp['6.1'], max:6, sub:sub61, body:exp61(r)}),
+    accItem({key:'6.2', name:'关键干支结构', val:sp['6.2'], max:8, sub:sub62, body:exp62(r)}),
+    accItem({key:'6.3', name:'特殊结构保护', val:sp['6.3'], max:4, sub:sub63, body:exp63(r)})
+  ].join('');
+  const accFlow = accItem({key:'4.5', name:'整体流通（额外加分）', val:flowVal, max:6, sub:sub45, body:exp45(r)});
+
+  return `<div class="d-formula">${esc(formula)}</div>
+
+        ${vetoAccHTML(r)}
+        <div class="acc-group-title"><span>原局评分</span><strong>${num1(core)} / 54</strong></div>
+        <div class="score-list">${accCore}</div>
+        <div class="acc-group-title"><span>岁运评分</span><strong>${luckT==null?'—':num1(luckT)} / 25</strong></div>
+        <div class="score-list">${accLuck}</div>
+        <div class="acc-group-title"><span>结构补充</span><strong>${num1(supp)} / 18</strong></div>
+        <div class="score-list">${accSupp}</div>
+        <div class="acc-group-title"><span>流通加成</span><em>额外加分 <b>${flowTxt}</b> 分</em></div>
+        <div class="score-list">${accFlow}</div>
+        ${whyRule('流通口径：整体流通不占 100 分基础盘，作为额外加分；只有形成有效相生链或完整五行循环才加分，没有流通记 0 分、不扣分；加成在规则封顶后计入，最终限制在 0–100 分。')}
+        <div class="acc-group-title"><span>择日参考</span><em>调整 <b>${ztot>0?'+':''}${ztot}</b> 分</em></div>
+        <div class="score-list">${zeriItemsHTML(r)}</div>
+        ${whyRule('择日口径：B1–B7 独立记账；民俗项（B1–B6）小计最低 -20 分，含 B7 合计最低 -28 分；择日调整加在封顶后的总分上，最终限制在 0–100 分。')}
+        <div class="acc-group-title"><span>神煞参考</span><em>辅助调整 <b>${shenTxt}</b> 分</em></div>
+        <div class="score-list">${shenshaAccHTML(r)}</div>
+        ${whyRule('神煞口径：神煞不参与格局旺衰主体评分，只作辅助加减；吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分；在规则封顶后与择日调整一并计入，最终限制在 0–100 分。')}
+`;
+}
+
+/* ---------- 组装详情 ---------- */
+function renderDetailHTML(c, r){
+  const ls=r.luck.luck_start||{};
+  const dir = ls.direction==='forward' ? '顺排' : ls.direction==='backward' ? '逆排' : '—';
+  const finalText = c.complete ? r.scores.final_low.toFixed(1) : `${num1(r.scores.final_low)}–${num1(r.scores.final_high)}`;
+  const finalBand = scoreBand(r.scores.final_low);
+  const metaLine = `排盘时刻：真太阳时 ${esc(r.time_info.true_solar_time)} / 北京时间 ${esc(r.time_info.civil_time)} · 农历 ${esc(r.paipan_meta['农历']||'—')} · 按${r.time_info.input_type==='civil'?'民用时':'真太阳时'}排盘 · ${esc(sexCN(r)||'性别未定')}`;
+  const sec5 = ls.status==='ok' ? `起运 <strong>${num1(ls.start_age_exact)}</strong> 岁 · ${dir}` : '岁运未定';
+
+  return `
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">评分详情</div>
+        <div class="modal-title" id="modalTitle">${esc(dateCN(c.date))} · ${esc(c.slot.name)}</div>
+        <div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)} · 综合评分</div>
+        <div class="modal-time-note">对应北京时间：<b>${esc(bjRangeText(c))}</b></div>
+      </div>
+      <div class="modal-head-right">
+        <div class="modal-score ${finalBand.cls}"><strong>${esc(finalText)}</strong><span>/ 100</span><div class="modal-band">${finalBand.pct}</div></div>
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <section class="d-sec">
+        <div class="d-sec-head"><h3>四柱排盘</h3><span class="d-sec-total">${esc(r.chartText)}</span></div>
+        <div class="luck-meta" style="margin:-3px 0 9px">${metaLine}</div>
+        ${chartTableHTML(r)}
+      </section>
+
+      <section class="d-sec">
+        <div class="d-sec-head"><h3>命盘要点</h3><span class="d-sec-total">格局 · 旺衰 · 调候 · 喜用</span></div>
+        ${keyPointsHTML(r)}
+      </section>
+
+      <section class="d-sec">
+        <div class="d-sec-head"><h3>大运排盘</h3><span class="d-sec-total">${sec5}</span></div>
+        ${luckChartHTML(r)}
+      </section>
+
+      <section class="d-sec">
+        <div class="d-sec-head"><h3>评分细则</h3><span class="d-sec-total">点击每一项展开评分说明</span></div>
+        ${scoreRulesHTML(r, c.complete)}
+      </section>
+    </div>`;
+}
+function renderErrorDetail(c){
+  return `<div class="modal-head"><div><div class="modal-kicker">评分详情</div><div class="modal-title" id="modalTitle">${esc(dateCN(c.date))} · ${esc(c.slot.name)}</div><div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)}</div><div class="modal-time-note">对应北京时间：<b>${esc(bjRangeText(c))}</b></div></div><div class="modal-head-right"><button type="button" class="modal-close" data-close-modal aria-label="关闭">×</button></div></div><div class="modal-body"><div class="empty-state">${esc(c.error||'无法计算该时辰')}</div></div>`;
+}
+function openModal(id, record){
+  const c = record ? (record.candidates||[]).find(x=>x.id===id) : STATE.byId.get(id);
+  if(!c) return;
+  const p = record ? record.params : STATE.params;
+  let html;
+  if(c.error){ html = renderErrorDetail(c); }
+  else {
+    try {
+      const inp = c._inputOverride || makeInput(p, c.date, c.slot.sample);
+      const r = ENGINE.computeAll(inp);
+      html = renderDetailHTML(c, r);
+    }
+    catch(e){ html = renderErrorDetail({...c, error:e.message||String(e)}); }
+  }
+  $('modalContent').innerHTML = html;
+  $('detailModal').hidden = false;
+  document.body.classList.add('modal-open');
+  STATE.modalId = id;
+  const close = $('detailModal').querySelector('.modal-close'); if(close) close.focus();
+}
+function closeModal(){
+  if($('detailModal').hidden) return;
+  $('detailModal').hidden = true;
+  document.body.classList.remove('modal-open');
+  STATE.modalId = null;
+}
+
+/* ===== 八字评分 Tab ===== */
+const BAZI_STORAGE_KEY = 'ct_v33_bazi_input';
+const BAZI_STATE = {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', province:'北京市', city:'北京', longitude:116.41, result:null, candidate:null, params:null, modalCtx:null, meta:null};
+let baziComputeSeq = 0;
+
+function setActiveTab(tab){
+  const t = tab === 'bazi' ? 'bazi' : 'timing';
+  document.querySelectorAll('[data-app-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.appTab === t)));
+  const vt = $('viewTiming'), vb = $('viewBazi');
+  if(vt) vt.classList.toggle('hidden', t !== 'timing');
+  if(vb) vb.classList.toggle('hidden', t !== 'bazi');
+  document.title = t === 'bazi' ? '八字评分 · 喜用与综合评分' : '剖腹产择时 · 时辰评分与推荐';
+}
+function baziDefaultInput(){
+  return {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', province:'北京市', city:'北京', longitude:116.41};
+}
+function normalizeBaziSaved(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  const d = baziDefaultInput();
+  const mode = raw.mode === 'chart' ? 'chart' : 'birth';
+  const prov = CITIES.some(x => x.p === raw.province) ? raw.province : d.province;
+  const cs = CITIES.filter(x => x.p === prov);
+  const city = cs.some(x => x.c === raw.city) ? raw.city : cs[0].c;
+  const cityLon = (cs.find(x => x.c === city) || cs[0]).lon;
+  const lon = Number(raw.longitude);
+  return {
+    mode,
+    timeType: raw.timeType === 'true_solar' ? 'true_solar' : 'civil',
+    sex: raw.sex === 'female' ? 'female' : 'male',
+    date: parseYMD(raw.date) ? raw.date : d.date,
+    time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.time || '')) ? raw.time : d.time,
+    chartInput: typeof raw.chartInput === 'string' ? raw.chartInput.slice(0, 40) : d.chartInput,
+    province: prov, city, longitude: (Number.isFinite(lon) && lon >= 60 && lon <= 150) ? lon : cityLon
+  };
+}
+function loadBaziSaved(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(BAZI_STORAGE_KEY) || 'null');
+    if(raw && raw.province === '浙江省' && raw.city === '台州' && Math.abs(Number(raw.longitude) - 121.42) < 0.02) return null; /* 旧默认值一次迁移到北京市 */
+    return normalizeBaziSaved(raw);
+  } catch(e){ return null; }
+}
+function saveBaziLast(){
+  try {
+    localStorage.setItem(BAZI_STORAGE_KEY, JSON.stringify({
+      mode: BAZI_STATE.mode, timeType: BAZI_STATE.timeType, sex: BAZI_STATE.sex,
+      date: $('bzDate').value, time: $('bzTime').value, chartInput: $('bzChartInput').value.trim(),
+      province: $('bzProvince').value, city: $('bzCity').value, longitude: Number($('bzLongitude').value)
+    }));
+  } catch(e){}
+}
+function populateBaziProvinces(){
+  const provs = [...new Set(CITIES.map(x => x.p))];
+  $('bzProvince').innerHTML = provs.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+}
+function populateBaziCities(prov, selectedCity, keepLongitude){
+  const cs = CITIES.filter(x => x.p === prov);
+  $('bzCity').innerHTML = cs.map(x => `<option value="${esc(x.c)}" data-lon="${x.lon}">${esc(x.c)}</option>`).join('');
+  const match = cs.find(x => x.c === selectedCity) || cs[0];
+  if(match){
+    $('bzCity').value = match.c;
+    if(!keepLongitude) $('bzLongitude').value = match.lon;
+  }
+}
+function updateBaziModeUI(){
+  const mode = BAZI_STATE.mode;
+  document.querySelectorAll('.bz-birth-only').forEach(el => el.classList.toggle('hidden', mode !== 'birth'));
+  document.querySelectorAll('.bz-chart-only').forEach(el => el.classList.toggle('hidden', mode !== 'chart'));
+  const hint = $('bzTimeHint');
+  if(hint) hint.textContent = BAZI_STATE.timeType === 'civil'
+    ? '按北京时间输入时，会结合出生地经度换算真太阳时排盘。'
+    : '按真太阳时输入时，直接以输入时间为排盘时刻。';
+}
+function fillBaziForm(p){
+  BAZI_STATE.mode = p.mode; BAZI_STATE.timeType = p.timeType; BAZI_STATE.sex = p.sex;
+  $('bzDate').value = p.date;
+  $('bzTime').value = p.time;
+  $('bzChartInput').value = p.chartInput || '';
+  document.querySelectorAll('[data-bz-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bzMode === p.mode)));
+  document.querySelectorAll('[data-bz-timetype]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bzTimetype === p.timeType)));
+  document.querySelectorAll('[data-bz-sex]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bzSex === p.sex)));
+  $('bzProvince').value = p.province || $('bzProvince').options[0].value;
+  populateBaziCities($('bzProvince').value, p.city, true);
+  $('bzLongitude').value = p.longitude;
+  updateBaziModeUI();
+}
+function parseChartInput(str){
+  const clean = String(str || '').replace(/[\s,，、/|\-·]+/g, '');
+  if(!clean) throw new Error('请输入四柱八字');
+  if(clean.length !== 8) throw new Error('四柱八字需为 8 个干支字，例如：甲辰 甲戌 丁酉 庚戌');
+  const chars = [...clean];
+  const names = ['年柱','月柱','日柱','时柱'];
+  const keys = ['year','month','day','hour'];
+  const chart = {};
+  for(let i=0;i<4;i++){
+    const gan = chars[i*2], zhi = chars[i*2+1];
+    if(!STEMS.includes(gan)) throw new Error(`${names[i]}天干“${gan}”不是有效天干`);
+    if(!BRANCHES.includes(zhi)) throw new Error(`${names[i]}地支“${zhi}”不是有效地支`);
+    if((STEMS.indexOf(gan) % 2) !== (BRANCHES.indexOf(zhi) % 2)) throw new Error(`${names[i]} ${gan}${zhi} 阴阳不配，不是有效干支`);
+    chart[keys[i]] = {gan, zhi};
+  }
+  const yearGanIdx = STEMS.indexOf(chart.year.gan);
+  const monthZhiIdx = BRANCHES.indexOf(chart.month.zhi);
+  const monthOffset = (monthZhiIdx - 2 + 12) % 12;
+  const expectMonthGan = ((yearGanIdx % 5) * 2 + 2 + monthOffset) % 10;
+  if(STEMS.indexOf(chart.month.gan) !== expectMonthGan){
+    throw new Error(`月干与年干不匹配：${chart.year.gan}${chart.year.zhi} 年 ${chart.month.zhi} 月应为 ${STEMS[expectMonthGan]}${chart.month.zhi}`);
+  }
+  const dayGanIdx = STEMS.indexOf(chart.day.gan);
+  const hourZhiIdx = BRANCHES.indexOf(chart.hour.zhi);
+  const expectHourGan = ((dayGanIdx % 5) * 2 + hourZhiIdx) % 10;
+  if(hourZhiIdx === 0){
+    const lateGan = ((((dayGanIdx + 1) % 10) % 5) * 2) % 10;
+    const hg = STEMS.indexOf(chart.hour.gan);
+    if(hg !== expectHourGan && hg !== lateGan){
+      throw new Error(`时干与日干不匹配：${chart.day.gan}${chart.day.zhi} 日 子时干应为 ${STEMS[expectHourGan]} 或 ${STEMS[lateGan]}`);
+    }
+  } else if(STEMS.indexOf(chart.hour.gan) !== expectHourGan){
+    throw new Error(`时干与日干不匹配：${chart.day.gan}${chart.day.zhi} 日 ${chart.hour.zhi} 时干应为 ${STEMS[expectHourGan]}`);
+  }
+  return chart;
+}
+function readBaziForm(){
+  const mode = BAZI_STATE.mode, timeType = BAZI_STATE.timeType, sex = BAZI_STATE.sex;
+  const province = $('bzProvince').value, city = $('bzCity').value;
+  if(!city) throw new Error('请选择出生城市');
+  const longitude = Number($('bzLongitude').value);
+  if(!Number.isFinite(longitude) || longitude < 60 || longitude > 150) throw new Error('出生地经度需在 60–150°E 之间');
+  if(mode === 'birth'){
+    const date = $('bzDate').value, time = $('bzTime').value;
+    const dp = parseYMD(date);
+    if(!dp) throw new Error('请选择出生日期');
+    if(dp.y < 1901 || dp.y > 2099) throw new Error('出生日期需在 1901–2099 年之间');
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('请填写有效的出生时间（时:分）');
+    return {mode, date, time, timeType, sex, province, city, longitude};
+  }
+  return {mode, chart: parseChartInput($('bzChartInput').value), timeType, sex, province, city, longitude};
+}
+function slotMetaByTime(t){
+  const m = String(t || '').match(/^(\d{2}):(\d{2})/);
+  if(!m) return SLOT_DEFS[0];
+  const mins = Number(m[1]) * 60 + Number(m[2]);
+  return SLOT_DEFS.find(s => mins >= s.startMin && mins <= s.endMin) || (Number(m[1]) === 23 ? SLOT_DEFS[SLOT_DEFS.length - 1] : SLOT_DEFS[0]);
+}
+function showBaziError(msg){
+  const el = $('bzError'); if(!el) return;
+  if(msg){ el.textContent = msg; el.classList.remove('hidden'); }
+  else { el.textContent = ''; el.classList.add('hidden'); }
+}
+function runBaziCompute(){
+  const seq = ++baziComputeSeq;
+  let p;
+  try { p = readBaziForm(); }
+  catch(e){ showBaziError(e.message || String(e)); return; }
+  showBaziError('');
+  const stateEl = $('bzCalcState');
+  stateEl.textContent = '正在评分…'; stateEl.classList.remove('hidden');
+  $('bzRunBtn').disabled = true;
+  setTimeout(() => {
+    if(seq !== baziComputeSeq) return;
+    try {
+      let r, meta, computeParams, input;
+      if(p.mode === 'birth'){
+        input = {dateTime:`${p.date}T${p.time}`, timeType:p.timeType, longitude:p.longitude, city:p.city, sex:p.sex, parentBranches:[], errorMinutes:0};
+        r = ENGINE.computeAll(input);
+        computeParams = {timeType:p.timeType, longitude:p.longitude, city:p.city, sex:p.sex, fatherBranch:'', motherBranch:'', errorMinutes:0};
+        meta = {mode:'birth', date:p.date, time:p.time, timeType:p.timeType, province:p.province, city:p.city, longitude:p.longitude, sex:p.sex};
+      } else {
+        const match = ENGINE.findTimeForChart(p.chart, {preferYear:2000});
+        if(!match.found) throw new Error(match.error || '无法匹配该四柱的参考时刻');
+        input = {dateTime:match.dateTime, timeType:'true_solar', longitude:120, city:p.city, sex:p.sex, parentBranches:[], errorMinutes:0};
+        if(match.approximate) input.chartOverride = p.chart;
+        r = ENGINE.computeAll(input);
+        const expect = [p.chart.year, p.chart.month, p.chart.day, p.chart.hour].map(x => x.gan + x.zhi).join(' ');
+        if(!match.approximate && r.chartText !== expect) throw new Error('四柱匹配校验失败，请检查四柱组合');
+        computeParams = {timeType:'true_solar', longitude:120, city:p.city, sex:p.sex, fatherBranch:'', motherBranch:'', errorMinutes:0};
+        meta = {mode:'chart', chart:p.chart, province:p.province, city:p.city, longitude:p.longitude, sex:p.sex,
+          matchedDate:match.date, matchedSample:match.sample, matchedWeekday:match.weekday, approximate:!!match.approximate, note:match.note || ''};
+      }
+      const dateForC = meta.mode === 'chart' ? meta.matchedDate : meta.date;
+      const sampleForC = meta.mode === 'chart' ? meta.matchedSample : meta.time;
+      const ct = (r.time_info.civil_time || '').split(' ');
+      const bj = ct.length >= 2 ? {start_date:ct[0], start_time:ct[1], end_date:ct[0], end_time:ct[1]} : null;
+      const c = {id:'bazi-single', date:dateForC, weekday:weekdayCN(dateForC), slot:slotMetaByTime(sampleForC), bj,
+        chart:r.chartText, score:r.scores.final_low, scoreHigh:r.scores.final_high,
+        complete:Math.abs(r.scores.final_high - r.scores.final_low) < 0.05,
+        core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
+        geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju || ''}${r.four['4.1'].resolved_state ? ' · ' + r.four['4.1'].resolved_state : ''}` : ''};
+      if(meta.mode === 'chart') c._inputOverride = {...input};
+      BAZI_STATE.result = r;
+      BAZI_STATE.candidate = c;
+      BAZI_STATE.params = computeParams;
+      BAZI_STATE.modalCtx = {params:computeParams, candidates:[c]};
+      BAZI_STATE.meta = meta;
+      BAZI_STATE.sex = p.sex; BAZI_STATE.province = p.province; BAZI_STATE.city = p.city;
+      renderBaziResult();
+      saveBaziLast();
+    } catch(e){ showBaziError(e.message || String(e)); }
+    finally { if(seq === baziComputeSeq){ $('bzRunBtn').disabled = false; stateEl.classList.add('hidden'); } }
+  }, 20);
+}
+function renderBaziResult(){
+  const box = $('baziResult'); if(!box) return;
+  const S = BAZI_STATE, r = S.result;
+  if(!r){
+    box.innerHTML = `<div class="empty-state bz-result-empty">输入生辰或四柱八字后点击“开始评分”。</div>`;
+    renderBaziRules();
+    return;
+  }
+  const meta = S.meta || {};
+  const fd = r.favored_detail || {};
+  const favored = fd.benming || [];
+  const disliked = fd.luck_disliked || fd.disliked || [];
+  const low = r.scores.final_low, high = r.scores.final_high;
+  const complete = Math.abs(high - low) < 0.05;
+  const band = scoreBand(low), bandH = scoreBand(high);
+  const scoreTxt = complete ? num1(low) : `${num1(low)}–${num1(high)}`;
+  const bandPct = complete ? band.pct : `${band.pct.split('–')[0]}–${bandH.pct.split('–').pop()}`;
+  const tierCN = ['第一','第二','第三'];
+  const favPills = favored.length
+    ? favored.map((el, i) => `<span class="bz-el-pill" style="color:var(--el-${el});border-color:var(--el-${el})">${esc(el)}<small>${tierCN[i] || `第${i+1}`}喜用</small></span>`).join('')
+    : `<span class="bz-el-pill none">—</span>`;
+  const badPills = disliked.length
+    ? disliked.map(el => `<span class="bz-el-pill bad">${esc(el)}</span>`).join('')
+    : `<span class="bz-el-pill none">—</span>`;
+  const g41 = r.four['4.1'] || {}, sd = r.strength_detail || {};
+  const geTxt = `${g41.primary_geju || '—'}${g41.resolved_state ? ' · ' + g41.resolved_state : ''}`;
+  const xyNote = `格局 ${geTxt} · 旺衰 ${sd.tag || '—'}；喜用原局与岁运共用，按顺位计权 1.00 / 0.75 / 0.55。`;
+  const core = r.scores.core_total ?? 0, luckT = r.scores.luck_total, supp = r.scores.supplement_total ?? 0;
+  const flow = r.scores.flow_bonus ?? 0, ztot = r.zeri.zeri_total ?? 0, shen = r.scores.shensha_total ?? 0;
+  const signTxt = (v, digits) => v > 0 ? '+' + (digits === 1 ? num1(v) : String(Math.round(v*100)/100)) : (digits === 1 ? num1(v) : String(Math.round(v*100)/100));
+  const parts = [
+    `<span class="bz-part">原局 <b>${num1(core)}</b>/54</span>`,
+    `<span class="bz-part">岁运 <b>${luckT == null ? '—' : num1(luckT)}</b>/25</span>`,
+    `<span class="bz-part">结构 <b>${num1(supp)}</b>/18</span>`,
+    `<span class="bz-part">流通 <b>${flow > 0 ? '+' : ''}${num1(flow)}</b></span>`,
+    `<span class="bz-part">择日 <b>${signTxt(ztot, 1)}</b></span>`,
+    `<span class="bz-part">神煞 <b>${signTxt(shen, 1)}</b></span>`
+  ].join('');
+  const sexTxt = meta.sex === 'female' ? '女' : '男';
+  const metaBits = [
+    `性别 <b>${sexTxt}</b>`,
+    `出生地 <b>${esc(meta.province || '')} · ${esc(meta.city || '')}</b>`,
+    meta.mode === 'chart'
+      ? `参考时刻 <b>${esc(r.paipan_meta['公历（北京时间）'] || '—')}</b>（北京时间）`
+      : `输入时刻 <b>${esc(meta.date)} ${esc(meta.time)}</b>（${meta.timeType === 'civil' ? '北京时间' : '真太阳时'}）`
+  ].join(' <span class="bz-meta-sep">·</span> ');
+  const timeLine = meta.mode === 'chart'
+    ? (meta.approximate
+        ? esc(meta.note || '该四柱在 1901–2099 年内无完全匹配时刻，岁运起运与择日参考按同节气月的近似时刻估算。')
+        : '四柱已固定；参考时刻用于推算岁运起运、择日与神煞，不同重复年份可能在起运与择日上略有差异。')
+    : `真太阳时 <b>${esc(r.time_info.true_solar_time)}</b> · 北京时间 <b>${esc(r.time_info.civil_time)}</b> · 农历 ${esc(r.paipan_meta['农历'] || '—')}`;
+  box.innerHTML = `
+    <div class="result-summary bz-res-summary">
+      <div><span class="summary-kicker">八字评分结果</span><h2>${esc(r.chartText)}</h2></div>
+      <div class="summary-facts">
+        <span class="fact"><b>${esc(sexTxt)}</b></span>
+        <span class="fact">${esc(meta.province || '')} · ${esc(meta.city || '')}</span>
+        <span class="fact">${meta.mode === 'chart' ? '四柱输入' : (meta.timeType === 'civil' ? '北京时间' : '真太阳时')}</span>
+      </div>
+    </div>
+    <div class="bz-meta-line">${metaBits}<br>${timeLine}</div>
+    <div class="bz-summary-grid">
+      <div class="bz-score-card ${band.cls}">
+        <span class="bz-score-head">综合评分</span>
+        <div class="bz-score-line"><strong>${esc(scoreTxt)}</strong><span>/ 100</span><span class="top-band">${esc(bandPct)}</span></div>
+        <div class="bz-parts">${parts}</div>
+        <span class="field-hint">评分色带按近 5 年全时辰分布划分百分位区间，与择时系统同一口径。</span>
+      </div>
+      <div class="bz-xy-card">
+        <div class="bz-xy-row"><span class="bz-xy-label">喜用神</span><div class="bz-xy-pills">${favPills}</div></div>
+        <div class="bz-xy-row"><span class="bz-xy-label">忌神</span><div class="bz-xy-pills">${badPills}</div></div>
+        <div class="bz-xy-note">${esc(xyNote)}</div>
+        <button type="button" class="bz-detail-btn" id="bzDetailBtn">查看完整命盘、大运与评分细则 →</button>
+      </div>
+    </div>
+    <div class="bz-section bz-sec-card">
+      <div class="bz-sec-title"><h2>命盘要点</h2><span>格局 · 旺衰 · 调候 · 喜用</span></div>
+      ${keyPointsHTML(r)}
+    </div>
+    <div class="bz-section bz-sec-card">
+      <div class="bz-sec-title"><h2>四柱排盘</h2><span>${esc(r.chartText)}</span></div>
+      ${chartTableHTML(r)}
+    </div>`;
+  renderBaziRules();
+}
+
+const BAZI_RULE_GROUPS = [
+  {name:'原局评分', max:54, items:[['4.1 格局成败',20],['4.2 格局配合',12],['4.3 日主适配',12],['4.4 调候质量',10]]},
+  {name:'岁运评分', max:25, items:[['5.2 岁运适配',25]]},
+  {name:'结构补充', max:18, items:[['6.1 格局外协调',6],['6.2 关键干支结构',8],['6.3 特殊结构保护',4]]},
+  {name:'加成 / 调整', maxText:'额外', items:[['流通加成',0,6],['择日参考',-28,0],['神煞参考',-5,5]]}
+];
+function baziRuleGroupHTML(g){
+  const rows = g.items.map(it => {
+    const fmt = v => v < 0 ? '−' + Math.abs(v) : '+' + v;
+    const val = it.length === 3 ? `${fmt(it[1]).replace('+0','0')} ~ ${it[2] !== 0 ? fmt(it[2]) : '0'}` : String(it[1]);
+    return `<li><span>${esc(it[0])}</span><b>${esc(val)}</b></li>`;
+  }).join('');
+  return `<div class="bz-rule-group"><div class="bz-rule-group-head"><span>${esc(g.name)}</span><b>${g.maxText ? esc(g.maxText) : g.max + ' 分'}</b></div><ul>${rows}</ul></div>`;
+}
+function renderBaziRules(){
+  const box = $('baziRules'); if(!box) return;
+  const r = BAZI_STATE.result;
+  const complete = BAZI_STATE.candidate ? BAZI_STATE.candidate.complete : (r ? Math.abs(r.scores.final_high - r.scores.final_low) < 0.05 : false);
+  const notes = [
+    '<b>总分构成</b>：原局 54 + 岁运 25 + 结构 18 = 97 分基础盘，流通加成最多 +6；规则封顶后计入择日与神煞，最终限制在 0–100 分。',
+    '<b>规则封顶</b>：0 项否决触发 = 100；1 项 = 60；2 项 = 50；3 项 = 45。否决项为 V1 月令调候缺失、V2 日主身弱无根、V3 真破格。',
+    '<b>流通口径</b>：只有形成有效相生链或完整五行循环才加分，没有流通记 0 分、不扣分。',
+    '<b>择日口径</b>：B1–B7 独立记账；民俗项（B1–B6）小计最低 −20 分，含 B7 合计最低 −28 分。',
+    '<b>神煞口径</b>：吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分。',
+    '<b>百分位色带</b>：按近 5 年全部时辰的综合评分分布，以 P20 / P50 / P80 / P90 为界划分五段。'
+  ].map(t => `<li>${t}</li>`).join('');
+  const detail = r
+    ? `<details class="bz-rule-detail"><summary>本造逐项得分与计算过程</summary><div class="bz-rule-detail-body">${scoreRulesHTML(r, complete)}</div></details>`
+    : `<div class="bz-rule-empty">输入八字并评分后，这里会展开本造的逐项得分与计算过程。</div>`;
+  box.innerHTML = `
+    <div class="card-head"><h2>评分细则</h2><span class="muted">与剖腹产择时共用同一套规则引擎 · 点击每一项可展开说明</span></div>
+    ${scoreLegendHTML()}
+    <div class="bz-rule-grid">${BAZI_RULE_GROUPS.map(baziRuleGroupHTML).join('')}</div>
+    <ul class="bz-rule-notes">${notes}</ul>
+    ${detail}`;
+}
+
+/* ===== 事件绑定 ===== */
+populateSelects();
+const saved = loadSaved();
+fillForm(saved || makeDefault());
+HISTORY.records = loadHistory();
+renderHistoryList();
+populateBaziProvinces();
+fillBaziForm(loadBaziSaved() || baziDefaultInput());
+renderBaziResult();
+renderBaziRules();
+setActiveTab(location.hash === '#bazi' ? 'bazi' : 'timing');
+
+$('inputForm').addEventListener('submit', e => { e.preventDefault(); runCompute(); });
+$('inputForm').addEventListener('change', e => {
+  if(e.target && (e.target.id==='clearSaved' || e.target.id==='projectTitle')) return;
+  if(e.target && (e.target.id==='startDate' || e.target.id==='endDate')) updateRangeMeta();
+  if(e.target && e.target.id==='longitude'){ /* 手动经度不跟随城市 */ }
+  scheduleCompute();
+});
+$('projectTitle').addEventListener('input', () => {
+  const el = $('saveState'); if(el){ el.textContent=''; el.className='save-state'; }
+});
+$('province').addEventListener('change', () => {
+  populateCities($('province').value, null, false);
+  updateRangeMeta();
+  scheduleCompute();
+});
+$('city').addEventListener('change', () => {
+  const opt = $('city').selectedOptions[0];
+  if(opt && opt.dataset.lon) $('longitude').value = opt.dataset.lon;
+  scheduleCompute();
+});
+$('baziForm').addEventListener('submit', e => { e.preventDefault(); runBaziCompute(); });
+$('bzProvince').addEventListener('change', () => {
+  populateBaziCities($('bzProvince').value, null, false);
+  saveBaziLast();
+});
+$('bzCity').addEventListener('change', () => {
+  const opt = $('bzCity').selectedOptions[0];
+  if(opt && opt.dataset.lon) $('bzLongitude').value = opt.dataset.lon;
+  saveBaziLast();
+});
+document.addEventListener('click', e => {
+  const appTab = e.target.closest('[data-app-tab]');
+  if(appTab){
+    const t = appTab.dataset.appTab === 'bazi' ? 'bazi' : 'timing';
+    try { history.replaceState(null, '', '#' + t); } catch(err){}
+    setActiveTab(t);
+    return;
+  }
+  const bzMode = e.target.closest('[data-bz-mode]');
+  if(bzMode){
+    if(bzMode.getAttribute('aria-pressed') === 'true') return;
+    BAZI_STATE.mode = bzMode.dataset.bzMode === 'chart' ? 'chart' : 'birth';
+    document.querySelectorAll('[data-bz-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === bzMode)));
+    updateBaziModeUI();
+    saveBaziLast();
+    runBaziCompute();
+    return;
+  }
+  const bzTT = e.target.closest('[data-bz-timetype]');
+  if(bzTT){
+    if(bzTT.getAttribute('aria-pressed') === 'true') return;
+    BAZI_STATE.timeType = bzTT.dataset.bzTimetype === 'true_solar' ? 'true_solar' : 'civil';
+    document.querySelectorAll('[data-bz-timetype]').forEach(b => b.setAttribute('aria-pressed', String(b === bzTT)));
+    updateBaziModeUI();
+    saveBaziLast();
+    runBaziCompute();
+    return;
+  }
+  const bzSex = e.target.closest('[data-bz-sex]');
+  if(bzSex){
+    if(bzSex.getAttribute('aria-pressed') === 'true') return;
+    BAZI_STATE.sex = bzSex.dataset.bzSex === 'female' ? 'female' : 'male';
+    document.querySelectorAll('[data-bz-sex]').forEach(b => b.setAttribute('aria-pressed', String(b === bzSex)));
+    saveBaziLast();
+    runBaziCompute();
+    return;
+  }
+  const bzDetail = e.target.closest('#bzDetailBtn');
+  if(bzDetail){
+    if(BAZI_STATE.candidate && BAZI_STATE.modalCtx) openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx);
+    return;
+  }
+});
+window.addEventListener('hashchange', () => setActiveTab(location.hash === '#bazi' ? 'bazi' : 'timing'));
+document.addEventListener('click', e => {
+  const saveBtn = e.target.closest('#saveProjectBtn');
+  if(saveBtn){ saveCurrentProject(); return; }
+  const histToggle = e.target.closest('[data-history-toggle]');
+  if(histToggle){
+    const id = histToggle.dataset.historyToggle;
+    HISTORY.expandedId = HISTORY.expandedId === id ? null : id;
+    renderHistoryList();
+    return;
+  }
+  const quick = e.target.closest('[data-quick]');
+  if(quick){
+    const n = Number(quick.dataset.quick);
+    const start = $('startDate').value || todayYMD();
+    if(!parseYMD(start)) return;
+    $('startDate').value = start;
+    $('endDate').value = addDays(start, n-1);
+    updateRangeMeta();
+    runCompute();
+    return;
+  }
+  const tt = e.target.closest('[data-timetype]');
+  if(tt){
+    if(tt.getAttribute('aria-pressed')==='true') return;
+    document.querySelectorAll('[data-timetype]').forEach(b=>b.setAttribute('aria-pressed', String(b===tt)));
+    updateRangeMeta();
+    scheduleCompute();
+    return;
+  }
+  const sx = e.target.closest('[data-sex]');
+  if(sx){
+    if(sx.getAttribute('aria-pressed')==='true') return;
+    document.querySelectorAll('[data-sex]').forEach(b=>b.setAttribute('aria-pressed', String(b===sx)));
+    scheduleCompute();
+    return;
+  }
+  const clear = e.target.closest('#clearSaved');
+  if(clear){ try{ localStorage.removeItem(STORAGE_KEY); }catch(err){} fillForm(makeDefault()); runCompute(); return; }
+  const close = e.target.closest('[data-close-modal]');
+  if(close){ closeModal(); return; }
+  const histDetail = e.target.closest('[data-history-record] [data-id]');
+  if(histDetail){
+    const holder = histDetail.closest('[data-history-record]');
+    const rec = HISTORY.records.find(r => r.id === holder.dataset.historyRecord);
+    if(rec){ openModal(histDetail.dataset.id, rec); return; }
+  }
+  const detail = e.target.closest('#result [data-id]');
+  if(detail){ openModal(detail.dataset.id); return; }
+});
+$('detailModal').addEventListener('click', e => { if(e.target === $('detailModal')) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && !$('detailModal').hidden) closeModal(); });
+
+runBaziCompute();
+runCompute();
+</script>
+</body>
+</html>
