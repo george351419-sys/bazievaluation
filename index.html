@@ -1182,6 +1182,7 @@ function findXiyongFromResult(result, opts){
     resourceEl: sd.resource_el,
     dayRoot: sd.day_root,
     geju: result.geju_detail,
+    schoolPreference: fus.school_preference || 'balanced',
     fuyiFavored: fus.fuyi_favored || fd.fill || [],
     fuyiDisliked: fus.fuyi_disliked || [],
     tiaohouGans: fd.tiaohou_candidates || fus.tiaohou_gans || []
@@ -4834,7 +4835,7 @@ function scoreBand(v){
 }
 function scoreLegendHTML(){
   return `<div class="score-legend" aria-label="${esc(metricLabel())}分数段颜色说明">
-    <div class="score-legend-title"><strong>分数段配色</strong><span>不同颜色代表综合评分在近5年全部时辰中的百分位区间（当前口径：${metricLabel()}；以 P20 / P50 / P80 / P90 为界；百分位越高，分数越高）</span></div>
+    <div class="score-legend-title"><strong>分数段配色</strong><span>不同颜色代表当前口径分数在近5年全部时辰中的百分位区间（当前口径：${metricLabel()}；以 P20 / P50 / P80 / P90 为界；百分位越高，分数越高）</span></div>
     <div class="score-legend-items">${SCORE_BANDS.map(b=>`<span class="score-legend-item score-band-${b.id}"><i></i><b>${b.range}</b><em>${b.pct}</em></span>`).join('')}</div>
   </div>`;
 }
@@ -6605,9 +6606,11 @@ function renderBaziResult(){
   const fd = r.favored_detail || {};
   const favored = fd.benming || [];
   const disliked = fd.luck_disliked || fd.disliked || [];
-  const low = r.scores.final_low, high = r.scores.final_high;
-  const complete = Math.abs(high - low) < 0.05;
-  const band = scoreBand(low), bandH = scoreBand(high);
+  const c = S.candidate;
+  const low = c ? displayScore(c) : r.scores.final_low;
+  const high = c ? displayScoreHigh(c) : r.scores.final_high;
+  const complete = Number.isFinite(low) && Number.isFinite(high) && Math.abs(high - low) < 0.05;
+  const band = scoreBand(Number.isFinite(low) ? low : 0), bandH = scoreBand(Number.isFinite(high) ? high : 0);
   const scoreTxt = complete ? num1(low) : `${num1(low)}–${num1(high)}`;
   const bandPct = complete ? band.pct : `${band.pct.split('–')[0]}–${bandH.pct.split('–').pop()}`;
   const tierCN = ['第一','第二','第三'];
@@ -6665,7 +6668,7 @@ function renderBaziResult(){
     <div class="bz-meta-line">${metaBits}<br>${timeLine}</div>
     <div class="bz-summary-grid">
       <div class="bz-score-card ${band.cls}">
-        <span class="bz-score-head">综合评分</span>
+        <span class="bz-score-head">${esc(metricLabel())}</span>
         <div class="bz-score-line"><strong>${esc(scoreTxt)}</strong><span>/ 100</span><span class="top-band">${esc(bandPct)}</span></div>
         <div class="bz-parts">${parts}</div>
         <span class="field-hint">评分色带按近 5 年全时辰分布划分百分位区间，与择时系统同一口径。</span>

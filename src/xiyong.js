@@ -285,6 +285,7 @@ function findXiyongFromResult(result, opts){
     resourceEl: sd.resource_el,
     dayRoot: sd.day_root,
     geju: result.geju_detail,
+    schoolPreference: fus.school_preference || 'balanced',
     fuyiFavored: fus.fuyi_favored || fd.fill || [],
     fuyiDisliked: fus.fuyi_disliked || [],
     tiaohouGans: fd.tiaohou_candidates || fus.tiaohou_gans || []

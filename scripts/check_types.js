@@ -48,4 +48,7 @@ assert.deepStrictEqual(base.bazi_core.favored, ['木','土','火']);
 assert.deepStrictEqual(tiao.bazi_core.favored, ['木','火','水']);
 assert.strictEqual(base.favored_detail.fusion.school_preference, 'balanced');
 assert.strictEqual(tiao.favored_detail.fusion.school_preference, 'tiaohou');
+const tiaoFromResult = eng2.findXiyongFromResult(tiao);
+assert.strictEqual(tiaoFromResult.school_preference, 'tiaohou');
+assert.deepStrictEqual(tiaoFromResult.favored, tiao.bazi_core.favored);
 console.log('type contract & school preference tests passed');

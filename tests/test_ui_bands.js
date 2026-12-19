@@ -28,7 +28,7 @@ for (const cls of ['score-band-1', 'score-band-2', 'score-band-3', 'score-band-4
   assert(built.includes(cls), `构建产物缺少颜色类：${cls}`);
 }
 assert(built.includes('scoreLegendHTML()'), '结果渲染未插入颜色图例');
-assert(src.includes('不同颜色代表综合评分在近5年全部时辰中的百分位区间'), '缺少百分位说明');
+assert(src.includes('不同颜色代表当前口径分数在近5年全部时辰中的百分位区间'), '缺少百分位说明');
 assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}</em>') && src.includes("'顺势喜用'"), '格局卡缺少相神/外格顺势喜用补充行');
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');
