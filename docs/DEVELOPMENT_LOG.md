@@ -595,3 +595,13 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **静态站点文档链路补齐**：`build.py` 生成 `site/` 时复制根目录 README 引用的研究报告、`docs/preview-*.png` 与 `docs/DEVELOPMENT_LOG.md` 到对应产物路径，修复 `site/README.md` 引用研究报告、预览截图和开发日志时在静态产物目录内 404 的问题。
 - **护栏补充**：`tests/test_ui_bands.js` 增加四柱草稿经度归一、失败态复位函数存在且两处调用、产物含复位逻辑、预览截图随站点复制的静态断言；`tests/e2e_smoke.py` 增加四柱草稿保存经度为 120°E、非法四柱计算后旧结果卡清空的端到端断言。
 - **验收**：`npm test` 全绿（78 引擎测试 + 核心模块 + 474 回归 + 120 留出集 + UI 分档 + 数据完整性 + 类型契约）；`npm run typecheck` 通过；`npm run test:perf` 780 槽位 894ms；`npm run test:e2e` 通过；台账、校准、报告、分类统计与单文件构建连续运行无 diff。`index.html` 647,037 bytes（md5 `a373ee78ee37920b1a403b9ff0622c80`）。
+
+## 第十一轮整体审计：择时失败态复位、site 产物清复现与回归报告 CI 护栏（不改规则基线）
+
+> 本轮继续不改 `src/engine.js` 规则与权重，`engine_md5` 保持 `b9087cc8fcc73f7b0219bafd1a954081`；474 例开发集与 120 例留出集基线不变。
+
+- **择时失败态不再残留旧候选**：新增 `resetTimingResult()`，清空 `STATE.params / days / candidates / byId / top / total / completeCount / modalId / compareIds` 并关闭详情弹窗、回到空态；`runCompute()` 的同步校验失败与异步异常路径都调用该复位函数。此前八字单盘已做失败态复位，择时页在非法输入或全局异常后仍会保留上一次推荐、对比卡与详情上下文。
+- **静态站点可复现**：`build.py` 复建 `site/` 前先删除旧目录，再复制当前源码对应的 PWA 资源、README、研究报告、预览截图与开发日志；避免源码删除某份文档后，本地旧 `site/` 残留已过期文件并被误打包。
+- **回归报告纳入 CI 复现护栏**：`ci/workflows/ci.yml` 的产物复现步骤补跑 `gen_report.js` 与 `research/category_stats.js`，并把《名人八字评分对照.md》《古籍命例分类评分统计.md》和 `research/category_stats.json` 纳入 `git diff --exit-code` 检查；`package.json` 增加 `npm run category`，README 同步补充报告/分类统计命令，并订正为 `site/` 产物经 Pages 工作流部署。
+- **护栏补充**：`tests/test_ui_bands.js` 增加择时复位函数存在且两处调用、构建产物含复位逻辑、`site/` 先清空再复建、CI 刷新并 diff 回归报告与分类统计的静态断言；`tests/e2e_smoke.py` 增加择时校验失败后旧 Top5 候选清空、回到空态提示的端到端断言。
+- **验收**：`npm test` 全绿（78 引擎测试 + 核心模块 + 474 回归 + 120 留出集 + UI 分档 + 数据完整性 + 类型契约）；`npm run typecheck` 通过；`npm run test:perf` 780 槽位 936ms；`npm run test:e2e` 通过；台账、校准、名人对照、分类统计与单文件构建连续运行无 diff。`index.html` 647,356 bytes（md5 `0699b51ea70a3401a1b73aecf5d98575`）。

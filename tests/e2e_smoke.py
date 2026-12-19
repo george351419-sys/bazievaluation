@@ -137,6 +137,8 @@ def main():
             assert not page.locator("#runBtn").is_disabled(), "校验失败后 runBtn 不应保持禁用"
             assert page.locator("#calcState").is_hidden(), "校验失败后计算状态提示应隐藏"
             assert page.locator("#formError").inner_text().strip() != "", "校验失败应显示表单错误"
+            assert page.locator("#result .top-card").count() == 0, "择时校验失败应清空上一次推荐候选，避免旧结果残留"
+            assert "选择时间段后点击" in page.locator("#result").inner_text(), "择时失败后应回到空态提示"
             page.fill("#startDate", "2026-03-01")
             page.click("#runBtn")
             page.wait_for_selector("#result .top-card", timeout=15000)

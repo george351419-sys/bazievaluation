@@ -34,8 +34,11 @@ def main():
     out.write_text(html, encoding="utf-8")
     print(f"built {out} ({out.stat().st_size:,} bytes)")
 
-    # GitHub Pages 静态站点目录（PWA 资源若存在则一并复制）
+    # GitHub Pages 静态站点目录（PWA 资源若存在则一并复制）。先清空旧产物，
+    # 避免源码已删除的报告/截图在本地 site/ 中残留，导致构建结果不可复现。
     site = ROOT / "site"
+    if site.exists():
+        shutil.rmtree(site)
     site.mkdir(exist_ok=True)
     shutil.copy2(out, site / "index.html")
     for name in ["manifest.webmanifest", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "README.md"]:

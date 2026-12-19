@@ -1023,6 +1023,20 @@ function updateRangeMeta(){
 let computeTimer=null, computeSeq=0;
 const STATE = {params:null, days:[], candidates:[], byId:new Map(), top:[], total:0, completeCount:0, modalId:null, compareIds:[]};
 
+function resetTimingResult(){
+  closeModal();
+  STATE.params = null;
+  STATE.days = [];
+  STATE.candidates = [];
+  STATE.byId = new Map();
+  STATE.top = [];
+  STATE.total = 0;
+  STATE.completeCount = 0;
+  STATE.modalId = null;
+  STATE.compareIds = [];
+  renderResult();
+}
+
 function scheduleCompute(delay=140){ clearTimeout(computeTimer); computeTimer=setTimeout(runCompute, delay); }
 function showFormError(msg){ const el=$('formError'); if(msg){ el.textContent=msg; el.classList.remove('hidden'); } else { el.textContent=''; el.classList.add('hidden'); } }
 function runCompute(){
@@ -1035,6 +1049,7 @@ function runCompute(){
     showFormError(e.message||String(e));
     $('runBtn').disabled = false;
     stateEl.classList.add('hidden');
+    resetTimingResult();
     return;
   }
   showFormError('');
@@ -1046,7 +1061,7 @@ function runCompute(){
       const res = buildRange(p);
       applyResult(p, res);
       saveLast(p);
-    } catch(e){ showFormError(e.message||String(e)); }
+    } catch(e){ showFormError(e.message||String(e)); resetTimingResult(); }
     finally { if(seq===computeSeq){ $('runBtn').disabled=false; stateEl.classList.add('hidden'); } }
   }, 20);
 }

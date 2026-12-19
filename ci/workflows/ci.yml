@@ -34,8 +34,10 @@ jobs:
         run: |
           node scripts/rule_impact_ledger.js
           node gen_calibration.js
+          node gen_report.js
+          node research/category_stats.js
           python3 build.py
-          git diff --exit-code index.html data_bundle.json 规则影响台账.md research/rule_ledger_history.json research/calibration_report.json 评分校准仪表盘.md
+          git diff --exit-code index.html data_bundle.json 规则影响台账.md research/rule_ledger_history.json research/calibration_report.json 评分校准仪表盘.md 名人八字评分对照.md 古籍命例分类评分统计.md research/category_stats.json
 
   e2e:
     runs-on: ubuntu-latest

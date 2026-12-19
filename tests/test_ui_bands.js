@@ -56,6 +56,13 @@ assert(src.includes("const saveState = $('saveState');") && src.includes("saveSt
 assert(src.includes('const longitude = mode === \'chart\' ? 120 :'), '四柱模式保存草稿经度应归一为固定 120°E');
 assert(src.includes('function resetBaziResult()') && (src.match(/resetBaziResult\(\);/g) || []).length >= 2, '八字计算失败路径应复位并清空上一次结果/详情上下文');
 assert(built.includes('function resetBaziResult()'), '构建产物应包含八字结果复位逻辑');
+// 第十一轮审计：择时计算校验/失败路径同样清空旧候选与对比状态；site 产物先清空再复建；CI 回归报告与分类统计纳入复现检查
+assert(src.includes('function resetTimingResult()') && (src.match(/resetTimingResult\(\);/g) || []).length >= 2, '择时计算失败路径应复位并清空上一次结果/对比上下文');
+assert(built.includes('function resetTimingResult()'), '构建产物应包含择时结果复位逻辑');
+assert(buildPy.includes('shutil.rmtree(site)') && buildPy.includes('site.mkdir'), '静态站点复建前应清空旧 site 产物，避免残留已删除文档');
+const ci = fs.readFileSync(path.join(root, 'ci/workflows/ci.yml'), 'utf8');
+assert(ci.includes('node gen_report.js') && ci.includes('node research/category_stats.js'), 'CI 复现检查应刷新名人对照与分类统计产物');
+assert(ci.includes('名人八字评分对照.md') && ci.includes('古籍命例分类评分统计.md') && ci.includes('research/category_stats.json'), 'CI diff 应覆盖回归报告与分类统计产物');
 assert(buildPy.includes('docs_dir.glob("preview-*.png")'), '构建脚本应随静态站点复制 README 预览截图');
 assert(buildPy.includes('ROOT.glob("*.md")'), '构建脚本应随静态站点复制 README 引用的根目录研究报告');
 for (const report of ['古籍案例对照规则升级总览.md', '名人八字评分对照.md', '古籍命例分类评分统计.md', '背离分流表.md', '成格质量病药轻重离线试算报告.md']) {

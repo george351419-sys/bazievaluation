@@ -298,7 +298,7 @@ python3 build.py
 # built .../index.html (约 640 KB) + prepared .../site
 ```
 
-`build.py` 只依赖 Python 标准库，会把 `src/` 下的数据、核心模块、喜用模块、引擎与 UI 内联到单个 `index.html`，并生成 `site/` 供静态托管；GitHub Pages 已启用 `main` 分支根目录部署，Demo 地址见顶部徽章。
+`build.py` 只依赖 Python 标准库，会把 `src/` 下的数据、核心模块、喜用模块、引擎与 UI 内联到单个 `index.html`，并生成 `site/` 供静态托管；GitHub Pages 工作流把 `site/` 产物部署到在线 Demo，地址见顶部徽章。
 
 > CI 说明：`.github/workflows` 模板放在 `ci/workflows/`（当前 OAuth App token 缺 `workflow` scope，无法通过 API 直接写入工作流）。授权后执行 `mkdir -p .github/workflows && cp ci/workflows/*.yml .github/workflows/ && git add .github && git commit -m "ci: enable workflows" && git push` 即可启用；本地等价检查为 `npm test && npm run typecheck && npm run test:perf && npm run test:e2e`（`typecheck` 需先 `npm install` 或全局安装 TypeScript）。
 
@@ -313,6 +313,8 @@ npm run test:perf                       # 60 天 × 13 时辰 = 780 次 computeA
 npm run test:e2e                        # Playwright 端到端冒烟（需 playwright + chromium）
 npm run calibrate                       # 刷新《评分校准仪表盘.md》
 npm run ledger                          # 刷新《规则影响台账.md》
+npm run report                          # 刷新《名人八字评分对照.md》
+npm run category                        # 刷新《古籍命例分类评分统计.md》与分类 JSON
 ```
 
 重新生成并校验回归报告：
@@ -365,7 +367,7 @@ const tiaohou = engine.computeAll({ ...input, schoolPreference: 'tiaohou' });
 | `tsc --strict`（`tests/typecheck.ts`） | 用真实 TypeScript 编译器检查公开导出、默认导出、核心入参/返回值、三轨分与喜用结构 | passed |
 | `perf_zeri.js` | 60 天 × 13 时辰 = 780 次 computeAll 性能预算（25s） | 约 1.2s（1.5ms/slot） |
 | `e2e_smoke.py` | 择时计算 → 候选对比（含保序清空/空态导出同步）→ JSON 导出 → 偏好切换 → 历史重排与零重复 ID → 并发校验复位 → 八字评分 → 城市持久化 → 移动 Top3 → PWA/SW | passed |
-| `ci/workflows/ci.yml` + `pages.yml` | 每次 push 跑测试/类型检查/构建/性能/E2E；自动部署 `site/`；模板已随仓库提供 | 本地等价命令全部通过；GitHub Pages 已启用 legacy 根目录部署 |
+| `ci/workflows/ci.yml` + `pages.yml` | 每次 push 跑测试/类型检查/构建/性能/E2E；自动部署 `site/`；模板已随仓库提供 | 本地等价命令全部通过；`site/` 产物经 Pages 工作流部署 |
 
 测试不是装饰：它们曾捕获过节气窗口、农历闰月、回归行陈旧、归因词典孤儿键、假从 4.3 公式复用、历史详情重复 DOM id、对比状态与导出漂移、计算按钮被并发校验锁死等真实问题。
 
