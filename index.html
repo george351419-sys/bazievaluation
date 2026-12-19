@@ -4525,7 +4525,8 @@ function makeDefault(){
 function normalizeSaved(p){
   if(!p || typeof p!=='object') return null;
   const start=p.start, end=p.end;
-  if(!parseYMD(start) || !parseYMD(end)) return null;
+  const sp=parseYMD(start), ep=parseYMD(end);
+  if(!sp || !ep || sp.y<1901 || ep.y>2099) return null;
   const days = daysInclusive(start, end);
   if(!(days>=1 && days<=60)) return null;
   const tt = 'true_solar'; // 剖腹产择时统一按真太阳时排盘（兼容旧保存数据）
@@ -4692,8 +4693,9 @@ function readForm(){
   if(!city) throw new Error('请选择出生城市');
   const longitude = Number($('longitude').value);
   if(!Number.isFinite(longitude) || longitude<60 || longitude>150) throw new Error('经度需在 60–150°E 之间');
-  const errorMinutes = Number($('errorMinutes').value);
-  if(!Number.isFinite(errorMinutes) || errorMinutes<0 || errorMinutes>120) throw new Error('时间误差需在 0–120 分钟之间');
+  const errRaw = $('errorMinutes').value.trim();
+  const errorMinutes = Number(errRaw);
+  if(!errRaw || !Number.isFinite(errorMinutes) || errorMinutes<0 || errorMinutes>120) throw new Error('时间误差需在 0–120 分钟之间');
   return {start, end, days, timeType, province, city, longitude, sex, fatherBranch:$('fatherBranch').value, motherBranch:$('motherBranch').value, errorMinutes,
     schoolPreference: PREFS.school,
     projectTitle: ($('projectTitle').value || '').trim().slice(0,60)};
@@ -4721,9 +4723,15 @@ function runCompute(){
   clearTimeout(computeTimer);
   const seq = ++computeSeq;
   let p;
-  try { p = readForm(); } catch(e){ showFormError(e.message||String(e)); return; }
-  showFormError('');
   const stateEl = $('calcState');
+  try { p = readForm(); }
+  catch(e){
+    showFormError(e.message||String(e));
+    $('runBtn').disabled = false;
+    stateEl.classList.add('hidden');
+    return;
+  }
+  showFormError('');
   stateEl.textContent = `正在计算 ${p.days} 天…`; stateEl.classList.remove('hidden');
   $('runBtn').disabled = true;
   setTimeout(()=>{
@@ -4891,19 +4899,22 @@ function buildCompareHTML(candidates, selectedIds, interactive){
   if(!valid.length) return '';
   const sortedAll = [...valid].sort((a,b)=> (displayScore(b)-displayScore(a)) || a.id.localeCompare(b.id));
   const seen = new Set();
-  const selected = selectedIds.map(id => valid.find(c => c.id === id)).filter(c => {
-    if (!c || seen.has(c.id)) return false;
+  // 保留 4 个对比位各自的空位/去重结果，避免清空第 1 位时后续候选被挤到前面
+  const slotSelected = Array.from({length:4}, (_, i) => {
+    const id = (selectedIds || [])[i];
+    const c = id ? valid.find(x => x.id === id) : null;
+    if (!c || seen.has(c.id)) return null;
     seen.add(c.id);
-    return true;
-  }).slice(0,4);
-  if(!selected.length && interactive && sortedAll[0]) selected.push(sortedAll[0]);
+    return c;
+  });
+  const selected = slotSelected.filter(Boolean);
   let selects = '';
   if(interactive){
     const pool = sortedAll.slice(0, 24);
     const ensured = [...pool];
     selected.forEach(c => { if(!ensured.includes(c)) ensured.push(c); });
     const opts = (chosen) => `<option value="">— 不对比 —</option>` + ensured.map(c => `<option value="${esc(c.id)}"${chosen && chosen.id===c.id?' selected':''}>${esc(shortDateCN(c.date)+' '+c.slot.name+' · '+scoreText(c)+'分')}</option>`).join('');
-    selects = `<div class="compare-selects no-print">${[0,1,2,3].map(i => `<select data-compare-slot="${i}" aria-label="对比候选 ${i+1}">${opts(selected[i])}</select>`).join('')}</div>`;
+    selects = `<div class="compare-selects no-print">${slotSelected.map((chosen, i) => `<select data-compare-slot="${i}" aria-label="对比候选 ${i+1}">${opts(chosen)}</select>`).join('')}</div>`;
   }
   const cards = selected.length ? selected.map(c => {
     const band = scoreBand(displayScore(c));
@@ -4922,21 +4933,27 @@ function buildCompareHTML(candidates, selectedIds, interactive){
       <div class="cmp-actions"><button type="button" class="tool-btn" data-id="${esc(c.id)}">查看详情</button></div>
     </article>`;
   }).join('') : `<div class="empty-state">选择 1–4 个候选时辰开始并排对比。</div>`;
-  return `<section class="compare-panel" id="comparePanel" aria-label="候选时辰并排对比">
+  const panelId = interactive ? ' id="comparePanel"' : '';
+  const gridId = interactive ? ' id="compareGrid"' : '';
+  return `<section class="compare-panel"${panelId} aria-label="候选时辰并排对比">
     <div class="compare-head"><div><h3>候选时辰并排对比</h3><span class="muted">最多 4 个 · 默认对比前 2 名 · 可切换候选</span></div>${selects}</div>
-    <div class="compare-grid" id="compareGrid">${cards}</div>
+    <div class="compare-grid"${gridId}>${cards}</div>
   </section>`;
 }
 function refreshComparePanel(){
   const panel = $('comparePanel'); if(!panel) return;
-  const seen = new Set();
-  const vals = [...document.querySelectorAll('[data-compare-slot]')].map(el => el.value).filter(id => {
-    if(!id || seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
-  STATE.compareIds = vals;
+  const active = document.activeElement;
+  const activeSlot = active && active.matches && active.matches('[data-compare-slot]') ? active.dataset.compareSlot : null;
+  const vals = [...panel.querySelectorAll('[data-compare-slot]')].map(el => el.value);
   panel.outerHTML = buildCompareHTML(STATE.candidates, vals, true);
+  const nextPanel = $('comparePanel');
+  if(!nextPanel) return;
+  // 以重建后的 DOM 为准同步状态，保证导出 compare 与界面完全一致
+  STATE.compareIds = [...nextPanel.querySelectorAll('[data-compare-slot]')].map(el => el.value);
+  if(activeSlot != null){
+    const select = nextPanel.querySelector(`[data-compare-slot="${activeSlot}"]`);
+    if(select) select.focus();
+  }
 }
 function downloadJSON(filename, payload){
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
@@ -4948,12 +4965,13 @@ function downloadJSON(filename, payload){
 }
 function exportTimingJSON(){
   if(!STATE.params) return;
+  const compareCandidates = [...new Set(STATE.compareIds.filter(Boolean))].map(id => STATE.byId.get(id)).filter(Boolean);
   const payload = {
     app:'BaziEvaluation', version:'1.0.0', exported_at:new Date().toISOString(),
     preferences:{...PREFS}, params:STATE.params, metric_mode:PREFS.scoreMode, metric_label:metricLabel(),
     tracks_note:'综合分=命局质量分+神煞+择日；命局质量分不含神煞与择日。',
     top:STATE.top.map(packCandidate),
-    compare:STATE.compareIds.map(id => STATE.byId.get(id)).filter(Boolean).map(packCandidate),
+    compare:compareCandidates.map(packCandidate),
     candidates:STATE.candidates.map(packCandidate)
   };
   downloadJSON(`bazi-timing-${STATE.params.start}_${STATE.params.end}.json`, payload);
@@ -5003,13 +5021,16 @@ function buildResultHTML(p, data, opts){
   const compareHTML = buildCompareHTML((data.candidates||[]), compareIds, !!opts.interactiveCompare);
   const daysHTML = days.map(d=>dayCardHTML(d, topIds)).join('');
   const school = p.schoolPreference || PREFS.school || 'balanced';
+  const toolsHTML = opts.interactiveCompare
+    ? `<div class="result-tools no-print">
+          <button type="button" class="tool-btn" id="exportTimingJson">导出当前方案 JSON</button>
+          <button type="button" class="tool-btn" id="printTimingBtn">打印 / 保存 PDF</button>
+        </div>`
+    : '';
   return `
     <div class="result-summary">
       <div><span class="summary-kicker">评分结果</span><h2>${esc(dateCN(p.start))} — ${esc(dateCN(p.end))}</h2>
-        <div class="result-tools no-print">
-          <button type="button" class="tool-btn" id="exportTimingJson">导出当前方案 JSON</button>
-          <button type="button" class="tool-btn" id="printTimingBtn">打印 / 保存 PDF</button>
-        </div>
+        ${toolsHTML}
       </div>
       <div class="summary-facts">
         <span class="fact">共 <b>${p.days}</b> 天</span>
@@ -6447,7 +6468,7 @@ function normalizeBaziSaved(raw){
     mode,
     timeType: raw.timeType === 'true_solar' ? 'true_solar' : 'civil',
     sex: raw.sex === 'female' ? 'female' : 'male',
-    date: parseYMD(raw.date) ? raw.date : d.date,
+    date: (() => { const dp = parseYMD(raw.date); return dp && dp.y >= 1901 && dp.y <= 2099 ? raw.date : d.date; })(),
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.time || '')) ? raw.time : d.time,
     chartInput: typeof raw.chartInput === 'string' ? raw.chartInput.slice(0, 40) : d.chartInput,
     province: prov, city, longitude: (Number.isFinite(lon) && lon >= 60 && lon <= 150) ? lon : cityLon
@@ -6456,13 +6477,15 @@ function normalizeBaziSaved(raw){
 function loadBaziSaved(){
   try {
     const raw = JSON.parse(localStorage.getItem(BAZI_STORAGE_KEY) || 'null');
-    if(raw && raw.province === '浙江省' && raw.city === '台州' && Math.abs(Number(raw.longitude) - 121.42) < 0.02) return null; /* 旧默认值一次迁移到北京市 */
+    /* 旧版（无 schemaVersion）台州默认值仅迁移一次；新版保存的台州作为正式出生地正常保留 */
+    if(raw && raw.schemaVersion !== 2 && raw.province === '浙江省' && raw.city === '台州' && Math.abs(Number(raw.longitude) - 121.42) < 0.02) return null;
     return normalizeBaziSaved(raw);
   } catch(e){ return null; }
 }
 function saveBaziLast(){
   try {
     localStorage.setItem(BAZI_STORAGE_KEY, JSON.stringify({
+      schemaVersion: 2,
       mode: BAZI_STATE.mode, timeType: BAZI_STATE.timeType, sex: BAZI_STATE.sex,
       date: $('bzDate').value, time: $('bzTime').value, chartInput: $('bzChartInput').value.trim(),
       province: $('bzProvince').value, city: $('bzCity').value, longitude: Number($('bzLongitude').value)
@@ -6570,10 +6593,15 @@ function showBaziError(msg){
 function runBaziCompute(){
   const seq = ++baziComputeSeq;
   let p;
-  try { p = readBaziForm(); }
-  catch(e){ showBaziError(e.message || String(e)); return; }
-  showBaziError('');
   const stateEl = $('bzCalcState');
+  try { p = readBaziForm(); }
+  catch(e){
+    showBaziError(e.message || String(e));
+    $('bzRunBtn').disabled = false;
+    stateEl.classList.add('hidden');
+    return;
+  }
+  showBaziError('');
   stateEl.textContent = '正在评分…'; stateEl.classList.remove('hidden');
   $('bzRunBtn').disabled = true;
   setTimeout(() => {
@@ -6794,6 +6822,7 @@ $('city').addEventListener('change', () => {
   scheduleCompute();
 });
 $('baziForm').addEventListener('submit', e => { e.preventDefault(); runBaziCompute(); });
+$('baziForm').addEventListener('change', () => saveBaziLast());
 $('bzProvince').addEventListener('change', () => {
   populateBaziCities($('bzProvince').value, null, false);
   saveBaziLast();

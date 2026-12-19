@@ -69,6 +69,31 @@ def main():
             assert payload["candidates"][0].get("slotName") and payload["candidates"][0].get("slotRange"), "导出候选应包含可读时辰名与时段"
             assert payload["metric_mode"] == "comprehensive"
 
+            # 3b) 对比位保序清空：不挤位；全空显示空态且导出的 compare 与界面一致
+            slots = page.locator("[data-compare-slot]")
+            before_vals = [slots.nth(i).input_value() for i in range(4)]
+            assert sum(1 for x in before_vals if x) == 3
+            slots.nth(0).select_option(value="")
+            page.wait_for_timeout(200)
+            after_vals = [slots.nth(i).input_value() for i in range(4)]
+            assert after_vals[0] == "" and after_vals[1] == before_vals[1] and after_vals[2] == before_vals[2], f"清空第 1 对比位不应挤动后续候选：{before_vals} → {after_vals}"
+            assert page.locator(".compare-card").count() == 2, "清空第 1 位后应剩 2 张对比卡"
+            for idx in range(4):
+                if slots.nth(idx).input_value():
+                    slots.nth(idx).select_option(value="")
+                    page.wait_for_timeout(150)
+            assert page.locator(".compare-card").count() == 0, "全部对比位清空后不应仍显示候选卡"
+            assert "选择 1–4 个候选时辰" in page.locator("#comparePanel").inner_text(), "全部清空应显示空态提示"
+            with page.expect_download() as di0:
+                page.click("#exportTimingJson")
+            p0 = json.loads(Path(di0.value.path()).read_text(encoding="utf-8"))
+            assert p0["compare"] == [], f"界面全空时导出 compare 应为空，实际 {len(p0['compare'])}"
+            slots.nth(0).select_option(index=1)
+            page.wait_for_timeout(150)
+            slots.nth(1).select_option(index=2)
+            page.wait_for_timeout(200)
+            assert page.locator(".compare-card").count() == 2, "重新选择两个候选后应恢复 2 张对比卡"
+
             # 4) 偏好切换：命局质量分 + 调候优先
             page.click("#advBox summary")
             page.select_option("#prefScoreMode", "mingju")
@@ -99,8 +124,24 @@ def main():
             assert hist.count() == 1 and "命局质量分" in hist.inner_text(), "历史记录应随当前口径显示命局质量分"
             hist_scores = [float(re.search(r"[0-9.]+", t).group()) for t in hist.locator(".top-card .top-score strong").all_inner_texts()]
             assert len(hist_scores) == 5 and hist_scores == sorted(hist_scores, reverse=True), f"历史 Top5 未按当前口径重排：{hist_scores}"
+            dup_ids = page.evaluate("(() => { const seen = new Set(), dup = []; document.querySelectorAll('[id]').forEach(e => { if(seen.has(e.id)) dup.push(e.id); seen.add(e.id); }); return dup; })()")
+            assert not dup_ids, f"历史详情展开后不应出现重复 DOM id：{dup_ids}"
+            assert hist.locator("#exportTimingJson").count() == 0 and hist.locator("#printTimingBtn").count() == 0, "历史详情不应显示会导出当前方案的全局工具按钮"
+            assert hist.locator("#comparePanel").count() == 0, "历史详情内的对比面板不应复用主结果 comparePanel id"
             page.select_option("#prefScoreMode", "comprehensive")
             page.wait_for_timeout(700)
+
+            # 5c) 计算进行中触发表单校验失败，不应把计算按钮/状态锁死
+            page.evaluate("() => { runCompute(); const el = document.getElementById('startDate'); el.value = ''; runCompute(); }")
+            page.wait_for_timeout(150)
+            assert not page.locator("#runBtn").is_disabled(), "校验失败后 runBtn 不应保持禁用"
+            assert page.locator("#calcState").is_hidden(), "校验失败后计算状态提示应隐藏"
+            assert page.locator("#formError").inner_text().strip() != "", "校验失败应显示表单错误"
+            page.fill("#startDate", "2026-03-01")
+            page.click("#runBtn")
+            page.wait_for_selector("#result .top-card", timeout=15000)
+            page.wait_for_timeout(400)
+            assert page.locator("#result .top-card").count() == 5
 
             # 6) 八字评分 tab
             page.click("#tabBazi")
@@ -119,6 +160,17 @@ def main():
             assert bdata.get("ge_quality_shadow") is not None, "导出应包含成格质量影子分"
             assert bdata.get("metric_mode") == "comprehensive" and bdata.get("metric_label") == "综合评分", "八字导出应携带口径标记"
             assert page.locator("#baziResult .bz-score-head").inner_text().strip() == "综合评分", "综合口径下八字结果卡标题应为综合评分"
+
+            # 6a) 八字计算进行中触发校验失败，同样不应锁死按钮与状态
+            page.evaluate("() => { runBaziCompute(); const el = document.getElementById('bzChartInput'); el.value = ''; runBaziCompute(); }")
+            page.wait_for_timeout(150)
+            assert not page.locator("#bzRunBtn").is_disabled(), "八字校验失败后 bzRunBtn 不应保持禁用"
+            assert page.locator("#bzCalcState").is_hidden(), "八字校验失败后计算状态应隐藏"
+            assert page.locator("#bzError").inner_text().strip() != ""
+            page.fill("#bzChartInput", "甲辰 甲戌 丁酉 庚戌")
+            page.click("#bzRunBtn")
+            page.wait_for_timeout(900)
+            assert page.locator("#baziResult .bz-res-summary h2").inner_text().strip() == "甲辰 甲戌 丁酉 庚戌"
 
             # 6b) 全局切换到命局质量分口径后，八字结果卡主分数与标题应跟随
             page.click("#tabTiming")
@@ -196,6 +248,21 @@ def main():
             page.wait_for_timeout(300)
             assert page.locator("#runBtn").count() == 1, "离线时页面导航应回退到缓存的应用外壳"
             ctx.set_offline(False)
+
+            # 8b) 八字出生地持久化：选择「浙江·台州」刷新后不应被旧默认值迁移逻辑重置为北京
+            page.click("#tabBazi")
+            page.wait_for_timeout(200)
+            page.select_option("#bzProvince", "浙江省")
+            page.select_option("#bzCity", "台州")
+            page.wait_for_timeout(200)
+            saved_bz = page.evaluate("JSON.parse(localStorage.getItem('ct_v33_bazi_input'))")
+            assert saved_bz.get("schemaVersion") == 2 and saved_bz.get("city") == "台州", f"八字台州输入未正确保存：{saved_bz}"
+            page.reload(wait_until="load")
+            page.wait_for_timeout(700)
+            page.click("#tabBazi")
+            page.wait_for_timeout(200)
+            assert page.input_value("#bzProvince") == "浙江省" and page.input_value("#bzCity") == "台州", "刷新后八字台州出生地应保持不变"
+            assert page.input_value("#bzLongitude") == "121.42"
 
             assert not errors, f"页面运行时报错：{errors}"
             browser.close()

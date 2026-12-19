@@ -37,6 +37,15 @@ assert(src.includes("if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) ret
 assert(src.includes('c._inputOverride = {...input};') && !src.includes("if(meta.mode === 'chart') c._inputOverride"), '八字详情弹窗须固定携带原始输入重算');
 assert(src.includes('metric_mode:PREFS.scoreMode, metric_label:metricLabel()'), '八字评分导出缺少口径标记');
 assert(src.includes('当前排序口径：命局质量分') && src.includes('slotName:c.slot && c.slot.name'), '详情弹窗口径提示或导出候选时辰名缺失');
+// 第八轮审计：对比位保序/状态同步、历史详情不重复注入工具与 ID、校验失败复位计算按钮、八字台州一次性迁移
+assert(src.includes('const slotSelected = Array.from({length:4}') && src.includes('slotSelected.map((chosen, i)'), '对比选择位应保留各自空位，不得把后续候选挤到前位');
+assert(!src.includes('if(!selected.length && interactive && sortedAll[0]) selected.push(sortedAll[0]);'), '清空全部对比位后不应强制回填默认候选');
+assert(src.includes('以重建后的 DOM 为准同步状态') && src.includes('STATE.compareIds = [...nextPanel.querySelectorAll'), '对比面板重建后应同步 STATE.compareIds');
+assert(src.includes('const toolsHTML = opts.interactiveCompare') && src.includes("const panelId = interactive ? ' id=\"comparePanel\"' : '';"), '历史记录详情不应注入重复的导出/打印按钮 ID 与 comparePanel ID');
+assert((src.match(/\$\('runBtn'\)\.disabled = false;/g) || []).length >= 1 && (src.match(/\$\('bzRunBtn'\)\.disabled = false;/g) || []).length >= 1, '表单校验失败时应复位计算按钮');
+assert(src.includes("if(!sp || !ep || sp.y<1901 || ep.y>2099) return null;"), 'normalizeSaved 应校验 1901–2099 年范围');
+assert(src.includes('raw.schemaVersion !== 2') && src.includes('schemaVersion: 2,'), '八字保存应带 schemaVersion，旧台州默认值只迁移一次');
+assert(src.includes("if(!errRaw || !Number.isFinite(errorMinutes)") && src.includes("dp && dp.y >= 1901 && dp.y <= 2099"), '空时间误差与八字保存日期越界应被校验');
 assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}</em>') && src.includes("'顺势喜用'"), '格局卡缺少相神/外格顺势喜用补充行');
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');

@@ -360,14 +360,14 @@ const tiaohou = engine.computeAll({ ...input, schoolPreference: 'tiaohou' });
 | `test_regression_consistency.js` | 474 例四柱合法、无重复、引擎复算一致、假高假低归因词典双向对应、干支规则白名单 | 474 例 / 假低 65 / 假高 54；466 合规 + 8 白名单 |
 | `test_data_integrity.js` | 节气 4848 / 农历月 2486（闰 74）/ 调候 121 / 城市 392 / 真太阳时往返 1680 次 | passed |
 | `test_holdout_integrity.js` | 120 例留出集数量与 meta、名称/四柱唯一、与 474 例开发集零重叠、四柱全合法、JS/JSON 判词摘要一致 | passed |
-| `test_ui_bands.js` | 百分位分档阈值、UI 关键结构、八字结果卡口径跟随、PWA 资源与 Service Worker 网络优先策略、单文件构建产物 | passed |
+| `test_ui_bands.js` | 百分位分档阈值、UI 关键结构、八字结果卡口径跟随、对比位保序与状态同步护栏、PWA 资源与 Service Worker 网络优先策略、单文件构建产物 | passed |
 | `test_core_modules.js` + `check_types.js` | chart/score/calendar 模块、engine.d.ts 导出契约、三派/流派偏好真实分支 | passed |
 | `tsc --strict`（`tests/typecheck.ts`） | 用真实 TypeScript 编译器检查公开导出、默认导出、核心入参/返回值、三轨分与喜用结构 | passed |
 | `perf_zeri.js` | 60 天 × 13 时辰 = 780 次 computeAll 性能预算（25s） | 约 1.2s（1.5ms/slot） |
-| `e2e_smoke.py` | 择时计算 → 候选对比 → JSON 导出 → 偏好切换 → 打印媒体 → 八字评分 → 移动 Top3 → PWA/SW | passed |
+| `e2e_smoke.py` | 择时计算 → 候选对比（含保序清空/空态导出同步）→ JSON 导出 → 偏好切换 → 历史重排与零重复 ID → 并发校验复位 → 八字评分 → 城市持久化 → 移动 Top3 → PWA/SW | passed |
 | `ci/workflows/ci.yml` + `pages.yml` | 每次 push 跑测试/类型检查/构建/性能/E2E；自动部署 `site/`；模板已随仓库提供 | 本地等价命令全部通过；GitHub Pages 已启用 legacy 根目录部署 |
 
-测试不是装饰：它们曾捕获过节气窗口、农历闰月、回归行陈旧、归因词典孤儿键、假从 4.3 公式复用等真实问题。
+测试不是装饰：它们曾捕获过节气窗口、农历闰月、回归行陈旧、归因词典孤儿键、假从 4.3 公式复用、历史详情重复 DOM id、对比状态与导出漂移、计算按钮被并发校验锁死等真实问题。
 
 ---
 
