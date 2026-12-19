@@ -553,6 +553,8 @@ const rows = CASES.map(([name, source, cat, tier, sex, pillars, verdict]) => {
     favored: r.bazi_core.favored, disliked: r.bazi_core.disliked,
     parts: { g41: cp['4.1'], p42: cp['4.2'], dm43: cp['4.3'], th44: cp['4.4'], c61: sp['6.1'], c62: sp['6.2'], c63: sp['6.3'] },
     luck: r.scores.luck_total,
+    mingju: Math.round((r.scores.tracks.mingju_quality_low + r.scores.tracks.mingju_quality_high) / 2 * 10) / 10,
+    zeri: r.scores.tracks.zeri_score,
     final: Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10,
     veto: r.veto.overall, verdict,
   };

@@ -22,16 +22,20 @@ const XiyongModule = (typeof module !== 'undefined' && module.exports && typeof 
   : (typeof self !== 'undefined' ? self.CTXiyong : null);
 if(!XiyongModule) throw new Error('喜用神模块 CTXiyong 未加载');
 
-const STEMS = Array.from('甲乙丙丁戊己庚辛壬癸');
-const BRANCHES = Array.from('子丑寅卯辰巳午未申酉戌亥');
-const ELEMENTS = ['木','火','土','金','水'];
-const STEM_EL = {甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'};
-const HIDDEN = {
-  子:[['癸','本']], 丑:[['己','本'],['癸','中'],['辛','余']], 寅:[['甲','本'],['丙','中'],['戊','余']],
-  卯:[['乙','本']], 辰:[['戊','本'],['乙','中'],['癸','余']], 巳:[['丙','本'],['戊','中'],['庚','余']],
-  午:[['丁','本'],['己','中']], 未:[['己','本'],['丁','中'],['乙','余']], 申:[['庚','本'],['壬','中'],['戊','余']],
-  酉:[['辛','本']], 戌:[['戊','本'],['辛','中'],['丁','余']], 亥:[['壬','本'],['甲','中']]
-};
+// 核心模块化：Node 直接 require；浏览器由 build.py 内联为 CTCore.*
+const CoreChart = (typeof module !== 'undefined' && module.exports && typeof require === 'function')
+  ? require('./core/chart.js')
+  : (typeof self !== 'undefined' && self.CTCore ? self.CTCore.chart : null);
+const CoreScore = (typeof module !== 'undefined' && module.exports && typeof require === 'function')
+  ? require('./core/score.js')
+  : (typeof self !== 'undefined' && self.CTCore ? self.CTCore.score : null);
+if(!CoreChart || !CoreScore) throw new Error('核心模块 CTCore.chart / CTCore.score 未加载');
+
+const STEMS = CoreChart.STEMS;
+const BRANCHES = CoreChart.BRANCHES;
+const ELEMENTS = CoreChart.ELEMENTS;
+const STEM_EL = CoreChart.STEM_EL;
+const HIDDEN = CoreChart.HIDDEN;
 const BRANCH_MAIN_QI = {}; const BRANCH_EL = {};
 BRANCHES.forEach(b => { BRANCH_MAIN_QI[b] = HIDDEN[b][0][0]; BRANCH_EL[b] = STEM_EL[BRANCH_MAIN_QI[b]]; });
 const ROOT_WEIGHT = {本:0.6, 中:0.3, 余:0.1};
@@ -40,8 +44,8 @@ const NEXT_EL = {木:'火',火:'土',土:'金',金:'水',水:'木'};
 const CONTROLS = {木:'土',土:'水',水:'火',火:'金',金:'木'};
 const STEM_HE_PAIR = new Set(['甲己','己甲','乙庚','庚乙','丙辛','辛丙','丁壬','壬丁','戊癸','癸戊']);
 const CONTROLLED_BY = {}; Object.keys(CONTROLS).forEach(k => CONTROLLED_BY[CONTROLS[k]] = k);
-const PILLARS = ['year','month','day','hour'];
-const ROLE_CN = {year:'年柱',month:'月柱',day:'日柱',hour:'时柱'};
+const PILLARS = CoreChart.PILLARS;
+const ROLE_CN = CoreChart.ROLE_CN;
 const JIE_NAMES = ['小寒','立春','惊蛰','清明','立夏','芒种','小暑','立秋','白露','寒露','立冬','大雪'];
 const CLASH_PAIRS = [['子','午'],['丑','未'],['寅','申'],['卯','酉'],['辰','戌'],['巳','亥']];
 const SIZHENG = ['子','午','卯','酉'];
@@ -67,8 +71,8 @@ const AGE_WEIGHT_SUM = 499.2;
 const YEAR_DAYS = 365.2425;
 
 const pad2 = n => String(n).padStart(2,'0');
-const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
-const round = (x,d=2) => Math.round(x * 10**d) / 10**d;
+const clamp = CoreScore.clamp;
+const round = CoreScore.round;
 const roundEven = (x,d=2) => { const f=10**d, y=x*f, fl=Math.floor(y+1e-12), fr=y-fl; let r; if(Math.abs(fr-0.5)<1e-9) r = (fl%2===0)?fl:fl+1; else r = Math.round(y); return r/f; };
 const uniq = arr => [...new Set(arr)];
 const setEq = (a,b) => a.size === b.size && [...a].every(x => b.has(x));
@@ -1756,8 +1760,10 @@ function createEngine(DATA){
     else {score=0;row='D6';}
     return {score, row, primary, primary_state:pState, primary_root:round(pRoot,4), secondary, secondary_state:sState, secondary_root:round(sRoot,4), restriction, rescue_state:rescueState, restriction_scope:scope, attack_evidence:cr.attack_evidence, rescue_evidence:cr.rescue_evidence, controller_visible:cr.controller_visible, controller_stems:cr.controller_stems, controller_branches:cr.controller_branches, root_branches:cr.target_branches, quote:(th.quote||'').slice(0,120), quote_full:th.quote||'', candidates:order, primary_el:pEl, secondary_el:secondary?STEM_EL[secondary]:null, controller, controller_present:cr.controller_present, rescue_els:rescueEls, rescue_present:cr.rescue_present, month_main_el:monthMainEl, p_visible:pVisible, p_hidden:pHidden, note:'调候表：穷通宝鉴_调候用神表_定本.md（内嵌前端）'};
   }
+  // 成格质量影子分实现位于 src/core/score.js（第 98 轮）；本处只保留兼容别名
+  const computeGeQualityShadowJS = CoreScore.computeGeQualityShadow;
   // ---------- 4.1 / 4.2 / 4.3 ----------
-  const GE_SCORE = {'成格无破':20,'成中有败':14,'败中有救':11,'真破格':0};
+  const GE_SCORE = CoreScore.GE_SCORE;
   function evaluateGejuJS(heu){
     const raw = heu.geju.ge_status;
     const map = {成格:'成格无破', 成格无破:'成格无破', 成中有败:'成中有败', 败中有救:'败中有救', 真破格:'真破格', 破格:'真破格'};
@@ -1930,10 +1936,11 @@ function createEngine(DATA){
   }
   // ---------- 喜用三派方向融合（独立模块 src/xiyong.js 的适配入口）----------
   // 原融合算法已抽到 xiyong.js，本处只负责从主引擎的旺衰/格局/调候结果组装入参。
-  function computeXiyongFusion(physicalEpoch, chart, heu, geju, rootOf){
+  function computeXiyongFusion(physicalEpoch, chart, heu, geju, rootOf, schoolPreference){
     const thEntry=getTiaohouEntry(chart.day.gan, chart.month.zhi, physicalEpoch);
     return XiyongModule.fuseXiyongDirections({
       chart,
+      schoolPreference: schoolPreference || 'balanced',
       tag: heu.tag,
       dayEl: heu.dayEl,
       resourceEl: heu.resourceEl,
@@ -2941,7 +2948,7 @@ function createEngine(DATA){
     (heu.gan_hua||[]).forEach(el=>{ if(el) supportSet.add(el); });
     const geju=evaluateGejuJS(heu);
     const peihe=evaluatePeiheJS(chart, geju, heu, rootOf);
-    const xiyongFusion=computeXiyongFusion(physicalEpoch, chart, heu, geju, rootOf);
+    const xiyongFusion=computeXiyongFusion(physicalEpoch, chart, heu, geju, rootOf, input.schoolPreference);
     heu.favored=xiyongFusion.favored.slice();
     heu.disliked=xiyongFusion.disliked.slice();
     heu.xiyong_fusion=xiyongFusion;
@@ -2978,6 +2985,7 @@ function createEngine(DATA){
     const s61=score61(events), s62=score62(events, sex, chart);
     const rules63=buildSpecialRulesJS(chart, flow.flow_state, rootOf);
     const s63=score63(rules63);
+    const geQualityShadow=computeGeQualityShadowJS(geju, peihe, gejuDetail, s61, s62);
     const coreParts={'4.1':geju.score,'4.2':peihe.score,'4.3':dm.score,'4.4':tiaohou.score};
     const coreScore=Object.values(coreParts).reduce((s,v)=>s+(v==null?0:v),0);
     const flowBonus=flow.score==null?0:flow.score; // 4.5 整体流通改为额外加分，不占 100 分基础盘
@@ -3026,6 +3034,16 @@ function createEngine(DATA){
       singleEligible=unknownParts.filter(k=>k!=='pillar_divergent_info').length===0;
     }
     const researchEligible=singleEligible;
+    // 第 98 轮：三轨口径。命局质量分 = 原局 + 岁运 + 结构补充 + 整体流通（不含神煞与择日）；
+    // 择日分 = B1–B7 独立记账；综合分 = 命局 + 神煞 + 择日（即原 final）。
+    const mingjuLow=clamp(postLow+flowBonus,0,100);
+    const mingjuHigh=clamp(postHigh+flowBonus,0,100);
+    const tracks={
+      mingju_quality_low:mingjuLow, mingju_quality_high:mingjuHigh,
+      zeri_score:zeri.zeri_total,
+      comprehensive_low:finalLow, comprehensive_high:finalHigh,
+      note:'命局质量分=原局+岁运+结构补充+整体流通（否决后，不含神煞与择日）；择日分=B1–B7 独立记账；综合分=命局+神煞+择日。'
+    };
     const timeInfo={
       input_type:timeType, input_time:fmtWall(inputWall), longitude:lon,
       city:input.city||null, civil_time:fmtWall(civilWall), true_solar_time:fmtWall(trueWall),
@@ -3078,12 +3096,15 @@ function createEngine(DATA){
       four:{'4.1':geju,'4.2':peihe,'4.3':dm,'4.4':tiaohou,'4.5':flow},
       six:{'6.1':s61.detail,'6.2':s62.detail,'6.3':s63.detail},
       flow_bonus:flowBonus,
+      ge_quality_shadow:geQualityShadow,
       events, special_rules:rules63,
       veto, luck, zeri, shensha:shenshaAdj,
       scores:{
         core_total:coreScore, core_parts:coreParts, luck_total:luck.score, supplement_total:suppScore, supplement_parts:suppParts,
         raw_quality_low:rawLow, raw_quality_high:rawHigh, post_veto_low:postLow, post_veto_high:postHigh,
         final_low:finalLow, final_high:finalHigh, single_score_display_eligible:singleEligible, research_comparison_eligible:researchEligible,
+        tracks,
+        ge_quality_shadow: geQualityShadow,
         zeri, shensha_total:shenshaAdj.score, flow_bonus:flowBonus
       },
       unknown_parts:unknownParts,

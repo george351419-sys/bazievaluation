@@ -1,0 +1,26 @@
+# Changelog
+
+遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本。
+
+## [1.0.0] - 2026-12-19
+
+### Added
+- 纯前端八字评分与剖腹产择时引擎（`src/engine.js` + `src/xiyong.js` + `src/ui.html`），单文件构建产物 `index.html`。
+- 474 例古籍命例回归集（《滴天髓阐微》《子平真诠》《神峰通考》《三命通会》《千里命稿》），T1/T2/T3 分档与假高/假低背离监控。
+- **三轨评估口径**：`scores.tracks.mingju_quality_low/high`（命局质量分，不含神煞与择日）、`zeri_score`、`comprehensive_low/high`（命局 + 神煞 + 择日）。
+- **120 例独立留出集**（`holdout_cases.js` / `holdout_cases.json`，T1 13 / T2 65 / T3 42），仅作泛化验收，不参与调参。
+- `gen_calibration.js` 生成《评分校准仪表盘.md》：均值/中位/四分位、T1/T2/T3 对照、95% Bootstrap CI、AUC、KS、Spearman、Top/Bottom 10% 集中度、择日负分率。
+- **成格质量连续影子分** `scores.ge_quality_shadow`（14–20 为成格无破区间，含根气/清纯度/结构病神/稳定性四分量），仅诊断，不进入正式总分。
+- 成对锚点报告《成格质量影子评分与锚点报告.md》与 `research/ge_quality_anchors.js`。
+- 自动规则影响台账 `scripts/rule_impact_ledger.js`，输出《规则影响台账.md》与 `research/rule_ledger_history.json`。
+- 开源工程文件：`LICENSE`（MIT）、`package.json`、`README.md`、`docs/DEVELOPMENT_LOG.md`、`docs/preview-*.png`、GitHub Actions CI、GitHub Pages、Playwright E2E、PWA manifest 与 Service Worker。
+- 产品体验：候选时辰并排对比（2–4 个）、分数区间/百分位展示、报告导出（打印/PDF 与 JSON 下载）、移动端 Top3 快捷条、流派偏好设置。
+
+### Changed
+- 评分原则：**先离线试算、过护栏，再进入正式总分**；影子分与校准口径与正式分隔离。
+- 工程模块化：把四柱常量/解析、计分与影子分、日期时辰辅助拆到 `src/core/chart.js · score.js · calendar.js`，`src/engine.js` 作为编排层引用；`build.py` 仍内联打包为单文件 `index.html`。
+
+### Known Limitations
+- 当前综合分对古籍 T1+T2 vs T3 的 AUC 约 0.57–0.62，仅具弱判别力，不应称为预测准确率。
+- 留出集 T1 仅 13 例，粗标存在噪声；成格质量影子分在留出集 AUC 0.418，尚未通过泛化验收，故不进入总分。
+- 本系统用于传统文化研究与规则工程演示，不构成医疗、择日或人生决策建议；剖腹产择时请以医生意见为准。

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BaziEvaluation 图标">
+  <rect width="512" height="512" rx="112" fill="#1a4d40"/>
+  <rect x="30" y="30" width="452" height="452" rx="88" fill="none" stroke="#a97d3f" stroke-width="6"/>
+  <g stroke="#f3e9d6" stroke-width="11" stroke-linecap="round">
+    <path d="M232 122h48M217 145h78M232 168h48"/>
+    <path d="M352 201h48M352 224h78M352 247h48"/>
+    <path d="M376 288h48M349 311h78M376 334h48"/>
+    <path d="M352 365h48M352 388h78M352 411h48"/>
+    <path d="M232 390h48M217 367h78M232 344h48"/>
+    <path d="M112 365h48M82 342h78M112 319h48"/>
+    <path d="M88 288h48M85 265h78M88 242h48"/>
+    <path d="M112 211h48M82 188h78M112 165h48"/>
+  </g>
+  <circle cx="256" cy="256" r="82" fill="#b34b36" stroke="#f3e9d6" stroke-width="8"/>
+  <circle cx="236" cy="256" r="28" fill="#f3e9d6"/>
+  <circle cx="276" cy="256" r="28" fill="#1a4d40"/>
+</svg>

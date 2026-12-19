@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-12-19",
+  "tracks": [
+    "mingju",
+    "final"
+  ],
+  "trackLabels": {
+    "mingju": "命局质量分（原局+岁运+结构+流通，不含神煞与择日）",
+    "final": "综合分（命局+神煞+择日）"
+  },
+  "dev": {
+    "n": 474,
+    "mingju": {
+      "n": 474,
+      "mean": 64.4,
+      "median": 65.2,
+      "q1": 59.1,
+      "q3": 71.4,
+      "tiers": [
+        {
+          "tier": 1,
+          "n": 106,
+          "mean": 65,
+          "median": 65.9
+        },
+        {
+          "tier": 2,
+          "n": 230,
+          "mean": 65.6,
+          "median": 66.1
+        },
+        {
+          "tier": 3,
+          "n": 138,
+          "mean": 62.1,
+          "median": 62
+        }
+      ],
+      "spearman": -0.1036,
+      "auc_t1_vs_t3": 0.5792,
+      "auc_high_vs_t3": 0.5878,
+      "ks_high_vs_t3": 0.19490000000000002,
+      "mean_diff_high_minus_t3": 3.3,
+      "ci95_mean_diff": [
+        1.1,
+        5.6
+      ],
+      "ci95_auc_high_vs_t3": [
+        0.531,
+        0.641
+      ],
+      "top10_high_rate": 74.5,
+      "bottom10_t3_rate": 38.3
+    },
+    "comprehensive": {
+      "n": 474,
+      "mean": 63,
+      "median": 63.9,
+      "q1": 57.3,
+      "q3": 71.9,
+      "tiers": [
+        {
+          "tier": 1,
+          "n": 106,
+          "mean": 63.9,
+          "median": 65.1
+        },
+        {
+          "tier": 2,
+          "n": 230,
+          "mean": 64,
+          "median": 64.5
+        },
+        {
+          "tier": 3,
+          "n": 138,
+          "mean": 60.7,
+          "median": 62.3
+        }
+      ],
+      "spearman": -0.0935,
+      "auc_t1_vs_t3": 0.5728,
+      "auc_high_vs_t3": 0.5732,
+      "ks_high_vs_t3": 0.1444,
+      "mean_diff_high_minus_t3": 3.3,
+      "ci95_mean_diff": [
+        0.8,
+        5.6
+      ],
+      "ci95_auc_high_vs_t3": [
+        0.52,
+        0.63
+      ],
+      "top10_high_rate": 74.5,
+      "bottom10_t3_rate": 38.3
+    },
+    "zeri": {
+      "mean": -3.1,
+      "median": 0,
+      "q1": -8,
+      "q3": 0,
+      "negative_count": 130,
+      "negative_rate": 27.4,
+      "diff_corr_tier": -0.0193
+    }
+  },
+  "holdout": {
+    "n": 120,
+    "mingju": {
+      "n": 120,
+      "mean": 63.9,
+      "median": 63.9,
+      "q1": 59.2,
+      "q3": 69,
+      "tiers": [
+        {
+          "tier": 1,
+          "n": 13,
+          "mean": 69.9,
+          "median": 67.1
+        },
+        {
+          "tier": 2,
+          "n": 65,
+          "mean": 64.3,
+          "median": 63.4
+        },
+        {
+          "tier": 3,
+          "n": 42,
+          "mean": 61.4,
+          "median": 63.2
+        }
+      ],
+      "spearman": -0.251,
+      "auc_t1_vs_t3": 0.8086,
+      "auc_high_vs_t3": 0.6041,
+      "ks_high_vs_t3": 0.2015,
+      "mean_diff_high_minus_t3": 3.9,
+      "ci95_mean_diff": [
+        0.8,
+        7.1
+      ],
+      "ci95_auc_high_vs_t3": [
+        0.501,
+        0.701
+      ],
+      "top10_high_rate": 83.3,
+      "bottom10_t3_rate": 50
+    },
+    "comprehensive": {
+      "n": 120,
+      "mean": 62.6,
+      "median": 62.6,
+      "q1": 57.2,
+      "q3": 68.9,
+      "tiers": [
+        {
+          "tier": 1,
+          "n": 13,
+          "mean": 69.4,
+          "median": 69.4
+        },
+        {
+          "tier": 2,
+          "n": 65,
+          "mean": 63.1,
+          "median": 62.5
+        },
+        {
+          "tier": 3,
+          "n": 42,
+          "mean": 59.8,
+          "median": 60.6
+        }
+      ],
+      "spearman": -0.2572,
+      "auc_t1_vs_t3": 0.8031,
+      "auc_high_vs_t3": 0.6155,
+      "ks_high_vs_t3": 0.2546,
+      "mean_diff_high_minus_t3": 4.3,
+      "ci95_mean_diff": [
+        0.3,
+        8.2
+      ],
+      "ci95_auc_high_vs_t3": [
+        0.512,
+        0.705
+      ],
+      "top10_high_rate": 91.7,
+      "bottom10_t3_rate": 41.7
+    },
+    "zeri": {
+      "mean": -2.9,
+      "median": 0,
+      "q1": 0,
+      "q3": 0,
+      "negative_count": 27,
+      "negative_rate": 22.5,
+      "diff_corr_tier": -0.054799999999999995
+    }
+  }
+}

@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Playwright E2E 冒烟：择时计算 → 候选对比 → JSON 导出 → 偏好切换 → 八字评分 → 移动端 Top3 → PWA 清单。"""
+import functools
+import http.server
+import json
+import os
+import socketserver
+import threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main():
+    handler = functools.partial(QuietHandler, directory=str(ROOT))
+    socketserver.TCPServer.allow_reuse_address = True
+    srv = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+    exe = os.environ.get("CHROMIUM_PATH") or ("/usr/local/bin/chromium" if os.path.exists("/usr/local/bin/chromium") else None)
+    try:
+        with sync_playwright() as p:
+            launch_kwargs = {"args": ["--no-sandbox"]}
+            if exe:
+                launch_kwargs["executable_path"] = exe
+            browser = p.chromium.launch(**launch_kwargs)
+            ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"{base}/index.html", wait_until="load")
+            page.wait_for_timeout(600)
+
+            # 1) 择时计算
+            page.fill("#startDate", "2026-03-01")
+            page.fill("#endDate", "2026-03-03")
+            page.click("#runBtn")
+            page.wait_for_selector(".top-card", timeout=15000)
+            page.wait_for_timeout(500)
+            assert page.locator(".top-card").count() == 5, "应输出 Top5 推荐"
+            assert page.locator(".compare-card").count() == 2, "默认应并排对比前 2 名"
+            assert page.locator("[data-compare-slot]").count() == 4, "应提供 4 个候选对比位"
+
+            # 2) 切换第 3 个候选 → 3 列并排
+            page.locator("[data-compare-slot]").nth(2).select_option(index=2)
+            page.wait_for_timeout(300)
+            assert page.locator(".compare-card").count() == 3, "切换候选后应出现 3 列对比"
+
+            # 3) 导出 JSON（含三轨口径与对比对象）
+            with page.expect_download() as di:
+                page.click("#exportTimingJson")
+            dl = di.value
+            payload = json.loads(Path(dl.path()).read_text(encoding="utf-8"))
+            assert payload["app"] == "BaziEvaluation"
+            assert len(payload["candidates"]) == 39, "3 天 × 13 时辰 = 39"
+            assert len(payload["compare"]) == 3
+            assert "mingjuLow" in payload["candidates"][0] and "zeriScore" in payload["candidates"][0]
+            assert payload["metric_mode"] == "comprehensive"
+
+            # 4) 偏好切换：命局质量分 + 调候优先
+            page.click("#advBox summary")
+            page.select_option("#prefScoreMode", "mingju")
+            page.wait_for_timeout(900)
+            txt = page.locator("#result").inner_text()
+            assert "排序口径" in txt and "命局质量分" in txt, "应切换到命局质量分口径"
+            page.select_option("#prefSchool", "tiaohou")
+            page.wait_for_timeout(900)
+            assert "调候优先" in page.locator(".school-badge").first.inner_text()
+
+            # 5) 打印媒体：表单隐藏、结果可见
+            page.emulate_media(media="print")
+            assert not page.locator("#inputForm").is_visible(), "打印时表单应隐藏"
+            assert page.locator("#result").is_visible()
+            page.emulate_media(media="screen")
+            page.select_option("#prefScoreMode", "comprehensive")
+            page.wait_for_timeout(700)
+
+            # 6) 八字评分 tab
+            page.click("#tabBazi")
+            page.wait_for_selector("#baziForm")
+            page.click('[data-bz-mode="chart"]')
+            page.wait_for_timeout(300)
+            page.fill("#bzChartInput", "甲辰 甲戌 丁酉 庚戌")
+            page.click("#bzRunBtn")
+            page.wait_for_timeout(900)
+            bazi_text = page.locator("#baziResult").inner_text()
+            assert "命局质量" in bazi_text, "八字结果应显示命局质量分"
+            with page.expect_download() as di2:
+                page.click("#exportBaziJson")
+            bdata = json.loads(Path(di2.value.path()).read_text(encoding="utf-8"))
+            assert "tracks" in bdata["scores"] and "mingju_quality_low" in bdata["scores"]["tracks"]
+            assert bdata.get("ge_quality_shadow") is not None, "导出应包含成格质量影子分"
+            page.click("#bzDetailBtn")
+            page.wait_for_timeout(300)
+            assert page.locator("#detailModal").is_visible(), "八字详情弹窗应打开"
+            page.click(".modal-close")
+
+            # 7) 移动端 Top3 快捷条
+            page.click("#tabTiming")
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(400)
+            assert page.locator("#mobileTop3").is_visible(), "移动端 Top3 条应显示"
+            assert page.locator("[data-mobile-top]").count() == 3
+            page.locator("[data-mobile-top]").first.click()
+            page.wait_for_timeout(300)
+            assert page.locator("#detailModal").is_visible(), "移动端 Top3 点击应打开详情"
+            page.click(".modal-close")
+
+            # 8) PWA 清单与 Service Worker
+            manifest = page.evaluate("fetch('./manifest.webmanifest').then(r => r.json())")
+            assert manifest["short_name"] == "八字评分" and len(manifest["icons"]) >= 2
+            assert page.evaluate("fetch('./sw.js').then(r => r.status)") == 200
+            sw_ok = page.evaluate("navigator.serviceWorker ? navigator.serviceWorker.ready.then(r => !!r.active) : false")
+            assert sw_ok, "Service Worker 应注册成功"
+
+            assert not errors, f"页面运行时报错：{errors}"
+            browser.close()
+        print("e2e smoke passed")
+    finally:
+        srv.shutdown()
+
+
+if __name__ == "__main__":
+    main()

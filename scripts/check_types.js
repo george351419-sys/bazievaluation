@@ -1,0 +1,46 @@
+// 无外部依赖的类型契约检查：校验 engine.js 实际导出 vs engine.d.ts 声明、package.json types 路径。
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const root = path.join(__dirname, '..');
+const eng = require(path.join(root, 'src/engine.js'));
+const dts = fs.readFileSync(path.join(root, 'src/engine.d.ts'), 'utf8');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+assert.strictEqual(pkg.types, 'src/engine.d.ts');
+assert(fs.existsSync(path.join(root, pkg.types)));
+for (const name of ['createEngine', 'xiyong', 'findXiyong', 'constants']) {
+  assert(name in eng, `engine.js 缺导出 ${name}`);
+  assert(new RegExp(`export (function|const) ${name}\\b`).test(dts), `engine.d.ts 缺声明 ${name}`);
+}
+for (const iface of ['ComputeInput', 'ComputeResult', 'Engine', 'Scores', 'ScoreTracks', 'GeQualityShadow', 'FindTimeResult']) {
+  assert(new RegExp(`export interface ${iface}\\b`).test(dts), `engine.d.ts 缺 interface ${iface}`);
+}
+const sample = eng.createEngine({
+  solarTerms: require(path.join(root, 'src/solar_terms.json')),
+  lunarStarts: require(path.join(root, 'src/lunar_starts.json')),
+  tiaohou: require(path.join(root, 'src/tiaohou.json')),
+  cities: require(path.join(root, 'src/cities.json')),
+}).computeAll({ dateTime: '2026-03-01T12:00', timeType: 'civil', longitude: 116.41, sex: 'male', parentBranches: [], errorMinutes: 30 });
+for (const k of ['chart', 'bazi_core', 'scores', 'geju_detail', 'ge_quality_shadow']) {
+  assert(k in sample, `computeAll 结果缺字段 ${k}`);
+}
+for (const k of ['mingju_quality_low', 'mingju_quality_high', 'zeri_score', 'comprehensive_low', 'comprehensive_high']) {
+  assert(k in sample.scores.tracks, `scores.tracks 缺字段 ${k}`);
+  assert(dts.includes(k), `engine.d.ts 缺字段声明 ${k}`);
+}
+assert(dts.includes('used_in_total') && dts.includes('used_in_total: false'), 'engine.d.ts 缺影子分使用标记');
+// 用神流派偏好（第 98 轮真实参数）：同一命例在调候优先下喜用排序应可与三派综合不同
+const eng2 = eng.createEngine({
+  solarTerms: require(path.join(root, 'src/solar_terms.json')),
+  lunarStarts: require(path.join(root, 'src/lunar_starts.json')),
+  tiaohou: require(path.join(root, 'src/tiaohou.json')),
+  cities: require(path.join(root, 'src/cities.json')),
+});
+const chartOverride = { year: {gan:'甲', zhi:'戌'}, month: {gan:'戊', zhi:'辰'}, day: {gan:'戊', zhi:'申'}, hour: {gan:'壬', zhi:'子'} };
+const base = eng2.computeAll({ dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', chartOverride, parentBranches:[], errorMinutes:30, schoolPreference:'balanced' });
+const tiao = eng2.computeAll({ dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', chartOverride, parentBranches:[], errorMinutes:30, schoolPreference:'tiaohou' });
+assert.deepStrictEqual(base.bazi_core.favored, ['木','土','火']);
+assert.deepStrictEqual(tiao.bazi_core.favored, ['木','火','水']);
+assert.strictEqual(base.favored_detail.fusion.school_preference, 'balanced');
+assert.strictEqual(tiao.favored_detail.fusion.school_preference, 'tiaohou');
+console.log('type contract & school preference tests passed');

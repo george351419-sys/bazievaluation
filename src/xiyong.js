@@ -119,6 +119,10 @@ function fuseXiyongDirections(input){
   const winterSummer=(season==='冬'||season==='夏');
   const balanced=['中和偏旺','中和偏弱'].includes(tag);
   let priority=winterSummer?['tiaohou','geju','fuyi']:['geju','fuyi','tiaohou'];
+  const schoolPref=input.schoolPreference || 'balanced';
+  if(schoolPref==='tiaohou') priority=['tiaohou','geju','fuyi'];
+  else if(schoolPref==='geju') priority=['geju','fuyi','tiaohou'];
+  else if(schoolPref==='fuyi') priority=['fuyi','geju','tiaohou'];
   if(balanced) priority=priority.filter(d=>d!=='fuyi').concat('fuyi');
 
   const gj=geju;
@@ -252,7 +256,7 @@ function fuseXiyongDirections(input){
     cautionAll=uniq([...specialJi, ...activeCond]);
     disliked=cautionAll.filter(el=>!favored.includes(el));
   }
-  return {version:'direction_v7_transplant', season, winter_summer:winterSummer, balanced,
+  return {version:'direction_v7_transplant', season, winter_summer:winterSummer, balanced, school_preference:schoolPref,
     fuyi_priority:balanced?'reduced':'normal', priority,
     dims:{geju:uniq(gejuRecords.map(r=>r.wuxing)), tiaohou:tiaohouEls.slice(), fuyi:fuyiFav.slice()},
     geju_records:gejuRecords, primary_stems:primaryStems, secondary_stems:secondaryStems, remedy_stems:remedyStems,

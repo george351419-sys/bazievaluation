@@ -1,0 +1,176 @@
+/**
+ * BaziEvaluation 引擎类型声明（手写，零依赖；与 src/engine.js 公共 API 对齐）。
+ * 说明：规则引擎返回的明细字段非常丰富，核心结构强类型，其余扩展字段以 [key: string] 保留。
+ */
+
+export type Sex = 'male' | 'female';
+export type HeavenlyStem = string;
+export type EarthlyBranch = string;
+
+export interface Pillar { gan: HeavenlyStem; zhi: EarthlyBranch }
+export interface ChartOverride { year: Pillar; month: Pillar; day: Pillar; hour: Pillar }
+export interface Chart extends ChartOverride { dayMaster?: string }
+
+export interface EngineData {
+  solarTerms: { names: string[]; years: (number | null)[][]; start: number };
+  lunarStarts: unknown;
+  tiaohou: unknown;
+  cities: unknown;
+}
+
+export interface ComputeInput {
+  /** ISO 本地日期时间，如 "2026-03-01T12:00" 或 "2026-03-01 12:00" */
+  dateTime: string;
+  /** 默认 civil（北京时间/民用时）；trueSolar 表示输入本身为真太阳时 */
+  timeType?: 'civil' | 'trueSolar' | string;
+  /** 经度，东经为正 */
+  longitude?: number;
+  latitude?: number;
+  sex: Sex;
+  /** 父母属相分支，用于神煞/父母信息；可为空数组 */
+  parentBranches?: string[];
+  /** 出生时间误差（分钟），用于时辰边界提示 */
+  errorMinutes?: number;
+  /** 直接指定四柱（古籍命例/测试常用），绕过时间排盘 */
+  chartOverride?: ChartOverride;
+  samePillarPolicy?: 'allow' | 'forbid' | string;
+  preferYear?: number;
+  [key: string]: unknown;
+}
+
+export interface GeQualityShadow {
+  /** 连续影子分：成格无破 14–20 / 成中有败 10–14 / 败中有救 7–11 / 真破格 0 */
+  score: number;
+  state_base: number;
+  state_span: number;
+  ratio: number;
+  components: { root: number; purity: number; structure: number; stability: number };
+  source_root: number;
+  used_in_total: false;
+  note: string;
+}
+
+export interface ScoreTracks {
+  /** 命局质量分（否决后，不含神煞与择日） */
+  mingju_quality_low: number;
+  mingju_quality_high: number;
+  /** 择日 B1–B7 独立记账分 */
+  zeri_score: number;
+  /** 综合分（命局 + 神煞 + 择日） */
+  comprehensive_low: number;
+  comprehensive_high: number;
+  note: string;
+}
+
+export interface Scores {
+  core_total: number;
+  core_parts: Record<'4.1' | '4.2' | '4.3' | '4.4', number>;
+  luck_total: number;
+  supplement_total: number;
+  supplement_parts: Record<'6.1' | '6.2' | '6.3', number>;
+  raw_quality_low: number;
+  raw_quality_high: number;
+  post_veto_low: number;
+  post_veto_high: number;
+  final_low: number;
+  final_high: number;
+  single_score_display_eligible: boolean;
+  research_comparison_eligible: boolean;
+  tracks: ScoreTracks;
+  ge_quality_shadow: GeQualityShadow | null;
+  zeri: number;
+  shensha_total: number;
+  flow_bonus: number;
+  [key: string]: unknown;
+}
+
+export interface ComputeResult {
+  schema: string;
+  engine: string;
+  chart: Chart;
+  chartText: string;
+  time_info: Record<string, unknown>;
+  bazi_core: {
+    tag: string;
+    day_root: number;
+    main_ge_name: string;
+    geju_status: string;
+    favored: string[];
+    disliked: string[];
+    [key: string]: unknown;
+  };
+  bazi_detail: Record<string, unknown>;
+  strength_detail: Record<string, unknown>;
+  geju_detail: Record<string, unknown> & { resolved_state?: string; score?: number | null };
+  favored_detail: Record<string, unknown>;
+  bingyao_detail: Record<string, unknown>;
+  four: Record<string, unknown>;
+  six: Record<string, unknown>;
+  ge_quality_shadow: GeQualityShadow | null;
+  events: unknown[];
+  special_rules: unknown;
+  veto: { overall: string; [key: string]: unknown };
+  luck: Record<string, unknown>;
+  zeri: Record<string, unknown>;
+  shensha: Record<string, unknown>;
+  scores: Scores;
+  unknown_parts: unknown[];
+  flags: unknown[];
+  explain: unknown;
+  [key: string]: unknown;
+}
+
+export interface FindTimeInput {
+  pillars: string;
+  sex?: Sex;
+  preferYear?: number;
+  [key: string]: unknown;
+}
+
+export interface FindTimeResult {
+  found: boolean;
+  error?: string;
+  date?: string;
+  sample?: string;
+  dateTime?: string;
+  weekday?: string;
+  year?: number;
+  candidate_count?: number;
+  approximate?: boolean;
+  note?: string;
+  [key: string]: unknown;
+}
+
+export interface Engine {
+  computeAll(input: ComputeInput): ComputeResult;
+  findTimeForChart(input: FindTimeInput | string): FindTimeResult;
+  analyzeControlRescue(...args: unknown[]): unknown;
+  trueSolarWindowToCivil(...args: unknown[]): unknown;
+  findXiyong(...args: unknown[]): unknown;
+  findXiyongFromResult(...args: unknown[]): unknown;
+  xiyong: XiyongModule;
+  constants: {
+    STEMS: string[];
+    BRANCHES: string[];
+    ELEMENTS: string[];
+    STEM_EL: Record<string, string>;
+    BRANCH_EL: Record<string, string>;
+    HIDDEN: Record<string, [string, string][]>;
+    PILLARS: string[];
+  };
+  fmtWall(...args: unknown[]): unknown;
+  parseInputLocal(...args: unknown[]): unknown;
+}
+
+export interface XiyongModule {
+  fuseXiyongDirections(input: Record<string, unknown>): Record<string, unknown>;
+  findXiyong(...args: unknown[]): unknown;
+  findXiyongFromResult(...args: unknown[]): unknown;
+  [key: string]: unknown;
+}
+
+export function createEngine(data: EngineData): Engine;
+export const xiyong: XiyongModule;
+export function findXiyong(...args: unknown[]): unknown;
+export const constants: Engine['constants'];
+export default { createEngine, xiyong, findXiyong, constants };

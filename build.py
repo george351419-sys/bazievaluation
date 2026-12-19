@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Build the single-file pure-frontend HTML for 剖腹产择时系统 v3.1.
-Reads src/*.json + src/xiyong.js + src/engine.js + src/ui.html, writes index.html (self-contained).
+"""Build the single-file pure-frontend HTML for 剖腹产择时系统 v1.0.0.
+Reads src/core/*.js + src/xiyong.js + src/engine.js + src/ui.html, writes index.html (self-contained).
+Also prepares site/ (index.html + PWA assets) for GitHub Pages.
 """
 from pathlib import Path
 import json
+import shutil
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -18,15 +20,29 @@ def main():
     # Data bundle for Node-side self-tests / optional reuse
     (ROOT / "data_bundle.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
+    core_files = ["chart.js", "score.js", "calendar.js"]
+    core_js = "\n".join((SRC / "core" / f).read_text(encoding="utf-8") for f in core_files)
     xiyong_js = (SRC / "xiyong.js").read_text(encoding="utf-8")
     engine_js = (SRC / "engine.js").read_text(encoding="utf-8")
     ui = (SRC / "ui.html").read_text(encoding="utf-8")
     data_js = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    html = ui.replace("__CT_DATA__", data_js).replace("__XIYONG_JS__", xiyong_js).replace("__ENGINE_JS__", engine_js)
+    html = (ui.replace("__CT_DATA__", data_js)
+              .replace("__XIYONG_JS__", core_js + "\n" + xiyong_js)
+              .replace("__ENGINE_JS__", engine_js))
     assert "__CT_DATA__" not in html and "__XIYONG_JS__" not in html and "__ENGINE_JS__" not in html
     out = ROOT / "index.html"
     out.write_text(html, encoding="utf-8")
     print(f"built {out} ({out.stat().st_size:,} bytes)")
+
+    # GitHub Pages 静态站点目录（PWA 资源若存在则一并复制）
+    site = ROOT / "site"
+    site.mkdir(exist_ok=True)
+    shutil.copy2(out, site / "index.html")
+    for name in ["manifest.webmanifest", "sw.js", "icon.svg", "README.md"]:
+        src_file = ROOT / name
+        if src_file.exists():
+            shutil.copy2(src_file, site / name)
+    print(f"prepared {site}")
 
 if __name__ == "__main__":
     main()

@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>剖腹产择时 · 时辰评分与推荐</title>
-<link rel="icon" href="data:,">
+<meta name="description" content="可解释、可测试、可复现的八字评分与剖腹产择时纯前端规则引擎。">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#1a4d40">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap">
 <style>
@@ -487,6 +491,55 @@ details.acc[open] .acc-hint{display:none}
   .day-card{padding:11px 10px 11px}
   .slot-grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:6px}
 }
+
+/* ===== 第 98 轮产品体验升级：对比 / 导出 / 偏好 / PWA / 移动 Top3 ===== */
+.result-tools{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px}
+.tool-btn{border:1px solid var(--line-strong); background:rgba(255,255,255,.72); border-radius:10px; padding:7px 13px; font-size:12.5px; color:var(--ink-2); transition:.16s ease}
+.tool-btn:hover{border-color:var(--jade); color:var(--jade); background:#fff}
+.compare-panel{margin:18px 0 8px; padding:16px 16px 12px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.58); box-shadow:0 12px 30px -26px rgba(20,42,35,.45)}
+.compare-head{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px}
+.compare-head h3{font-size:16px; font-weight:700}
+.compare-head .muted{font-size:11.5px; color:var(--muted)}
+.compare-selects{display:flex; flex-wrap:wrap; gap:8px}
+.compare-selects select{max-width:230px; padding:6px 9px; border-radius:9px; border:1px solid var(--line-strong); background:#fff; font-size:12px}
+.compare-grid{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(190px,1fr); gap:10px; overflow-x:auto; padding-bottom:4px}
+.compare-card{border:1px solid var(--line); border-radius:12px; background:#fffdf8; padding:11px 12px; min-width:0}
+.compare-card h4{font-size:13.5px; margin:0 0 5px}
+.compare-card .cmp-chart{font-size:11.5px; color:var(--muted); margin-bottom:7px}
+.cmp-row{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; padding:4px 0; border-bottom:1px dashed var(--line)}
+.top-range-hint{font-size:11px; color:var(--muted); line-height:1.5}
+.cmp-row span:first-child{color:var(--muted); flex:none}
+.cmp-row b{text-align:right; font-variant-numeric:tabular-nums}
+.cmp-row b[class*="score-band-"]{color:var(--score-band-color)}
+.compare-card .cmp-actions{margin-top:8px; display:flex; justify-content:flex-end}
+.pref-grid{border-top:1px dashed var(--line); margin-top:12px; padding-top:12px}
+.pref-grid .field select{width:100%; padding:8px 9px; border-radius:9px; border:1px solid var(--line-strong); background:#fff}
+.pref-note{font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.7}
+.mobile-top3{display:none}
+body.plain-bands .score-band-1, body.plain-bands .score-band-2, body.plain-bands .score-band-3,
+body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-color:#314a41; --score-band-bg:rgba(49,74,65,.09)}
+.school-badge{display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:99px; background:var(--gold-soft); border:1px solid rgba(169,125,63,.3); font-size:11px; color:#6f4e22}
+@media(max-width:768px){
+  .mobile-top3{position:fixed; left:0; right:0; bottom:0; z-index:45; display:flex; align-items:center; gap:8px; padding:9px 12px calc(9px + env(safe-area-inset-bottom)); background:rgba(251,249,244,.96); border-top:1px solid var(--line-strong); box-shadow:0 -10px 26px -18px rgba(20,42,35,.55); backdrop-filter:blur(12px); overflow-x:auto}
+  .mobile-top3 .mt-label{font-size:11px; font-weight:700; color:var(--jade); flex:none}
+  .mobile-top3 button{margin:0; border:1px solid var(--line); background:#fff; border-radius:10px; padding:6px 9px; font-size:11.5px; white-space:nowrap; display:flex; align-items:baseline; gap:5px}
+  .mobile-top3 button b{font-size:13px; color:var(--score-band-color,var(--jade))}
+  body[data-tab="bazi"] .mobile-top3{display:none!important}
+  .compare-grid{grid-auto-columns:minmax(170px,78%)}
+  main{padding-bottom:72px}
+}
+@media print{
+  body{background:#fff!important}
+  body::before{display:none!important}
+  .topbar,.mobile-top3,.result-tools,.compare-selects,.hero,.form-card,.history-card,.bz-rules-card,.modal,.no-print{display:none!important}
+  body.print-mode-timing #viewBazi, body.print-mode-bazi #viewTiming{display:none!important}
+  body.print-mode-bazi #viewBazi .form-card, body.print-mode-bazi #viewBazi .hero{display:none!important}
+  .wrap{width:100%; max-width:none; padding:0}
+  .card,.compare-panel,.top-card,.bz-sec-card{box-shadow:none!important; border-color:#c9c4b8!important; background:#fff!important}
+  .compare-grid{grid-auto-flow:row; grid-template-columns:repeat(2,1fr); overflow:visible}
+  a{color:inherit; text-decoration:none}
+}
+
 @media(max-width:420px){
   .top-grid{grid-template-columns:1fr}
   .adv-grid{grid-template-columns:1fr}
@@ -573,6 +626,12 @@ details.acc[open] .acc-hint{display:none}
           <div class="field"><label class="field-label" for="errorMinutes">时间误差 ± 分钟</label><input type="number" id="errorMinutes" min="0" max="120" step="1" value="30"></div>
           <div class="field"><label class="field-label" for="longitude">经度 °E</label><input type="number" id="longitude" step="0.01" min="60" max="150" value="116.41"></div>
         </div>
+        <div class="adv-grid pref-grid">
+          <div class="field"><label class="field-label" for="prefScoreMode">排序口径</label><select id="prefScoreMode"><option value="comprehensive">综合评分（命局 + 神煞 + 择日）</option><option value="mingju">命局质量分（不含神煞 / 择日）</option></select></div>
+          <div class="field"><label class="field-label" for="prefSchool">用神流派侧重</label><select id="prefSchool"><option value="balanced">三派综合（默认）</option><option value="tiaohou">调候优先</option><option value="geju">格局优先</option><option value="fuyi">扶抑优先</option></select></div>
+          <div class="field"><label class="field-label" for="prefBands">分数色带</label><select id="prefBands"><option value="color">百分位色带（默认）</option><option value="plain">朴素单色</option></select></div>
+        </div>
+        <div class="pref-note">偏好仅保存在本机浏览器；切换「用神流派侧重」会重新计算三派候选次序，默认始终为三派综合。评分口径与流派选择会写入导出 JSON，方便复核。</div>
         <div class="adv-actions"><button type="button" class="ghost-btn" id="clearSaved">清除最近表单输入</button></div>
       </details>
 
@@ -663,6 +722,8 @@ details.acc[open] .acc-hint{display:none}
   </section>
 </main>
 
+<div class="mobile-top3 hidden" id="mobileTop3" aria-label="移动端 Top3 快捷条"></div>
+
 <div class="modal" id="detailModal" hidden>
   <div class="modal-backdrop" data-close-modal></div>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -690,6 +751,33 @@ const STORAGE_KEY = 'ct_v32_last_input';
 const HISTORY_KEY = 'ct_v32_project_history';
 const HISTORY_MAX = 30;
 const HISTORY = {records:[], expandedId:null};
+
+/* ===== 第 98 轮：本机偏好（评分口径 / 用神流派 / 色带） ===== */
+const PREFS_KEY = 'ct_v34_prefs';
+const DEFAULT_PREFS = {scoreMode:'comprehensive', school:'balanced', bands:'color'};
+function loadPrefs(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+    if(!raw || typeof raw !== 'object') return {...DEFAULT_PREFS};
+    return {
+      scoreMode: raw.scoreMode === 'mingju' ? 'mingju' : 'comprehensive',
+      school: ['balanced','tiaohou','geju','fuyi'].includes(raw.school) ? raw.school : 'balanced',
+      bands: raw.bands === 'plain' ? 'plain' : 'color'
+    };
+  } catch(e){ return {...DEFAULT_PREFS}; }
+}
+const PREFS = loadPrefs();
+function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); }catch(e){} }
+function schoolLabel(v){
+  return ({balanced:'三派综合', tiaohou:'调候优先', geju:'格局优先', fuyi:'扶抑优先'})[v] || '三派综合';
+}
+function applyPrefsUI(){
+  const sm=$('prefScoreMode'), sc=$('prefSchool'), bd=$('prefBands');
+  if(sm) sm.value = PREFS.scoreMode;
+  if(sc) sc.value = PREFS.school;
+  if(bd) bd.value = PREFS.bands;
+  document.body.classList.toggle('plain-bands', PREFS.bands === 'plain');
+}
 const CITIES = CT_DATA.cities;
 
 /* 每个公历日内按 12 时辰拆成 13 段：早子与晚子分别独立成段，每段内八字一致 */
@@ -762,7 +850,8 @@ function normalizeSaved(p){
   return {
     start, end, timeType:tt, province:prov, city, longitude,
     sex:sx, fatherBranch:validBranch(p.fatherBranch), motherBranch:validBranch(p.motherBranch),
-    errorMinutes, projectTitle
+    errorMinutes, projectTitle,
+    schoolPreference: ['balanced','tiaohou','geju','fuyi'].includes(p.schoolPreference) ? p.schoolPreference : 'balanced'
   };
 }
 function loadSaved(){ try{ return normalizeSaved(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')); }catch(e){ return null; } }
@@ -778,6 +867,7 @@ function fmtSavedAt(ts){
 function packCandidate(c){
   const o = {id:c.id, date:c.date, weekday:c.weekday, slotKey:c.slot && c.slot.key || '', chart:c.chart||'',
     score:c.score, scoreHigh:c.scoreHigh, complete:!!c.complete, core:c.core, luck:c.luck, supp:c.supp, zeri:c.zeri,
+    mingjuLow:c.mingjuLow, mingjuHigh:c.mingjuHigh, mingju:c.mingju, zeriScore:c.zeriScore,
     geju:c.geju||'', bj:c.bj||null};
   if(c.rank) o.rank = c.rank;
   if(c.error) o.error = c.error;
@@ -789,7 +879,8 @@ function unpackCandidate(x){
   if(!slot) return null;
   const c = {id:x.id, date:x.date, weekday:x.weekday||weekdayCN(x.date), slot, bj:x.bj||null, chart:x.chart||'',
     score:x.score, scoreHigh:x.scoreHigh, complete:!!x.complete, core:x.core, luck:x.luck, supp:x.supp,
-    zeri:x.zeri, geju:x.geju||''};
+    zeri:x.zeri, mingjuLow:x.mingjuLow, mingjuHigh:x.mingjuHigh, mingju:x.mingju, zeriScore:x.zeriScore,
+    geju:x.geju||''};
   if(x.rank) c.rank = x.rank;
   if(x.error) c.error = x.error;
   return c;
@@ -900,6 +991,7 @@ function readForm(){
   const errorMinutes = Number($('errorMinutes').value);
   if(!Number.isFinite(errorMinutes) || errorMinutes<0 || errorMinutes>120) throw new Error('时间误差需在 0–120 分钟之间');
   return {start, end, days, timeType, province, city, longitude, sex, fatherBranch:$('fatherBranch').value, motherBranch:$('motherBranch').value, errorMinutes,
+    schoolPreference: PREFS.school,
     projectTitle: ($('projectTitle').value || '').trim().slice(0,60)};
 }
 function updateRangeMeta(){
@@ -917,7 +1009,7 @@ function updateRangeMeta(){
 
 /* ===== 计算 ===== */
 let computeTimer=null, computeSeq=0;
-const STATE = {params:null, days:[], candidates:[], byId:new Map(), top:[], total:0, completeCount:0, modalId:null};
+const STATE = {params:null, days:[], candidates:[], byId:new Map(), top:[], total:0, completeCount:0, modalId:null, compareIds:[]};
 
 function scheduleCompute(delay=140){ clearTimeout(computeTimer); computeTimer=setTimeout(runCompute, delay); }
 function showFormError(msg){ const el=$('formError'); if(msg){ el.textContent=msg; el.classList.remove('hidden'); } else { el.textContent=''; el.classList.add('hidden'); } }
@@ -942,7 +1034,8 @@ function runCompute(){
 }
 function makeInput(p, date, sample){
   return {dateTime:`${date}T${sample}`, timeType:p.timeType, longitude:p.longitude, city:p.city, sex:p.sex,
-    parentBranches:[p.fatherBranch||'', p.motherBranch||''], errorMinutes:p.errorMinutes};
+    parentBranches:[p.fatherBranch||'', p.motherBranch||''], errorMinutes:p.errorMinutes,
+    schoolPreference: p.schoolPreference || PREFS.school};
 }
 function buildRange(p){
   const days=[], candidates=[];
@@ -957,9 +1050,13 @@ function buildRange(p){
       try { r = ENGINE.computeAll(makeInput(p, date, sd.sample)); }
       catch(err){ const c={id, date, weekday:day.weekday, slot:sd, bj, error:err.message||String(err)}; day.slots.push(c); candidates.push(c); continue; }
       const low = r.scores.final_low, high = r.scores.final_high;
+      const tr = r.scores.tracks || {};
+      const mjLow = tr.mingju_quality_low != null ? tr.mingju_quality_low : low;
+      const mjHigh = tr.mingju_quality_high != null ? tr.mingju_quality_high : high;
       const c = {
         id, date, weekday:day.weekday, slot:sd, bj, chart:r.chartText,
         score:low, scoreHigh:high, complete:Math.abs(high-low)<0.05,
+        mingjuLow:mjLow, mingjuHigh:mjHigh, mingju:(mjLow+mjHigh)/2, zeriScore:(tr.zeri_score != null ? tr.zeri_score : r.zeri.zeri_total),
         core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
         geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju||''}${r.four['4.1'].resolved_state?' · '+r.four['4.1'].resolved_state:''}` : ''
       };
@@ -969,7 +1066,7 @@ function buildRange(p){
   }
   const completeList = candidates.filter(c=>!c.error && c.complete);
   const pool = completeList.length ? completeList : candidates.filter(c=>!c.error);
-  const top = [...pool].sort((a,b)=> (b.score-a.score) || a.date.localeCompare(b.date) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key])).slice(0,5);
+  const top = [...pool].sort((a,b)=> (displayScore(b)-displayScore(a)) || a.date.localeCompare(b.date) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key])).slice(0,5);
   top.forEach((c,i)=>{ c.rank = i+1; });
   return {days, candidates, top, total:candidates.length, completeCount:completeList.length};
 }
@@ -978,6 +1075,7 @@ function applyResult(p, res){
   STATE.params = p; STATE.days = res.days; STATE.candidates = res.candidates;
   STATE.byId = new Map(res.candidates.map(c=>[c.id,c])); STATE.top = res.top;
   STATE.total = res.total; STATE.completeCount = res.completeCount;
+  STATE.compareIds = (res.top || []).slice(0,2).map(c=>c.id);
   renderResult();
 }
 
@@ -999,9 +1097,30 @@ function slotBeijingTip(c){
   const w=c && c.bj; if(!w) return '';
   return `真太阳时（当地时间）${c.slot.range}，对应北京时间 ${bjRangeText(c)}`;
 }
+function displayScore(c){
+  if(!c) return NaN;
+  if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) return c.mingjuLow;
+  return c.score;
+}
+function displayScoreHigh(c){
+  if(!c) return NaN;
+  if(PREFS.scoreMode === 'mingju' && c.mingjuHigh != null) return c.mingjuHigh;
+  return c.scoreHigh != null ? c.scoreHigh : c.score;
+}
+function metricLabel(){ return PREFS.scoreMode === 'mingju' ? '命局质量分' : '综合评分'; }
+function rawScoreText(c){
+  if(!c || c.error) return '—';
+  return c.complete ? c.score.toFixed(1) : `${c.score.toFixed(1)}–${c.scoreHigh.toFixed(1)}`;
+}
+function rangeText(low, high){
+  if(low == null || !Number.isFinite(low)) return '—';
+  if(high == null || !Number.isFinite(high) || Math.abs(high - low) < 0.05) return low.toFixed(1);
+  return `${low.toFixed(1)}–${high.toFixed(1)}`;
+}
 function scoreText(c){
   if(c.error) return '—';
-  return c.complete ? c.score.toFixed(1) : `${c.score.toFixed(1)}–${c.scoreHigh.toFixed(1)}`;
+  const low = displayScore(c), high = displayScoreHigh(c);
+  return rangeText(low, high);
 }
 // 近5年（2022-01-01 ~ 2026-12-18）全时辰综合评分分布：P20≈34、P50≈60、P80≈70、P90≈75
 const SCORE_BANDS = [
@@ -1033,7 +1152,7 @@ function slotHTML(c, topIds, bestId){
     return `<button type="button" class="slot is-partial" data-id="${esc(c.id)}" title="${esc(slotBeijingTip(c))}" aria-label="${esc(shortDateCN(c.date)+' '+c.slot.name+' '+slotBeijingTip(c)+' 计算失败')}"><span class="slot-top"><span class="slot-name">${esc(c.slot.name)}</span><span class="slot-time">${esc(c.slot.range)}</span></span><span class="slot-err">—</span></button>`;
   }
   const isTop = topIds.has(c.id);
-  const band = scoreBand(c.score);
+  const band = scoreBand(displayScore(c));
   const cls = 'slot' + (isTop?' is-top':'') + (c.complete?'':' is-partial');
   const label = `${shortDateCN(c.date)} ${c.slot.name} ${slotBeijingTip(c)}，八字 ${c.chart}，评分 ${scoreText(c)}，${band.pct}`;
   return `<button type="button" class="${cls}" data-id="${esc(c.id)}" title="${esc(slotBeijingTip(c))}" aria-label="${esc(label)}">
@@ -1043,12 +1162,14 @@ function slotHTML(c, topIds, bestId){
   </button>`;
 }
 function topCardHTML(c){
-  const band = scoreBand(c.score);
-  return `<button type="button" class="top-card" data-id="${esc(c.id)}" title="${esc(slotBeijingTip(c))}" aria-label="第${c.rank}名 ${esc(dateCN(c.date)+' '+c.slot.name)} ${esc(slotBeijingTip(c))} 评分 ${esc(scoreText(c))}，${band.pct}">
+  const band = scoreBand(displayScore(c));
+  const rangeTip = rangeText(displayScore(c), displayScoreHigh(c));
+  return `<button type="button" class="top-card" data-id="${esc(c.id)}" title="${esc(slotBeijingTip(c))}" aria-label="第${c.rank}名 ${esc(dateCN(c.date)+' '+c.slot.name)} ${esc(slotBeijingTip(c))} ${esc(metricLabel())} ${esc(scoreText(c))}，${band.pct}">
     <span class="top-head"><span class="top-rank">${c.rank}</span><span class="top-date">${esc(dateCN(c.date))} · ${esc(c.weekday)}</span></span>
     <span class="top-slot"><strong>${esc(c.slot.name)}</strong><span>${esc(c.slot.range)}</span></span>
     <span class="top-chart mono">${esc(c.chart)}</span>
     <span class="top-score ${band.cls}"><strong>${esc(scoreText(c))}</strong><span>/ 100</span><span class="top-band">${band.pct}</span></span>
+    <span class="top-range-hint">${esc(metricLabel())} · 区间 ${esc(rangeTip)} · 百分位 ${esc(band.pct)}</span>
     <span class="top-parts"><span>原局 ${num1(c.core)}</span><span>岁运 ${num1(c.luck)}</span><span>补充 ${num1(c.supp)}</span></span>
     <span class="top-more">查看评分详情 →</span>
   </button>`;
@@ -1057,41 +1178,144 @@ function dayCardHTML(day, topIds){
   const okSlots=day.slots.filter(c=>!c.error);
   const completeSlots=okSlots.filter(c=>c.complete);
   const bestPool=completeSlots.length?completeSlots:okSlots;
-  const best=bestPool.length ? [...bestPool].sort((a,b)=> (b.score-a.score) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key]))[0] : null;
-  const head = `<div class="day-head"><span class="day-title"><strong>${esc(shortDateCN(day.date))}</strong><span>${esc(day.weekday)}</span></span>${best?`<span class="day-best">当日最高 <b class="score-colored ${scoreBand(best.score).cls}">${esc(best.slot.name)} ${esc(scoreText(best))}</b></span>`:''}</div>`;
+  const best=bestPool.length ? [...bestPool].sort((a,b)=> (displayScore(b)-displayScore(a)) || (SLOT_INDEX[a.slot.key]-SLOT_INDEX[b.slot.key]))[0] : null;
+  const head = `<div class="day-head"><span class="day-title"><strong>${esc(shortDateCN(day.date))}</strong><span>${esc(day.weekday)}</span></span>${best?`<span class="day-best">当日最高 <b class="score-colored ${scoreBand(displayScore(best)).cls}">${esc(best.slot.name)} ${esc(scoreText(best))}</b></span>`:''}</div>`;
   return `<article class="day-card">${head}<div class="slot-grid">${day.slots.map(c=>slotHTML(c, topIds, best&&best.id)).join('')}</div></article>`;
 }
-function buildResultHTML(p, data){
+function buildCompareHTML(candidates, selectedIds, interactive){
+  const valid = (candidates || []).filter(c => c && !c.error);
+  if(!valid.length) return '';
+  const sortedAll = [...valid].sort((a,b)=> (displayScore(b)-displayScore(a)) || a.id.localeCompare(b.id));
+  const selected = selectedIds.map(id => valid.find(c => c.id === id)).filter(Boolean).slice(0,4);
+  if(!selected.length && interactive && sortedAll[0]) selected.push(sortedAll[0]);
+  let selects = '';
+  if(interactive){
+    const pool = sortedAll.slice(0, 24);
+    const ensured = [...pool];
+    selected.forEach(c => { if(!ensured.includes(c)) ensured.push(c); });
+    const opts = (chosen) => `<option value="">— 不对比 —</option>` + ensured.map(c => `<option value="${esc(c.id)}"${chosen && chosen.id===c.id?' selected':''}>${esc(shortDateCN(c.date)+' '+c.slot.name+' · '+scoreText(c)+'分')}</option>`).join('');
+    selects = `<div class="compare-selects no-print">${[0,1,2,3].map(i => `<select data-compare-slot="${i}" aria-label="对比候选 ${i+1}">${opts(selected[i])}</select>`).join('')}</div>`;
+  }
+  const cards = selected.length ? selected.map(c => {
+    const band = scoreBand(displayScore(c));
+    const mj = c.mingjuLow != null ? rangeText(c.mingjuLow, c.mingjuHigh) : '—';
+    const zeri = c.zeriScore != null ? `${c.zeriScore > 0 ? '+' : ''}${num1(c.zeriScore)}` : '—';
+    return `<article class="compare-card" data-compare-card="${esc(c.id)}">
+      <h4>${esc(shortDateCN(c.date))} · ${esc(c.slot.name)} <span class="muted">${esc(c.slot.range)}</span></h4>
+      <div class="cmp-chart mono">${esc(c.chart)}</div>
+      <div class="cmp-row"><span>${esc(metricLabel())}</span><b class="${band.cls}">${esc(scoreText(c))}</b></div>
+      <div class="cmp-row"><span>综合分（正式）</span><b>${esc(rawScoreText(c))}</b></div>
+      <div class="cmp-row"><span>命局质量分</span><b>${esc(mj)}</b></div>
+      <div class="cmp-row"><span>百分位</span><b>${esc(band.pct)}</b></div>
+      <div class="cmp-row"><span>择日分</span><b>${esc(zeri)}</b></div>
+      <div class="cmp-row"><span>原局 / 岁运 / 结构</span><b>${num1(c.core)} / ${num1(c.luck)} / ${num1(c.supp)}</b></div>
+      <div class="cmp-row"><span>格局</span><b>${esc(c.geju || '—')}</b></div>
+      <div class="cmp-actions"><button type="button" class="tool-btn" data-id="${esc(c.id)}">查看详情</button></div>
+    </article>`;
+  }).join('') : `<div class="empty-state">选择 2–4 个候选时辰开始并排对比。</div>`;
+  return `<section class="compare-panel" id="comparePanel" aria-label="候选时辰并排对比">
+    <div class="compare-head"><div><h3>候选时辰并排对比</h3><span class="muted">最多 4 个 · 默认对比前 2 名 · 可切换候选</span></div>${selects}</div>
+    <div class="compare-grid" id="compareGrid">${cards}</div>
+  </section>`;
+}
+function refreshComparePanel(){
+  const panel = $('comparePanel'); if(!panel) return;
+  const vals = [...document.querySelectorAll('[data-compare-slot]')].map(el => el.value).filter(Boolean);
+  STATE.compareIds = vals;
+  panel.outerHTML = buildCompareHTML(STATE.candidates, vals, true);
+}
+function downloadJSON(filename, payload){
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportTimingJSON(){
+  if(!STATE.params) return;
+  const payload = {
+    app:'BaziEvaluation', version:'1.0.0', exported_at:new Date().toISOString(),
+    preferences:{...PREFS}, params:STATE.params, metric_mode:PREFS.scoreMode, metric_label:metricLabel(),
+    tracks_note:'综合分=命局质量分+神煞+择日；命局质量分不含神煞与择日。',
+    top:STATE.top.map(packCandidate),
+    compare:STATE.compareIds.map(id => STATE.byId.get(id)).filter(Boolean).map(packCandidate),
+    candidates:STATE.candidates.map(packCandidate)
+  };
+  downloadJSON(`bazi-timing-${STATE.params.start}_${STATE.params.end}.json`, payload);
+}
+function exportBaziJSON(){
+  if(!BAZI_STATE.result) return;
+  const r = BAZI_STATE.result;
+  const payload = {
+    app:'BaziEvaluation', version:'1.0.0', exported_at:new Date().toISOString(),
+    preferences:{...PREFS}, params:BAZI_STATE.params, meta:BAZI_STATE.meta,
+    chart:r.chartText, scores:r.scores, geju:r.geju_detail, favored:r.favored_detail,
+    ge_quality_shadow:r.ge_quality_shadow, disclaimer:'规则工程演示，不构成医疗或人生决策建议。'
+  };
+  downloadJSON(`bazi-score-${(BAZI_STATE.meta && (BAZI_STATE.meta.date || 'chart')) || 'chart'}.json`, payload);
+}
+function printReport(mode){
+  document.body.classList.remove('print-mode-timing','print-mode-bazi');
+  document.body.classList.add('print-mode-' + mode);
+  try { window.print(); }
+  finally { setTimeout(() => document.body.classList.remove('print-mode-timing','print-mode-bazi'), 800); }
+}
+function renderMobileTop3(){
+  const el = $('mobileTop3'); if(!el) return;
+  const show = STATE.top && STATE.top.length && document.body.dataset.tab !== 'bazi';
+  if(!show){ el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('hidden');
+  el.innerHTML = `<span class="mt-label">Top3</span>` + STATE.top.slice(0,3).map((c,i) => {
+    const band = scoreBand(displayScore(c));
+    return `<button type="button" data-mobile-top="${esc(c.id)}" aria-label="移动端快捷查看第${i+1}名 ${esc(shortDateCN(c.date)+' '+c.slot.name)}"><span>${i+1}·${esc(shortDateCN(c.date))} ${esc(c.slot.name)}</span><b class="${band.cls}">${esc(scoreText(c))}</b></button>`;
+  }).join('');
+}
+
+function buildResultHTML(p, data, opts){
+  opts = opts || {};
   const top = data.top || [];
   const days = data.days || [];
   const total = data.total != null ? data.total : (data.candidates||[]).length;
   const topIds = new Set(top.map(c=>c.id));
   const bestTxt = top.length ? scoreText(top[0]) : null;
-  const bestBand = top.length ? scoreBand(top[0].score) : null;
+  const bestBand = top.length ? scoreBand(displayScore(top[0])) : null;
   const topHTML = top.length
     ? `<div class="top-grid">${top.map(topCardHTML).join('')}</div>`
     : `<div class="top-empty">当前范围内没有可完整评分的时辰，请调整日期或条件。</div>`;
+  const compareIds = opts.interactiveCompare ? STATE.compareIds : top.slice(0,2).map(c=>c.id);
+  const compareHTML = buildCompareHTML((data.candidates||[]), compareIds, !!opts.interactiveCompare);
   const daysHTML = days.map(d=>dayCardHTML(d, topIds)).join('');
+  const school = p.schoolPreference || PREFS.school || 'balanced';
   return `
     <div class="result-summary">
-      <div><span class="summary-kicker">评分结果</span><h2>${esc(dateCN(p.start))} — ${esc(dateCN(p.end))}</h2></div>
+      <div><span class="summary-kicker">评分结果</span><h2>${esc(dateCN(p.start))} — ${esc(dateCN(p.end))}</h2>
+        <div class="result-tools no-print">
+          <button type="button" class="tool-btn" id="exportTimingJson">导出当前方案 JSON</button>
+          <button type="button" class="tool-btn" id="printTimingBtn">打印 / 保存 PDF</button>
+        </div>
+      </div>
       <div class="summary-facts">
         <span class="fact">共 <b>${p.days}</b> 天</span>
         <span class="fact"><b>${total}</b> 个时辰</span>
         ${bestTxt!=null?`<span class="fact">最高 <b class="${bestBand.cls}">${esc(bestTxt)}</b> 分</span>`:''}
         <span class="fact">按 <b>真太阳时</b> 排盘</span>
+        <span class="fact">排序口径 <b>${esc(metricLabel())}</b></span>
+        <span class="fact school-badge">用神：${esc(schoolLabel(school))}</span>
       </div>
     </div>
     ${scoreLegendHTML()}
-    <div class="sec-head"><h2>最佳前 5 个时辰</h2><span>时辰为真太阳时 · 综合评分从高到低 · 点击查看对应北京时间</span></div>
+    <div class="sec-head"><h2>最佳前 5 个时辰</h2><span>时辰为真太阳时 · ${esc(metricLabel())}从高到低 · 点击查看对应北京时间</span></div>
     ${topHTML}
+    ${compareHTML}
     <div class="sec-head"><h2>全部时辰评分</h2><span>共 ${days.length} 天 · 时辰为真太阳时 · 点击查看详情与对应北京时间</span></div>
     <div class="day-list">${daysHTML}</div>`;
 }
 function renderResult(){
   const box = $('result');
-  if(!STATE.params){ box.innerHTML = '<div class="empty-state">选择时间段后点击“开始计算”。</div>'; return; }
-  box.innerHTML = buildResultHTML(STATE.params, STATE);
+  if(!STATE.params){ box.innerHTML = '<div class="empty-state">选择时间段后点击“开始计算”。</div>'; renderMobileTop3(); return; }
+  box.innerHTML = buildResultHTML(STATE.params, STATE, {interactiveCompare:true});
+  renderMobileTop3();
 }
 function renderSavedRecordHTML(rec){
   const p = rec.params;
@@ -1121,7 +1345,7 @@ function renderHistoryList(){
   box.innerHTML = `<div class="history-list">${recs.map(rec=>{
     const open = rec.id === HISTORY.expandedId;
     const best = rec.top && rec.top[0];
-    const bestHTML = best ? `<span class="history-best">最高 <b class="score-colored ${scoreBand(best.score).cls}">${esc(scoreText(best))}</b> 分 · ${esc(best.slot.name)}</span>` : '';
+    const bestHTML = best ? `<span class="history-best">最高 <b class="score-colored ${scoreBand(displayScore(best)).cls}">${esc(scoreText(best))}</b> 分 · ${esc(best.slot.name)}</span>` : '';
     const meta = `保存于 ${fmtSavedAt(rec.savedAt)} · ${dateCN(rec.params.start)}—${dateCN(rec.params.end)} · ${rec.params.city} · ${rec.params.sex==='male'?'男':'女'} · ${rec.params.days} 天`;
     return `<article class="history-item${open?' is-open':''}" data-history-item="${esc(rec.id)}">
       <button type="button" class="history-item-head" data-history-toggle="${esc(rec.id)}" aria-expanded="${open}">
@@ -2482,7 +2706,9 @@ function setActiveTab(tab){
   const vt = $('viewTiming'), vb = $('viewBazi');
   if(vt) vt.classList.toggle('hidden', t !== 'timing');
   if(vb) vb.classList.toggle('hidden', t !== 'bazi');
+  document.body.dataset.tab = t;
   document.title = t === 'bazi' ? '八字评分 · 喜用与综合评分' : '剖腹产择时 · 时辰评分与推荐';
+  if(typeof renderMobileTop3 === 'function') renderMobileTop3();
 }
 function baziDefaultInput(){
   return {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', province:'北京市', city:'北京', longitude:116.41};
@@ -2634,19 +2860,19 @@ function runBaziCompute(){
     try {
       let r, meta, computeParams, input;
       if(p.mode === 'birth'){
-        input = {dateTime:`${p.date}T${p.time}`, timeType:p.timeType, longitude:p.longitude, city:p.city, sex:p.sex, parentBranches:[], errorMinutes:0};
+        input = {dateTime:`${p.date}T${p.time}`, timeType:p.timeType, longitude:p.longitude, city:p.city, sex:p.sex, parentBranches:[], errorMinutes:0, schoolPreference:PREFS.school};
         r = ENGINE.computeAll(input);
-        computeParams = {timeType:p.timeType, longitude:p.longitude, city:p.city, sex:p.sex, fatherBranch:'', motherBranch:'', errorMinutes:0};
+        computeParams = {timeType:p.timeType, longitude:p.longitude, city:p.city, sex:p.sex, fatherBranch:'', motherBranch:'', errorMinutes:0, schoolPreference:PREFS.school};
         meta = {mode:'birth', date:p.date, time:p.time, timeType:p.timeType, province:p.province, city:p.city, longitude:p.longitude, sex:p.sex};
       } else {
         const match = ENGINE.findTimeForChart(p.chart, {preferYear:2000});
         if(!match.found) throw new Error(match.error || '无法匹配该四柱的参考时刻');
-        input = {dateTime:match.dateTime, timeType:'true_solar', longitude:120, city:p.city, sex:p.sex, parentBranches:[], errorMinutes:0};
+        input = {dateTime:match.dateTime, timeType:'true_solar', longitude:120, city:p.city, sex:p.sex, parentBranches:[], errorMinutes:0, schoolPreference:PREFS.school};
         if(match.approximate) input.chartOverride = p.chart;
         r = ENGINE.computeAll(input);
         const expect = [p.chart.year, p.chart.month, p.chart.day, p.chart.hour].map(x => x.gan + x.zhi).join(' ');
         if(!match.approximate && r.chartText !== expect) throw new Error('四柱匹配校验失败，请检查四柱组合');
-        computeParams = {timeType:'true_solar', longitude:120, city:p.city, sex:p.sex, fatherBranch:'', motherBranch:'', errorMinutes:0};
+        computeParams = {timeType:'true_solar', longitude:120, city:p.city, sex:p.sex, fatherBranch:'', motherBranch:'', errorMinutes:0, schoolPreference:PREFS.school};
         meta = {mode:'chart', chart:p.chart, province:p.province, city:p.city, longitude:p.longitude, sex:p.sex,
           matchedDate:match.date, matchedSample:match.sample, matchedWeekday:match.weekday, approximate:!!match.approximate, note:match.note || ''};
       }
@@ -2654,9 +2880,13 @@ function runBaziCompute(){
       const sampleForC = meta.mode === 'chart' ? meta.matchedSample : meta.time;
       const ct = (r.time_info.civil_time || '').split(' ');
       const bj = ct.length >= 2 ? {start_date:ct[0], start_time:ct[1], end_date:ct[0], end_time:ct[1]} : null;
+      const tr = r.scores.tracks || {};
       const c = {id:'bazi-single', date:dateForC, weekday:weekdayCN(dateForC), slot:slotMetaByTime(sampleForC), bj,
         chart:r.chartText, score:r.scores.final_low, scoreHigh:r.scores.final_high,
         complete:Math.abs(r.scores.final_high - r.scores.final_low) < 0.05,
+        mingjuLow:tr.mingju_quality_low, mingjuHigh:tr.mingju_quality_high,
+        mingju:(tr.mingju_quality_low != null ? (tr.mingju_quality_low + tr.mingju_quality_high)/2 : null),
+        zeriScore:(tr.zeri_score != null ? tr.zeri_score : r.zeri.zeri_total),
         core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
         geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju || ''}${r.four['4.1'].resolved_state ? ' · ' + r.four['4.1'].resolved_state : ''}` : ''};
       if(meta.mode === 'chart') c._inputOverride = {...input};
@@ -2702,7 +2932,10 @@ function renderBaziResult(){
   const core = r.scores.core_total ?? 0, luckT = r.scores.luck_total, supp = r.scores.supplement_total ?? 0;
   const flow = r.scores.flow_bonus ?? 0, ztot = r.zeri.zeri_total ?? 0, shen = r.scores.shensha_total ?? 0;
   const signTxt = (v, digits) => v > 0 ? '+' + (digits === 1 ? num1(v) : String(Math.round(v*100)/100)) : (digits === 1 ? num1(v) : String(Math.round(v*100)/100));
+  const tr = r.scores.tracks || {};
+  const mjTxt = rangeText(tr.mingju_quality_low, tr.mingju_quality_high);
   const parts = [
+    `<span class="bz-part">命局质量 <b>${esc(mjTxt)}</b></span>`,
     `<span class="bz-part">原局 <b>${num1(core)}</b>/54</span>`,
     `<span class="bz-part">岁运 <b>${luckT == null ? '—' : num1(luckT)}</b>/25</span>`,
     `<span class="bz-part">结构 <b>${num1(supp)}</b>/18</span>`,
@@ -2725,11 +2958,17 @@ function renderBaziResult(){
     : `真太阳时 <b>${esc(r.time_info.true_solar_time)}</b> · 北京时间 <b>${esc(r.time_info.civil_time)}</b> · 农历 ${esc(r.paipan_meta['农历'] || '—')}`;
   box.innerHTML = `
     <div class="result-summary bz-res-summary">
-      <div><span class="summary-kicker">八字评分结果</span><h2>${esc(r.chartText)}</h2></div>
+      <div><span class="summary-kicker">八字评分结果</span><h2>${esc(r.chartText)}</h2>
+        <div class="result-tools no-print">
+          <button type="button" class="tool-btn" id="exportBaziJson">导出评分 JSON</button>
+          <button type="button" class="tool-btn" id="printBaziBtn">打印 / 保存 PDF</button>
+        </div>
+      </div>
       <div class="summary-facts">
         <span class="fact"><b>${esc(sexTxt)}</b></span>
         <span class="fact">${esc(meta.province || '')} · ${esc(meta.city || '')}</span>
         <span class="fact">${meta.mode === 'chart' ? '四柱输入' : (meta.timeType === 'civil' ? '北京时间' : '真太阳时')}</span>
+        <span class="fact school-badge">用神：${esc(schoolLabel(PREFS.school))}</span>
       </div>
     </div>
     <div class="bz-meta-line">${metaBits}<br>${timeLine}</div>
@@ -2797,6 +3036,7 @@ function renderBaziRules(){
 
 /* ===== 事件绑定 ===== */
 populateSelects();
+applyPrefsUI();
 const saved = loadSaved();
 fillForm(saved || makeDefault());
 HISTORY.records = loadHistory();
@@ -2809,7 +3049,7 @@ setActiveTab(location.hash === '#bazi' ? 'bazi' : 'timing');
 
 $('inputForm').addEventListener('submit', e => { e.preventDefault(); runCompute(); });
 $('inputForm').addEventListener('change', e => {
-  if(e.target && (e.target.id==='clearSaved' || e.target.id==='projectTitle')) return;
+  if(e.target && ['clearSaved','projectTitle','prefScoreMode','prefSchool','prefBands'].includes(e.target.id)) return;
   if(e.target && (e.target.id==='startDate' || e.target.id==='endDate')) updateRangeMeta();
   if(e.target && e.target.id==='longitude'){ /* 手动经度不跟随城市 */ }
   scheduleCompute();
@@ -2930,11 +3170,39 @@ document.addEventListener('click', e => {
   const detail = e.target.closest('#result [data-id]');
   if(detail){ openModal(detail.dataset.id); return; }
 });
+['prefScoreMode','prefSchool','prefBands'].forEach(id => {
+  const el = $(id);
+  if(!el) return;
+  el.addEventListener('change', () => {
+    PREFS.scoreMode = $('prefScoreMode').value === 'mingju' ? 'mingju' : 'comprehensive';
+    PREFS.school = ['balanced','tiaohou','geju','fuyi'].includes($('prefSchool').value) ? $('prefSchool').value : 'balanced';
+    PREFS.bands = $('prefBands').value === 'plain' ? 'plain' : 'color';
+    savePrefs();
+    applyPrefsUI();
+    runCompute();
+    runBaziCompute();
+  });
+});
+document.addEventListener('change', e => {
+  const sel = e.target.closest('[data-compare-slot]');
+  if(sel) refreshComparePanel();
+});
+document.addEventListener('click', e => {
+  if(e.target.closest('#exportTimingJson')){ exportTimingJSON(); return; }
+  if(e.target.closest('#printTimingBtn')){ printReport('timing'); return; }
+  if(e.target.closest('#exportBaziJson')){ exportBaziJSON(); return; }
+  if(e.target.closest('#printBaziBtn')){ printReport('bazi'); return; }
+  const mt = e.target.closest('[data-mobile-top]');
+  if(mt){ openModal(mt.dataset.mobileTop); return; }
+});
 $('detailModal').addEventListener('click', e => { if(e.target === $('detailModal')) closeModal(); });
 document.addEventListener('keydown', e => { if(e.key==='Escape' && !$('detailModal').hidden) closeModal(); });
 
 runBaziCompute();
 runCompute();
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>

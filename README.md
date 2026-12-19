@@ -1,5 +1,13 @@
 # BaziEvaluation · 八字评分与剖腹产择时
 
+<p align="center">
+  <a href="https://github.com/george351419-sys/bazievaluation/actions/workflows/ci.yml"><img src="https://github.com/george351419-sys/bazievaluation/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://george351419-sys.github.io/bazievaluation/"><img src="https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f" alt="Live Demo"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+  <img src="https://img.shields.io/badge/tests-78%20engine%20%2B%20regression%20%2B%20UI-brightgreen" alt="Tests">
+  <img src="https://img.shields.io/badge/cases-474%20dev%20%2B%20120%20holdout-orange" alt="Cases">
+</p>
+
 > **把玄学经验，做成一套可解释、可测试、可复现的规则工程。**
 >
 > 纯前端 · 零后端 · 不上传隐私 · 单文件即可运行 · 474 例古籍命例回归校验
@@ -41,8 +49,10 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 | 🧩 | **格局状态机** | 成格无破 / 成中有败 / 败中有救 / 真破格；正格八格 + 化气、从弱、从强、专旺五格、两气成象 |
 | 🔍 | **每一分都有证据** | 根气来源、藏干层次、合冲刑害、救应链、宫位加权、岁运前后半段事件，界面逐条展开 |
 | 📚 | **474 例古籍回归** | 5 部典籍命例，T1/T2/T3 分档；每轮规则迭代记录在案，包括被否决的候选与暂缓原因 |
-| 🧪 | **可验证的工程护栏** | `78` 项引擎测试 + 回归一致性 + 数据完整性 + UI 分档测试，CI 友好、零 npm 依赖 |
-| 🔐 | **纯前端单文件** | `index.html` 内联引擎、样式与数据；无后端、无数据库、无用户上传，可离线打开 |
+| 🧪 | **可验证的工程护栏** | `78` 项引擎测试 + 模块/类型契约 + 回归一致性 + 数据完整性 + UI 分档 + 780 时辰性能预算 + Playwright E2E |
+| 🔐 | **纯前端单文件 + PWA** | `index.html` 内联引擎、样式与数据；无后端、无数据库、无用户上传；支持离线缓存与安装到桌面/主屏 |
+| 📊 | **三轨口径与统计校准** | 命局质量分 / 择日分 / 综合分分账；120 例独立留出集；AUC / KS / Spearman / Bootstrap CI 仪表盘 |
+| ⚖️ | **影子分先试算、后上线** | 成格质量连续影子分 + 成对锚点；留出集未通过即只作诊断，不改正式总分 |
 
 ---
 
@@ -152,6 +162,29 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 - 可展开评分详情：格局成败、格局配合、日主适配、调候、整体流通、岁运半段明细、结构补充、否决原因与择日账本；
 - 附带规则说明与当前命例的取用推理，不是只给一个总分。
 
+### 产品体验升级（第 98 轮）
+
+- **候选时辰并排对比**：默认对比 Top2，可从下拉框选 2–4 个候选并排查看四柱、综合分 / 区间、命局质量分、择日分、百分位与格局；
+- **分数区间与百分位**：不完整评分显示区间，所有时辰按近 5 年分布色带标注 P20 / P50 / P80 / P90；
+- **报告导出**：择时方案与八字评分均可一键下载 JSON（含 `scores.tracks`、参数与偏好），也可调用打印样式导出 PDF；
+- **离线 PWA**：`manifest.webmanifest` + `sw.js` 缓存单文件与图标，可安装到桌面/主屏并离线使用；
+- **移动端 Top3 快捷条**：窄屏底部固定显示前 3 名，点击直接打开评分详情；
+- **高级偏好**：排序口径（综合分 / 命局质量分）、分数色带（百分位 / 朴素）、用神流派侧重（三派综合 / 调候优先 / 格局优先 / 扶抑优先）；偏好只存本机，切换流派会真实重算三派候选次序。
+
+---
+
+## 评估口径与校准
+
+正式总分与校准口径严格分账，避免把“择日禁忌”“神煞”与命局结构质量混为一谈：
+
+- **命局质量分** `scores.tracks.mingju_quality_low/high`：原局 + 岁运 + 结构补充 + 流通（否决后，不含神煞与择日）；
+- **择日分** `scores.tracks.zeri_score`：B1–B7 独立记账；
+- **综合分** `scores.tracks.comprehensive_low/high`：命局 + 神煞 + 择日（正式总分）。
+
+`gen_calibration.js` 在 474 例开发集与 120 例独立留出集上计算均值、中位、四分位、T1/T2/T3 对照、95% Bootstrap CI、AUC、KS、Spearman 与 Top/Bottom 集中度，输出《评分校准仪表盘.md》。当前结果诚实标注：**综合分对 T1+T2 vs T3 的 AUC 约 0.57–0.62，仅具弱判别力**，不应被当作预测准确率；留出集 T1 仅 13 例，粗标存在噪声。
+
+成格质量连续影子分 `scores.ge_quality_shadow`（成格无破 14–20 区间，根气 / 清纯度 / 结构病神 / 稳定性四分量）已实现并配有《成格质量影子评分与锚点报告.md》。它在留出集上单独 AUC 仅 0.418，未通过泛化验收，因此继续标注 `used_in_total:false`，**只作诊断，不进入正式总分**。
+
 ---
 
 ## 架构
@@ -166,34 +199,38 @@ flowchart LR
   end
 
   subgraph CORE[规则引擎]
-    E1[engine.js<br/>排盘 · 旺衰 · 格局 · 岁运 · 神煞 · 择日]
-    E2[xiyong.js<br/>三派喜用方向融合]
+    E1[engine.js<br/>排盘 · 旺衰 · 格局 · 岁运 · 神煞 · 择日编排]
+    E2[xiyong.js<br/>三派喜用方向融合 + 流派偏好]
+    E3[core/chart.js · score.js · calendar.js<br/>四柱解析 · 分档/影子分 · 日期遍历]
   end
 
   subgraph UI[交互层]
-    U1[ui.html<br/>原生 JS · 样式 · 组件]
+    U1[ui.html<br/>原生 JS · 样式 · 组件 · 对比/导出/偏好]
+    U2[manifest.webmanifest + sw.js<br/>PWA 离线缓存]
   end
 
   subgraph BUILD[构建与验证]
-    B1[build.py<br/>内联生成单文件]
-    T1[tests/<br/>78 项引擎测试 + 回归/数据/UI 测试]
-    R1[famous_bazi_check.js<br/>474 例古籍回归]
-    R2[gen_report.js<br/>报告与归因词典]
+    B1[build.py<br/>内联生成单文件 + site/]
+    T1[tests/<br/>引擎/模块/类型/回归/数据/UI/性能/E2E]
+    R1[famous_bazi_check.js + holdout_cases<br/>474 开发集 + 120 留出集]
+    R2[gen_report.js · gen_calibration.js<br/>报告 / 校准 / 影子分锚点 / 规则台账]
   end
 
   DATA --> E1
+  E3 --> E1
   E2 --> E1
   E1 --> B1
   U1 --> B1
+  U2 --> B1
   D1 --> B1
   D2 --> B1
   D3 --> B1
   D4 --> B1
-  B1 --> OUT[index.html<br/>单文件纯前端应用]
+  B1 --> OUT[index.html + site/<br/>单文件应用 / GitHub Pages]
   E1 --> R1
   E1 --> T1
   R1 --> R2
-  R2 --> REPORT[对照报告 / 规则总览 / 背离分流]
+  R2 --> REPORT[对照报告 / 校准仪表盘 / 规则台账 / 背离分流]
 ```
 
 ### 目录结构
@@ -204,30 +241,44 @@ flowchart LR
 ├── build.py                          # 将 src/* 内联构建为 index.html
 ├── data_bundle.json                  # 构建生成的 Node 测试数据包
 ├── src/
-│   ├── engine.js                     # 排盘 / 旺衰 / 格局 / 岁运 / 神煞 / 择日 / 评分引擎
-│   ├── xiyong.js                     # 扶抑 × 格局 × 调候 三派喜用融合
-│   ├── ui.html                       # 前端界面源码（原生 JS/CSS）
-│   ├── solar_terms.json              # 1900–2101 节气数据
-│   ├── lunar_starts.json             # 1900–2100 农历月首数据
-│   ├── tiaohou.json                  # 121 条调候用神表
-│   └── cities.json                   # 392 个城市/地区经度
+│   ├── engine.js                     # 排盘 / 旺衰 / 格局 / 岁运 / 神煞 / 择日编排
+│   ├── engine.d.ts                   # 手写 TypeScript 类型声明（ComputeInput/Result/Scores/Tracks）
+│   ├── xiyong.js                     # 扶抑 × 格局 × 调候 三派喜用融合（支持 schoolPreference）
+│   ├── core/
+│   │   ├── chart.js                  # 四柱常量、parsePillars、validatePillars
+│   │   ├── score.js                  # clamp/round、GE_SCORE、成格质量影子分
+│   │   └── calendar.js               # 日期/13 时辰遍历辅助
+│   ├── ui.html                       # 前端界面源码（对比/导出/偏好/PWA/移动 Top3）
+│   ├── solar_terms.json / lunar_starts.json / tiaohou.json / cities.json
+├── manifest.webmanifest / sw.js / icon.svg / icon-192.png / icon-512.png  # PWA
+├── site/                             # build.py 生成的 GitHub Pages 静态目录
 ├── tests/
 │   ├── test_engine.js                # 78 项引擎规则与边界测试
+│   ├── test_core_modules.js          # 核心模块单测
 │   ├── test_regression_consistency.js# 474 例回归一致性与词典护栏
 │   ├── test_data_integrity.js        # 数据完整性与真太阳时往返测试
-│   └── test_ui_bands.js              # UI 分档与关键结构测试
+│   ├── test_ui_bands.js              # UI 分档与关键结构测试
+│   ├── perf_zeri.js                  # 60 天 780 时辰性能预算
+│   └── e2e_smoke.py                  # Playwright 端到端冒烟
+├── scripts/
+│   ├── check_types.js                # 无依赖类型/导出契约检查
+│   └── rule_impact_ledger.js         # 自动规则影响台账
+├── .github/workflows/ci.yml + pages.yml
 ├── famous_bazi_check.js              # 474 例古籍命例回归入口
+├── holdout_cases.js / .json          # 120 例独立留出集
 ├── gen_report.js                     # 生成《名人八字评分对照.md》
-├── research/                         # 离线试算脚本与特征数据
+├── gen_calibration.js                # 生成《评分校准仪表盘.md》
+├── research/                         # 离线试算脚本、留出集构建、校准 JSON、锚点数据
 ├── docs/
 │   ├── DEVELOPMENT_LOG.md            # 完整开发迭代日志（第 1–97 轮）
 │   ├── preview-timing.png
 │   └── preview-bazi.png
+├── 评分校准仪表盘.md                  # 第 98 轮开发集 + 留出集校准指标
+├── 成格质量影子评分与锚点报告.md        # 影子分诊断与成对锚点
+├── 规则影响台账.md                    # 自动记录每次引擎变化与指标漂移
 ├── 古籍案例对照规则升级总览.md        # 全部已落地规则与阈值速查
 ├── 名人八字评分对照.md               # 474 例逐例评分与背离归因
-├── 古籍命例分类评分统计.md            # 按格局 / 旺衰 / 来源 / 档位统计
-├── 背离分流表.md                     # 剩余假高假低分流
-└── 成格质量病药轻重离线试算报告.md     # 第 97 轮试算与 4.3 口径修复
+└── 古籍命例分类评分统计.md            # 按格局 / 旺衰 / 来源 / 档位统计
 ```
 
 ---
@@ -242,7 +293,7 @@ flowchart LR
 
 ```bash
 python3 build.py
-# built .../index.html (614,972 bytes)
+# built .../index.html (约 640 KB) + prepared .../site
 ```
 
 `build.py` 只依赖 Python 标准库，会把 `src/` 下的数据、喜用模块、引擎与 UI 内联到单个 `index.html`。
@@ -252,10 +303,11 @@ python3 build.py
 需要 Node.js 18+（无 npm 依赖）：
 
 ```bash
-node tests/test_engine.js               # 78 tests passed
-node tests/test_regression_consistency.js  # 474 例 / 假低 65 / 假高 54
-node tests/test_ui_bands.js             # ui score bands tests passed
-node tests/test_data_integrity.js       # 节气/农历/调候/城市/真太阳时往返
+npm test                                # 引擎 78 + 核心模块 + 回归 + UI + 数据 + 类型契约
+npm run test:perf                       # 60 天 × 13 时辰 = 780 次 computeAll，预算 25s
+npm run test:e2e                        # Playwright 端到端冒烟（需 playwright + chromium）
+npm run calibrate                       # 刷新《评分校准仪表盘.md》
+npm run ledger                          # 刷新《规则影响台账.md》
 ```
 
 重新生成并校验回归报告：
@@ -285,7 +337,11 @@ const res = engine.computeAll({
 console.log(res.chartText);     // 四柱
 console.log(res.geju_detail);   // 格局与成败状态
 console.log(res.four);          // 4.1–4.5 分项与证据
-console.log(res.scores);        // 最终分区间与分项明细
+console.log(res.scores.tracks); // 命局质量分 / 择日分 / 综合分 三轨
+console.log(res.ge_quality_shadow); // 成格质量影子分（诊断用，used_in_total:false）
+
+// 用神流派偏好：balanced（三派综合，默认）| tiaohou | geju | fuyi
+const tiaohou = engine.computeAll({ ...input, schoolPreference: 'tiaohou' });
 ```
 
 ---
@@ -298,6 +354,10 @@ console.log(res.scores);        // 最终分区间与分项明细
 | `test_regression_consistency.js` | 474 例四柱合法、无重复、引擎复算一致、假高假低归因词典双向对应、干支规则白名单 | 474 例 / 假低 65 / 假高 54；466 合规 + 8 白名单 |
 | `test_data_integrity.js` | 节气 4848 / 农历月 2486（闰 74）/ 调候 121 / 城市 392 / 真太阳时往返 1680 次 | passed |
 | `test_ui_bands.js` | 百分位分档阈值、UI 关键结构、单文件构建产物 | passed |
+| `test_core_modules.js` + `check_types.js` | chart/score/calendar 模块、engine.d.ts 导出契约、三派/流派偏好真实分支 | passed |
+| `perf_zeri.js` | 60 天 × 13 时辰 = 780 次 computeAll 性能预算（25s） | 约 1.2s（1.5ms/slot） |
+| `e2e_smoke.py` | 择时计算 → 候选对比 → JSON 导出 → 偏好切换 → 打印媒体 → 八字评分 → 移动 Top3 → PWA/SW | passed |
+| `.github/workflows/ci.yml` + `pages.yml` | 每次 push 跑测试/构建/性能/E2E；main 自动部署 GitHub Pages | 见仓库 Actions |
 
 测试不是装饰：它们曾捕获过节气窗口、农历闰月、回归行陈旧、归因词典孤儿键、假从 4.3 公式复用等真实问题。
 
@@ -307,8 +367,10 @@ console.log(res.scores);        // 最终分区间与分项明细
 
 - **规则与流派边界**：八字本身存在流派差异；本项目把选择写成显式规则与阈值，而不是声称唯一真理。边缘命例（尤其是外格、化气、暗冲遥刑类）会标注“待定 / 暂缓”而不是硬套分数。
 - **古籍回测不是“准确率”**：474 例 T1/T2/T3 是规则压力测试集；它帮助我们识别假高假低、避免过拟合，不代表对现实命运的预测能力。
-- **择日与命局口径**：当前最终分含择日 B1–B7 扣分；近期已开始分析“命局质量分 / 择日分”双轨展示，避免把日期禁忌与命局结构混为一谈。
-- **下一步**：病机级规则（偏枯、财不真、官旺身弱等）的可分性试算、外格锚点补齐、岁运交互的更多古籍对照、可选的离线 PWA 化与移动端体验优化。
+- **择日与命局口径**：正式综合分仍含择日 B1–B7 扣分；已提供命局质量分 / 择日分 / 综合分三轨输出，并可在高级偏好中切换排序口径，避免把日期禁忌与命局结构混为一谈。
+- **影子分未上线**：`ge_quality_shadow` 在留出集单独 AUC 0.418，未通过泛化验收；当前只展示/导出为诊断字段，不进入正式总分。下一步需先压缩成格高分段，再做同主格成对锚点复核与独立留出验收。
+- **流派偏好边界**：`schoolPreference` 只调整三派候选的排序优先级，不改各派自身取用规则；默认 `balanced` 保持基线完全不变。
+- **下一步**：病机级规则（偏枯、财不真、官旺身弱等）的可分性试算、外格锚点补齐、岁运交互的更多古籍对照、规则影响台账的版本化基线。
 - **医疗声明**：本项目是传统文化与规则建模工程，不构成医疗建议；剖腹产时机与分娩方式请以专业医生意见为准。
 
 ---
