@@ -32,6 +32,9 @@
 - PWA Service Worker 改为应用外壳网络优先、静态资源缓存优先，并将缓存版本升级到 `bazi-evaluation-v1.0.1`：修复缓存优先导致已安装用户长期停留在旧 `index.html` 的问题；仅缓存 200 响应，激活时清理旧版本缓存。
 - 命局质量分口径的区间高限在缺 `mingjuHigh` 时回退到 `mingjuLow`，不再混用综合分高限；八字结果卡在候选对象缺失时按三轨分推导当前口径分数。
 - 色带说明明确阈值按近 5 年综合评分分布标定，命局质量分口径沿用同一阈值仅作同尺对照；README 订正 474 例样本来源（5 部典籍 470 例 + 传世记载 / 故宫档案 4 例）。
+- 修复八字评分「查看完整命盘」弹窗在出生时间模式下回落到时辰中点样本重算的问题：原逻辑只有四柱输入模式携带原始输入，出生时间模式（如北京时间 13:05 @116.41°E）在弹窗内会按未时中点 14:00 重算，排盘时刻与真太阳时/北京时间（12:36 / 13:05）显示不一致；现所有模式均携带原始输入重算。
+- `src/engine.d.ts` 对齐真实 API：`findTimeForChart(targetChart: ChartFourPillars, options?: FindTimeOptions)` 双参签名与 `matches` 明细；`findXiyong` / `findXiyongFromResult` 返回结构化 `XiyongDirectionResult`，并通过 `tsc --strict` 类型检查。
+- 八字评分 JSON 导出补齐 `metric_mode` / `metric_label` / `tracks_note`，与择时方案导出口径一致；类型契约脚本补充 `findTimeForChart` 真实验证与非法四柱错误路径。
 
 ### Known Limitations
 - 当前综合分对古籍 T1+T2 vs T3 的 AUC 约 0.57–0.62，仅具弱判别力，不应称为预测准确率。

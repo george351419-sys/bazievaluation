@@ -123,13 +123,12 @@ export interface ComputeResult {
   [key: string]: unknown;
 }
 
-export interface FindTimeInput {
-  pillars: string;
-  sex?: Sex;
+export interface ChartFourPillars { year: Pillar; month: Pillar; day: Pillar; hour: Pillar }
+export interface FindTimeOptions {
+  /** 多个匹配年份时的首选年份，默认 2000 */
   preferYear?: number;
   [key: string]: unknown;
 }
-
 export interface FindTimeResult {
   found: boolean;
   error?: string;
@@ -138,19 +137,41 @@ export interface FindTimeResult {
   dateTime?: string;
   weekday?: string;
   year?: number;
+  key?: string;
   candidate_count?: number;
   approximate?: boolean;
+  matches?: Array<{ date: string; sample: string; key?: string; year: number; weekday: string }>;
   note?: string;
+  [key: string]: unknown;
+}
+
+/** 三派喜用方向融合结果（findXiyong / findXiyongFromResult / fuseXiyongDirections 共用） */
+export interface XiyongDirectionResult {
+  version: string;
+  season: string;
+  winter_summer: unknown;
+  balanced: boolean;
+  school_preference: SchoolPreference;
+  priority: unknown;
+  dims: { geju: string[]; tiaohou: string[]; fuyi: string[] };
+  favored: string[];
+  secondary: string[];
+  disliked: string[];
+  caution_all: string[];
+  candidates: Array<Record<string, unknown>>;
+  special_ge: boolean;
+  note: string;
   [key: string]: unknown;
 }
 
 export interface Engine {
   computeAll(input: ComputeInput): ComputeResult;
-  findTimeForChart(input: FindTimeInput | string): FindTimeResult;
+  /** 由四柱反查 1901–2099 年内的代表公历时刻；options.preferYear 默认 2000 */
+  findTimeForChart(targetChart: ChartFourPillars, options?: FindTimeOptions): FindTimeResult;
   analyzeControlRescue(...args: unknown[]): unknown;
   trueSolarWindowToCivil(...args: unknown[]): unknown;
-  findXiyong(...args: unknown[]): unknown;
-  findXiyongFromResult(...args: unknown[]): unknown;
+  findXiyong(input: ComputeResult | Record<string, unknown>, opts?: Record<string, unknown>): XiyongDirectionResult;
+  findXiyongFromResult(result: ComputeResult, opts?: Record<string, unknown>): XiyongDirectionResult;
   xiyong: XiyongModule;
   constants: {
     STEMS: string[];
@@ -166,14 +187,15 @@ export interface Engine {
 }
 
 export interface XiyongModule {
-  fuseXiyongDirections(input: Record<string, unknown>): Record<string, unknown>;
-  findXiyong(...args: unknown[]): unknown;
-  findXiyongFromResult(...args: unknown[]): unknown;
+  version: string;
+  fuseXiyongDirections(input: Record<string, unknown>): XiyongDirectionResult;
+  findXiyong(input: ComputeResult | Record<string, unknown>, opts?: Record<string, unknown>): XiyongDirectionResult;
+  findXiyongFromResult(result: ComputeResult, opts?: Record<string, unknown>): XiyongDirectionResult;
   [key: string]: unknown;
 }
 
 export function createEngine(data: EngineData): Engine;
 export const xiyong: XiyongModule;
-export function findXiyong(...args: unknown[]): unknown;
+export function findXiyong(input: ComputeResult | Record<string, unknown>, opts?: Record<string, unknown>): XiyongDirectionResult;
 export const constants: Engine['constants'];
 export default { createEngine, xiyong, findXiyong, constants };

@@ -33,6 +33,9 @@ assert(src.includes('色带阈值按近5年全部时辰的综合评分分布标�
 assert(src.includes("const low = c ? displayScore(c) : fallbackLow;") && src.includes("const high = c ? displayScoreHigh(c) : fallbackHigh;"), '八字结果卡主分数未复用全局排序口径');
 assert(src.includes('<span class="bz-score-head">${esc(metricLabel())}</span>'), '八字结果卡标题未随排序口径切换');
 assert(src.includes("if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) return c.mingjuHigh != null ? c.mingjuHigh : c.mingjuLow;"), '命局口径区间高限回退不得混用综合分');
+// 八字详情弹窗与导出：弹窗必须用原始输入重算（不能回落到时辰中点样本）；导出须携带口径标记
+assert(src.includes('c._inputOverride = {...input};') && !src.includes("if(meta.mode === 'chart') c._inputOverride"), '八字详情弹窗须固定携带原始输入重算');
+assert(src.includes('metric_mode:PREFS.scoreMode, metric_label:metricLabel()'), '八字评分导出缺少口径标记');
 assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}</em>') && src.includes("'顺势喜用'"), '格局卡缺少相神/外格顺势喜用补充行');
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');

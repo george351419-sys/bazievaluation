@@ -4942,6 +4942,8 @@ function exportBaziJSON(){
   const payload = {
     app:'BaziEvaluation', version:'1.0.0', exported_at:new Date().toISOString(),
     preferences:{...PREFS}, params:BAZI_STATE.params, meta:BAZI_STATE.meta,
+    metric_mode:PREFS.scoreMode, metric_label:metricLabel(),
+    tracks_note:'综合分=命局质量分+神煞+择日；命局质量分不含神煞与择日。',
     chart:r.chartText, scores:r.scores, geju:r.geju_detail, favored:r.favored_detail,
     ge_quality_shadow:r.ge_quality_shadow, disclaimer:'规则工程演示，不构成医疗或人生决策建议。'
   };
@@ -6581,7 +6583,7 @@ function runBaziCompute(){
         zeriScore:(tr.zeri_score != null ? tr.zeri_score : r.zeri.zeri_total),
         core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
         geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju || ''}${r.four['4.1'].resolved_state ? ' · ' + r.four['4.1'].resolved_state : ''}` : ''};
-      if(meta.mode === 'chart') c._inputOverride = {...input};
+      c._inputOverride = {...input}; // 详情弹窗固定用原始输入重算，避免出生时间模式回落到时辰中点样本
       BAZI_STATE.result = r;
       BAZI_STATE.candidate = c;
       BAZI_STATE.params = computeParams;

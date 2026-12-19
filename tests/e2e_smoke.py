@@ -97,6 +97,7 @@ def main():
             bdata = json.loads(Path(di2.value.path()).read_text(encoding="utf-8"))
             assert "tracks" in bdata["scores"] and "mingju_quality_low" in bdata["scores"]["tracks"]
             assert bdata.get("ge_quality_shadow") is not None, "导出应包含成格质量影子分"
+            assert bdata.get("metric_mode") == "comprehensive" and bdata.get("metric_label") == "综合评分", "八字导出应携带口径标记"
             assert page.locator("#baziResult .bz-score-head").inner_text().strip() == "综合评分", "综合口径下八字结果卡标题应为综合评分"
 
             # 6b) 全局切换到命局质量分口径后，八字结果卡主分数与标题应跟随
@@ -123,6 +124,30 @@ def main():
             page.wait_for_timeout(300)
             assert page.locator("#detailModal").is_visible(), "八字详情弹窗应打开"
             page.click(".modal-close")
+
+            # 6c) 出生时间模式：详情弹窗须用原始输入重算（保留精确时刻），不能回落到时辰中点样本
+            #     北京时间 13:05 @116.41°E → 真太阳时 12:36；按未时中点 14:00 重算会变成 13:31
+            page.click('[data-bz-mode="birth"]')
+            page.wait_for_timeout(250)
+            page.fill("#bzDate", "1990-02-13")
+            page.fill("#bzTime", "13:05")
+            page.click('[data-bz-timetype="civil"]')
+            page.fill("#bzLongitude", "116.41")
+            page.click("#bzRunBtn")
+            page.wait_for_timeout(800)
+            shown_chart = page.locator("#baziResult .bz-res-summary h2").inner_text().strip()
+            result_meta = page.locator("#baziResult .bz-meta-line").inner_text()
+            assert "12:36" in result_meta and "13:05" in result_meta, f"结果卡应显示原始输入对应时刻：{result_meta}"
+            page.click("#bzDetailBtn")
+            page.wait_for_timeout(350)
+            assert page.locator("#detailModal").is_visible(), "出生时间模式详情弹窗应打开"
+            modal_text = page.locator("#detailModal").inner_text()
+            modal_chart = page.locator("#detailModal .d-sec-total").first.inner_text().strip()
+            assert modal_chart == shown_chart, f"详情弹窗命盘应与结果卡一致：{shown_chart} vs {modal_chart}"
+            assert "12:36" in modal_text and "13:05" in modal_text, "详情弹窗须保留原始输入时刻（真太阳时 12:36 / 北京时间 13:05），不得回落到时辰中点样本"
+            page.click(".modal-close")
+            page.click('[data-bz-mode="chart"]')
+            page.wait_for_timeout(200)
 
             # 7) 移动端 Top3 快捷条
             page.click("#tabTiming")
