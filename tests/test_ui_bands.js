@@ -46,6 +46,11 @@ assert((src.match(/\$\('runBtn'\)\.disabled = false;/g) || []).length >= 1 && (s
 assert(src.includes("if(!sp || !ep || sp.y<1901 || ep.y>2099) return null;"), 'normalizeSaved 应校验 1901–2099 年范围');
 assert(src.includes('raw.schemaVersion !== 2') && src.includes('schemaVersion: 2,'), '八字保存应带 schemaVersion，旧台州默认值只迁移一次');
 assert(src.includes("if(!errRaw || !Number.isFinite(errorMinutes)") && src.includes("dp && dp.y >= 1901 && dp.y <= 2099"), '空时间误差与八字保存日期越界应被校验');
+// 第九轮审计：四柱直接输入模式不暴露/校验出生地经度，参考时刻固定 120°E；清除最近输入时复位保存态与错误态
+assert(src.includes('class="field f-bz-lon bz-birth-only"'), '直接输入四柱模式应隐藏出生地经度字段');
+assert(src.includes("return {mode, chart: parseChartInput($('bzChartInput').value), timeType, sex, province, city, longitude:120};"), '四柱参考时刻应固定使用 120°E 经度');
+assert(src.includes("meta = {mode:'chart', chart:p.chart, province:p.province, city:p.city, longitude:120"), '四柱模式导出的 meta 经度应记录固定参考经度 120°E');
+assert(src.includes("const saveState = $('saveState');") && src.includes("saveState.textContent=''; saveState.className='save-state';"), '清除最近表单输入时应复位保存状态文案');
 assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}</em>') && src.includes("'顺势喜用'"), '格局卡缺少相神/外格顺势喜用补充行');
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');

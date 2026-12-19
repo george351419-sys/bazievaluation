@@ -702,7 +702,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
               <button type="button" class="seg-btn" data-bz-sex="female" aria-pressed="false">女</button>
             </div>
           </div>
-          <div class="field f-bz-lon">
+          <div class="field f-bz-lon bz-birth-only">
             <label class="field-label" for="bzLongitude">出生地经度 <small>°E · 用于真太阳时换算</small></label>
             <input type="number" id="bzLongitude" step="0.01" min="60" max="150" value="116.41">
           </div>
@@ -1293,7 +1293,8 @@ function exportBaziJSON(){
     chart:r.chartText, scores:r.scores, geju:r.geju_detail, favored:r.favored_detail,
     ge_quality_shadow:r.ge_quality_shadow, disclaimer:'规则工程演示，不构成医疗或人生决策建议。'
   };
-  downloadJSON(`bazi-score-${(BAZI_STATE.meta && (BAZI_STATE.meta.date || 'chart')) || 'chart'}.json`, payload);
+  const baziFileDate = (BAZI_STATE.meta && (BAZI_STATE.meta.date || BAZI_STATE.meta.matchedDate)) || 'chart';
+  downloadJSON(`bazi-score-${baziFileDate}.json`, payload);
 }
 function printReport(mode){
   document.body.classList.remove('print-mode-timing','print-mode-bazi');
@@ -2794,7 +2795,8 @@ function saveBaziLast(){
       schemaVersion: 2,
       mode: BAZI_STATE.mode, timeType: BAZI_STATE.timeType, sex: BAZI_STATE.sex,
       date: $('bzDate').value, time: $('bzTime').value, chartInput: $('bzChartInput').value.trim(),
-      province: $('bzProvince').value, city: $('bzCity').value, longitude: Number($('bzLongitude').value)
+      province: $('bzProvince').value, city: $('bzCity').value,
+      longitude: BAZI_STATE.mode === 'chart' ? 120 : Number($('bzLongitude').value)
     }));
   } catch(e){}
 }
@@ -2873,9 +2875,9 @@ function readBaziForm(){
   const mode = BAZI_STATE.mode, timeType = BAZI_STATE.timeType, sex = BAZI_STATE.sex;
   const province = $('bzProvince').value, city = $('bzCity').value;
   if(!city) throw new Error('请选择出生城市');
-  const longitude = Number($('bzLongitude').value);
-  if(!Number.isFinite(longitude) || longitude < 60 || longitude > 150) throw new Error('出生地经度需在 60–150°E 之间');
   if(mode === 'birth'){
+    const longitude = Number($('bzLongitude').value);
+    if(!Number.isFinite(longitude) || longitude < 60 || longitude > 150) throw new Error('出生地经度需在 60–150°E 之间');
     const date = $('bzDate').value, time = $('bzTime').value;
     const dp = parseYMD(date);
     if(!dp) throw new Error('请选择出生日期');
@@ -2883,7 +2885,8 @@ function readBaziForm(){
     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('请填写有效的出生时间（时:分）');
     return {mode, date, time, timeType, sex, province, city, longitude};
   }
-  return {mode, chart: parseChartInput($('bzChartInput').value), timeType, sex, province, city, longitude};
+  // 直接输入四柱时，参考时刻固定按东经 120°E 找代表时刻；出生地仅作为记录，不参与排盘。
+  return {mode, chart: parseChartInput($('bzChartInput').value), timeType, sex, province, city, longitude:120};
 }
 function slotMetaByTime(t){
   const m = String(t || '').match(/^(\d{2}):(\d{2})/);
@@ -2928,7 +2931,7 @@ function runBaziCompute(){
         const expect = [p.chart.year, p.chart.month, p.chart.day, p.chart.hour].map(x => x.gan + x.zhi).join(' ');
         if(!match.approximate && r.chartText !== expect) throw new Error('四柱匹配校验失败，请检查四柱组合');
         computeParams = {timeType:'true_solar', longitude:120, city:p.city, sex:p.sex, fatherBranch:'', motherBranch:'', errorMinutes:0, schoolPreference:PREFS.school};
-        meta = {mode:'chart', chart:p.chart, province:p.province, city:p.city, longitude:p.longitude, sex:p.sex,
+        meta = {mode:'chart', chart:p.chart, province:p.province, city:p.city, longitude:120, sex:p.sex,
           matchedDate:match.date, matchedSample:match.sample, matchedWeekday:match.weekday, approximate:!!match.approximate, note:match.note || ''};
       }
       const dateForC = meta.mode === 'chart' ? meta.matchedDate : meta.date;
@@ -3219,7 +3222,15 @@ document.addEventListener('click', e => {
     return;
   }
   const clear = e.target.closest('#clearSaved');
-  if(clear){ try{ localStorage.removeItem(STORAGE_KEY); }catch(err){} fillForm(makeDefault()); runCompute(); return; }
+  if(clear){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(err){}
+    showFormError('');
+    const saveState = $('saveState');
+    if(saveState){ saveState.textContent=''; saveState.className='save-state'; }
+    fillForm(makeDefault());
+    runCompute();
+    return;
+  }
   const close = e.target.closest('[data-close-modal]');
   if(close){ closeModal(); return; }
   const histDetail = e.target.closest('[data-history-record] [data-id]');

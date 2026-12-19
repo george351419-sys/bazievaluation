@@ -148,6 +148,7 @@ def main():
             page.wait_for_selector("#baziForm")
             page.click('[data-bz-mode="chart"]')
             page.wait_for_timeout(300)
+            assert page.locator("#bzLongitude").is_hidden(), "直接输入四柱模式不应展示出生地经度字段"
             page.fill("#bzChartInput", "甲辰 甲戌 丁酉 庚戌")
             page.click("#bzRunBtn")
             page.wait_for_timeout(900)
@@ -158,6 +159,7 @@ def main():
             bdata = json.loads(Path(di2.value.path()).read_text(encoding="utf-8"))
             assert "tracks" in bdata["scores"] and "mingju_quality_low" in bdata["scores"]["tracks"]
             assert bdata.get("ge_quality_shadow") is not None, "导出应包含成格质量影子分"
+            assert bdata.get("meta", {}).get("longitude") == 120, "四柱直接输入模式导出的参考经度应为固定 120°E"
             assert bdata.get("metric_mode") == "comprehensive" and bdata.get("metric_label") == "综合评分", "八字导出应携带口径标记"
             assert page.locator("#baziResult .bz-score-head").inner_text().strip() == "综合评分", "综合口径下八字结果卡标题应为综合评分"
 
@@ -251,6 +253,8 @@ def main():
 
             # 8b) 八字出生地持久化：选择「浙江·台州」刷新后不应被旧默认值迁移逻辑重置为北京
             page.click("#tabBazi")
+            page.wait_for_timeout(200)
+            page.click('[data-bz-mode="birth"]')
             page.wait_for_timeout(200)
             page.select_option("#bzProvince", "浙江省")
             page.select_option("#bzCity", "台州")
