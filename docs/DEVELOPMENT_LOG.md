@@ -605,3 +605,12 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **回归报告纳入 CI 复现护栏**：`ci/workflows/ci.yml` 的产物复现步骤补跑 `gen_report.js` 与 `research/category_stats.js`，并把《名人八字评分对照.md》《古籍命例分类评分统计.md》和 `research/category_stats.json` 纳入 `git diff --exit-code` 检查；`package.json` 增加 `npm run category`，README 同步补充报告/分类统计命令，并订正为 `site/` 产物经 Pages 工作流部署。
 - **护栏补充**：`tests/test_ui_bands.js` 增加择时复位函数存在且两处调用、构建产物含复位逻辑、`site/` 先清空再复建、CI 刷新并 diff 回归报告与分类统计的静态断言；`tests/e2e_smoke.py` 增加择时校验失败后旧 Top5 候选清空、回到空态提示的端到端断言。
 - **验收**：`npm test` 全绿（78 引擎测试 + 核心模块 + 474 回归 + 120 留出集 + UI 分档 + 数据完整性 + 类型契约）；`npm run typecheck` 通过；`npm run test:perf` 780 槽位 936ms；`npm run test:e2e` 通过；台账、校准、名人对照、分类统计与单文件构建连续运行无 diff。`index.html` 647,356 bytes（md5 `0699b51ea70a3401a1b73aecf5d98575`）。
+
+## 第十二轮整体审计：CI Playwright 版本固定、README 链接/脚本一致性护栏（不改规则基线）
+
+> 本轮继续不改 `src/engine.js` 规则与权重，`engine_md5` 保持 `b9087cc8fcc73f7b0219bafd1a954081`；474 例开发集与 120 例留出集基线不变。
+
+- **E2E 环境版本固定**：`ci/workflows/ci.yml` 的 Playwright Python 包由未固定改为 `playwright==1.64.1`，与本地冒烟环境对齐，避免 CI 拉取新版本浏览器/API 后出现不可复现差异。
+- **README 文档漂移护栏**：`tests/test_ui_bands.js` 新增静态检查，解析 README 中的本地相对链接并要求文件存在；解析 `npm run <script>` 并要求对应脚本已在 `package.json` 登记。避免文档命令或报告链接随重构失效。
+- **过期描述订正**：README 目录结构中开发日志改为“规则轮次与工程审计记录”，校准仪表盘描述去掉过期的“第 98 轮”口径，避免把历史规则轮次误读为当前产物版本。
+- **验收**：`npm test` 全绿（78 引擎测试 + 核心模块 + 474 回归 + 120 留出集 + UI 分档 + 数据完整性 + 类型契约）；`npm run typecheck` 通过；`npm run test:perf` 780 槽位 970ms；`npm run test:e2e` 通过；台账、校准、名人对照、分类统计与单文件构建连续运行无 diff。本轮未改 UI 运行时，`index.html` 保持 647,356 bytes（md5 `0699b51ea70a3401a1b73aecf5d98575`）。

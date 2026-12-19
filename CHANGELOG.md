@@ -58,6 +58,7 @@
 - 静态站点构建补齐 README 引用的根目录研究报告、`docs/preview-*.png` 预览截图与 `docs/DEVELOPMENT_LOG.md` 复制链路，避免 `site/README.md` 文档链接图片 404。
 - 择时计算在校验失败或异步异常时清空上一次推荐候选、对比面板与详情上下文，避免旧结果与新错误提示同屏残留；静态站点 `site/` 复建前先清空旧产物，防止源码已删除的报告或截图在本地构建中残留。
 - CI 复现检查补入《名人八字评分对照.md》《古籍命例分类评分统计.md》与 `research/category_stats.json` 的刷新和 diff 校验；`package.json` 增加 `npm run category` 脚本，README 同步订正 Pages 产物部署口径。
+- 第十二轮工程护栏：CI E2E 固定 Playwright 1.64.1；新增 README 本地相对链接与 `npm run` 脚本登记一致性静态检查；订正开发日志与校准报告的过期轮次描述。
 
 ### Known Limitations
 - 当前综合分对古籍 T1+T2 vs T3 的 AUC 约 0.57–0.62，仅具弱判别力，不应称为预测准确率。

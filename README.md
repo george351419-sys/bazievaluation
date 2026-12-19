@@ -272,10 +272,10 @@ flowchart LR
 ├── gen_calibration.js                # 生成《评分校准仪表盘.md》
 ├── research/                         # 离线试算脚本、留出集构建、校准 JSON、锚点数据
 ├── docs/
-│   ├── DEVELOPMENT_LOG.md            # 完整开发迭代日志（第 1–98 轮）
+│   ├── DEVELOPMENT_LOG.md            # 完整规则轮次与工程审计记录
 │   ├── preview-timing.png
 │   └── preview-bazi.png
-├── 评分校准仪表盘.md                  # 第 98 轮开发集 + 留出集校准指标
+├── 评分校准仪表盘.md                  # 开发集 + 留出集校准指标
 ├── 成格质量影子评分与锚点报告.md        # 影子分诊断与成对锚点
 ├── 规则影响台账.md                    # 自动记录每次引擎变化与指标漂移
 ├── 古籍案例对照规则升级总览.md        # 全部已落地规则与阈值速查
