@@ -186,6 +186,78 @@ test('R12 贴邻与根气档位：多相神各自按柱位判贴邻，根气区�
   assert.strictEqual(f3['癸'].root_tier, 'mid_high');
   assert.ok(f3['癸'].root >= 0.40 && f3['癸'].root < 0.60);
 });
+test('R12 岁运耦合状态：藏支有根分类处理，原局无根只靠岁运天干虚浮不加分', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  // 哈同：辛藏支有根（0.60），岁运全无金信号 → 记 −0.5，而不是无信号
+  const r1 = ov('乙酉 庚午 庚子 丙子');
+  const f1 = Object.fromEntries(r1.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(f1['辛'].visible, false);
+  assert.ok(f1['辛'].root >= 0.60);
+  assert.strictEqual(f1['辛'].luck_coupling.status, 'natal_root_luck_absent');
+  assert.strictEqual(f1['辛'].luck_coupling.positive, false);
+  assert.strictEqual(f1['辛'].quality_score, 5);
+  // 赴水亡·甲午：己藏支有根，岁运地支补根 → 正向 +1，而不是误判未补
+  const r2 = ov('乙亥 戊寅 丙子 甲午');
+  const x2 = Object.fromEntries(r2.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
+  assert.strictEqual(x2['己'].visible, false);
+  assert.ok(x2['己'].root > 0 && x2['己'].root < 0.40);
+  assert.strictEqual(x2['己'].luck_coupling.luck_gan_hits, 0);
+  assert.ok(x2['己'].luck_coupling.luck_zhi_hits > 0);
+  assert.strictEqual(x2['己'].luck_coupling.status, 'natal_root_luck_root');
+  assert.strictEqual(x2['己'].luck_coupling.positive, true);
+  // 虞洽卿：庚透干无根，仅岁运天干再透 → 虚浮不加分
+  const r3 = ov('丁卯 丙午 庚午 己卯');
+  const f3 = Object.fromEntries(r3.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(f3['庚'].visible, true);
+  assert.strictEqual(f3['庚'].root, 0);
+  assert.ok(f3['庚'].luck_coupling.luck_gan_hits > 0);
+  assert.strictEqual(f3['庚'].luck_coupling.luck_zhi_hits, 0);
+  assert.strictEqual(f3['庚'].luck_coupling.status, 'luck_floating');
+  assert.strictEqual(f3['庚'].luck_coupling.positive, false);
+  // 杜月笙：乙透干无根，岁运地支补根 → 单列虚透补根 +1
+  const r4 = ov('戊子 庚申 乙丑 壬午');
+  const f4 = Object.fromEntries(r4.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(f4['乙'].visible, true);
+  assert.strictEqual(f4['乙'].root, 0);
+  assert.ok(f4['乙'].luck_coupling.luck_zhi_hits > 0);
+  assert.strictEqual(f4['乙'].luck_coupling.status, 'luck_root_supplied');
+  assert.strictEqual(f4['乙'].luck_coupling.positive, true);
+});
+test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，外格无锚不套月令且藏月仅限制相神', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  // 吴佩孚：调候主用甲 scope=branch，忌神金不透但地支成势，应判受克并如实写藏支成势
+  const r1 = ov('甲戌 戊辰 戊申 壬子');
+  const th1 = r1.four['4.4'].restriction_scope;
+  const p1 = r1.yonghen_diagnosis.tiaohou_records.find(x=>x.legacy_ref && x.legacy_ref.row!=='secondary');
+  assert.strictEqual(th1, 'branch');
+  assert.strictEqual(p1.damage.controller_threat, true);
+  assert.strictEqual(p1.damage.controller_visible, false);
+  assert.ok(p1.damage.flags.some(f=>f.indexOf('忌神五行金藏支成势')>=0));
+  // 留出·官杀·032：调候 scope=none（主用受保护），即使忌神土透干有强根也不得判受克
+  const r2 = ov('壬子 壬子 丙戌 戊戌');
+  const th2 = r2.four['4.4'].restriction_scope;
+  const p2 = r2.yonghen_diagnosis.tiaohou_records.find(x=>x.legacy_ref && x.legacy_ref.row!=='secondary');
+  assert.strictEqual(th2, 'none');
+  assert.strictEqual(p2.damage.controller_visible, true);
+  assert.strictEqual(p2.damage.controller_threat, false);
+  assert.strictEqual(p2.damage.damage_level, 'none');
+  assert.ok(!p2.damage.flags.some(f=>f.indexOf('忌神五行')>=0));
+  // 吴经熊：外格核心乙为日干，无格柱时锚点取日柱，年干壬不再按月份误判贴邻
+  const r3 = ov('己亥 丁卯 乙未 己卯');
+  assert.strictEqual(r3.geju_detail.special_ge, true);
+  assert.strictEqual(r3.geju_detail.ge_pillar, null);
+  assert.strictEqual(r3.yonghen_diagnosis.anchor.pillar, 'day');
+  const x3 = Object.fromEntries(r3.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
+  assert.strictEqual(x3['丁'].adjacent_to_anchor, true);
+  assert.strictEqual(x3['壬'].adjacent_to_anchor, false);
+  // 陆维屏：格神藏月令的“仅月干相神算贴邻”只限制相神，不限制扶抑候选按正常柱距判贴邻
+  const r4 = ov('乙未 甲申 癸巳 丙辰');
+  const f4 = Object.fromEntries(r4.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(f4['癸'].pillar, 'day');
+  assert.strictEqual(f4['癸'].adjacent_to_anchor, true);
+});
 test('R12 真破格边界：状态分归零，格局核心按原始 P+F 拆分且与 raw_scores 一致', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});

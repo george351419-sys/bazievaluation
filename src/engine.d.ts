@@ -81,6 +81,7 @@ export interface YonghenRecord {
 export interface YonghenDiagnosis {
   version: string;
   used_in_total: false;
+  anchor: { pillar: string | null; role: string | null; stem: string | null };
   consistency_score: number;
   aligned_elements: string[];
   two_way: Record<string, string[]>;

@@ -2145,6 +2145,15 @@ function createEngine(DATA){
     const visibleStems=PILLARS.map(p=>chart[p].gan);
     const hiddenStems=PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>g));
     const PILLAR_POS={year:0,month:1,day:2,hour:3};
+    let anchorPillar=gejuDetail.ge_pillar||geju.ge_pillar||null;
+    if(!anchorPillar && gejuDetail.special_ge){
+      const coreEl=(gejuDetail.special_ge_info&&gejuDetail.special_ge_info.core_el)||null;
+      if(coreEl){
+        const nonDayCore=PILLARS.find(p=>p!=='day' && STEM_EL[chart[p].gan]===coreEl);
+        if(nonDayCore) anchorPillar=nonDayCore;
+        else if(STEM_EL[chart.day.gan]===coreEl) anchorPillar='day';
+      }
+    }
     const rows=(xiyong&&xiyong.candidates)||[];
     const dims=(xiyong&&xiyong.dims)||{geju:[],tiaohou:[],fuyi:[]};
     const rowForEl=el=>rows.find(r=>r.wuxing===el);
@@ -2192,7 +2201,7 @@ function createEngine(DATA){
       const ctrlStem=ctrlVisibleStems.reduce((best,g)=>rootOf(controller,g).root_level>rootOf(controller,best).root_level?g:best, repStemForEl(controller,chart,dayGan));
       const ctrlVisible=ctrlVisibleStems.length>0;
       const ctrlRoot=rootOf(controller,ctrlStem).root_level;
-      const controller_threat=ctrlVisible && ctrlRoot>0;
+      let tiaohouAttacked=null;
       let hePartner=null, hePartnerPillar=null;
       if(rec.visible && rec.pillar && PILLAR_POS[rec.pillar]!=null){
         const adjHe=PILLARS.find(p=>Math.abs(PILLAR_POS[p]-PILLAR_POS[rec.pillar])===1 && chart[p].gan!==rec.stem && STEM_HE_PAIR.has(rec.stem+chart[p].gan));
@@ -2231,12 +2240,14 @@ function createEngine(DATA){
           rescueScope=cr.scope;
         } else if(tiaohou.primary===rec.stem){
           rescueEffective=tiaohou.rescue_state==='effective';
-          rescueScope=tiaohou.restriction_scope||null;
+          rescueScope=tiaohou.restriction_scope||'none';
         }
+        if(rescueScope!=null) tiaohouAttacked=rescueScope!=='none';
       }
+      const controller_threat=role==='tiaohou' && tiaohouAttacked!=null ? tiaohouAttacked : (ctrlVisible && ctrlRoot>0);
       let damage_level='none';
       if(smashed||rootClashed) damage_level='moderate';
-      if(controller_threat && !rescueEffective) damage_level=ctrlRoot>=0.6?'strong':'moderate';
+      if(controller_threat && !rescueEffective) damage_level=(ctrlVisible && ctrlRoot>=0.6)?'strong':'moderate';
       else if(controller_threat && rescueEffective && damage_level==='none') damage_level='light';
       if((heBound||branchBound) && damage_level==='none') damage_level='light';
       return {
@@ -2245,7 +2256,8 @@ function createEngine(DATA){
         smashed, root_clashed:rootClashed, branch_bound:branchBound, branch_he_type:branchHeType, branch_he_branches:branchHeBranches,
         rescue_effective:rescueEffective, rescue_scope:rescueScope, damage_level,
         flags:[
-          ...(controller_threat?[`忌神五行${controller}${ctrlRoot>=0.6?'透干强根':'透干有根'}`]:[]),
+          ...(controller_threat?[`忌神五行${controller}${ctrlVisible?(ctrlRoot>=0.6?'透干强根':'透干有根'):'藏支成势'}`]:[]),
+          ...(rescueEffective?['有有效救应，受损减轻']:[]),
           ...(hePartner?[`天干五合${rec.stem}${hePartner}（${heRole||'other'}${heRescueJi?'·合去忌神不扣':heHua?'·合化不扣':heBound?'·合绊':''}）`]:[]),
           ...(branchBound?[`地支${branchHeType}绊根（${branchHeBranches.join('、')}）`]:[]),
           ...(smashed?['相神根支俱冲']:[]),
@@ -2262,24 +2274,30 @@ function createEngine(DATA){
       const hitSteps=luck.steps.filter(s=>(s.gan_step&&s.gan_step.element===rec.element)||(s.zhi_step&&s.zhi_step.element===rec.element));
       const ageWeight=hitSteps.some(inAgeWindow)?1:0.5;
       let status;
-      if(total===0) status='no_luck_signal';
-      else if(!rec.visible&&rec.root>0&&ganHits>0) status='natal_root_luck_transparent';
-      else if(rec.visible&&zhiHits>0) status='natal_visible_luck_root';
-      else if(rec.visible&&ganHits>0) status='natal_visible_luck_transparent';
-      else if(rec.root>0) status='natal_root_luck_absent';
-      else status='luck_floating';
-      const positive=['natal_root_luck_transparent','natal_visible_luck_root','natal_visible_luck_transparent'].includes(status);
+      if(total===0) status=(!rec.visible && rec.root>0) ? 'natal_root_luck_absent' : 'no_luck_signal';
+      else if(!rec.visible){
+        if(rec.root<=0) status='luck_floating';
+        else if(ganHits>0) status='natal_root_luck_transparent';
+        else status='natal_root_luck_root';
+      } else if(rec.root>0){
+        if(zhiHits>0) status='natal_visible_luck_root';
+        else status='natal_visible_luck_transparent';
+      } else {
+        if(zhiHits>0) status='luck_root_supplied';
+        else status='luck_floating';
+      }
+      const positive=['natal_root_luck_transparent','natal_root_luck_root','natal_visible_luck_root','natal_visible_luck_transparent','luck_root_supplied'].includes(status);
       return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive, age_weight:ageWeight, in_age_window:hitSteps.some(inAgeWindow)};
     };
     const adjacentFor=(rec, role)=>{
-      const anchor=gejuDetail.ge_pillar||geju.ge_pillar||'month';
+      if(!anchorPillar) return false;
       if(role==='geju_xiang' && gejuDetail.main_xiang_stem && rec.stem===gejuDetail.main_xiang_stem && gejuDetail.xiang_adjacent_to_ge!=null){
         return !!gejuDetail.xiang_adjacent_to_ge;
       }
-      if(anchor==='month' && gejuDetail.ge_visible===false){
+      if(role==='geju_xiang' && anchorPillar==='month' && gejuDetail.ge_visible===false){
         return !!(rec.visible && rec.pillar==='month');
       }
-      return !!(rec.pillar && PILLAR_POS[anchor]!=null && PILLAR_POS[rec.pillar]!=null && Math.abs(PILLAR_POS[anchor]-PILLAR_POS[rec.pillar])<=1);
+      return !!(rec.pillar && PILLAR_POS[anchorPillar]!=null && PILLAR_POS[rec.pillar]!=null && Math.abs(PILLAR_POS[anchorPillar]-PILLAR_POS[rec.pillar])<=1);
     };
     const rootBaseScore=rec=>{
       const root=Number(rec.root)||0;
@@ -2372,6 +2390,7 @@ function createEngine(DATA){
     };
     return {
       version:'yonghen-shadow-v1', used_in_total:false,
+      anchor:{pillar:anchorPillar||null, role:gejuDetail.ge_pillar_role||null, stem:gejuDetail.ge_shen||null},
       consistency_score:round(consistency_score,3), aligned_elements, two_way,
       direction_conflicts:rows.filter(r=>r.against_fuyi).map(r=>({element:r.wuxing, support:r.support, roles:r.roles})),
       geju_xiang, tiaohou_records, fuyi,
