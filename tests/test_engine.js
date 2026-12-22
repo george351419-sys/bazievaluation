@@ -123,6 +123,23 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
   assert.strictEqual(r.flags.r12_dual_track, true);
   assert.strictEqual(r.flags.r12_used_in_total, false);
 });
+test('R12 禄刃格月令相刑折减：基础分 8×0.90=7.20，格局适配 2.7/3', () => {
+  const ov = (pillars, sex='female') => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex, parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r=ov('乙巳 甲申 庚午 丁丑');
+  const g=r.four['4.3'];
+  assert.strictEqual(r.chartText, '乙巳 甲申 庚午 丁丑');
+  assert.strictEqual(g.a_base, 8);
+  assert.strictEqual(g.a, 7.2);
+  assert.strictEqual(g.fit_stem, '丁');
+  assert.strictEqual(g.fit_month_guard.lu_ren, true);
+  assert.strictEqual(g.fit_month_guard.xing_type, '相刑');
+  assert.strictEqual(g.fit_month_guard.xing_factor, 0.9);
+  assert.strictEqual(g.fit_month_guard.total_factor, 0.9);
+  assert.strictEqual(r.r12_track.parts['4.1'], 19.7);
+  assert.strictEqual(r.r12_track.structure.fit, 2.7);
+  assert.strictEqual(r.r12_track.structure.raw.fit_a, 7.2);
+});
 test('R12 贴邻锚点：以格局详情中的格神柱位为锚，不应默认落回月令', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});

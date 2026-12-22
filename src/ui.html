@@ -1956,19 +1956,25 @@ function expR12Structure(r, src){
   const fitRootTxt=g43.fit_root>=0.6?'强根':(g43.fit_root>0?'有根不足 0.60':'无根');
   const supportTxt=g43.has_support?`原局出现喜用 ${listCN(g43.support_els||fd.benming||[])}`:'原局未见喜用五行';
   const fitGuard=g43.fit_month_guard;
+  const baseFitA=g43.a_base!=null?g43.a_base:g43.a;
   let fitGuardTxt='';
-  if(fitGuard && fitGuard.lu_ren){
+  if(fitGuard && fitGuard.lu_ren && Number(baseFitA)>0){
     const guardParts=[];
     if(fitGuard.clashed && fitGuard.factor<1){
-      guardParts.push(`月令${fitGuard.month_zhi}被${fitGuard.clash_zhi}六冲${fitGuard.resolved?'已合':'未合'}×${fitGuard.factor.toFixed(2)}`);
+      const resolvedByClash=(fitGuard.resolved_by||[]).some(x=>x.target==='clash');
+      const resolvedByMonth=(fitGuard.resolved_by||[]).some(x=>x.target==='month');
+      const resTxt=fitGuard.resolved
+        ? (resolvedByClash&&resolvedByMonth?'冲支/月令被合':(resolvedByMonth?'月令被合':'冲支被合'))
+        : '冲支与月令未合';
+      guardParts.push(`月令${fitGuard.month_zhi}被${fitGuard.clash_zhi}六冲（${resTxt}）×${fitGuard.factor.toFixed(2)}`);
     }
     if(fitGuard.xing_type && fitGuard.xing_type!=='none' && fitGuard.xing_factor<1){
       const otherBranches=(fitGuard.xing_involved||[]).filter(z=>z!==fitGuard.month_zhi).join('、');
-      guardParts.push(`${fitGuard.month_zhi}${otherBranches?'与'+otherBranches:''}${fitGuard.xing_type}${fitGuard.xing_resolved?'被合':'未合'}×${fitGuard.xing_factor.toFixed(2)}`);
+      const resTxt=fitGuard.xing_resolved?'刑支得外部合住':'刑支未得外部合救';
+      guardParts.push(`${fitGuard.month_zhi}${otherBranches?'与'+otherBranches:''}${fitGuard.xing_type}（${resTxt}）×${fitGuard.xing_factor.toFixed(2)}`);
     }
     if(guardParts.length){
       const guardTotal=fitGuard.total_factor!=null?fitGuard.total_factor:1;
-      const baseFitA=g43.a_base!=null?g43.a_base:g43.a;
       fitGuardTxt=`（禄刃格月令保护折减：${guardParts.join('、')}，${num1(baseFitA)}×${guardTotal.toFixed(2)}=${num2(g43.a)}）`;
     }
   }
@@ -1977,7 +1983,7 @@ function expR12Structure(r, src){
     `<b>格局核心 ${num1(st.core)}/3</b>：原始核心 A=${raw.A}/4 = 力量 P=${dt.P??g42.A_P??0}/2 + 状态 F=${dt.F??g42.A_F??0}/2；格神 ${esc(geStem)}${dt.ge_visible?'透干':(dt.ge_hidden?'藏支':'未见')}，根气 ${num2(geRoot||0)}（>0 通根，≥0.30 有效根，≥0.60 强根）。按 A/4×3 折算到 3 分制。`,
     `<b>忌神防护 ${num1(st.ji)}/2</b>：原始忌神核验 C=${raw.C}/2。${esc(jiEv)}。`,
     `<b>完整度 ${num1(st.completeness)}/2</b>：原始完整度 D=${raw.D}/2；成格无破 / 败中有救=2，成中有败=1，真破格=0，按 D/2×2 折算。`,
-    `<b>格局适配 ${num1(st.fit)}/3</b>：格局用字 ${esc(g43.fit_stem||'—')}（${esc(g43.fit_role||'格神（格局核心）')}）根气 ${num2(g43.fit_root||0)}，${fitRootTxt}；根气来源：${fitEv}。${supportTxt}。基线适配分 a=${num2(g43.a??raw.fit_a)}/8，按 a/8×3 折算到 3 分制。${fitGuardTxt}`
+    `<b>格局适配 ${num1(st.fit)}/3</b>：格局用字 ${esc(g43.fit_stem||'—')}（${esc(g43.fit_role||'格神（格局核心）')}）根气 ${num2(g43.fit_root||0)}，${fitRootTxt}；根气来源：${fitEv}。${supportTxt}。基础适配分 a_base=${num2(baseFitA)}/8，适配分 a=${num2(g43.a??raw.fit_a)}/8，按 a/8×3 折算到 3 分制。${fitGuardTxt}`
   ];
   const rules=[
     'R12 格局成败 20 分 = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3；这五项在本项内合并记账，不再出现在其它分项。',
@@ -1985,7 +1991,7 @@ function expR12Structure(r, src){
     '根气口径：地支藏干本气 0.60、中气 0.30、余气 0.10，月支×1.20，逢冲×0.70，封顶 1.00；同五行同阴阳系数 1.00，异阴阳偏根系数 0.80（如乙见寅中甲：0.60×1.20×0.80=0.576）。',
     '格局核心 A=力量 P+状态 F：格神即月干，或透干且根气≥0.60 → P=2；仅透干，或藏支且根气≥0.30 → P=1；其余 P=0。力量为 0 时 F=0；否则成格无破/败中有救 F=2、成中有败 F=1、真破格 F=0。',
     '忌神 C：透干通根且无有效救应=0；忌神虚透无根=1；未透干或规则表未列独立忌神=2。藏支救应只计未逢冲地支中的中气/本气有效根；日主自根、根支逢冲或仅余气微根不计外部救神。完整度 D 随成败状态给 2/1/0。',
-    '格局适配 a：真破格=0；格局用字强根（≥0.60）且原局有喜用=8；有根（0<根气<0.60）或原局有喜用=4；无根且无喜用=0。禄刃格另按月令冲刑保护系数折减。',
+    '格局适配 a：真破格=0；格局用字强根（≥0.60）且原局有喜用=8；有根（0<根气<0.60）或原局有喜用=4；无根且无喜用=0。禄刃格保护系数仅对 a_base>0 的基础分产生可见折减；a_base=0 时适配分本身为 0，说明层不再追加折减括号。',
     `日主承载 ${g43.b??0}/4 不并入本项：本气/长生强根=4，中气=2，余气/微根=2，无根=0；它只进入 R12 扶抑协同的 0.3 权重。`
   ];
   return expHead('当前得分', num1(cpVal(src,'4.1')), ' / 20', '格局成败 = 状态 10 + 格局核心 3 + 忌神 2 + 完整度 2 + 格局适配 3') + expLogic(logic) + expRules(rules);
