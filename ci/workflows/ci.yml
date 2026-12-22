@@ -37,9 +37,10 @@ jobs:
           node gen_report.js
           node research/category_stats.js
           node research/ge_quality_anchors.js
+          node research/r12_trial.js
           node research/build_holdout.js
           python3 build.py
-          git diff --exit-code index.html data_bundle.json 规则影响台账.md research/rule_ledger_history.json research/calibration_report.json 评分校准仪表盘.md 名人八字评分对照.md 古籍命例分类评分统计.md research/category_stats.json 成格质量影子评分与锚点报告.md research/ge_quality_anchors.json holdout_cases.js holdout_cases.json
+          git diff --exit-code index.html data_bundle.json 规则影响台账.md research/rule_ledger_history.json research/calibration_report.json 评分校准仪表盘.md 名人八字评分对照.md 古籍命例分类评分统计.md research/category_stats.json 成格质量影子评分与锚点报告.md research/ge_quality_anchors.json research/r12_trial.json R12影子诊断离线试算报告.md holdout_cases.js holdout_cases.json
 
   e2e:
     runs-on: ubuntu-latest

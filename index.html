@@ -222,7 +222,7 @@ input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,inp
 .fact{display:inline-flex; align-items:baseline; gap:4px; padding:6px 12px; border:1px solid var(--line); border-radius:99px; background:rgba(255,255,255,.55); font-size:11.5px; color:var(--muted)}
 .fact b{font-family:"Noto Serif SC",serif; font-size:15px; color:var(--ink); font-weight:700}
 .fact b[class*="score-band-"]{color:var(--score-band-color)}
-/* 综合评分百分位色带（按近5年全时辰分布 P20/P50/P80/P90 分段） */
+/* 综合评分百分位色带：基线按近5年全时辰分布，R12 按开发集分布 P20/P50/P80/P90 分段 */
 .score-band-0{--score-band-color:var(--ink); --score-band-bg:rgba(20,42,35,.07)}
 .score-band-1{--score-band-color:#66717e; --score-band-bg:rgba(102,113,126,.12)}
 .score-band-2{--score-band-color:#2b6f8c; --score-band-bg:rgba(43,111,140,.12)}
@@ -3493,9 +3493,24 @@ function createEngine(DATA){
       const anchor=gejuDetail.ge_pillar||geju.ge_pillar||'month';
       return !!(rec.pillar && PILLAR_POS[anchor]!=null && PILLAR_POS[rec.pillar]!=null && Math.abs(PILLAR_POS[anchor]-PILLAR_POS[rec.pillar])<=1);
     };
+    const rootBaseScore=rec=>{
+      const root=Number(rec.root)||0;
+      if(rec.visible){
+        if(root>=0.60) return 7;
+        if(root>=0.40) return 5.5;
+        if(root>=0.30) return 4.5;
+        if(root>0) return 3.0;
+        return 1.5;
+      }
+      if(root>=0.60) return 5.0;
+      if(root>=0.40) return 3.8;
+      if(root>=0.30) return 2.8;
+      if(root>0) return 1.5;
+      return 0;
+    };
     const qualityScore=(rec, role, damage, luckC)=>{
       const dimCount=(rec.direction_support||[]).length;
-      let base=rec.visible ? (rec.root>=0.6?4:rec.root>=0.3?3:2) : (rec.root>=0.6?3:rec.root>=0.3?1.5:rec.root>0?1:0);
+      const base=rootBaseScore(rec);
       let score=base + (dimCount>=2?1:dimCount===1?0.5:0) + (adjacentFor(rec,role)?1:0);
       if(damage.damage_level==='strong') score-=1.5;
       else if(damage.damage_level==='moderate') score-=1;
@@ -5382,29 +5397,45 @@ function scoreText(c){
   const low = displayScore(c), high = displayScoreHigh(c);
   return rangeText(low, high);
 }
-// 近5年（2022-01-01 ~ 2026-12-18）全时辰综合评分分布：P20≈34、P50≈60、P80≈70、P90≈75
-const SCORE_BANDS = [
-  {id:1, range:'低于 34', pct:'后20%'},
-  {id:2, range:'34–60', pct:'P20–P50'},
-  {id:3, range:'60–70', pct:'P50–P80'},
-  {id:4, range:'70–75', pct:'P80–P90'},
-  {id:5, range:'75 以上', pct:'P90以上'}
+// 基线：近5年（2022-01-01 ~ 2026-12-18）全时辰综合评分分布 P20≈34、P50≈60、P80≈70、P90≈75
+// R12：开发集 474 例重算后的综合分 / 命局分分布 P20 / P50 / P80 / P90（留出集仅作复核，不参与阈值标定）
+const LEGACY_BAND_THRESHOLDS = [34, 60, 70, 75];
+const R12_BAND_THRESHOLDS = {
+  comprehensive: [49.7, 59.3, 67.3, 70.7],
+  mingju: [51.4, 60.0, 66.9, 69.9]
+};
+const SCORE_BAND_DEFS = [
+  {id:1, pct:'后20%'},
+  {id:2, pct:'P20–P50'},
+  {id:3, pct:'P50–P80'},
+  {id:4, pct:'P80–P90'},
+  {id:5, pct:'P90以上'}
 ];
+function activeBandThresholds(){
+  if(activeAlgorithm() === 'r12') return PREFS.scoreMode === 'mingju' ? R12_BAND_THRESHOLDS.mingju : R12_BAND_THRESHOLDS.comprehensive;
+  return LEGACY_BAND_THRESHOLDS;
+}
+function bandRanges(t){
+  return [`低于 ${t[0]}`, `${t[0]}–${t[1]}`, `${t[1]}–${t[2]}`, `${t[2]}–${t[3]}`, `${t[3]} 以上`];
+}
 function scoreBand(v){
   const n = Number(v);
-  let b;
-  if(!Number.isFinite(n)) b = {id:0, range:'—', pct:'—'};
-  else if(n < 34) b = SCORE_BANDS[0];
-  else if(n < 60) b = SCORE_BANDS[1];
-  else if(n < 70) b = SCORE_BANDS[2];
-  else if(n < 75) b = SCORE_BANDS[3];
-  else b = SCORE_BANDS[4];
-  return {...b, cls:`score-band-${b.id}`};
+  const t = activeBandThresholds();
+  let id = 0;
+  if(Number.isFinite(n)){
+    id = n < t[0] ? 1 : n < t[1] ? 2 : n < t[2] ? 3 : n < t[3] ? 4 : 5;
+  }
+  const def = id ? SCORE_BAND_DEFS[id - 1] : {id:0, pct:'—'};
+  const range = id ? bandRanges(t)[id - 1] : '—';
+  return {...def, range, cls: id ? `score-band-${id}` : ''};
 }
 function scoreLegendHTML(){
+  const t = activeBandThresholds();
+  const ranges = bandRanges(t);
+  const source = activeAlgorithm() === 'r12' ? 'R12 开发集分布' : '近5年全部时辰基线分布';
   return `<div class="score-legend" aria-label="${esc(metricLabel())}分数段颜色说明">
-    <div class="score-legend-title"><strong>分数段配色</strong><span>色带阈值按近5年全部时辰的综合评分分布标定（以 P20 / P50 / P80 / P90 为界；当前展示口径：${metricLabel()}${PREFS.scoreMode === 'mingju' ? '，沿用同一阈值作同尺对照' : ''}；百分位越高，分数越高）</span></div>
-    <div class="score-legend-items">${SCORE_BANDS.map(b=>`<span class="score-legend-item score-band-${b.id}"><i></i><b>${b.range}</b><em>${b.pct}</em></span>`).join('')}</div>
+    <div class="score-legend-title"><strong>分数段配色</strong><span>色带阈值按${source}标定（以 P20 / P50 / P80 / P90 为界；当前展示口径：${metricLabel()}；百分位越高，分数越高）</span></div>
+    <div class="score-legend-items">${SCORE_BAND_DEFS.map((b,i)=>`<span class="score-legend-item score-band-${b.id}"><i></i><b>${ranges[i]}</b><em>${b.pct}</em></span>`).join('')}</div>
   </div>`;
 }
 function slotHTML(c, topIds, bestId){
@@ -5976,9 +6007,24 @@ function r12RootEvLines(evs){
   return evs.map(e=>`${PILLAR_SHORT[e.pillar]||e.pillar}支${e.branch}藏${e.hidden_stem||e.hidden}（${e.hidden_level||e.level||'—'}${e.same_polarity===false?'·异阴阳×0.80':''}，计${num2(e.weight||e.root||0)}）`);
 }
 function r12RootEvText(evs){ return r12RootEvLines(evs).join('、'); }
+function r12RootBaseScore(x){
+  const root=Number(x.root)||0;
+  if(x.visible){
+    if(root>=0.60) return 7;
+    if(root>=0.40) return 5.5;
+    if(root>=0.30) return 4.5;
+    if(root>0) return 3.0;
+    return 1.5;
+  }
+  if(root>=0.60) return 5.0;
+  if(root>=0.40) return 3.8;
+  if(root>=0.30) return 2.8;
+  if(root>0) return 1.5;
+  return 0;
+}
 function r12RecordBreakdown(x){
   const dimCount=(x.direction_support||[]).length;
-  const base = x.visible ? (x.root>=0.6?4:x.root>=0.3?3:2) : (x.root>=0.6?3:x.root>=0.3?1.5:x.root>0?1:0);
+  const base = r12RootBaseScore(x);
   const dirBonus = dimCount>=2?1:dimCount===1?0.5:0;
   const adjBonus = x.adjacent_to_anchor?1:0;
   const dmg = (x.damage && x.damage.damage_level) || 'none';
@@ -6115,7 +6161,7 @@ function expR12Synergy(r, src, role){
     '贴邻锚点：先取格神天干所在柱位为锚（年/月/日/时；禄刃格锚为日柱，外格锚为外格核心柱）。透干候选按自身天干所在柱定位，不用藏干根位；藏支候选按首条根气所在柱定位。候选柱位与锚点同柱或相邻一柱记为贴近，相隔两柱/三柱记为离远；相神组优先采用格局详情已判定的贴邻结论。',
     '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录并扣分；强克 −1.5、中等受损 −1、轻微受损 −0.5；有有效救应可减轻。',
     '岁运耦合：大运透出或补根为 +1；命中大运落在 20–50 岁区间按全额，区间外命中加分×0.5；藏支有根但岁运未补 −0.5；原局无根只靠岁运虚浮不加分。藏支待运透干单列，不直接等同原局已经透出。',
-    '诊断质量基础分：透干强根 4、透干有效根 3、透干微根 2；藏支强根 3、藏支有效根 1.5、藏支微根 1；再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
+    '诊断质量基础根气分：透干强根 7、透干中强根 5.5、透干有效根 4.5、透干微根 3.0、透干无根 1.5；藏支强根 5.0、藏支中强根 3.8、藏支有效根 2.8、藏支微根 1.5、藏支无根 0；只有透干且强根才拿满基础 7 分，再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];
   return expHead('当前得分', num1(score), ' / 10', formula) + expLogic(logic) + recordBlock + expRules(rules);
 }
@@ -7490,7 +7536,7 @@ function renderBaziResult(){
         <span class="bz-score-head">${esc(metricLabel())}</span>
         <div class="bz-score-line"><strong>${esc(scoreTxt)}</strong><span>/ 100</span><span class="top-band">${esc(bandPct)}</span></div>
         <div class="bz-parts">${parts}</div>
-        <span class="field-hint">色带阈值按近 5 年全部时辰综合评分分布标定，与择时系统同一口径${PREFS.scoreMode === 'mingju' ? '；命局质量分沿用同一阈值仅作同尺对照' : ''}。</span>
+        <span class="field-hint">色带阈值按${activeAlgorithm() === 'r12' ? '开发集 R12 分布' : '近 5 年全部时辰综合评分分布'}标定${activeAlgorithm() === 'r12' ? '；综合分与命局分分别取 R12 分位阈值' : '，与择时系统同一口径'}。</span>
       </div>
       <div class="bz-xy-card">
         <div class="bz-xy-row"><span class="bz-xy-label">喜用神</span><div class="bz-xy-pills">${favPills}</div></div>
@@ -7678,7 +7724,7 @@ function renderBaziRules(){
     '<b>流通口径</b>：只有形成有效相生链或完整五行循环才加分，没有流通记 0 分、不扣分。',
     '<b>择日口径</b>：B1–B7 独立记账；民俗项（B1–B6）小计最低 −20 分，含 B7 合计最低 −28 分。',
     '<b>神煞口径</b>：吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分。',
-    '<b>百分位色带</b>：色带阈值按近 5 年全部时辰的综合评分分布标定，以 P20 / P50 / P80 / P90 为界划分五段；切换到命局质量分口径时沿用同一阈值，仅作同尺对照。'
+    '<b>百分位色带</b>：基线色带按近 5 年全部时辰综合评分分布标定；R12 色带按开发集 R12 综合分 / 命局分分布分别标定，均以 P20 / P50 / P80 / P90 为界划分五段，留出集只作复核。'
   ].map(t => `<li>${t}</li>`).join('');
   const detail = r
     ? `<details class="bz-rule-detail" open><summary>本造逐项得分与计算过程</summary><div class="bz-rule-detail-body">${scoreRulesHTML(r, complete)}</div></details>`

@@ -79,6 +79,14 @@ const median = a => {
   const mid = Math.floor((s.length - 1) / 2);
   return s.length % 2 ? s[mid] : (s[mid] + s[mid + 1]) / 2;
 };
+const quantile = (a, q) => {
+  if (!a.length) return null;
+  const s = [...a].sort((x, y) => x - y);
+  const p = (s.length - 1) * q;
+  const i = Math.floor(p);
+  const j = Math.ceil(p);
+  return round1(s[i] + (s[j] - s[i]) * (p - i));
+};
 function ranks(vals) {
   const idx = vals.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
   const out = new Array(vals.length);
@@ -170,9 +178,20 @@ function divergenceGroups(rows) {
   };
 }
 
+const thresholdsFor = key => ({
+  p20: quantile(devRows.map(r => r[key]), 0.2),
+  p50: quantile(devRows.map(r => r[key]), 0.5),
+  p80: quantile(devRows.map(r => r[key]), 0.8),
+  p90: quantile(devRows.map(r => r[key]), 0.9),
+});
+const bandThresholds = {
+  r12_final: thresholdsFor('r12_final'),
+  r12_mingju: thresholdsFor('r12_mingju'),
+};
 const report = {
   generatedAt: '2026-12-22',
   note: 'R12 影子诊断只作离线复核；used_in_total=false，正式 final/mingju 分数未接入该字段。',
+  bandThresholds,
   dev: { n: devRows.length, features: Object.fromEntries(FEATURES.map(([k]) => [k, featureMetrics(devRows, k)])), divergence: divergenceGroups(devRows) },
   holdout: { n: holdoutRows.length, features: Object.fromEntries(FEATURES.map(([k]) => [k, featureMetrics(holdoutRows, k)])), divergence: divergenceGroups(holdoutRows) },
 };
@@ -228,6 +247,13 @@ const md = `# R12 用神影子诊断离线试算报告
 `\`used_in_total=false\`。本报告只判断这些离线特征是否对 T1/T2 vs T3 有额外判别力。
 >
 > R12 重构后的候选原局为 50 分：格局成败 20（状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3），相神协同 10、扶抑协同 10、调候协同 10；扶抑协同再并入日主承载 0.3 权重。
+
+## 〇、R12 分位阈值（开发集标定，留出集只复核）
+
+| 口径 | P20 | P50 | P80 | P90 |
+| --- | ---: | ---: | ---: | ---: |
+| R12 综合分 | ${report.bandThresholds.r12_final.p20} | ${report.bandThresholds.r12_final.p50} | ${report.bandThresholds.r12_final.p80} | ${report.bandThresholds.r12_final.p90} |
+| R12 命局分 | ${report.bandThresholds.r12_mingju.p20} | ${report.bandThresholds.r12_mingju.p50} | ${report.bandThresholds.r12_mingju.p80} | ${report.bandThresholds.r12_mingju.p90} |
 
 ## 一、开发集 474 例
 

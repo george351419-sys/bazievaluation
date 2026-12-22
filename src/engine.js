@@ -2239,9 +2239,24 @@ function createEngine(DATA){
       const anchor=gejuDetail.ge_pillar||geju.ge_pillar||'month';
       return !!(rec.pillar && PILLAR_POS[anchor]!=null && PILLAR_POS[rec.pillar]!=null && Math.abs(PILLAR_POS[anchor]-PILLAR_POS[rec.pillar])<=1);
     };
+    const rootBaseScore=rec=>{
+      const root=Number(rec.root)||0;
+      if(rec.visible){
+        if(root>=0.60) return 7;
+        if(root>=0.40) return 5.5;
+        if(root>=0.30) return 4.5;
+        if(root>0) return 3.0;
+        return 1.5;
+      }
+      if(root>=0.60) return 5.0;
+      if(root>=0.40) return 3.8;
+      if(root>=0.30) return 2.8;
+      if(root>0) return 1.5;
+      return 0;
+    };
     const qualityScore=(rec, role, damage, luckC)=>{
       const dimCount=(rec.direction_support||[]).length;
-      let base=rec.visible ? (rec.root>=0.6?4:rec.root>=0.3?3:2) : (rec.root>=0.6?3:rec.root>=0.3?1.5:rec.root>0?1:0);
+      const base=rootBaseScore(rec);
       let score=base + (dimCount>=2?1:dimCount===1?0.5:0) + (adjacentFor(rec,role)?1:0);
       if(damage.damage_level==='strong') score-=1.5;
       else if(damage.damage_level==='moderate') score-=1;

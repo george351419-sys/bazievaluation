@@ -7,29 +7,41 @@ const built = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const buildPy = fs.readFileSync(path.join(root, 'build.py'), 'utf8');
 
 // 提取并执行 UI 中的分段函数，验证边界值
-const blockMatch = src.match(/const SCORE_BANDS = \[[\s\S]*?\nfunction scoreLegendHTML/);
-assert(blockMatch, '未找到 SCORE_BANDS / scoreBand');
+const blockMatch = src.match(/const LEGACY_BAND_THRESHOLDS = [\s\S]*?\nfunction scoreLegendHTML/);
+assert(blockMatch, '未找到分段阈值 / scoreBand');
 const block = blockMatch[0].replace(/\nfunction scoreLegendHTML$/, '');
-const scoreBand = new Function(`${block}; return scoreBand;`)();
+const legacyPrefs = {algorithm:'legacy', scoreMode:'comprehensive'};
+const r12Prefs = {algorithm:'r12', scoreMode:'comprehensive'};
+const r12MingjuPrefs = {algorithm:'r12', scoreMode:'mingju'};
+const legacyBand = new Function('PREFS','activeAlgorithm', `${block}; return scoreBand;`)(legacyPrefs, () => 'legacy');
+const r12Band = new Function('PREFS','activeAlgorithm', `${block}; return scoreBand;`)(r12Prefs, () => 'r12');
+const r12MingjuBand = new Function('PREFS','activeAlgorithm', `${block}; return scoreBand;`)(r12MingjuPrefs, () => 'r12');
 
 const cases = [
   [0, 1], [33.999, 1], [34, 2], [59.999, 2], [60, 3], [69.999, 3],
   [70, 4], [74.999, 4], [75, 5], [100, 5]
 ];
 for (const [v, id] of cases) {
-  assert.strictEqual(scoreBand(v).id, id, `分数 ${v} 应落入第 ${id} 段`);
+  assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
-assert.strictEqual(scoreBand(NaN).id, 0);
+assert.strictEqual(legacyBand(NaN).id, 0);
+const r12Cases = [[49.69,1],[49.7,2],[59.29,2],[59.3,3],[67.29,3],[67.3,4],[70.69,4],[70.7,5]];
+for (const [v,id] of r12Cases) {
+  assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
+}
+const r12MingjuCases = [[51.39,1],[51.4,2],[59.99,2],[60.0,3],[66.89,3],[66.9,4],[69.89,4],[69.9,5]];
+for (const [v,id] of r12MingjuCases) {
+  assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
+}
 
-for (const label of ['低于 34', '34–60', '60–70', '70–75', '75 以上', 'P20–P50', 'P50–P80', 'P80–P90', 'P90以上']) {
+for (const label of ['P20–P50', 'P50–P80', 'P80–P90', 'P90以上']) {
   assert(src.includes(label), `UI 缺少分段说明：${label}`);
-  assert(built.includes(label), `构建产物缺少分段说明：${label}`);
 }
 for (const cls of ['score-band-1', 'score-band-2', 'score-band-3', 'score-band-4', 'score-band-5']) {
   assert(built.includes(cls), `构建产物缺少颜色类：${cls}`);
 }
 assert(built.includes('scoreLegendHTML()'), '结果渲染未插入颜色图例');
-assert(src.includes('色带阈值按近5年全部时辰的综合评分分布标定'), '缺少百分位说明');
+assert(src.includes('近5年全部时辰基线分布') && src.includes('R12 开发集分布'), '缺少基线 / R12 百分位口径说明');
 // 八字评分结果卡：主分数与标题须跟随全局排序口径，候选缺失时按三轨分兜底
 assert(src.includes("const low = c ? displayScore(c) : fallbackLow;") && src.includes("const high = c ? displayScoreHigh(c) : fallbackHigh;"), '八字结果卡主分数未复用全局排序口径');
 assert(src.includes('<span class="bz-score-head">${esc(metricLabel())}</span>'), '八字结果卡标题未随排序口径切换');
@@ -67,9 +79,9 @@ assert(built.includes('function resetTimingResult()'), '构建产物应包含择
 assert(buildPy.includes('shutil.rmtree(site)') && buildPy.includes('site.mkdir'), '静态站点复建前应清空旧 site 产物，避免残留已删除文档');
 const ci = fs.readFileSync(path.join(root, 'ci/workflows/ci.yml'), 'utf8');
 assert(ci.includes('node gen_report.js') && ci.includes('node research/category_stats.js'), 'CI 复现检查应刷新名人对照与分类统计产物');
-assert(ci.includes('node research/ge_quality_anchors.js') && ci.includes('node research/build_holdout.js'), 'CI 复现检查应刷新影子分锚点与留出集产物');
+assert(ci.includes('node research/ge_quality_anchors.js') && ci.includes('node research/r12_trial.js') && ci.includes('node research/build_holdout.js'), 'CI 复现检查应刷新影子分锚点、R12 试算与留出集产物');
 assert(ci.includes('名人八字评分对照.md') && ci.includes('古籍命例分类评分统计.md') && ci.includes('research/category_stats.json'), 'CI diff 应覆盖回归报告与分类统计产物');
-assert(ci.includes('成格质量影子评分与锚点报告.md') && ci.includes('research/ge_quality_anchors.json') && ci.includes('holdout_cases.js') && ci.includes('holdout_cases.json'), 'CI diff 应覆盖影子分锚点与留出集产物');
+assert(ci.includes('成格质量影子评分与锚点报告.md') && ci.includes('research/ge_quality_anchors.json') && ci.includes('research/r12_trial.json') && ci.includes('R12影子诊断离线试算报告.md') && ci.includes('holdout_cases.js') && ci.includes('holdout_cases.json'), 'CI diff 应覆盖影子分锚点、R12 试算与留出集产物');
 assert(ci.includes('playwright==1.64.1'), 'CI E2E 应固定 Playwright 版本，避免运行环境漂移');
 // README 文档护栏：本地相对链接必须存在，npm 脚本必须在 package.json 中登记，避免文档命令/链接漂移
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
