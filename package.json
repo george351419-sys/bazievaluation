@@ -22,6 +22,7 @@
     "category": "node research/category_stats.js",
     "anchors": "node research/ge_quality_anchors.js",
     "anchor-pool": "node research/build_anchor_pool.js",
+    "r12-trial": "node research/r12_trial.js",
     "holdout": "node research/build_holdout.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:perf": "node tests/perf_zeri.js",
