@@ -574,14 +574,6 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
     <div class="card-head"><h2>选择时间段</h2><span class="muted">最长可选 60 天</span></div>
     <form id="inputForm" autocomplete="off" novalidate>
       <div class="form-grid">
-        <div class="field f-title">
-          <label class="field-label" for="projectTitle">项目标题 <small>用于保存到历史记录，最多 60 字</small></label>
-          <div class="title-save-row">
-            <input type="text" id="projectTitle" maxlength="60" autocomplete="off" placeholder="例如：宝宝择时方案 A">
-            <button type="button" class="btn-save" id="saveProjectBtn">保存到历史</button>
-            <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
-          </div>
-        </div>
         <div class="field f-date">
           <span class="field-label">日期范围 <small>真太阳时日期 · 最多 60 天</small></span>
           <div class="date-row">
@@ -595,6 +587,14 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
             <button type="button" class="quick-btn" data-quick="30">30 天</button>
             <button type="button" class="quick-btn" data-quick="60">60 天</button>
             <span class="range-count" id="rangeCount"></span>
+          </div>
+        </div>
+        <div class="field f-title">
+          <label class="field-label" for="projectTitle">项目标题 <small>用于保存到历史记录，最多 60 字</small></label>
+          <div class="title-save-row">
+            <input type="text" id="projectTitle" maxlength="60" autocomplete="off" placeholder="例如：宝宝择时方案 A">
+            <button type="button" class="btn-save" id="saveProjectBtn">保存到历史</button>
+            <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
           </div>
         </div>
         <div class="field f-type">

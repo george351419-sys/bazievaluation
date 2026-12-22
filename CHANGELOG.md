@@ -60,6 +60,7 @@
 - CI 复现检查补入《名人八字评分对照.md》《古籍命例分类评分统计.md》与 `research/category_stats.json` 的刷新和 diff 校验；`package.json` 增加 `npm run category` 脚本，README 同步订正 Pages 产物部署口径。
 - 第十二轮工程护栏：CI E2E 固定 Playwright 1.64.1；新增 README 本地相对链接与 `npm run` 脚本登记一致性静态检查；订正开发日志与校准报告的过期轮次描述。
 - 第十三轮工程护栏：CI 复现检查补跑成格质量影子分锚点脚本与留出集构建脚本，并把对应报告、JSON、`holdout_cases.js` / `holdout_cases.json` 纳入 diff 校验；`package.json` 补登 `repository` / `homepage` / `bugs` / `keywords` 与 `anchors` / `holdout` 脚本；README 去掉过期轮次表述并补充锚点/留出集再生成命令。
+- 第十四轮择时交互：把必填的日期范围与 7/15/30/60 天快捷区间前置到择时表单首屏首位，可选项目标题下移；静态护栏锁定开始/结束日期、快捷区间、Top5 卡片与逐日逐时辰评分结构，避免后续重构误删择时核心链路。
 
 ### Known Limitations
 - 当前综合分对古籍 T1+T2 vs T3 的 AUC 约 0.57–0.62，仅具弱判别力，不应称为预测准确率。

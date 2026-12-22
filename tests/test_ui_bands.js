@@ -38,6 +38,11 @@ assert(src.includes("if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) ret
 assert(src.includes('c._inputOverride = {...input};') && !src.includes("if(meta.mode === 'chart') c._inputOverride"), '八字详情弹窗须固定携带原始输入重算');
 assert(src.includes('metric_mode:PREFS.scoreMode, metric_label:metricLabel()'), '八字评分导出缺少口径标记');
 assert(src.includes('当前排序口径：命局质量分') && src.includes('slotName:c.slot && c.slot.name'), '详情弹窗口径提示或导出候选时辰名缺失');
+// 择时页核心链路：日期范围、快捷区间、Top5 与逐日逐时辰评分不得被后续重构误删
+for (const token of ['id="startDate"', 'id="endDate"', 'data-quick="7"', 'data-quick="15"', 'data-quick="30"', 'data-quick="60"', 'class="slot-grid"', 'class="top-card"']) {
+  assert(src.includes(token), `择时源码缺少时间段/候选结果结构：${token}`);
+  assert(built.includes(token), `择时构建产物缺少时间段/候选结果结构：${token}`);
+}
 // 第八轮审计：对比位保序/状态同步、历史详情不重复注入工具与 ID、校验失败复位计算按钮、八字台州一次性迁移
 assert(src.includes('const slotSelected = Array.from({length:4}') && src.includes('slotSelected.map((chosen, i)'), '对比选择位应保留各自空位，不得把后续候选挤到前位');
 assert(!src.includes('if(!selected.length && interactive && sortedAll[0]) selected.push(sortedAll[0]);'), '清空全部对比位后不应强制回填默认候选');
