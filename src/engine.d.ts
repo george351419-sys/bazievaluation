@@ -62,7 +62,7 @@ export interface YonghenRecord {
   hidden: boolean;
   absent: boolean;
   root: number;
-  root_tier: 'strong' | 'mid' | 'weak' | 'none';
+  root_tier: 'strong' | 'mid_high' | 'mid' | 'weak' | 'none';
   pillar: 'year' | 'month' | 'day' | 'hour' | null;
   root_evidence: Array<Record<string, unknown>>;
   direction_support: string[];

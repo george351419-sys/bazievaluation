@@ -25,11 +25,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[49.59,1],[49.6,2],[59.19,2],[59.2,3],[67.19,3],[67.2,4],[70.59,4],[70.6,5]];
+const r12Cases = [[49.19,1],[49.2,2],[58.39,2],[58.4,3],[66.79,3],[66.8,4],[69.99,4],[70.0,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[51.29,1],[51.3,2],[59.99,2],[60.0,3],[66.79,3],[66.8,4],[69.69,4],[69.7,5]];
+const r12MingjuCases = [[50.79,1],[50.8,2],[59.79,2],[59.8,3],[66.29,3],[66.3,4],[69.29,4],[69.3,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }
@@ -125,6 +125,8 @@ assert(src.includes('id="baziRules"'), '八字评分页缺少底部评分细则�
 assert(src.includes("id=\"prefAlgorithm\"") && src.includes("id=\"prefAlgorithmBazi\"") && src.includes("algorithm:'legacy'") && src.includes("现行基线（经典子平）") && src.includes("综合候选（R12 协同）"), '前端双算法选择器缺少默认基线、两套算法命名或双页面同步');
 assert(built.includes('prefAlgorithm') && built.includes('prefAlgorithmBazi') && built.includes('现行基线（经典子平）') && built.includes('综合候选（R12 协同）'), '构建产物缺少双算法选择器');
 assert(src.includes("相神协同(10) / 扶抑协同(10) / 调候协同(10)") && src.includes('格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3'), 'R12 候选分项公式与说明未落地');
+assert(src.includes('中强根（0.40–0.59）') && src.includes('有效根（0.30–0.39）'), 'R12 根气档位 badge 未区分中强根与有效根');
+assert(src.includes('真破格边界：基线 4.1 固定 0 分') && src.includes('合去忌神或合化成功不再按合绊扣分'), 'R12 真破格边界或合绊例外说明缺失');
 assert(src.includes('fitGuardTxt') && src.includes('baseFitA') && src.includes('Number(baseFitA)>0') && src.includes('a_base=') && src.includes('禄刃格月令保护折减'), 'R12 格局适配缺少月令冲刑折减括号说明或零分护栏');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
 for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '强克受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {

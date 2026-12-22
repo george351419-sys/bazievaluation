@@ -2148,7 +2148,7 @@ function createEngine(DATA){
     const rows=(xiyong&&xiyong.candidates)||[];
     const dims=(xiyong&&xiyong.dims)||{geju:[],tiaohou:[],fuyi:[]};
     const rowForEl=el=>rows.find(r=>r.wuxing===el);
-    const rootTier=root=>{ root=Number(root)||0; return root>=0.6?'strong':root>=0.3?'mid':root>0?'weak':'none'; };
+    const rootTier=root=>{ root=Number(root)||0; return root>=0.6?'strong':root>=0.4?'mid_high':root>=0.3?'mid':root>0?'weak':'none'; };
     const presence=stem=>{
       const visible=visibleStems.includes(stem);
       const hidden=hiddenStems.includes(stem);
@@ -2193,25 +2193,61 @@ function createEngine(DATA){
       const ctrlVisible=ctrlVisibleStems.length>0;
       const ctrlRoot=rootOf(controller,ctrlStem).root_level;
       const controller_threat=ctrlVisible && ctrlRoot>0;
-      const hePartner=visibleStems.find(g=>g!==rec.stem && STEM_HE_PAIR.has(rec.stem+g));
+      let hePartner=null, hePartnerPillar=null;
+      if(rec.visible && rec.pillar && PILLAR_POS[rec.pillar]!=null){
+        const adjHe=PILLARS.find(p=>Math.abs(PILLAR_POS[p]-PILLAR_POS[rec.pillar])===1 && chart[p].gan!==rec.stem && STEM_HE_PAIR.has(rec.stem+chart[p].gan));
+        if(adjHe){ hePartner=chart[adjHe].gan; hePartnerPillar=adjHe; }
+      }
       const heRole=hePartner? (hePartner===dayGan?'day'
         : (heu.geju.ge_shen===hePartner?'ge'
         : ((heu.geju.xiang_shen_list||[]).includes(hePartner)?'xiang'
         : ((heu.geju.ji_shen_list||[]).includes(hePartner)?'ji':'other')))) : null;
+      const heInfo=hePartner ? (gejuDetail.he_direction||[]).find(h=>Array.isArray(h.pair)&&h.pair.includes(rec.stem)&&h.pair.includes(hePartner) && Array.isArray(h.pillars)&&h.pillars.includes(rec.pillar)&&h.pillars.includes(hePartnerPillar)) : null;
+      const heRescueJi=!!(heInfo&&heInfo.rescue_ji);
+      const heGroups=Array.isArray(heu.he_groups)?heu.he_groups:[];
+      const recPos=PILLAR_POS[rec.pillar], partnerPos=PILLAR_POS[hePartnerPillar];
+      const heGroup=hePartner ? heGroups.find(g=>g.type==='五合' && Array.isArray(g.idx)&&g.idx.includes(recPos)&&g.idx.includes(partnerPos)) : null;
+      const heHua=!!(heGroup && heGroup.hua_success);
+      const heBound=!!hePartner && !heRescueJi && !heHua && (heGroup ? !!heGroup.ban : true);
       const smashed=(heu.geju.xiang_root_smashed||[]).includes(rec.stem);
-      const rootClashed=(rec.root_evidence||[]).some(e=>e.clashed);
-      const rescueEffective=role==='tiaohou' && tiaohou.rescue_state==='effective';
+      const rootEvs=rec.root_evidence||[];
+      const rootClashed=rootEvs.some(e=>e.clashed);
+      const branchBanGroups=heGroups.filter(g=>g.ban && ['六合','三合','三会'].includes(g.type));
+      let branchHeType=null; const branchHeBranches=[];
+      for(const e of rootEvs){
+        const pi=PILLAR_POS[e.pillar];
+        if(pi==null) continue;
+        const hitGroup=branchBanGroups.find(g=>Array.isArray(g.idx) && g.idx.includes(pi));
+        if(hitGroup){ if(!branchHeType) branchHeType=hitGroup.type; if(e.branch && !branchHeBranches.includes(e.branch)) branchHeBranches.push(e.branch); }
+      }
+      const branchBound=branchHeBranches.length>0;
+      let rescueEffective=false, rescueScope=null;
+      if(role==='tiaohou'){
+        const isSecondary=rec.legacy_ref && rec.legacy_ref.row==='secondary';
+        if(isSecondary){
+          const ctrlEl=CONTROLLED_BY[el];
+          const cr=analyzeControlRescue({chart, targetStem:rec.stem, targetEl:el, state:rec.visible?'visible':(rec.hidden?'hidden':'absent'), controllerEl:ctrlEl, rescueEls:[NEXT_EL[ctrlEl],NEXT_EL[el]], suppressMonthMain:true, targetLabel:'调候次用'});
+          rescueEffective=cr.rescued;
+          rescueScope=cr.scope;
+        } else if(tiaohou.primary===rec.stem){
+          rescueEffective=tiaohou.rescue_state==='effective';
+          rescueScope=tiaohou.restriction_scope||null;
+        }
+      }
       let damage_level='none';
       if(smashed||rootClashed) damage_level='moderate';
       if(controller_threat && !rescueEffective) damage_level=ctrlRoot>=0.6?'strong':'moderate';
-      else if(controller_threat && rescueEffective) damage_level='light';
+      else if(controller_threat && rescueEffective && damage_level==='none') damage_level='light';
+      if((heBound||branchBound) && damage_level==='none') damage_level='light';
       return {
         controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
-        controller_threat, he_partner:hePartner, he_role:heRole, smashed, root_clashed:rootClashed,
-        rescue_effective:rescueEffective, damage_level,
+        controller_threat, he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_role:heRole, he_bound:heBound, he_rescue_ji:heRescueJi, he_hua:heHua,
+        smashed, root_clashed:rootClashed, branch_bound:branchBound, branch_he_type:branchHeType, branch_he_branches:branchHeBranches,
+        rescue_effective:rescueEffective, rescue_scope:rescueScope, damage_level,
         flags:[
           ...(controller_threat?[`忌神五行${controller}${ctrlRoot>=0.6?'透干强根':'透干有根'}`]:[]),
-          ...(hePartner?[`天干五合${rec.stem}${hePartner}（${heRole||'other'}）`]:[]),
+          ...(hePartner?[`天干五合${rec.stem}${hePartner}（${heRole||'other'}${heRescueJi?'·合去忌神不扣':heHua?'·合化不扣':heBound?'·合绊':''}）`]:[]),
+          ...(branchBound?[`地支${branchHeType}绊根（${branchHeBranches.join('、')}）`]:[]),
           ...(smashed?['相神根支俱冲']:[]),
           ...(rootClashed?['根支逢冲']:[])
         ]
@@ -2236,8 +2272,13 @@ function createEngine(DATA){
       return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive, age_weight:ageWeight, in_age_window:hitSteps.some(inAgeWindow)};
     };
     const adjacentFor=(rec, role)=>{
-      if(role==='geju_xiang' && gejuDetail.xiang_adjacent_to_ge!=null) return !!gejuDetail.xiang_adjacent_to_ge;
       const anchor=gejuDetail.ge_pillar||geju.ge_pillar||'month';
+      if(role==='geju_xiang' && gejuDetail.main_xiang_stem && rec.stem===gejuDetail.main_xiang_stem && gejuDetail.xiang_adjacent_to_ge!=null){
+        return !!gejuDetail.xiang_adjacent_to_ge;
+      }
+      if(anchor==='month' && gejuDetail.ge_visible===false){
+        return !!(rec.visible && rec.pillar==='month');
+      }
       return !!(rec.pillar && PILLAR_POS[anchor]!=null && PILLAR_POS[rec.pillar]!=null && Math.abs(PILLAR_POS[anchor]-PILLAR_POS[rec.pillar])<=1);
     };
     const rootBaseScore=rec=>{
@@ -2350,9 +2391,11 @@ function createEngine(DATA){
     // R12 重构：格局核心 A、忌神 C、完整度 D、格局适配 a 全部并入「格局成败」；
     // 相神 / 扶抑 / 调候三组协同各自独立成 10 分。扶抑协同在候选诊断质量上并入日主承载 b。
     const peiheDetail = peihe && peihe.detail ? peihe.detail : {};
-    const rawA = Number(peihe && peihe.A != null ? peihe.A : peiheDetail.A_raw ?? 0) || 0;
-    const rawC = Number(peihe && peihe.C != null ? peihe.C : peiheDetail.C_raw ?? 0) || 0;
-    const rawD = Number(peihe && peihe.D != null ? peihe.D : peiheDetail.D_raw ?? 0) || 0;
+    const rawScores = peiheDetail.raw_scores || {};
+    const rawPick = (key, fallback) => Number(rawScores[key] != null ? rawScores[key] : (fallback != null ? fallback : 0)) || 0;
+    const rawA = rawPick('A', peihe && peihe.A != null ? peihe.A : peiheDetail.A_raw);
+    const rawC = rawPick('C', peihe && peihe.C != null ? peihe.C : peiheDetail.C_raw);
+    const rawD = rawPick('D', peihe && peihe.D != null ? peihe.D : peiheDetail.D_raw);
     const rawFitA = Number(dm && dm.a != null ? dm.a : 0) || 0;
     const stateScore = legacyCore['4.1'];
     const structureMissing = stateScore == null || !peihe || peihe.score == null || dm.a == null;

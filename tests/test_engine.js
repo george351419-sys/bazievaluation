@@ -103,7 +103,7 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
   ['geju_xiang','tiaohou_records','fuyi'].forEach(k=>assert.ok(Array.isArray(y[k])));
   [...y.geju_xiang, ...y.tiaohou_records, ...y.fuyi].forEach(x=>{
     assert.ok(x.quality_score >= 0 && x.quality_score <= 10);
-    assert.ok(['strong','mid','weak','none'].includes(x.root_tier));
+    assert.ok(['strong','mid_high','mid','weak','none'].includes(x.root_tier));
     assert.ok(x.damage && x.luck_coupling);
     assert.strictEqual(x.direction_support, x.qualified_support, 'R12 方向加分只能计入合格支持派');
     if(x.absent) assert.strictEqual(x.quality_score, 0, '原局未透未藏的候选不得获得诊断正向分');
@@ -124,6 +124,81 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
   assert.ok(rt.comprehensive_low <= rt.comprehensive_high);
   assert.strictEqual(r.flags.r12_dual_track, true);
   assert.strictEqual(r.flags.r12_used_in_total, false);
+});
+test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候次用救应分别判定', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  // 宋子文：透干扶抑候选庚与乙五合未化，仅因合绊记轻微受损
+  const r1 = ov('甲午 乙亥 庚申 己卯');
+  const f1 = Object.fromEntries(r1.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(f1['庚'].visible, true);
+  assert.strictEqual(f1['庚'].damage.he_bound, true);
+  assert.strictEqual(f1['庚'].damage.damage_level, 'light');
+  assert.ok(f1['庚'].damage.flags.some(f=>f.indexOf('天干五合庚乙')>=0 && f.indexOf('合绊')>=0));
+  // 癸未 辛酉 乙酉 丁亥：壬仅藏支，不得按天干五合与丁相绊
+  const rh = ov('癸未 辛酉 乙酉 丁亥');
+  const xh = Object.fromEntries(rh.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
+  assert.strictEqual(xh['壬'].visible, false);
+  assert.strictEqual(xh['壬'].damage.he_partner, null);
+  assert.strictEqual(xh['壬'].damage.he_bound, false);
+  // 陆维屏：申与巳六合未化，相神候选壬的申根被合绊，仅因合绊记轻微受损
+  const r2 = ov('乙未 甲申 癸巳 丙辰');
+  const x2 = Object.fromEntries(r2.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
+  assert.strictEqual(x2['壬'].damage.branch_bound, true);
+  assert.strictEqual(x2['壬'].damage.branch_he_type, '六合');
+  assert.strictEqual(x2['壬'].damage.damage_level, 'light');
+  assert.ok(x2['壬'].damage.flags.some(f=>f.indexOf('地支六合绊根（申）')>=0));
+  // 冼冠生：戊癸五合属合去忌神，不按合绊扣分
+  const r3 = ov('戊子 癸亥 庚寅 戊寅');
+  const f3 = Object.fromEntries(r3.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(f3['戊'].damage.he_rescue_ji, true);
+  assert.strictEqual(f3['戊'].damage.he_bound, false);
+  assert.ok(f3['戊'].damage.flags.some(f=>f.indexOf('合去忌神不扣')>=0));
+  // 吴佩孚：调候主用甲有救应，次用丙不得继承主用救应
+  const r4 = ov('甲戌 戊辰 戊申 壬子');
+  const th4 = r4.yonghen_diagnosis.tiaohou_records;
+  const primary4 = th4.find(x=>x.legacy_ref && x.legacy_ref.row!=='secondary');
+  const secondary4 = th4.find(x=>x.legacy_ref && x.legacy_ref.row==='secondary');
+  assert.ok(primary4 && secondary4);
+  assert.strictEqual(primary4.damage.rescue_effective, true);
+  assert.strictEqual(secondary4.damage.rescue_effective, false);
+});
+test('R12 贴邻与根气档位：多相神各自按柱位判贴邻，根气区分中强根/有效根', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  // 荣宗敬：主相神甲在时柱离月锚，年干癸与藏月壬应按自身柱位各自判定
+  const r = ov('癸酉 庚申 戊午 甲寅');
+  const x = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(v=>[v.stem,v]));
+  assert.strictEqual(r.geju_detail.main_xiang_stem, '甲');
+  assert.strictEqual(x['甲'].adjacent_to_anchor, r.geju_detail.xiang_adjacent_to_ge);
+  assert.strictEqual(x['甲'].adjacent_to_anchor, false);
+  assert.strictEqual(x['癸'].adjacent_to_anchor, true);
+  assert.strictEqual(x['壬'].adjacent_to_anchor, true);
+  // 陆维屏：格神藏月令时仅月干算贴邻，年干乙不算
+  const r2 = ov('乙未 甲申 癸巳 丙辰');
+  assert.strictEqual(r2.geju_detail.ge_visible, false);
+  const x2 = Object.fromEntries(r2.yonghen_diagnosis.geju_xiang.map(v=>[v.stem,v]));
+  assert.strictEqual(x2['甲'].adjacent_to_anchor, true);
+  assert.strictEqual(x2['乙'].adjacent_to_anchor, false);
+  // 根气中强根（0.40–0.59）单独分档
+  const r3 = ov('癸未 辛酉 乙酉 丁亥');
+  const f3 = Object.fromEntries(r3.yonghen_diagnosis.fuyi.map(v=>[v.stem,v]));
+  assert.strictEqual(f3['癸'].root_tier, 'mid_high');
+  assert.ok(f3['癸'].root >= 0.40 && f3['癸'].root < 0.60);
+});
+test('R12 真破格边界：状态分归零，格局核心按原始 P+F 拆分且与 raw_scores 一致', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r = ov('乙酉 庚午 庚子 丙子');
+  const d = r.four['4.2'].detail;
+  assert.strictEqual(r.four['4.1'].resolved_state, '真破格');
+  assert.strictEqual(r.four['4.1'].score, 0);
+  assert.strictEqual(r.r12_track.structure.raw.state, 0);
+  assert.strictEqual(r.r12_track.structure.raw.A, d.raw_scores.A);
+  assert.strictEqual(r.r12_track.structure.raw.A, d.P + d.F);
+  assert.strictEqual(r.r12_track.structure.core, Math.round(d.raw_scores.A / 4 * 3 * 100) / 100);
+  assert.strictEqual(r.r12_track.parts['4.1'], r.r12_track.structure.core);
+  assert.strictEqual(r.r12_track.used_in_total, false);
 });
 test('R12 禄刃格月令相刑折减：基础分 8×0.90=7.20，格局适配 2.7/3', () => {
   const ov = (pillars, sex='female') => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex, parentBranches:[], errorMinutes:30,

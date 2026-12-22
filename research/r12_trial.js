@@ -189,7 +189,7 @@ const bandThresholds = {
   r12_mingju: thresholdsFor('r12_mingju'),
 };
 const report = {
-  generatedAt: '2026-12-22',
+  generatedAt: '2026-12-23',
   note: 'R12 影子诊断只作离线复核；used_in_total=false，正式 final/mingju 分数未接入该字段。',
   bandThresholds,
   dev: { n: devRows.length, features: Object.fromEntries(FEATURES.map(([k]) => [k, featureMetrics(devRows, k)])), divergence: divergenceGroups(devRows) },
