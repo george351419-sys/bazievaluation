@@ -9,11 +9,11 @@
         "higherBetter": true,
         "n": 474,
         "mean": 62,
-        "median": 64.2,
-        "auc_high_vs_t3": 0.58,
-        "auc_direction_adjusted": 0.58,
+        "median": 64.1,
+        "auc_high_vs_t3": 0.579,
+        "auc_direction_adjusted": 0.579,
         "mean_diff_high_minus_t3": 4.4,
-        "spearman_vs_tier": -0.103,
+        "spearman_vs_tier": -0.101,
         "tier_means": [
           {
             "tier": 1,
@@ -24,7 +24,7 @@
           {
             "tier": 2,
             "n": 230,
-            "mean": 63.5,
+            "mean": 63.4,
             "median": 64.6
           },
           {
@@ -41,10 +41,10 @@
         "n": 474,
         "mean": 63.4,
         "median": 65.2,
-        "auc_high_vs_t3": 0.597,
-        "auc_direction_adjusted": 0.597,
+        "auc_high_vs_t3": 0.596,
+        "auc_direction_adjusted": 0.596,
         "mean_diff_high_minus_t3": 4.5,
-        "spearman_vs_tier": -0.114,
+        "spearman_vs_tier": -0.112,
         "tier_means": [
           {
             "tier": 1,
@@ -61,7 +61,7 @@
           {
             "tier": 3,
             "n": 138,
-            "mean": 60.3,
+            "mean": 60.2,
             "median": 61.8
           }
         ]
@@ -132,17 +132,17 @@
         "label": "流通加分",
         "higherBetter": true,
         "n": 474,
-        "mean": 0.3,
+        "mean": 0.2,
         "median": 0,
         "auc_high_vs_t3": 0.516,
         "auc_direction_adjusted": 0.516,
-        "mean_diff_high_minus_t3": 0.2,
+        "mean_diff_high_minus_t3": 0.1,
         "spearman_vs_tier": -0.063,
         "tier_means": [
           {
             "tier": 1,
             "n": 106,
-            "mean": 0.4,
+            "mean": 0.3,
             "median": 0
           },
           {
@@ -154,7 +154,7 @@
           {
             "tier": 3,
             "n": 138,
-            "mean": 0.2,
+            "mean": 0.1,
             "median": 0
           }
         ]
@@ -1743,11 +1743,11 @@
       },
       "means": {
         "false_high": {
-          "final": 72.9,
-          "mingju": 71.9,
+          "final": 72.8,
+          "mingju": 71.8,
           "zeri": -0.9,
           "shensha": 1.9,
-          "flow_bonus": 0.4,
+          "flow_bonus": 0.3,
           "luck_total": 14.2,
           "part_41": 17.1,
           "state_wupo": 0.6,
@@ -1911,11 +1911,11 @@
           "month_clashed": 0.4
         },
         "high_other": {
-          "final": 68.4,
-          "mingju": 68.5,
+          "final": 68.3,
+          "mingju": 68.4,
           "zeri": -1.9,
           "shensha": 1.8,
-          "flow_bonus": 0.4,
+          "flow_bonus": 0.3,
           "luck_total": 13.3,
           "part_41": 16.5,
           "state_wupo": 0.5,
@@ -5345,11 +5345,11 @@
             "pillars": "庚戌 壬午 丙寅 己亥",
             "verdict": "身强杀浅以杀化权，然支全火局、庚壬无根少扶，丁巳年死于疳症",
             "ge": "阳刃格",
-            "final": 85.8,
-            "mingju": 83.8,
+            "final": 83.8,
+            "mingju": 81.8,
             "zeri": 0,
             "shensha": 2,
-            "flow_bonus": 6,
+            "flow_bonus": 4,
             "luck_total": 12.772285657051254,
             "part_41": 20,
             "part_42": 11,
@@ -5889,11 +5889,11 @@
             "pillars": "丙子 辛丑 乙巳 乙酉",
             "verdict": "辛金丙火均透，特为冬木而非秋木，不作身强食制此论；边界锚点",
             "ge": "七杀格",
-            "final": 80.4,
-            "mingju": 85.9,
+            "final": 79.4,
+            "mingju": 84.9,
             "zeri": -8,
             "shensha": 2.5,
-            "flow_bonus": 3,
+            "flow_bonus": 2,
             "luck_total": 17.874899839743623,
             "part_41": 20,
             "part_42": 12,
@@ -8177,23 +8177,23 @@
         "label": "现行综合分（基线）",
         "higherBetter": true,
         "n": 120,
-        "mean": 62.6,
+        "mean": 62.5,
         "median": 62.8,
-        "auc_high_vs_t3": 0.62,
-        "auc_direction_adjusted": 0.62,
-        "mean_diff_high_minus_t3": 4.1,
-        "spearman_vs_tier": -0.26,
+        "auc_high_vs_t3": 0.618,
+        "auc_direction_adjusted": 0.618,
+        "mean_diff_high_minus_t3": 4,
+        "spearman_vs_tier": -0.258,
         "tier_means": [
           {
             "tier": 1,
             "n": 13,
-            "mean": 69.2,
+            "mean": 69.1,
             "median": 69.4
           },
           {
             "tier": 2,
             "n": 65,
-            "mean": 63,
+            "mean": 62.9,
             "median": 62.5
           },
           {
@@ -8210,15 +8210,15 @@
         "n": 120,
         "mean": 63.8,
         "median": 64.2,
-        "auc_high_vs_t3": 0.612,
-        "auc_direction_adjusted": 0.612,
+        "auc_high_vs_t3": 0.611,
+        "auc_direction_adjusted": 0.611,
         "mean_diff_high_minus_t3": 3.7,
-        "spearman_vs_tier": -0.262,
+        "spearman_vs_tier": -0.261,
         "tier_means": [
           {
             "tier": 1,
             "n": 13,
-            "mean": 69.6,
+            "mean": 69.5,
             "median": 67.4
           },
           {
@@ -8301,11 +8301,11 @@
         "label": "流通加分",
         "higherBetter": true,
         "n": 120,
-        "mean": 0.2,
+        "mean": 0.1,
         "median": 0,
         "auc_high_vs_t3": 0.532,
         "auc_direction_adjusted": 0.532,
-        "mean_diff_high_minus_t3": 0.3,
+        "mean_diff_high_minus_t3": 0.2,
         "spearman_vs_tier": -0.149,
         "tier_means": [
           {
@@ -8317,7 +8317,7 @@
           {
             "tier": 2,
             "n": 65,
-            "mean": 0.3,
+            "mean": 0.2,
             "median": 0
           },
           {
@@ -10068,8 +10068,8 @@
           "month_clashed": 0.7
         },
         "high_other": {
-          "final": 68.1,
-          "mingju": 67.6,
+          "final": 68,
+          "mingju": 67.5,
           "zeri": -1.2,
           "shensha": 1.7,
           "flow_bonus": 0.3,

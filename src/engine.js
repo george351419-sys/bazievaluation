@@ -2534,8 +2534,8 @@ function createEngine(DATA){
     const intactExists = nIntact>0;
     let score;
     if(blockage==='none') score=6;
-    else if(blockage==='mild') score=6;
-    else if(blockage==='moderate') score=3;
+    else if(blockage==='mild') score=4;
+    else if(blockage==='moderate') score=2;
     else score=0;
     result.blockage_state=blockage; result.rescue_state=rescueState;
     result.blocked_edges=[...blocked].sort().map(x=>x.split('>'));

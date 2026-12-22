@@ -14,14 +14,14 @@
       "未标": 133
     },
     "tags": {
-      "xiang_hidden": 87,
-      "xiang_visible": 127,
+      "xiang_hidden": 88,
+      "xiang_visible": 131,
       "quality_disease": 80,
       "route_multi": 37,
       "he_text_rescue": 4,
       "he_rescue": 4,
       "he_text_ban": 5,
-      "he_ban": 9,
+      "he_ban": 10,
       "ge_xiang_he": 2
     }
   },
@@ -428,6 +428,100 @@
         "verdict": "壬寅 癸卯 甲辰 乙巳 丙午 丁未 此造以俗论之，以为寒金喜火，干透两丙，独杀留清，推其木火运中，名利双全，不知支中重重湿土，年干丙火，合辛化水，时干丙火无根，只有寒湿之气，并无生发之意，只得用水，不能用火矣。所以初运壬寅癸卯，制土卫水，衣食颇丰；至丙午丁未二十年，妻子皆伤，家业破尽。削发为僧。"
       },
       {
+        "pillars": "丁亥 壬寅 丙子 丁酉",
+        "chap": "兄弟",
+        "tier": null,
+        "final": 75.2,
+        "ge": "偏印格",
+        "state": "成中有败",
+        "route": "逆用",
+        "xiang": [
+          "壬",
+          "癸",
+          "辛"
+        ],
+        "main_xiang": "壬",
+        "route_diagnosis": {
+          "weak_side": false,
+          "chosen_route": "逆用",
+          "visible_xiang": [
+            "壬"
+          ],
+          "hidden_xiang": [
+            "癸",
+            "辛"
+          ],
+          "inactive_routes": [],
+          "reason": ""
+        },
+        "he": [
+          {
+            "pair": [
+              "丁",
+              "壬"
+            ],
+            "pillars": [
+              "year",
+              "month"
+            ],
+            "distance": 1,
+            "a": {
+              "stem": "丁",
+              "ji": false,
+              "xiang": false,
+              "ge": false,
+              "savior": false,
+              "root": 0.288
+            },
+            "b": {
+              "stem": "壬",
+              "ji": false,
+              "xiang": true,
+              "ge": false,
+              "savior": false,
+              "root": 1
+            },
+            "rescue_ji": false,
+            "ban_xiang": true,
+            "rooted": true,
+            "direction": "ban_xiang"
+          },
+          {
+            "pair": [
+              "壬",
+              "丁"
+            ],
+            "pillars": [
+              "month",
+              "hour"
+            ],
+            "distance": 2,
+            "a": {
+              "stem": "壬",
+              "ji": false,
+              "xiang": true,
+              "ge": false,
+              "savior": false,
+              "root": 1
+            },
+            "b": {
+              "stem": "丁",
+              "ji": false,
+              "xiang": false,
+              "ge": false,
+              "savior": false,
+              "root": 0.288
+            },
+            "rescue_ji": false,
+            "ban_xiang": true,
+            "rooted": true,
+            "direction": "ban_xiang"
+          }
+        ],
+        "quality_shadow": 13.5,
+        "verdict": "辛丑 庚子 己亥 戊戌 丁酉 丙申 丙火生于春初，谓相火有焰，不作旺论。月干壬水通根，亥子杀旺无制，喜其丁午寅亥合而化印，以杂为恩。时支财星，生官坏印，以杂为恩。时支财星，生官坏印，又得丁火盖头，使其不能克木，所以同胞七人，皆就书香，而且兄爱弟敬。"
+      },
+      {
         "pillars": "壬戌 甲辰 丁酉 己酉",
         "chap": "小儿",
         "tier": null,
@@ -564,12 +658,13 @@
         "pillars": "辛巳 丙申 壬寅 庚戌",
         "chap": "闲神",
         "tier": null,
-        "final": 56.4,
+        "final": 58.1,
         "ge": "偏印格",
         "state": "成中有败",
         "route": "逆用",
         "xiang": [
           "丙",
+          "戊",
           "丁"
         ],
         "main_xiang": "丙",
@@ -580,6 +675,7 @@
             "丙"
           ],
           "hidden_xiang": [
+            "戊",
             "丁"
           ],
           "inactive_routes": [],
@@ -618,7 +714,7 @@
             "direction": "ban_xiang"
           }
         ],
-        "quality_shadow": 13.6,
+        "quality_shadow": 13.5,
         "verdict": "乙未 甲午 癸巳 壬辰 辛卯 庚寅 壬水生于申月，虽秋水通源，而财杀并旺，以申金为用。第天干丙辛、地支申巳皆合，合之能化，亦可帮身，合之不化，反为羁绊，不顾日主，喜我为用也，且金当令，火通根，只有贪恋之私，而无化合之意。妙在日主自克丙火，使丙火无暇合辛，寅去冲动申金，使其克木、则丙火之根反拔，而日主之壬，固无牵制之私，"
       },
       {
@@ -937,9 +1033,9 @@
         "pillars": "乙亥 辛巳 甲子 庚午",
         "chap": "战局",
         "tier": "T3",
-        "final": 59.7,
+        "final": 32.8,
         "ge": "七杀格",
-        "state": "败中有救",
+        "state": "真破格",
         "route": "羊刃驾杀",
         "xiang": [
           "乙"
@@ -1008,7 +1104,7 @@
             "direction": "ge_xiang_he"
           }
         ],
-        "quality_shadow": 9.1,
+        "quality_shadow": 0,
         "verdict": "庚辰 己卯 戊寅 丁丑 丙子 乙亥 天干甲乙庚辛，地支巳亥子午天地交战，局中火旺水衰，印绶未尝不喜官杀之生。不知庚辛在巳午之上，与亥子茫无关切，正谓克泄交加；兼之运途不逢水地，刑耗异常，克三妻四子。至丁丑运合去子水，晦火生金，一事无成而亡。"
       }
     ],
@@ -1418,7 +1514,7 @@
         "pillars": "己酉 丙子 癸未 戊午",
         "chap": "中和",
         "tier": null,
-        "final": 74.1,
+        "final": 73.1,
         "ge": "建禄格",
         "state": "成格",
         "route": "禄刃取相神",
@@ -1571,7 +1667,7 @@
         "pillars": "癸未 甲子 丙寅 丁酉",
         "chap": "清气",
         "tier": "T3",
-        "final": 75,
+        "final": 73,
         "ge": "正官格",
         "state": "成中有败",
         "route": "顺用",
@@ -2121,17 +2217,21 @@
         "pillars": "辛丑 辛丑 癸酉 癸丑",
         "chap": "何知",
         "tier": "T3",
-        "final": 60.2,
+        "final": 60.5,
         "ge": "偏印格",
         "state": "成格",
         "route": "逆用",
-        "xiang": [],
-        "main_xiang": null,
+        "xiang": [
+          "己"
+        ],
+        "main_xiang": "己",
         "route_diagnosis": {
           "weak_side": false,
           "chosen_route": "逆用",
           "visible_xiang": [],
-          "hidden_xiang": [],
+          "hidden_xiang": [
+            "己"
+          ],
           "inactive_routes": [],
           "reason": ""
         },
@@ -2169,9 +2269,9 @@
         "pillars": "丁未 癸丑 庚子 丁亥",
         "chap": "女命",
         "tier": null,
-        "final": 66.1,
+        "final": 30.5,
         "ge": "伤官格",
-        "state": "败中有救",
+        "state": "真破格",
         "route": "伤官配印",
         "xiang": [
           "己"
@@ -2209,7 +2309,7 @@
           "reason": "各路线均未透出，默认取「伤官配印」路线"
         },
         "he": [],
-        "quality_shadow": 9.6,
+        "quality_shadow": 0,
         "verdict": "甲寅 乙卯 丙辰 丁巳 戊午 己未 庚申 寒金喜火，嫌其支全亥子丑。北方水旺，又有干癸克丁，丑未冲去丁火余气，五行无木，未得生化之情。时干之丁虚脱无根，焉能管伏庚金？而日主之情，不顾丁火可知，所以水性杨花也。"
       },
       {
@@ -3365,18 +3465,21 @@
         "pillars": "甲辰 丙寅 丙寅 壬辰",
         "chap": "疾病",
         "tier": null,
-        "final": 67.3,
+        "final": 69.3,
         "ge": "偏印格",
         "state": "成格",
         "route": "逆用",
         "xiang": [
+          "壬",
           "癸"
         ],
-        "main_xiang": "癸",
+        "main_xiang": "壬",
         "route_diagnosis": {
           "weak_side": false,
           "chosen_route": "逆用",
-          "visible_xiang": [],
+          "visible_xiang": [
+            "壬"
+          ],
           "hidden_xiang": [
             "癸"
           ],
@@ -3384,7 +3487,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 17.8,
+        "quality_shadow": 17.7,
         "verdict": "丁卯 戊辰 己巳 庚午 辛未 壬申 木当令，火逢生，辰本湿土，能蓄水，被丙寅所克，脾胃受伤，肺金自绝，木多渗水，而肾水亦枯。至庚运，木旺金缺，金水并见，木火金肆逞矣，吐血而亡。此造木火同心，可顺而不可逆，反以壬水为忌，故初逢丁卯、戊辰、己巳等运，反无碍。"
       },
       {
@@ -4024,12 +4127,13 @@
         "pillars": "壬辰 壬寅 戊戌 丙辰",
         "chap": "地位",
         "tier": null,
-        "final": 50.1,
+        "final": 41.1,
         "ge": "偏印格",
-        "state": "成格",
+        "state": "成中有败",
         "route": "逆用",
         "xiang": [
           "壬",
+          "甲",
           "乙",
           "癸",
           "辛"
@@ -4042,6 +4146,7 @@
             "壬"
           ],
           "hidden_xiang": [
+            "甲",
             "乙",
             "癸",
             "辛"
@@ -4050,7 +4155,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 17.7,
+        "quality_shadow": 12.3,
         "verdict": "癸卯 甲辰 乙巳 丙午 丁未 戊申 戊土生于寅月，木旺土虚，天干两壬克丙生寅，此天干之气浊，财星坏印，所以书香不继。喜寅能纳水生火，日主坐戌之燥土，使壬水不致冲奔，其清处在寅也。异路出身，丙运升县令。"
       }
     ],
@@ -4812,9 +4917,9 @@
         "pillars": "丁未 癸丑 庚子 丁亥",
         "chap": "女命",
         "tier": null,
-        "final": 66.1,
+        "final": 30.5,
         "ge": "伤官格",
-        "state": "败中有救",
+        "state": "真破格",
         "route": "伤官配印",
         "xiang": [
           "己"
@@ -4852,7 +4957,7 @@
           "reason": "各路线均未透出，默认取「伤官配印」路线"
         },
         "he": [],
-        "quality_shadow": 9.6,
+        "quality_shadow": 0,
         "verdict": "甲寅 乙卯 丙辰 丁巳 戊午 己未 庚申 寒金喜火，嫌其支全亥子丑。北方水旺，又有干癸克丁，丑未冲去丁火余气，五行无木，未得生化之情。时干之丁虚脱无根，焉能管伏庚金？而日主之情，不顾丁火可知，所以水性杨花也。"
       },
       {
@@ -5251,9 +5356,9 @@
         "pillars": "乙亥 辛巳 甲子 庚午",
         "chap": "战局",
         "tier": "T3",
-        "final": 59.7,
+        "final": 32.8,
         "ge": "七杀格",
-        "state": "败中有救",
+        "state": "真破格",
         "route": "羊刃驾杀",
         "xiang": [
           "乙"
@@ -5322,7 +5427,7 @@
             "direction": "ge_xiang_he"
           }
         ],
-        "quality_shadow": 9.1,
+        "quality_shadow": 0,
         "verdict": "庚辰 己卯 戊寅 丁丑 丙子 乙亥 天干甲乙庚辛，地支巳亥子午天地交战，局中火旺水衰，印绶未尝不喜官杀之生。不知庚辛在巳午之上，与亥子茫无关切，正谓克泄交加；兼之运途不逢水地，刑耗异常，克三妻四子。至丁丑运合去子水，晦火生金，一事无成而亡。"
       },
       {
@@ -5938,9 +6043,9 @@
         "pillars": "甲寅 戊辰 丙寅 丙申",
         "chap": "干支总论",
         "tier": null,
-        "final": 64.6,
+        "final": 34,
         "ge": "食神格",
-        "state": "败中有救",
+        "state": "真破格",
         "route": "顺用",
         "xiang": [
           "乙",
@@ -5961,7 +6066,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 10,
+        "quality_shadow": 0,
         "verdict": "乙巳 庚午 辛未 壬申 癸酉 甲戌 此坐下印缓，生于季春，印气有余，又年逢甲寅，则太过矣。土虽当令，而木更坚，喜其寅申逢冲，财星得用，第嫌比肩盖头，冲之无力。早年运走南方，起倒异常；至壬申癸酉二十年，申冲寅木，克去比肩，创业兴家。此谓乘印就财也。"
       },
       {
@@ -6503,16 +6608,19 @@
         "state": "成中有败",
         "route": "逆用",
         "xiang": [
+          "丙",
           "乙",
           "癸",
           "丁",
           "甲"
         ],
-        "main_xiang": "丁",
+        "main_xiang": "丙",
         "route_diagnosis": {
           "weak_side": true,
           "chosen_route": "逆用",
-          "visible_xiang": [],
+          "visible_xiang": [
+            "丙"
+          ],
           "hidden_xiang": [
             "乙",
             "癸",
@@ -6523,7 +6631,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 13.4,
+        "quality_shadow": 13.2,
         "verdict": "丁巳 戊午 己未 庚申 辛酉 壬戌 此造干透两杀，支全杀局，所喜戊土原神透出，是以化杀；寅木本要破甲印，尤喜会火，反培土之根源，巧借栽培。至己未运中，科甲连登；庚申辛酉，帮身有情，驰名宦海,裕后光前也。"
       },
       {
@@ -6879,7 +6987,7 @@
         "pillars": "癸未 甲子 丙寅 丁酉",
         "chap": "清气",
         "tier": "T3",
-        "final": 75,
+        "final": 73,
         "ge": "正官格",
         "state": "成中有败",
         "route": "顺用",
@@ -7258,14 +7366,17 @@
         "state": "成中有败",
         "route": "逆用",
         "xiang": [
+          "壬",
           "癸",
           "辛"
         ],
-        "main_xiang": "癸",
+        "main_xiang": "壬",
         "route_diagnosis": {
           "weak_side": false,
           "chosen_route": "逆用",
-          "visible_xiang": [],
+          "visible_xiang": [
+            "壬"
+          ],
           "hidden_xiang": [
             "癸",
             "辛"
@@ -7295,15 +7406,15 @@
             "b": {
               "stem": "壬",
               "ji": false,
-              "xiang": false,
+              "xiang": true,
               "ge": false,
               "savior": false,
               "root": 1
             },
             "rescue_ji": false,
-            "ban_xiang": false,
+            "ban_xiang": true,
             "rooted": true,
-            "direction": "neutral_he"
+            "direction": "ban_xiang"
           },
           {
             "pair": [
@@ -7318,7 +7429,7 @@
             "a": {
               "stem": "壬",
               "ji": false,
-              "xiang": false,
+              "xiang": true,
               "ge": false,
               "savior": false,
               "root": 1
@@ -7332,13 +7443,39 @@
               "root": 0.288
             },
             "rescue_ji": false,
-            "ban_xiang": false,
+            "ban_xiang": true,
             "rooted": true,
-            "direction": "neutral_he"
+            "direction": "ban_xiang"
           }
         ],
-        "quality_shadow": 13.7,
+        "quality_shadow": 13.5,
         "verdict": "辛丑 庚子 己亥 戊戌 丁酉 丙申 丙火生于春初，谓相火有焰，不作旺论。月干壬水通根，亥子杀旺无制，喜其丁午寅亥合而化印，以杂为恩。时支财星，生官坏印，以杂为恩。时支财星，生官坏印，又得丁火盖头，使其不能克木，所以同胞七人，皆就书香，而且兄爱弟敬。"
+      },
+      {
+        "pillars": "辛丑 辛丑 癸酉 癸丑",
+        "chap": "何知",
+        "tier": "T3",
+        "final": 60.5,
+        "ge": "偏印格",
+        "state": "成格",
+        "route": "逆用",
+        "xiang": [
+          "己"
+        ],
+        "main_xiang": "己",
+        "route_diagnosis": {
+          "weak_side": false,
+          "chosen_route": "逆用",
+          "visible_xiang": [],
+          "hidden_xiang": [
+            "己"
+          ],
+          "inactive_routes": [],
+          "reason": ""
+        },
+        "he": [],
+        "quality_shadow": 19,
+        "verdict": "庚子 己亥 戊戌 丁酉 丙申 乙未 此重重湿土，叠叠寒金，癸水浊而且冻，所谓陰之甚，寒之至者也。毫无生发，气浊神枯，故春人愚昧不堪，一事无成，至戊戌运，生金克水而夭。以俗论之，两干不杂，金水双清，地支三杀，杀印相生之美，定为贵格，前则春木带嫩金。斩削成大器，皆作名利两全之格也，不知夭命，皆类此格，学者宜深究之。"
       },
       {
         "pillars": "戊申 甲寅 壬寅 丁未",
@@ -7408,9 +7545,9 @@
         "pillars": "丁未 癸丑 庚子 丁亥",
         "chap": "女命",
         "tier": null,
-        "final": 66.1,
+        "final": 30.5,
         "ge": "伤官格",
-        "state": "败中有救",
+        "state": "真破格",
         "route": "伤官配印",
         "xiang": [
           "己"
@@ -7448,7 +7585,7 @@
           "reason": "各路线均未透出，默认取「伤官配印」路线"
         },
         "he": [],
-        "quality_shadow": 9.6,
+        "quality_shadow": 0,
         "verdict": "甲寅 乙卯 丙辰 丁巳 戊午 己未 庚申 寒金喜火，嫌其支全亥子丑。北方水旺，又有干癸克丁，丑未冲去丁火余气，五行无木，未得生化之情。时干之丁虚脱无根，焉能管伏庚金？而日主之情，不顾丁火可知，所以水性杨花也。"
       },
       {
@@ -7848,12 +7985,13 @@
         "pillars": "辛巳 丙申 壬寅 庚戌",
         "chap": "闲神",
         "tier": null,
-        "final": 56.4,
+        "final": 58.1,
         "ge": "偏印格",
         "state": "成中有败",
         "route": "逆用",
         "xiang": [
           "丙",
+          "戊",
           "丁"
         ],
         "main_xiang": "丙",
@@ -7864,6 +8002,7 @@
             "丙"
           ],
           "hidden_xiang": [
+            "戊",
             "丁"
           ],
           "inactive_routes": [],
@@ -7902,7 +8041,7 @@
             "direction": "ban_xiang"
           }
         ],
-        "quality_shadow": 13.6,
+        "quality_shadow": 13.5,
         "verdict": "乙未 甲午 癸巳 壬辰 辛卯 庚寅 壬水生于申月，虽秋水通源，而财杀并旺，以申金为用。第天干丙辛、地支申巳皆合，合之能化，亦可帮身，合之不化，反为羁绊，不顾日主，喜我为用也，且金当令，火通根，只有贪恋之私，而无化合之意。妙在日主自克丙火，使丙火无暇合辛，寅去冲动申金，使其克木、则丙火之根反拔，而日主之壬，固无牵制之私，"
       },
       {
@@ -8244,19 +8383,21 @@
         "pillars": "癸酉 乙卯 丁未 辛亥",
         "chap": "战局",
         "tier": "T3",
-        "final": 71.9,
+        "final": 74.3,
         "ge": "偏印格",
         "state": "成中有败",
         "route": "逆用",
         "xiang": [
+          "癸",
           "辛",
           "壬"
         ],
-        "main_xiang": "辛",
+        "main_xiang": "癸",
         "route_diagnosis": {
           "weak_side": false,
           "chosen_route": "逆用",
           "visible_xiang": [
+            "癸",
             "辛"
           ],
           "hidden_xiang": [
@@ -8266,7 +8407,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 13,
+        "quality_shadow": 12.9,
         "verdict": "甲寅 癸丑 壬子 辛亥 庚戌 己酉 李都司造。丁火生于仲春，支全木局，癸坐酉支，似乎财滋弱杀，杀印相生。不知卯酉逢冲，破其印局；天干乙辛交战，又伤印之元神，则财刹肆逞。至辛过壬子年，又逢财杀，犯法遭刑。"
       },
       {
@@ -8308,19 +8449,22 @@
         "pillars": "丁亥 壬寅 丙午 丁酉",
         "chap": "合局",
         "tier": "T3",
-        "final": 74.2,
+        "final": 83.3,
         "ge": "偏印格",
         "state": "成中有败",
         "route": "逆用",
         "xiang": [
+          "壬",
           "己",
           "辛"
         ],
-        "main_xiang": "辛",
+        "main_xiang": "壬",
         "route_diagnosis": {
           "weak_side": false,
           "chosen_route": "逆用",
-          "visible_xiang": [],
+          "visible_xiang": [
+            "壬"
+          ],
           "hidden_xiang": [
             "己",
             "辛"
@@ -8350,15 +8494,15 @@
             "b": {
               "stem": "壬",
               "ji": false,
-              "xiang": false,
+              "xiang": true,
               "ge": false,
               "savior": false,
               "root": 0.6
             },
             "rescue_ji": false,
-            "ban_xiang": false,
+            "ban_xiang": true,
             "rooted": true,
-            "direction": "neutral_he"
+            "direction": "ban_xiang"
           },
           {
             "pair": [
@@ -8373,7 +8517,7 @@
             "a": {
               "stem": "壬",
               "ji": false,
-              "xiang": false,
+              "xiang": true,
               "ge": false,
               "savior": false,
               "root": 0.6
@@ -8387,12 +8531,12 @@
               "root": 0.888
             },
             "rescue_ji": false,
-            "ban_xiang": false,
+            "ban_xiang": true,
             "rooted": true,
-            "direction": "neutral_he"
+            "direction": "ban_xiang"
           }
         ],
-        "quality_shadow": 13.7,
+        "quality_shadow": 13.5,
         "verdict": "辛丑 庚子 己亥 戊戌 丁酉 丙申 丙午日元，生于寅月，天干两适丁飊一可知矣。壬水通根亥支，正杀印相生。所嫌者本壬寅亥支，正确样印相生，所嫌者丁壬寅亥，以致劫刃肆逞，群劫争财。初交北方金水，遗业在盛；戊戌运又会火局，克尽金不，家破身亡。"
       },
       {
@@ -8483,19 +8627,21 @@
         "pillars": "癸亥 庚申 壬申 甲辰",
         "chap": "性情",
         "tier": null,
-        "final": 26.9,
+        "final": 29.9,
         "ge": "偏印格",
         "state": "真破格",
         "route": "逆用",
         "xiang": [
+          "戊",
           "乙"
         ],
-        "main_xiang": "乙",
+        "main_xiang": "戊",
         "route_diagnosis": {
           "weak_side": false,
           "chosen_route": "逆用",
           "visible_xiang": [],
           "hidden_xiang": [
+            "戊",
             "乙"
           ],
           "inactive_routes": [],
@@ -8515,6 +8661,7 @@
         "route": "逆用",
         "xiang": [
           "丙",
+          "戊",
           "丁",
           "己"
         ],
@@ -8526,6 +8673,7 @@
             "丙"
           ],
           "hidden_xiang": [
+            "戊",
             "丁",
             "己"
           ],
@@ -8547,7 +8695,8 @@
         "xiang": [
           "辛",
           "己",
-          "戊"
+          "戊",
+          "庚"
         ],
         "main_xiang": "己",
         "route_diagnosis": {
@@ -8558,7 +8707,8 @@
             "己"
           ],
           "hidden_xiang": [
-            "戊"
+            "戊",
+            "庚"
           ],
           "inactive_routes": [],
           "reason": ""
@@ -8816,18 +8966,21 @@
         "pillars": "甲辰 丙寅 丙寅 壬辰",
         "chap": "疾病",
         "tier": null,
-        "final": 67.3,
+        "final": 69.3,
         "ge": "偏印格",
         "state": "成格",
         "route": "逆用",
         "xiang": [
+          "壬",
           "癸"
         ],
-        "main_xiang": "癸",
+        "main_xiang": "壬",
         "route_diagnosis": {
           "weak_side": false,
           "chosen_route": "逆用",
-          "visible_xiang": [],
+          "visible_xiang": [
+            "壬"
+          ],
           "hidden_xiang": [
             "癸"
           ],
@@ -8835,7 +8988,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 17.8,
+        "quality_shadow": 17.7,
         "verdict": "丁卯 戊辰 己巳 庚午 辛未 壬申 木当令，火逢生，辰本湿土，能蓄水，被丙寅所克，脾胃受伤，肺金自绝，木多渗水，而肾水亦枯。至庚运，木旺金缺，金水并见，木火金肆逞矣，吐血而亡。此造木火同心，可顺而不可逆，反以壬水为忌，故初逢丁卯、戊辰、己巳等运，反无碍。"
       },
       {
@@ -9241,6 +9394,7 @@
         "route": "逆用",
         "xiang": [
           "己",
+          "庚",
           "戊",
           "辛",
           "丁"
@@ -9250,7 +9404,8 @@
           "weak_side": true,
           "chosen_route": "逆用",
           "visible_xiang": [
-            "己"
+            "己",
+            "庚"
           ],
           "hidden_xiang": [
             "戊",
@@ -9261,7 +9416,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 10.5,
+        "quality_shadow": 10.3,
         "verdict": "庚子 辛丑 壬寅 癸卯 甲辰 乙巳 甲木生于亥月，印虽当令，四柱土多克水，天干庚金无根，又与亥水远隔，戌中辛金郁而爱騻，午丙引出戌中丁火，亥水被戌土制定，不能克火，所谓郁火金也。庚为大肠，丙火克之；辛为肺，午火攻之；壬为膀胱，戌土伤之，谓火毒攻内。甲辰运木又生火，冲戌中辛金，被午克之，生肺疽而亡。"
       },
       {
@@ -9579,12 +9734,13 @@
         "pillars": "壬辰 壬寅 戊戌 丙辰",
         "chap": "地位",
         "tier": null,
-        "final": 50.1,
+        "final": 41.1,
         "ge": "偏印格",
-        "state": "成格",
+        "state": "成中有败",
         "route": "逆用",
         "xiang": [
           "壬",
+          "甲",
           "乙",
           "癸",
           "辛"
@@ -9597,6 +9753,7 @@
             "壬"
           ],
           "hidden_xiang": [
+            "甲",
             "乙",
             "癸",
             "辛"
@@ -9605,7 +9762,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 17.7,
+        "quality_shadow": 12.3,
         "verdict": "癸卯 甲辰 乙巳 丙午 丁未 戊申 戊土生于寅月，木旺土虚，天干两壬克丙生寅，此天干之气浊，财星坏印，所以书香不继。喜寅能纳水生火，日主坐戌之燥土，使壬水不致冲奔，其清处在寅也。异路出身，丙运升县令。"
       },
       {
@@ -10319,7 +10476,7 @@
         "pillars": "己酉 丙子 癸未 戊午",
         "chap": "中和",
         "tier": null,
-        "final": 74.1,
+        "final": 73.1,
         "ge": "建禄格",
         "state": "成格",
         "route": "禄刃取相神",
@@ -10529,6 +10686,41 @@
         ],
         "quality_shadow": 13.6,
         "verdict": "辛卯 壬辰 癸巳 甲午 乙未 丙申 此造天干三透庚辛，地支两坐禄旺，丙火虽挂角得禄，无如庚辛元神透露，非火之禄支，是金之长生，用财滋杀明矣。辰运木之余气，采芹生色；巳运火之禄旺，科甲联登；甲午乙未，木火并旺，仕至藩臬。若以八字观之，此造不及前造，只因前造运行西北，此造运走东南。富贵虽定于格局，穷通全在运限，所谓命好不如"
+      },
+      {
+        "pillars": "戊午 丙辰 庚寅 丙戌",
+        "chap": "官杀",
+        "tier": null,
+        "final": 63.8,
+        "ge": "偏印格",
+        "state": "成中有败",
+        "route": "逆用",
+        "xiang": [
+          "丙",
+          "乙",
+          "癸",
+          "丁",
+          "甲"
+        ],
+        "main_xiang": "丙",
+        "route_diagnosis": {
+          "weak_side": true,
+          "chosen_route": "逆用",
+          "visible_xiang": [
+            "丙"
+          ],
+          "hidden_xiang": [
+            "乙",
+            "癸",
+            "丁",
+            "甲"
+          ],
+          "inactive_routes": [],
+          "reason": ""
+        },
+        "he": [],
+        "quality_shadow": 13.2,
+        "verdict": "丁巳 戊午 己未 庚申 辛酉 壬戌 此造干透两杀，支全杀局，所喜戊土原神透出，是以化杀；寅木本要破甲印，尤喜会火，反培土之根源，巧借栽培。至己未运中，科甲连登；庚申辛酉，帮身有情，驰名宦海,裕后光前也。"
       },
       {
         "pillars": "丙辰 辛卯 庚申 丁丑",
@@ -11091,7 +11283,7 @@
         "pillars": "癸未 甲子 丙寅 丁酉",
         "chap": "清气",
         "tier": "T3",
-        "final": 75,
+        "final": 73,
         "ge": "正官格",
         "state": "成中有败",
         "route": "顺用",
@@ -11812,6 +12004,100 @@
         "he": [],
         "quality_shadow": 18.9,
         "verdict": "庚辰 己卯 戊寅 丁丑 丙子 乙亥 此造支逢两禄乘权，年干印透通根，凡推命者，作旺论用，以财星断其名利双收。然丙火生于孟夏，火气方进，年干印绶，被月干财星所坏，巳亥逢冲，破禄去火，则金反得生扶，木火失势。又坐下辰土，窃去命主元神，时干癸盖头，巳火亦伤，必作弱推，用以巳火。初运东方木土，出身遗业丰厚，丙子火不通根，官星得"
+      },
+      {
+        "pillars": "丁亥 壬寅 丙子 丁酉",
+        "chap": "兄弟",
+        "tier": null,
+        "final": 75.2,
+        "ge": "偏印格",
+        "state": "成中有败",
+        "route": "逆用",
+        "xiang": [
+          "壬",
+          "癸",
+          "辛"
+        ],
+        "main_xiang": "壬",
+        "route_diagnosis": {
+          "weak_side": false,
+          "chosen_route": "逆用",
+          "visible_xiang": [
+            "壬"
+          ],
+          "hidden_xiang": [
+            "癸",
+            "辛"
+          ],
+          "inactive_routes": [],
+          "reason": ""
+        },
+        "he": [
+          {
+            "pair": [
+              "丁",
+              "壬"
+            ],
+            "pillars": [
+              "year",
+              "month"
+            ],
+            "distance": 1,
+            "a": {
+              "stem": "丁",
+              "ji": false,
+              "xiang": false,
+              "ge": false,
+              "savior": false,
+              "root": 0.288
+            },
+            "b": {
+              "stem": "壬",
+              "ji": false,
+              "xiang": true,
+              "ge": false,
+              "savior": false,
+              "root": 1
+            },
+            "rescue_ji": false,
+            "ban_xiang": true,
+            "rooted": true,
+            "direction": "ban_xiang"
+          },
+          {
+            "pair": [
+              "壬",
+              "丁"
+            ],
+            "pillars": [
+              "month",
+              "hour"
+            ],
+            "distance": 2,
+            "a": {
+              "stem": "壬",
+              "ji": false,
+              "xiang": true,
+              "ge": false,
+              "savior": false,
+              "root": 1
+            },
+            "b": {
+              "stem": "丁",
+              "ji": false,
+              "xiang": false,
+              "ge": false,
+              "savior": false,
+              "root": 0.288
+            },
+            "rescue_ji": false,
+            "ban_xiang": true,
+            "rooted": true,
+            "direction": "ban_xiang"
+          }
+        ],
+        "quality_shadow": 13.5,
+        "verdict": "辛丑 庚子 己亥 戊戌 丁酉 丙申 丙火生于春初，谓相火有焰，不作旺论。月干壬水通根，亥子杀旺无制，喜其丁午寅亥合而化印，以杂为恩。时支财星，生官坏印，以杂为恩。时支财星，生官坏印，又得丁火盖头，使其不能克木，所以同胞七人，皆就书香，而且兄爱弟敬。"
       },
       {
         "pillars": "戊申 甲寅 壬寅 丁未",
@@ -12740,12 +13026,13 @@
         "pillars": "辛巳 丙申 壬寅 庚戌",
         "chap": "闲神",
         "tier": null,
-        "final": 56.4,
+        "final": 58.1,
         "ge": "偏印格",
         "state": "成中有败",
         "route": "逆用",
         "xiang": [
           "丙",
+          "戊",
           "丁"
         ],
         "main_xiang": "丙",
@@ -12756,6 +13043,7 @@
             "丙"
           ],
           "hidden_xiang": [
+            "戊",
             "丁"
           ],
           "inactive_routes": [],
@@ -12794,7 +13082,7 @@
             "direction": "ban_xiang"
           }
         ],
-        "quality_shadow": 13.6,
+        "quality_shadow": 13.5,
         "verdict": "乙未 甲午 癸巳 壬辰 辛卯 庚寅 壬水生于申月，虽秋水通源，而财杀并旺，以申金为用。第天干丙辛、地支申巳皆合，合之能化，亦可帮身，合之不化，反为羁绊，不顾日主，喜我为用也，且金当令，火通根，只有贪恋之私，而无化合之意。妙在日主自克丙火，使丙火无暇合辛，寅去冲动申金，使其克木、则丙火之根反拔，而日主之壬，固无牵制之私，"
       },
       {
@@ -13094,19 +13382,21 @@
         "pillars": "癸酉 乙卯 丁未 辛亥",
         "chap": "战局",
         "tier": "T3",
-        "final": 71.9,
+        "final": 74.3,
         "ge": "偏印格",
         "state": "成中有败",
         "route": "逆用",
         "xiang": [
+          "癸",
           "辛",
           "壬"
         ],
-        "main_xiang": "辛",
+        "main_xiang": "癸",
         "route_diagnosis": {
           "weak_side": false,
           "chosen_route": "逆用",
           "visible_xiang": [
+            "癸",
             "辛"
           ],
           "hidden_xiang": [
@@ -13116,7 +13406,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 13,
+        "quality_shadow": 12.9,
         "verdict": "甲寅 癸丑 壬子 辛亥 庚戌 己酉 李都司造。丁火生于仲春，支全木局，癸坐酉支，似乎财滋弱杀，杀印相生。不知卯酉逢冲，破其印局；天干乙辛交战，又伤印之元神，则财刹肆逞。至辛过壬子年，又逢财杀，犯法遭刑。"
       },
       {
@@ -13158,9 +13448,9 @@
         "pillars": "乙亥 辛巳 甲子 庚午",
         "chap": "战局",
         "tier": "T3",
-        "final": 59.7,
+        "final": 32.8,
         "ge": "七杀格",
-        "state": "败中有救",
+        "state": "真破格",
         "route": "羊刃驾杀",
         "xiang": [
           "乙"
@@ -13229,8 +13519,102 @@
             "direction": "ge_xiang_he"
           }
         ],
-        "quality_shadow": 9.1,
+        "quality_shadow": 0,
         "verdict": "庚辰 己卯 戊寅 丁丑 丙子 乙亥 天干甲乙庚辛，地支巳亥子午天地交战，局中火旺水衰，印绶未尝不喜官杀之生。不知庚辛在巳午之上，与亥子茫无关切，正谓克泄交加；兼之运途不逢水地，刑耗异常，克三妻四子。至丁丑运合去子水，晦火生金，一事无成而亡。"
+      },
+      {
+        "pillars": "丁亥 壬寅 丙午 丁酉",
+        "chap": "合局",
+        "tier": "T3",
+        "final": 83.3,
+        "ge": "偏印格",
+        "state": "成中有败",
+        "route": "逆用",
+        "xiang": [
+          "壬",
+          "己",
+          "辛"
+        ],
+        "main_xiang": "壬",
+        "route_diagnosis": {
+          "weak_side": false,
+          "chosen_route": "逆用",
+          "visible_xiang": [
+            "壬"
+          ],
+          "hidden_xiang": [
+            "己",
+            "辛"
+          ],
+          "inactive_routes": [],
+          "reason": ""
+        },
+        "he": [
+          {
+            "pair": [
+              "丁",
+              "壬"
+            ],
+            "pillars": [
+              "year",
+              "month"
+            ],
+            "distance": 1,
+            "a": {
+              "stem": "丁",
+              "ji": false,
+              "xiang": false,
+              "ge": false,
+              "savior": false,
+              "root": 0.888
+            },
+            "b": {
+              "stem": "壬",
+              "ji": false,
+              "xiang": true,
+              "ge": false,
+              "savior": false,
+              "root": 0.6
+            },
+            "rescue_ji": false,
+            "ban_xiang": true,
+            "rooted": true,
+            "direction": "ban_xiang"
+          },
+          {
+            "pair": [
+              "壬",
+              "丁"
+            ],
+            "pillars": [
+              "month",
+              "hour"
+            ],
+            "distance": 2,
+            "a": {
+              "stem": "壬",
+              "ji": false,
+              "xiang": true,
+              "ge": false,
+              "savior": false,
+              "root": 0.6
+            },
+            "b": {
+              "stem": "丁",
+              "ji": false,
+              "xiang": false,
+              "ge": false,
+              "savior": false,
+              "root": 0.888
+            },
+            "rescue_ji": false,
+            "ban_xiang": true,
+            "rooted": true,
+            "direction": "ban_xiang"
+          }
+        ],
+        "quality_shadow": 13.5,
+        "verdict": "辛丑 庚子 己亥 戊戌 丁酉 丙申 丙午日元，生于寅月，天干两适丁飊一可知矣。壬水通根亥支，正杀印相生。所嫌者本壬寅亥支，正确样印相生，所嫌者丁壬寅亥，以致劫刃肆逞，群劫争财。初交北方金水，遗业在盛；戊戌运又会火局，克尽金不，家破身亡。"
       },
       {
         "pillars": "丁未 壬寅 甲子 丙寅",
@@ -13665,6 +14049,7 @@
         "route": "逆用",
         "xiang": [
           "丙",
+          "戊",
           "丁",
           "己"
         ],
@@ -13676,6 +14061,7 @@
             "丙"
           ],
           "hidden_xiang": [
+            "戊",
             "丁",
             "己"
           ],
@@ -13697,7 +14083,8 @@
         "xiang": [
           "辛",
           "己",
-          "戊"
+          "戊",
+          "庚"
         ],
         "main_xiang": "己",
         "route_diagnosis": {
@@ -13708,7 +14095,8 @@
             "己"
           ],
           "hidden_xiang": [
-            "戊"
+            "戊",
+            "庚"
           ],
           "inactive_routes": [],
           "reason": ""
@@ -13987,6 +14375,35 @@
         ],
         "quality_shadow": 13.4,
         "verdict": "戊申 己酉 庚戌 辛亥 壬子 癸丑 丙火生于未月午时，年干壬水无根，申金远隔，本不能生水，又被寅冲午劫，则肺气愈亏。兼之丁壬相合化木，从火则心火愈旺，肾水必涸，所以病犯遗泄，又有痰漱。至戌运全会火局，肺愈绝，肾水燥，吐血而亡。"
+      },
+      {
+        "pillars": "甲辰 丙寅 丙寅 壬辰",
+        "chap": "疾病",
+        "tier": null,
+        "final": 69.3,
+        "ge": "偏印格",
+        "state": "成格",
+        "route": "逆用",
+        "xiang": [
+          "壬",
+          "癸"
+        ],
+        "main_xiang": "壬",
+        "route_diagnosis": {
+          "weak_side": false,
+          "chosen_route": "逆用",
+          "visible_xiang": [
+            "壬"
+          ],
+          "hidden_xiang": [
+            "癸"
+          ],
+          "inactive_routes": [],
+          "reason": ""
+        },
+        "he": [],
+        "quality_shadow": 17.7,
+        "verdict": "丁卯 戊辰 己巳 庚午 辛未 壬申 木当令，火逢生，辰本湿土，能蓄水，被丙寅所克，脾胃受伤，肺金自绝，木多渗水，而肾水亦枯。至庚运，木旺金缺，金水并见，木火金肆逞矣，吐血而亡。此造木火同心，可顺而不可逆，反以壬水为忌，故初逢丁卯、戊辰、己巳等运，反无碍。"
       },
       {
         "pillars": "庚寅 己丑 丙子 乙未",
@@ -14378,6 +14795,7 @@
         "route": "逆用",
         "xiang": [
           "己",
+          "庚",
           "戊",
           "辛",
           "丁"
@@ -14387,7 +14805,8 @@
           "weak_side": true,
           "chosen_route": "逆用",
           "visible_xiang": [
-            "己"
+            "己",
+            "庚"
           ],
           "hidden_xiang": [
             "戊",
@@ -14398,7 +14817,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 10.5,
+        "quality_shadow": 10.3,
         "verdict": "庚子 辛丑 壬寅 癸卯 甲辰 乙巳 甲木生于亥月，印虽当令，四柱土多克水，天干庚金无根，又与亥水远隔，戌中辛金郁而爱騻，午丙引出戌中丁火，亥水被戌土制定，不能克火，所谓郁火金也。庚为大肠，丙火克之；辛为肺，午火攻之；壬为膀胱，戌土伤之，谓火毒攻内。甲辰运木又生火，冲戌中辛金，被午克之，生肺疽而亡。"
       },
       {
@@ -14721,12 +15140,13 @@
         "pillars": "壬辰 壬寅 戊戌 丙辰",
         "chap": "地位",
         "tier": null,
-        "final": 50.1,
+        "final": 41.1,
         "ge": "偏印格",
-        "state": "成格",
+        "state": "成中有败",
         "route": "逆用",
         "xiang": [
           "壬",
+          "甲",
           "乙",
           "癸",
           "辛"
@@ -14739,6 +15159,7 @@
             "壬"
           ],
           "hidden_xiang": [
+            "甲",
             "乙",
             "癸",
             "辛"
@@ -14747,7 +15168,7 @@
           "reason": ""
         },
         "he": [],
-        "quality_shadow": 17.7,
+        "quality_shadow": 12.3,
         "verdict": "癸卯 甲辰 乙巳 丙午 丁未 戊申 戊土生于寅月，木旺土虚，天干两壬克丙生寅，此天干之气浊，财星坏印，所以书香不继。喜寅能纳水生火，日主坐戌之燥土，使壬水不致冲奔，其清处在寅也。异路出身，丙运升县令。"
       },
       {
@@ -14992,12 +15413,12 @@
       "pillars": "甲寅 戊辰 丙寅 丙申",
       "chap": "干支总论",
       "verdict": "乙巳 庚午 辛未 壬申 癸酉 甲戌 此坐下印缓，生于季春，印气有余，又年逢甲寅，则太过矣。土虽当令，而木更坚，喜其寅申逢冲，财星得用，第嫌比肩盖头，冲之无力。早年运走南方，起倒异常；至壬申癸酉二十年，申冲寅木，克去比肩，创业兴家。此谓乘印就财也。",
-      "final": 64.6,
+      "final": 34,
       "tier": null,
       "tier_score": null,
       "tier_margin": null,
       "ge": "食神格",
-      "state": "败中有救",
+      "state": "真破格",
       "pattern": "食神佩印",
       "route": "顺用",
       "xiang": [
@@ -15019,10 +15440,10 @@
         "reason": ""
       },
       "he_direction": [],
-      "quality_shadow": 10,
+      "quality_shadow": 0,
       "quality_components": {
         "root": 1,
-        "purity": 0.483,
+        "purity": 0.08,
         "structure": 0.563,
         "stability": 1,
         "disease_load": 0.4
@@ -15953,7 +16374,7 @@
       "pillars": "己酉 丙子 癸未 戊午",
       "chap": "中和",
       "verdict": "乙亥 甲戌 癸酉 壬申 辛未 庚午 此王观察造，癸日子月 ，似乎旺相，不知财杀太重，旺中变弱，局中无木，混浊不清，陰内陽外之象。月透财星，其心意必欲爱之；时逢官杀，其心志必欲合之。所以权谋异众，才干过人，出生末微，心术不端。癸酉得逢际遇，由佐二至观察，奢华逢迎，无出其右；至未运不能免祸。所谓欲不除，似蛾扑灯，焚身乃止；",
-      "final": 74.1,
+      "final": 73.1,
       "tier": null,
       "tier_score": null,
       "tier_margin": null,
@@ -16277,19 +16698,22 @@
       "tier_margin": null,
       "ge": "偏印格",
       "state": "成中有败",
-      "pattern": "官印相生",
+      "pattern": "杀印相生",
       "route": "逆用",
       "xiang": [
+        "丙",
         "乙",
         "癸",
         "丁",
         "甲"
       ],
-      "main_xiang": "丁",
+      "main_xiang": "丙",
       "route_diagnosis": {
         "weak_side": true,
         "chosen_route": "逆用",
-        "visible_xiang": [],
+        "visible_xiang": [
+          "丙"
+        ],
         "hidden_xiang": [
           "乙",
           "癸",
@@ -16300,16 +16724,17 @@
         "reason": ""
       },
       "he_direction": [],
-      "quality_shadow": 13.4,
+      "quality_shadow": 13.2,
       "quality_components": {
         "root": 1,
         "purity": 1,
         "structure": 0.438,
-        "stability": 0.9,
+        "stability": 0.6,
         "disease_load": 0.4
       },
       "tags": [
-        "xiang_hidden"
+        "xiang_hidden",
+        "xiang_visible"
       ],
       "review_status": "pending"
     },
@@ -17323,7 +17748,7 @@
       "pillars": "癸未 甲子 丙寅 丁酉",
       "chap": "清气",
       "verdict": "癸亥 壬戌 辛酉 庚申 己未 戊午 此与前癸酉者，大同小异。前则官坐财地，此则官坐伤地，兼之子未相贴，不但天干之官受克，即地支之官亦伤。更嫌劫入财乡，所谓财劫官伤，纵使芹香早采，仍蹭蹬秋闱。辛酉庚申运干支皆财，财如放稍春竹，利如蔓草生枝，家业丰裕；一交己未，伤妻克子，遭回禄，家业大破。可知穷通在运也。",
-      "final": 75,
+      "final": 73,
       "tier": "T3",
       "tier_score": 1.2,
       "tier_margin": 1.2,
@@ -18444,17 +18869,20 @@
       "tier_margin": null,
       "ge": "偏印格",
       "state": "成中有败",
-      "pattern": "官印相生",
+      "pattern": "杀印相生",
       "route": "逆用",
       "xiang": [
+        "壬",
         "癸",
         "辛"
       ],
-      "main_xiang": "癸",
+      "main_xiang": "壬",
       "route_diagnosis": {
         "weak_side": false,
         "chosen_route": "逆用",
-        "visible_xiang": [],
+        "visible_xiang": [
+          "壬"
+        ],
         "hidden_xiang": [
           "癸",
           "辛"
@@ -18484,15 +18912,15 @@
           "b": {
             "stem": "壬",
             "ji": false,
-            "xiang": false,
+            "xiang": true,
             "ge": false,
             "savior": false,
             "root": 1
           },
           "rescue_ji": false,
-          "ban_xiang": false,
+          "ban_xiang": true,
           "rooted": true,
-          "direction": "neutral_he"
+          "direction": "ban_xiang"
         },
         {
           "pair": [
@@ -18507,7 +18935,7 @@
           "a": {
             "stem": "壬",
             "ji": false,
-            "xiang": false,
+            "xiang": true,
             "ge": false,
             "savior": false,
             "root": 1
@@ -18521,21 +18949,23 @@
             "root": 0.288
           },
           "rescue_ji": false,
-          "ban_xiang": false,
+          "ban_xiang": true,
           "rooted": true,
-          "direction": "neutral_he"
+          "direction": "ban_xiang"
         }
       ],
-      "quality_shadow": 13.7,
+      "quality_shadow": 13.5,
       "quality_components": {
         "root": 1,
         "purity": 1,
         "structure": 1,
-        "stability": 1,
+        "stability": 0.7,
         "disease_load": 0.2
       },
       "tags": [
-        "xiang_hidden"
+        "he_ban",
+        "xiang_hidden",
+        "xiang_visible"
       ],
       "review_status": "pending"
     },
@@ -18543,21 +18973,25 @@
       "pillars": "辛丑 辛丑 癸酉 癸丑",
       "chap": "何知",
       "verdict": "庚子 己亥 戊戌 丁酉 丙申 乙未 此重重湿土，叠叠寒金，癸水浊而且冻，所谓陰之甚，寒之至者也。毫无生发，气浊神枯，故春人愚昧不堪，一事无成，至戊戌运，生金克水而夭。以俗论之，两干不杂，金水双清，地支三杀，杀印相生之美，定为贵格，前则春木带嫩金。斩削成大器，皆作名利两全之格也，不知夭命，皆类此格，学者宜深究之。",
-      "final": 60.2,
+      "final": 60.5,
       "tier": "T3",
       "tier_score": 3.6,
       "tier_margin": 3.6,
       "ge": "偏印格",
       "state": "成格",
-      "pattern": null,
+      "pattern": "杀印相生",
       "route": "逆用",
-      "xiang": [],
-      "main_xiang": null,
+      "xiang": [
+        "己"
+      ],
+      "main_xiang": "己",
       "route_diagnosis": {
         "weak_side": false,
         "chosen_route": "逆用",
         "visible_xiang": [],
-        "hidden_xiang": [],
+        "hidden_xiang": [
+          "己"
+        ],
         "inactive_routes": [],
         "reason": ""
       },
@@ -18571,7 +19005,8 @@
         "disease_load": 0.133
       },
       "tags": [
-        "quality_disease"
+        "quality_disease",
+        "xiang_hidden"
       ],
       "review_status": "pending"
     },
@@ -18743,12 +19178,12 @@
       "pillars": "丁未 癸丑 庚子 丁亥",
       "chap": "女命",
       "verdict": "甲寅 乙卯 丙辰 丁巳 戊午 己未 庚申 寒金喜火，嫌其支全亥子丑。北方水旺，又有干癸克丁，丑未冲去丁火余气，五行无木，未得生化之情。时干之丁虚脱无根，焉能管伏庚金？而日主之情，不顾丁火可知，所以水性杨花也。",
-      "final": 66.1,
+      "final": 30.5,
       "tier": null,
       "tier_score": null,
       "tier_margin": null,
       "ge": "伤官格",
-      "state": "败中有救",
+      "state": "真破格",
       "pattern": "伤官配印",
       "route": "伤官配印",
       "xiang": [
@@ -18787,7 +19222,7 @@
         "reason": "各路线均未透出，默认取「伤官配印」路线"
       },
       "he_direction": [],
-      "quality_shadow": 9.6,
+      "quality_shadow": 0,
       "quality_components": {
         "root": 1,
         "purity": 0,
@@ -19978,7 +20413,7 @@
       "pillars": "辛巳 丙申 壬寅 庚戌",
       "chap": "闲神",
       "verdict": "乙未 甲午 癸巳 壬辰 辛卯 庚寅 壬水生于申月，虽秋水通源，而财杀并旺，以申金为用。第天干丙辛、地支申巳皆合，合之能化，亦可帮身，合之不化，反为羁绊，不顾日主，喜我为用也，且金当令，火通根，只有贪恋之私，而无化合之意。妙在日主自克丙火，使丙火无暇合辛，寅去冲动申金，使其克木、则丙火之根反拔，而日主之壬，固无牵制之私，",
-      "final": 56.4,
+      "final": 58.1,
       "tier": null,
       "tier_score": null,
       "tier_margin": null,
@@ -19988,6 +20423,7 @@
       "route": "逆用",
       "xiang": [
         "丙",
+        "戊",
         "丁"
       ],
       "main_xiang": "丙",
@@ -19998,6 +20434,7 @@
           "丙"
         ],
         "hidden_xiang": [
+          "戊",
           "丁"
         ],
         "inactive_routes": [],
@@ -20036,12 +20473,12 @@
           "direction": "ban_xiang"
         }
       ],
-      "quality_shadow": 13.6,
+      "quality_shadow": 13.5,
       "quality_components": {
         "root": 1,
         "purity": 1,
         "structure": 0.688,
-        "stability": 0.9,
+        "stability": 0.6,
         "disease_load": 0.733
       },
       "tags": [
@@ -20678,23 +21115,25 @@
       "pillars": "癸酉 乙卯 丁未 辛亥",
       "chap": "战局",
       "verdict": "甲寅 癸丑 壬子 辛亥 庚戌 己酉 李都司造。丁火生于仲春，支全木局，癸坐酉支，似乎财滋弱杀，杀印相生。不知卯酉逢冲，破其印局；天干乙辛交战，又伤印之元神，则财刹肆逞。至辛过壬子年，又逢财杀，犯法遭刑。",
-      "final": 71.9,
+      "final": 74.3,
       "tier": "T3",
       "tier_score": 1.2,
       "tier_margin": 1.2,
       "ge": "偏印格",
       "state": "成中有败",
-      "pattern": "财星坏印",
+      "pattern": "杀印相生",
       "route": "逆用",
       "xiang": [
+        "癸",
         "辛",
         "壬"
       ],
-      "main_xiang": "辛",
+      "main_xiang": "癸",
       "route_diagnosis": {
         "weak_side": false,
         "chosen_route": "逆用",
         "visible_xiang": [
+          "癸",
           "辛"
         ],
         "hidden_xiang": [
@@ -20704,12 +21143,12 @@
         "reason": ""
       },
       "he_direction": [],
-      "quality_shadow": 13,
+      "quality_shadow": 12.9,
       "quality_components": {
-        "root": 0.7,
+        "root": 0.8,
         "purity": 1,
         "structure": 0.688,
-        "stability": 0.9,
+        "stability": 0.6,
         "disease_load": 0.133
       },
       "tags": [
@@ -20773,12 +21212,12 @@
       "pillars": "乙亥 辛巳 甲子 庚午",
       "chap": "战局",
       "verdict": "庚辰 己卯 戊寅 丁丑 丙子 乙亥 天干甲乙庚辛，地支巳亥子午天地交战，局中火旺水衰，印绶未尝不喜官杀之生。不知庚辛在巳午之上，与亥子茫无关切，正谓克泄交加；兼之运途不逢水地，刑耗异常，克三妻四子。至丁丑运合去子水，晦火生金，一事无成而亡。",
-      "final": 59.7,
+      "final": 32.8,
       "tier": "T3",
       "tier_score": 1.2,
       "tier_margin": 1.2,
       "ge": "七杀格",
-      "state": "败中有救",
+      "state": "真破格",
       "pattern": "羊刃驾杀",
       "route": "羊刃驾杀",
       "xiang": [
@@ -20848,10 +21287,10 @@
           "direction": "ge_xiang_he"
         }
       ],
-      "quality_shadow": 9.1,
+      "quality_shadow": 0,
       "quality_components": {
         "root": 0.28,
-        "purity": 0.483,
+        "purity": 0.08,
         "structure": 0.875,
         "stability": 0.9,
         "disease_load": 0.4
@@ -20868,23 +21307,26 @@
       "pillars": "丁亥 壬寅 丙午 丁酉",
       "chap": "合局",
       "verdict": "辛丑 庚子 己亥 戊戌 丁酉 丙申 丙午日元，生于寅月，天干两适丁飊一可知矣。壬水通根亥支，正杀印相生。所嫌者本壬寅亥支，正确样印相生，所嫌者丁壬寅亥，以致劫刃肆逞，群劫争财。初交北方金水，遗业在盛；戊戌运又会火局，克尽金不，家破身亡。",
-      "final": 74.2,
+      "final": 83.3,
       "tier": "T3",
       "tier_score": 1.2,
       "tier_margin": 1.2,
       "ge": "偏印格",
       "state": "成中有败",
-      "pattern": "财星坏印",
+      "pattern": "杀印相生",
       "route": "逆用",
       "xiang": [
+        "壬",
         "己",
         "辛"
       ],
-      "main_xiang": "辛",
+      "main_xiang": "壬",
       "route_diagnosis": {
         "weak_side": false,
         "chosen_route": "逆用",
-        "visible_xiang": [],
+        "visible_xiang": [
+          "壬"
+        ],
         "hidden_xiang": [
           "己",
           "辛"
@@ -20914,15 +21356,15 @@
           "b": {
             "stem": "壬",
             "ji": false,
-            "xiang": false,
+            "xiang": true,
             "ge": false,
             "savior": false,
             "root": 0.6
           },
           "rescue_ji": false,
-          "ban_xiang": false,
+          "ban_xiang": true,
           "rooted": true,
-          "direction": "neutral_he"
+          "direction": "ban_xiang"
         },
         {
           "pair": [
@@ -20937,7 +21379,7 @@
           "a": {
             "stem": "壬",
             "ji": false,
-            "xiang": false,
+            "xiang": true,
             "ge": false,
             "savior": false,
             "root": 0.6
@@ -20951,21 +21393,22 @@
             "root": 0.888
           },
           "rescue_ji": false,
-          "ban_xiang": false,
+          "ban_xiang": true,
           "rooted": true,
-          "direction": "neutral_he"
+          "direction": "ban_xiang"
         }
       ],
-      "quality_shadow": 13.7,
+      "quality_shadow": 13.5,
       "quality_components": {
         "root": 1,
         "purity": 1,
         "structure": 1,
-        "stability": 1,
+        "stability": 0.7,
         "disease_load": 0.2
       },
       "tags": [
-        "xiang_hidden"
+        "xiang_hidden",
+        "xiang_visible"
       ],
       "review_status": "pending"
     },
@@ -21624,23 +22067,25 @@
       "pillars": "癸亥 庚申 壬申 甲辰",
       "chap": "性情",
       "verdict": "己未 戊午 丁巳 丙辰 乙卯 甲寅 壬申日元，生于亥年申月，亥为天门，申为天关，即天河之口，正西方之水，发源最长。所喜者，时干甲木得辰土，通根养木，足以纳水，则智之性行而为仁，礼亦备矣。为人有惊奇之品汇，无巧利之才华。中年南方火运，得甲木生化，名利两全。",
-      "final": 26.9,
+      "final": 29.9,
       "tier": null,
       "tier_score": null,
       "tier_margin": null,
       "ge": "偏印格",
       "state": "真破格",
-      "pattern": "食伤配印",
+      "pattern": "杀印相生",
       "route": "逆用",
       "xiang": [
+        "戊",
         "乙"
       ],
-      "main_xiang": "乙",
+      "main_xiang": "戊",
       "route_diagnosis": {
         "weak_side": false,
         "chosen_route": "逆用",
         "visible_xiang": [],
         "hidden_xiang": [
+          "戊",
           "乙"
         ],
         "inactive_routes": [],
@@ -21649,10 +22094,10 @@
       "he_direction": [],
       "quality_shadow": 0,
       "quality_components": {
-        "root": 0.9,
+        "root": 1,
         "purity": 0.08,
         "structure": 0.75,
-        "stability": 1,
+        "stability": 0.7,
         "disease_load": 0.4
       },
       "tags": [
@@ -21674,6 +22119,7 @@
       "route": "逆用",
       "xiang": [
         "丙",
+        "戊",
         "丁",
         "己"
       ],
@@ -21685,6 +22131,7 @@
           "丙"
         ],
         "hidden_xiang": [
+          "戊",
           "丁",
           "己"
         ],
@@ -21751,7 +22198,8 @@
       "xiang": [
         "辛",
         "己",
-        "戊"
+        "戊",
+        "庚"
       ],
       "main_xiang": "己",
       "route_diagnosis": {
@@ -21762,7 +22210,8 @@
           "己"
         ],
         "hidden_xiang": [
-          "戊"
+          "戊",
+          "庚"
         ],
         "inactive_routes": [],
         "reason": ""
@@ -22213,22 +22662,25 @@
       "pillars": "甲辰 丙寅 丙寅 壬辰",
       "chap": "疾病",
       "verdict": "丁卯 戊辰 己巳 庚午 辛未 壬申 木当令，火逢生，辰本湿土，能蓄水，被丙寅所克，脾胃受伤，肺金自绝，木多渗水，而肾水亦枯。至庚运，木旺金缺，金水并见，木火金肆逞矣，吐血而亡。此造木火同心，可顺而不可逆，反以壬水为忌，故初逢丁卯、戊辰、己巳等运，反无碍。",
-      "final": 67.3,
+      "final": 69.3,
       "tier": null,
       "tier_score": null,
       "tier_margin": null,
       "ge": "偏印格",
       "state": "成格",
-      "pattern": "官印相生",
+      "pattern": "杀印相生",
       "route": "逆用",
       "xiang": [
+        "壬",
         "癸"
       ],
-      "main_xiang": "癸",
+      "main_xiang": "壬",
       "route_diagnosis": {
         "weak_side": false,
         "chosen_route": "逆用",
-        "visible_xiang": [],
+        "visible_xiang": [
+          "壬"
+        ],
         "hidden_xiang": [
           "癸"
         ],
@@ -22236,9 +22688,9 @@
         "reason": ""
       },
       "he_direction": [],
-      "quality_shadow": 17.8,
+      "quality_shadow": 17.7,
       "quality_components": {
-        "root": 0.333,
+        "root": 0.267,
         "purity": 1,
         "structure": 0.625,
         "stability": 1,
@@ -22246,7 +22698,8 @@
       },
       "tags": [
         "quality_disease",
-        "xiang_hidden"
+        "xiang_hidden",
+        "xiang_visible"
       ],
       "review_status": "pending"
     },
@@ -22999,6 +23452,7 @@
       "route": "逆用",
       "xiang": [
         "己",
+        "庚",
         "戊",
         "辛",
         "丁"
@@ -23008,7 +23462,8 @@
         "weak_side": true,
         "chosen_route": "逆用",
         "visible_xiang": [
-          "己"
+          "己",
+          "庚"
         ],
         "hidden_xiang": [
           "戊",
@@ -23019,12 +23474,12 @@
         "reason": ""
       },
       "he_direction": [],
-      "quality_shadow": 10.5,
+      "quality_shadow": 10.3,
       "quality_components": {
         "root": 1,
         "purity": 0.828,
         "structure": 0.875,
-        "stability": 1,
+        "stability": 0.7,
         "disease_load": 0.4
       },
       "tags": [
@@ -23572,16 +24027,17 @@
       "pillars": "壬辰 壬寅 戊戌 丙辰",
       "chap": "地位",
       "verdict": "癸卯 甲辰 乙巳 丙午 丁未 戊申 戊土生于寅月，木旺土虚，天干两壬克丙生寅，此天干之气浊，财星坏印，所以书香不继。喜寅能纳水生火，日主坐戌之燥土，使壬水不致冲奔，其清处在寅也。异路出身，丙运升县令。",
-      "final": 50.1,
+      "final": 41.1,
       "tier": null,
       "tier_score": null,
       "tier_margin": null,
       "ge": "偏印格",
-      "state": "成格",
+      "state": "成中有败",
       "pattern": "财星坏印",
       "route": "逆用",
       "xiang": [
         "壬",
+        "甲",
         "乙",
         "癸",
         "辛"
@@ -23594,6 +24050,7 @@
           "壬"
         ],
         "hidden_xiang": [
+          "甲",
           "乙",
           "癸",
           "辛"
@@ -23602,12 +24059,12 @@
         "reason": ""
       },
       "he_direction": [],
-      "quality_shadow": 17.7,
+      "quality_shadow": 12.3,
       "quality_components": {
         "root": 0.187,
         "purity": 1,
         "structure": 0.438,
-        "stability": 1,
+        "stability": 0.7,
         "disease_load": 0.933
       },
       "tags": [

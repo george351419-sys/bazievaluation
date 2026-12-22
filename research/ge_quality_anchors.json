@@ -6,26 +6,26 @@
         {
           "tier": 1,
           "n": 106,
-          "meanShadow": 14.45,
-          "meanFinal": 64.14
+          "meanShadow": 14.06,
+          "meanFinal": 62.97
         },
         {
           "tier": 2,
           "n": 230,
-          "meanShadow": 14.88,
-          "meanFinal": 64.18
+          "meanShadow": 14.59,
+          "meanFinal": 63.41
         },
         {
           "tier": 3,
           "n": 138,
-          "meanShadow": 13.24,
-          "meanFinal": 60.93
+          "meanShadow": 12.53,
+          "meanFinal": 58.88
         }
       ],
-      "aucShadow": 0.5871614044168392,
-      "aucG41": 0.5739410800552105,
-      "aucFinal": 0.5726039510006902,
-      "changedPositive": 129
+      "aucShadow": 0.5873447204968945,
+      "aucG41": 0.5763565389924086,
+      "aucFinal": 0.579483695652174,
+      "changedPositive": 119
     },
     "holdout": {
       "n": 120,
@@ -33,31 +33,31 @@
         {
           "tier": 1,
           "n": 13,
-          "meanShadow": 15.08,
-          "meanFinal": 69.78
+          "meanShadow": 14.62,
+          "meanFinal": 69.08
         },
         {
           "tier": 2,
           "n": 65,
-          "meanShadow": 13.8,
-          "meanFinal": 63.28
+          "meanShadow": 13.65,
+          "meanFinal": 62.91
         },
         {
           "tier": 3,
           "n": 42,
-          "meanShadow": 15.1,
-          "meanFinal": 59.93
+          "meanShadow": 14.93,
+          "meanFinal": 59.91
         }
       ],
-      "aucShadow": 0.4155982905982906,
-      "aucG41": 0.3876678876678877,
-      "aucFinal": 0.6190476190476191,
+      "aucShadow": 0.42002442002442003,
+      "aucG41": 0.3888888888888889,
+      "aucFinal": 0.6182844932844933,
       "changedPositive": 41
     },
     "chengSaturation": {
-      "n": 203,
-      "ge185": 135,
-      "ge195": 26
+      "n": 201,
+      "ge185": 133,
+      "ge195": 25
     }
   },
   "lowT3": [
@@ -505,7 +505,7 @@
       "tier": 2,
       "ge": "月劫格",
       "state": "成格无破",
-      "final": 83.5,
+      "final": 82.5,
       "g41": 20,
       "shadow": 19.5,
       "delta": -0.5,
@@ -517,7 +517,7 @@
         "stability": 1,
         "disease_load": 0.4
       },
-      "shadowTotal": 83
+      "shadowTotal": 82
     }
   ]
 }

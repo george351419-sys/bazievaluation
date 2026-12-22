@@ -791,12 +791,14 @@ test('4.5 整体流通：完好链/削弱链/全阻断链/完整五行循环均�
   assert.strictEqual(mild.four['4.5'].blockage_state, 'mild');
   assert.strictEqual(mild.four['4.5'].rescue_state, 'effective');
   assert.ok(mild.four['4.5'].intact_path_exists);
-  assert.strictEqual(mild.four['4.5'].score, 6);
+  assert.strictEqual(mild.four['4.5'].score, 4);
+  assert.strictEqual(mild.scores.flow_bonus, 4);
 
   const moderate = calc('1959-05-14T05:03', {sex:'male'}); // 己亥 己巳 丙申 辛卯：仅削弱路径
   assert.strictEqual(moderate.four['4.5'].flow_state, 'valid_chain');
   assert.strictEqual(moderate.four['4.5'].blockage_state, 'moderate');
-  assert.strictEqual(moderate.four['4.5'].score, 3);
+  assert.strictEqual(moderate.four['4.5'].score, 2);
+  assert.strictEqual(moderate.scores.flow_bonus, 2);
 
   const severe = calc('2013-12-28T18:09', {sex:'male'}); // 癸巳 甲子 戊辰 辛酉：全部路径被强克
   assert.strictEqual(severe.four['4.5'].flow_state, 'valid_chain');
@@ -806,8 +808,8 @@ test('4.5 整体流通：完好链/削弱链/全阻断链/完整五行循环均�
   const cyc = calc('2038-08-28T05:04', {sex:'male'}); // 戊午 庚申 丁丑 癸卯
   assert.strictEqual(cyc.four['4.5'].flow_state, 'valid_cycle');
   assert.ok(cyc.four['4.5'].flow_cycle_count >= 1);
-  assert.strictEqual(cyc.four['4.5'].score, 6);
-  assert.strictEqual(cyc.scores.flow_bonus, 6);
+  assert.strictEqual(cyc.four['4.5'].score, 4);
+  assert.strictEqual(cyc.scores.flow_bonus, 4);
 });
 test('6.3 五行通关须克方强、被克方弱、桥有强根，且与 4.5 流通不重复加分', () => {
   const br = calc('2012-06-22T13:00', {sex:'female'}); // 壬辰 丙午 甲寅 辛未
