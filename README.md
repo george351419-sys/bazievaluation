@@ -4,7 +4,7 @@
   <a href="https://george351419-sys.github.io/bazievaluation/"><img src="https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f" alt="Live Demo"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/tests-79%20engine%20%2B%20regression%20%2B%20UI-brightgreen" alt="Tests">
-  <img src="https://img.shields.io/badge/cases-474%20dev%20%2B%20120%20holdout-orange" alt="Cases">
+  <img src="https://img.shields.io/badge/cases-474%20dev%20%2B%20120%20holdout%20%2B%20164%20anchors-orange" alt="Cases">
 </p>
 
 > **把玄学经验，做成一套可解释、可测试、可复现的规则工程。**
@@ -47,8 +47,8 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 | 🔀 | **多派喜用融合** | 扶抑、格局相神、调候三派独立出候选，按季节主序与结构位排序，输出第一/第二/第三喜用及权重 |
 | 🧩 | **格局状态机** | 成格无破 / 成中有败 / 败中有救 / 真破格；正格八格 + 化气、从弱、从强、专旺五格、两气成象 |
 | 🔍 | **每一分都有证据** | 根气来源、藏干层次、合冲刑害、救应链、宫位加权、岁运前后半段事件，界面逐条展开 |
-| 📚 | **474 例古籍回归** | 5 部典籍 + 传世记载 / 故宫档案命例，T1/T2/T3 分档；每轮规则迭代记录在案，包括被否决的候选与暂缓原因 |
-| 🧪 | **可验证的工程护栏** | `79` 项引擎测试 + 模块/类型契约 + 回归一致性 + 数据完整性 + UI 分档 + 780 时辰性能预算 + Playwright E2E |
+| 📚 | **474 例古籍回归 + 164 例二次锚点池** | 5 部典籍 + 传世记载 / 故宫档案命例，T1/T2/T3 分档；锚点池按合绊方向、病药质量、正格路线、相神透藏分组，与开发集和留出集零重叠，不参与调参 |
+| 🧪 | **可验证的工程护栏** | `79` 项引擎测试 + 模块/类型契约 + 回归一致性 + 数据完整性 + 锚点池完整性 + UI 分档 + 780 时辰性能预算 + Playwright E2E |
 | 🔐 | **纯前端单文件 + PWA** | `index.html` 内联引擎、样式与数据；无后端、无数据库、无用户上传；支持离线缓存与安装到桌面/主屏 |
 | 📊 | **三轨口径与统计校准** | 命局质量分 / 择日分 / 综合分分账；120 例独立留出集；AUC / KS / Spearman / Bootstrap CI 仪表盘 |
 | ⚖️ | **影子分先试算、后上线** | R10 相神双轨、R11 路线/合绊/病药负载诊断、成格质量与相神配合连续影子分；留出集未通过即只作诊断，不改正式总分 |
@@ -185,7 +185,7 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 
 成格质量连续影子分 `scores.ge_quality_shadow`（成格无破 14–20 区间，根气 / 清纯度 / 结构病神 / 稳定性 / 未消解病药五分量）已实现并配有《成格质量影子评分与锚点报告.md》。它在留出集上单独 AUC 约 0.416，未通过泛化验收，因此继续标注 `used_in_total:false`，**只作诊断，不进入正式总分**。
 
-R10 双轨影子口径 `scores.alt_track` 只做离线试算：普通正格输出相神 0–10 影子分、格局核心 A 与忌神状态 C 的影子迁移，外格仅保留相神 0–10 影子分；`used_in_total:false`，正式 `final_low/final_high` 仍走 legacy 4.1/4.2。R11 背离诊断补充 `geju_detail.route_diagnosis`（身弱侧加取、透干/藏支相神、未激活路线）与 `geju_detail.he_direction`（合去忌神 / 合绊相神 / 格相逢合 / 中性逢合，含距离、根气、救神入局）。
+R10 双轨影子口径 `scores.alt_track` 只做离线试算：普通正格输出相神 0–10 影子分、格局核心 A 与忌神状态 C 的影子迁移，外格仅保留相神 0–10 影子分；`used_in_total:false`，正式 `final_low/final_high` 仍走 legacy 4.1/4.2。R11 背离诊断补充 `geju_detail.route_diagnosis`（身弱侧加取、透干/藏支相神、未激活路线）与 `geju_detail.he_direction`（合去忌神 / 合绊相神 / 格相逢合 / 中性逢合，含距离、根气、救神入局）。`research/anchor_pool.json` 收录 164 例二次锚点候选，用于复核这些背离信号；本池 T1/T2 为 0、T3 31，高档正锚点仍主要依赖既有 120 例留出集。
 
 相神配合诊断字段 `geju_detail.pattern_name`、`geju_detail.xiang_adjacent_to_ge`、`geju_detail.xiang_cooperation_shadow` 记录成局名称（如官印相生、杀印相生、食神制杀）、相神与格神贴邻/隔位，以及 0–10 相神配合影子分。影子分本身未通过提权护栏，因此标注 `used_in_total:false`，**不并入正式总分**；正式口径只采纳离线试算通过的窄规则：藏支强根按强根档计分，不强求原局透干。
 
@@ -216,7 +216,7 @@ flowchart LR
   subgraph BUILD[构建与验证]
     B1[build.py<br/>内联生成单文件 + site/]
     T1[tests/<br/>引擎/模块/类型/回归/数据/UI/性能/E2E]
-    R1[famous_bazi_check.js + holdout_cases<br/>474 开发集 + 120 留出集]
+    R1[famous_bazi_check.js + holdout_cases + anchor_pool<br/>474 开发集 + 120 留出集 + 164 锚点池]
     R2[gen_report.js · gen_calibration.js<br/>报告 / 校准 / 影子分锚点 / 规则台账]
   end
 
@@ -262,6 +262,7 @@ flowchart LR
 │   ├── test_core_modules.js          # 核心模块单测
 │   ├── test_regression_consistency.js# 474 例回归一致性与词典护栏
 │   ├── test_holdout_integrity.js     # 120 例留出集唯一性 / 与开发集零重叠 / 四柱合法 / 口径一致
+│   ├── test_anchor_pool.js          # 164 例锚点池唯一性 / 零重叠 / 四柱合法 / 标签合法
 │   ├── test_data_integrity.js        # 数据完整性与真太阳时往返测试
 │   ├── test_ui_bands.js              # UI 分档与关键结构测试
 │   ├── typecheck.ts                  # 编译期类型契约（tsc --strict，不参与运行）
@@ -276,12 +277,15 @@ flowchart LR
 ├── gen_report.js                     # 生成《名人八字评分对照.md》
 ├── gen_calibration.js                # 生成《评分校准仪表盘.md》
 ├── research/                         # 离线试算脚本、留出集构建、校准 JSON、锚点数据
+│   ├── build_anchor_pool.js          # 生成二次锚点池与验收说明
+│   └── anchor_pool.json              # 164 例锚点候选（分组 / 诊断 / 原文摘句）
 ├── docs/
 │   ├── DEVELOPMENT_LOG.md            # 完整规则轮次与工程审计记录
 │   ├── preview-timing.png
 │   └── preview-bazi.png
 ├── 评分校准仪表盘.md                  # 开发集 + 留出集校准指标
 ├── 成格质量影子评分与锚点报告.md        # 影子分诊断与成对锚点
+├── 锚点验收集说明.md                  # 164 例二次锚点缺口矩阵与候选清单
 ├── 规则影响台账.md                    # 自动记录每次引擎变化与指标漂移
 ├── 古籍案例对照规则升级总览.md        # 全部已落地规则与阈值速查
 ├── 名人八字评分对照.md               # 474 例逐例评分与背离归因
@@ -312,7 +316,7 @@ python3 build.py
 需要 Node.js 18+（核心测试无 npm 依赖；`typecheck` 需要 TypeScript）：
 
 ```bash
-npm test                                # 引擎 79 + 核心模块 + 回归 + 留出集完整性 + UI + 数据 + 无依赖类型契约
+npm test                                # 引擎 79 + 核心模块 + 回归 + 留出集 + 锚点池完整性 + UI + 数据 + 无依赖类型契约
 npm run typecheck                       # tsc --strict 检查 engine.d.ts 与 tests/typecheck.ts
 npm run test:perf                       # 60 天 × 13 时辰 = 780 次 computeAll，预算 25s
 npm run test:e2e                        # Playwright 端到端冒烟（需 playwright + chromium）
@@ -320,6 +324,7 @@ npm run calibrate                       # 刷新《评分校准仪表盘.md》
 npm run ledger                          # 刷新《规则影响台账.md》
 npm run report                          # 刷新《名人八字评分对照.md》
 npm run category                        # 刷新《古籍命例分类评分统计.md》与分类 JSON
+npm run anchor-pool                     # 重建 164 例二次锚点池与《锚点验收集说明.md》
 ```
 
 重新生成并校验回归报告：
@@ -330,6 +335,7 @@ node gen_report.js
 node research/category_stats.js
 node research/ge_quality_anchors.js
 node research/build_holdout.js
+node research/build_anchor_pool.js
 ```
 
 ### Node 侧调用引擎

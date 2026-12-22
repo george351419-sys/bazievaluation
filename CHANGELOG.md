@@ -9,6 +9,7 @@
 - R11 背离诊断层：`geju_detail.route_diagnosis` 记录身弱侧加取、透干/藏支相神与未激活路线；`geju_detail.he_direction` 区分合去忌神、合绊相神、格相逢合与中性逢合，并记录隔位距离、根气与救神入局。
 - 成格质量影子分新增 `components.disease_load` 与 `unresolved_disease_events`：按未消解 severe/moderate/mild 事件折算病药负载，仍不并入正式总分。
 - 类型声明补充相神配合影子分、R10 双轨、路线诊断、合绊方向与病药负载字段；引擎测试覆盖成局名称、贴邻判定、影子分边界与 `used_in_total:false`。
+- 新增 `research/build_anchor_pool.js` 与 `research/anchor_pool.json`：从《滴天髓阐微》剩余合法候选抽取 164 例二次锚点池，按合绊方向、病药质量、正格路线、相神透藏分组；与 474 例开发集、120 例留出集零重叠，并补入锚点池完整性测试。
 
 ### Changed
 - 正式 `4.1/4.2/4.3/4.4` 分值、权重与总分链路保持不变；相神提权、粗粒度成格降档、合绊惩罚均未通过留出集护栏，本轮只保留离线诊断影子分与背离归因字段。
