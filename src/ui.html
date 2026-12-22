@@ -766,7 +766,7 @@ const PREFS_KEY = 'ct_v34_prefs';
 const DEFAULT_PREFS = {scoreMode:'comprehensive', school:'balanced', bands:'color', algorithm:'legacy'};
 const ALGORITHMS = {
   legacy: {label:'经典子平基线', short:'现行基线', note:'现行 4.1/4.2/4.3/4.4 正式规则，默认启用'},
-  r12: {label:'R12 用神协同候选', short:'R12 候选', note:'相神 / 调候 / 扶抑的透藏、根气、方向一致与岁运耦合候选轨道，未并入正式总分'}
+  r12: {label:'R12 用神协同候选', short:'R12 候选', note:'格局成败 20 = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3；相神协同(10) / 扶抑协同(10) / 调候协同(10)，未并入正式总分'}
 };
 function loadPrefs(){
   try {
@@ -1791,6 +1791,73 @@ function expHead(label, value, max, formula){
 function expLogic(items){ return `<div class="why-block"><div class="why-block-title">计算逻辑（本造）</div>${whyList(items)}</div>`; }
 function expRules(items){ return `<div class="why-block"><div class="why-block-title">计分规则</div>${whyList(items)}</div>`; }
 
+function r12LuckText(status){
+  return ({
+    natal_root_luck_transparent:'藏支有根，待大运透干',
+    natal_visible_luck_root:'原局透出，大运补根',
+    natal_visible_luck_transparent:'原局透出，大运再透',
+    natal_root_luck_absent:'藏支有根，岁运未补',
+    luck_floating:'原局无根，岁运虚浮',
+    no_luck_signal:'无岁运信号',
+    unknown:'岁运未定'
+  })[status] || status || '—';
+}
+function r12RecordText(x){
+  const damage = x.damage && x.damage.damage_level && x.damage.damage_level !== 'none' ? `，受损 ${x.damage.damage_level}` : '';
+  const luck = x.luck_coupling ? r12LuckText(x.luck_coupling.status) : '—';
+  return `${x.stem}（${x.ten_god}）：${x.visible?'透干':'藏支/未见'}，根气 ${num2(x.root)}（${x.root_tier}）${damage}；${luck}`;
+}
+function expR12Structure(r, src){
+  const g41=r.four['4.1']||{}, g42=r.four['4.2']||{}, g43=r.four['4.3']||{};
+  const dt=g42.detail||{}, st=(src.track&&src.track.structure)||{};
+  const raw=st.raw||{};
+  const stateTxt = g41.resolved_state || '待定';
+  const jiEv=(dt.ji_eval||[]).map(e=>{
+    if(!e.visible) return `${e.ten_god}未透干`;
+    return `${e.stem}（${e.ten_god}）${e.strong?'透干有根':'虚透无根'}`;
+  }).join('；') || '无独立忌神条目';
+  const logic=[
+    `<b>状态 ${num1(st.state)}/10</b>：格局「${esc(stateTxt)}」按基线状态分 ${num1(raw.state)}/20 折算到 10 分制。`,
+    `<b>格局核心 ${num1(st.core)}/3</b>：核心力量 ${raw.A}/4，按 A/4×3 折算；力量 ${dt.P??g42.A_P??'—'}/2、状态 ${dt.F??g42.A_F??'—'}/2。`,
+    `<b>忌神防护 ${num1(st.ji)}/2</b>：忌神核验 ${raw.C}/2；${esc(jiEv)}。`,
+    `<b>完整度 ${num1(st.completeness)}/2</b>：按成格状态 D=${raw.D}/2 折算。`,
+    `<b>格局适配 ${num1(st.fit)}/3</b>：${g43.fit_role||'格局核心'}根气 ${num2(raw.fit_a)}/8，按 fit_a/8×3 折算。`
+  ];
+  const rules=[
+    'R12 格局成败 20 分 = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3。',
+    '格局核心、忌神、完整度、格局适配从原「格局配合 / 日主适配」移入本项，不在其它分项重复记账。',
+    '状态仍保留基线成败门槛；真破格、败中有救、成中有败、成格无破的等级判定不改写。'
+  ];
+  return expHead('当前得分', num1(cpVal(src,'4.1')), ' / 20', '格局成败 = 状态 10 + 格局核心 3 + 忌神 2 + 完整度 2 + 格局适配 3') + expLogic(logic) + expRules(rules);
+}
+function expR12Synergy(r, src, role){
+  const rt=src.track||{};
+  const groups={xiang:r.yonghen_diagnosis&&r.yonghen_diagnosis.geju_xiang, fuyi:r.yonghen_diagnosis&&r.yonghen_diagnosis.fuyi, tiaohou:r.yonghen_diagnosis&&r.yonghen_diagnosis.tiaohou_records};
+  const records=(groups[role]||[]).map(r12RecordText);
+  const title={xiang:'相神协同', fuyi:'扶抑协同', tiaohou:'调候协同'}[role];
+  const score=role==='fuyi'?rt.best.fuyi:rt.best[role];
+  let formula='';
+  let logic=[];
+  if(role==='fuyi'){
+    formula=`扶抑协同 = 0.7×诊断 ${num1(rt.best.fuyi_diagnosis)}/10 + 0.3×日主承载 ${num1(rt.synergy.daymaster_carry)}/4×10 = ${num1(score)}/10`;
+    logic=[`<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：按透藏、根气、方向一致、受损合绊与岁运耦合取最佳候选。`, `<b>日主承载 ${num1(rt.synergy.daymaster_carry)}/4</b>：日主有根则能承接扶抑，无根只作虚浮帮扶。`];
+  } else {
+    formula=`${title} = 候选诊断质量 ${num1(score)}/10（透藏 / 根气 / 方向 / 受损 / 岁运）`;
+  }
+  logic=logic.concat([
+    records.length ? `<b>候选记录</b>：${records.join('；')}。` : '本造未检出对应候选，记 0 分。'
+  ]);
+  const rules=[
+    '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
+    '根气：强根 ≥0.60、有效根 ≥0.30、微根 >0；同五行异阴阳按偏根折减。',
+    '方向一致：检查格局相神、调候、扶抑三派是否同向；方向冲突时降权。',
+    '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录并扣分；有有效救应可减轻。',
+    '岁运耦合：大运透出或补根为正向；藏支待运透干单列，不直接等同原局已经透出。'
+  ];
+  return expHead('当前得分', num1(score), ' / 10', formula) + expLogic(logic) + expRules(rules);
+}
+function cpVal(src, key){ return src.parts ? src.parts[key] : null; }
+
 function exp41(r){
   const g=r.four['4.1']||{}, gd=r.geju_detail||{}, sd=r.strength_detail||{};
   const rules=[
@@ -2703,11 +2770,18 @@ function scoreRulesHTML(r, complete){
   if(shen) formula += ` · 神煞 ${shenTxt}`;
   formula += ` → 最终 ${finalText}`;
 
-  const sub41 = `${g41.primary_geju||'—'}${gd.ge_variant&&gd.ge_variant!=='禄刃'?'（'+gd.ge_variant+'）':''}${g41.resolved_state?' · '+g41.resolved_state:''}`;
-  const sub42 = src.alg==='r12' ? `相神协同 ${num1(src.track.best.xiang)}/10` : (g42 && g42.A!=null ? `格局核心 ${g42.A}/4 · 相神 ${g42.B??'—'}/4 · 忌神 ${g42.C??'—'}/2 · 完整度 ${g42.D??'—'}/2` : '');
+  const r12 = src.alg === 'r12';
+  const rt = src.track || {};
+  const st = rt.structure || {};
+  const sub41 = r12
+    ? `状态 ${num1(st.state)}/10 · 格局核心 ${num1(st.core)}/3 · 忌神 ${num1(st.ji)}/2 · 完整度 ${num1(st.completeness)}/2 · 格局适配 ${num1(st.fit)}/3`
+    : `${g41.primary_geju||'—'}${gd.ge_variant&&gd.ge_variant!=='禄刃'?'（'+gd.ge_variant+'）':''}${g41.resolved_state?' · '+g41.resolved_state:''}`;
+  const sub42 = r12 ? `相神协同 ${num1(rt.best.xiang)}/10` : (g42 && g42.A!=null ? `格局核心 ${g42.A}/4 · 相神 ${g42.B??'—'}/4 · 忌神 ${g42.C??'—'}/2 · 完整度 ${g42.D??'—'}/2` : '');
   const fmt43a = g43 && g43.a!=null ? (Math.round(Number(g43.a)*100)/100) : '—';
-  const sub43 = src.alg==='r12' ? `扶抑协同 ${num1(src.track.best.fuyi)}/10` : (g43 && g43.a!=null ? `格局适配 ${fmt43a}/8 · 日主承载 ${g43.b??'—'}/4` : '');
-  const sub44 = src.alg==='r12' ? `调候协同 ${num1(src.track.best.tiaohou)}/10` : (g44 ? `主用 ${g44.primary||'—'}${g44.primary_state?`（${g44.primary_state}）`:''}${g44.secondary?` · 次用 ${g44.secondary}`:''}` : '');
+  const sub43 = r12
+    ? `扶抑协同 ${num1(rt.best.fuyi)}/10（诊断 ${num1(rt.best.fuyi_diagnosis)}/10 · 日主承载 ${num1(rt.synergy.daymaster_carry)}/4）`
+    : (g43 && g43.a!=null ? `格局适配 ${fmt43a}/8 · 日主承载 ${g43.b??'—'}/4` : '');
+  const sub44 = r12 ? `调候协同 ${num1(rt.best.tiaohou)}/10` : (g44 ? `主用 ${g44.primary||'—'}${g44.primary_state?`（${g44.primary_state}）`:''}${g44.secondary?` · 次用 ${g44.secondary}`:''}` : '');
   const sub45 = FLOW_TXT[g45.flow_state] || g45.flow_state || '';
   const sub52 = ls.status==='ok' ? `起运 ${num1(ls.start_age_exact)} 岁 · ${dir}` : '岁运未定';
   const det61=r.six['6.1']||{}, det62=r.six['6.2']||{}, det63=r.six['6.3']||{};
@@ -2716,10 +2790,10 @@ function scoreRulesHTML(r, complete){
   const sub63 = `特殊结构 ${(r.special_rules||[]).length} 个`;
 
   const accCore = [
-    accItem({key:'4.1', name:'格局成败', val:cp['4.1'], max:20, sub:sub41, body:exp41(r)}),
-    accItem({key:'4.2', name:src.alg==='r12' ? '相神协同' : '格局配合', val:cp['4.2'], max:12, sub:sub42, body:exp42(r)}),
-    accItem({key:'4.3', name:src.alg==='r12' ? '扶抑协同' : '日主适配', val:cp['4.3'], max:12, sub:sub43, body:exp43(r)}),
-    accItem({key:'4.4', name:src.alg==='r12' ? '调候协同' : '调候质量', val:cp['4.4'], max:10, sub:sub44, body:exp44(r)})
+    accItem({key:'4.1', name:'格局成败', val:cp['4.1'], max:20, sub:sub41, body:r12?expR12Structure(r,src):exp41(r)}),
+    accItem({key:'4.2', name:r12 ? '相神协同' : '格局配合', val:cp['4.2'], max:r12?10:12, sub:sub42, body:r12?expR12Synergy(r,src,'xiang'):exp42(r)}),
+    accItem({key:'4.3', name:r12 ? '扶抑协同' : '日主适配', val:cp['4.3'], max:r12?10:12, sub:sub43, body:r12?expR12Synergy(r,src,'fuyi'):exp43(r)}),
+    accItem({key:'4.4', name:r12 ? '调候协同' : '调候质量', val:cp['4.4'], max:10, sub:sub44, body:r12?expR12Synergy(r,src,'tiaohou'):exp44(r)})
   ].join('');
   const accLuck = accItem({key:'5.2', name:'岁运适配', val:luckT, max:25, sub:sub52, body:exp52(r)});
   const accSupp = [
@@ -2733,7 +2807,7 @@ function scoreRulesHTML(r, complete){
   return `<div class="d-formula">${esc(algNote)}<br>${esc(formula)}</div>
 
         ${vetoAccHTML(r)}
-        <div class="acc-group-title"><span>原局评分</span><strong>${num1(core)} / 54</strong></div>
+        <div class="acc-group-title"><span>原局评分</span><strong>${num1(core)} / ${r12?50:54}</strong></div>
         <div class="score-list">${accCore}</div>
         <div class="acc-group-title"><span>岁运评分</span><strong>${luckT==null?'—':num1(luckT)} / 25</strong></div>
         <div class="score-list">${accLuck}</div>
@@ -3097,13 +3171,13 @@ function renderBaziResult(){
   const g41 = r.four['4.1'] || {}, sd = r.strength_detail || {};
   const geTxt = `${g41.primary_geju || '—'}${g41.resolved_state ? ' · ' + g41.resolved_state : ''}`;
   const xyNote = `格局 ${geTxt} · 旺衰 ${sd.tag || '—'}；喜用原局与岁运共用，按顺位计权 1.00 / 0.75 / 0.55。`;
-  const core = src0.coreTotal ?? 0, luckT = r.scores.luck_total, supp = r.scores.supplement_total ?? 0;
+  const core = src0.coreTotal ?? 0, coreMax = src0.alg === 'r12' ? 50 : 54, luckT = r.scores.luck_total, supp = r.scores.supplement_total ?? 0;
   const flow = r.scores.flow_bonus ?? 0, ztot = r.zeri.zeri_total ?? 0, shen = r.scores.shensha_total ?? 0;
   const signTxt = (v, digits) => v > 0 ? '+' + (digits === 1 ? num1(v) : String(Math.round(v*100)/100)) : (digits === 1 ? num1(v) : String(Math.round(v*100)/100));
   const mjTxt = rangeText(src0.mingjuLow, src0.mingjuHigh);
   const parts = [
     `<span class="bz-part">命局质量 <b>${esc(mjTxt)}</b></span>`,
-    `<span class="bz-part">原局 <b>${num1(core)}</b>/54</span>`,
+    `<span class="bz-part">原局 <b>${num1(core)}</b>/${coreMax}</span>`,
     `<span class="bz-part">岁运 <b>${luckT == null ? '—' : num1(luckT)}</b>/25</span>`,
     `<span class="bz-part">结构 <b>${num1(supp)}</b>/18</span>`,
     `<span class="bz-part">流通 <b>${flow > 0 ? '+' : ''}${num1(flow)}</b></span>`,
@@ -3165,12 +3239,17 @@ function renderBaziResult(){
   renderBaziRules();
 }
 
-const BAZI_RULE_GROUPS = [
-  {name:'原局评分', max:54, items:[['4.1 格局成败',20],['4.2 格局配合',12],['4.3 日主适配',12],['4.4 调候质量',10]]},
-  {name:'岁运评分', max:25, items:[['5.2 岁运适配',25]]},
-  {name:'结构补充', max:18, items:[['6.1 格局外协调',6],['6.2 关键干支结构',8],['6.3 特殊结构保护',4]]},
-  {name:'加成 / 调整', maxText:'额外', items:[['流通加成',0,6],['择日参考',-28,0],['神煞参考',-5,5]]}
-];
+function baziRuleGroups(alg){
+  const common = [
+    {name:'岁运评分', max:25, items:[['5.2 岁运适配',25]]},
+    {name:'结构补充', max:18, items:[['6.1 格局外协调',6],['6.2 关键干支结构',8],['6.3 特殊结构保护',4]]},
+    {name:'加成 / 调整', maxText:'额外', items:[['流通加成',0,6],['择日参考',-28,0],['神煞参考',-5,5]]}
+  ];
+  if(alg === 'r12'){
+    return [{name:'原局评分', max:50, items:[['4.1 格局成败',20],['4.2 相神协同',10],['4.3 扶抑协同',10],['4.4 调候协同',10]]}, ...common];
+  }
+  return [{name:'原局评分', max:54, items:[['4.1 格局成败',20],['4.2 格局配合',12],['4.3 日主适配',12],['4.4 调候质量',10]]}, ...common];
+}
 function baziRuleGroupHTML(g){
   const rows = g.items.map(it => {
     const fmt = v => v < 0 ? '−' + Math.abs(v) : '+' + v;
@@ -3183,10 +3262,14 @@ function renderBaziRules(){
   const box = $('baziRules'); if(!box) return;
   const r = BAZI_STATE.result;
   const bc = BAZI_STATE.candidate;
+  const alg = activeAlgorithm();
   const [cl, ch] = bc ? candidateScores(bc) : [NaN, NaN];
   const complete = bc ? (Number.isFinite(cl) && Number.isFinite(ch) && Math.abs(ch - cl) < 0.05) : (r ? Math.abs(r.scores.final_high - r.scores.final_low) < 0.05 : false);
+  const coreNote = alg === 'r12'
+    ? '<b>R12 候选原局</b>：原局 50 = 格局成败 20 + 相神协同 10 + 扶抑协同 10 + 调候协同 10；格局核心、忌神、完整度、格局适配已并入格局成败，不在其它分项重复记账。'
+    : '<b>总分构成</b>：原局 54 + 岁运 25 + 结构 18 = 97 分基础盘，流通加成最多 +6；规则封顶后计入择日与神煞，最终限制在 0–100 分。';
   const notes = [
-    '<b>总分构成</b>：原局 54 + 岁运 25 + 结构 18 = 97 分基础盘，流通加成最多 +6；规则封顶后计入择日与神煞，最终限制在 0–100 分。',
+    coreNote,
     '<b>规则封顶</b>：0 项否决触发 = 100；1 项 = 60；2 项 = 50；3 项 = 45。否决项为 V1 月令调候缺失、V2 日主身弱无根、V3 真破格。',
     '<b>流通口径</b>：只有形成有效相生链或完整五行循环才加分，没有流通记 0 分、不扣分。',
     '<b>择日口径</b>：B1–B7 独立记账；民俗项（B1–B6）小计最低 −20 分，含 B7 合计最低 −28 分。',
@@ -3199,7 +3282,7 @@ function renderBaziRules(){
   box.innerHTML = `
     <div class="card-head"><h2>评分细则</h2><span class="muted">与剖腹产择时共用同一套规则引擎 · 点击每一项可展开说明</span></div>
     ${scoreLegendHTML()}
-    <div class="bz-rule-grid">${BAZI_RULE_GROUPS.map(baziRuleGroupHTML).join('')}</div>
+    <div class="bz-rule-grid">${baziRuleGroups(alg).map(baziRuleGroupHTML).join('')}</div>
     <ul class="bz-rule-notes">${notes}</ul>
     ${detail}`;
 }

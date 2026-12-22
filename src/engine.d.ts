@@ -173,13 +173,32 @@ export interface ScoreTracks {
   note: string;
 }
 
+export interface R12StructureBreakdown {
+  state: number | null;
+  core: number;
+  ji: number;
+  completeness: number;
+  fit: number;
+  raw: { state: number | null; A: number; C: number; D: number; fit_a: number };
+}
+
+export interface R12Synergy {
+  xiang: number;
+  fuyi: number;
+  fuyi_diagnosis: number;
+  tiaohou: number;
+  daymaster_carry: number;
+}
+
 export interface R12Track {
   enabled: boolean;
   used_in_total: boolean;
   source: 'yonghen_diagnosis';
   parts: Record<'4.1' | '4.2' | '4.3' | '4.4', number | null>;
   core_total: number;
-  best: { xiang: number; tiaohou: number; fuyi: number };
+  structure: R12StructureBreakdown;
+  synergy: R12Synergy;
+  best: { xiang: number; tiaohou: number; fuyi: number; fuyi_diagnosis: number };
   consistency_score: number;
   aligned_count: number;
   luck_positive_ratio: number;

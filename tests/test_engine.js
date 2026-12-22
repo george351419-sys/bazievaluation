@@ -113,7 +113,12 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
   assert.strictEqual(rt.used_in_total, false);
   assert.strictEqual(r.scores.r12_track.used_in_total, false);
   ['4.1','4.2','4.3','4.4'].forEach(k=>assert.ok(typeof rt.parts[k] === 'number' || rt.parts[k] === null));
-  assert.ok(r.scores.r12_core_total >= 0 && r.scores.r12_core_total <= 54);
+  assert.ok(r.scores.r12_core_total >= 0 && r.scores.r12_core_total <= 50);
+  assert.ok(rt.parts['4.2'] >= 0 && rt.parts['4.2'] <= 10);
+  assert.ok(rt.parts['4.3'] >= 0 && rt.parts['4.3'] <= 10);
+  assert.ok(rt.parts['4.4'] >= 0 && rt.parts['4.4'] <= 10);
+  assert.ok(rt.structure && rt.structure.raw && rt.structure.raw.A != null && rt.structure.raw.C != null && rt.structure.raw.D != null && rt.structure.raw.fit_a != null);
+  assert.ok(rt.synergy && rt.synergy.fuyi_diagnosis != null && rt.synergy.daymaster_carry != null);
   assert.ok(rt.comprehensive_low <= rt.comprehensive_high);
   assert.strictEqual(r.flags.r12_dual_track, true);
   assert.strictEqual(r.flags.r12_used_in_total, false);

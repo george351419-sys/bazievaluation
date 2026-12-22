@@ -2302,23 +2302,50 @@ function createEngine(DATA){
     };
   }
   function buildR12Track(opts){
-    const { diagnosis, legacyCore, suppScore, luck, veto, zeri, shensha, flowBonus, unknownParts, missingHigh } = opts;
+    const { diagnosis, legacyCore, peihe, dm, suppScore, luck, veto, zeri, shensha, flowBonus, unknownParts } = opts;
     const bestQuality = arr => (arr || []).reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
     const bestXiang = bestQuality(diagnosis.geju_xiang);
     const bestTiaohou = bestQuality(diagnosis.tiaohou_records);
-    const bestFuyi = bestQuality(diagnosis.fuyi);
-    // R12 分项映射：4.1 保留 legacy 结构门槛；4.2/4.3/4.4 由用神透藏×根气×方向×岁运影子质量折算。
+    const bestFuyiDiagnosis = bestQuality(diagnosis.fuyi);
+
+    // R12 重构：格局核心 A、忌神 C、完整度 D、格局适配 a 全部并入「格局成败」；
+    // 相神 / 扶抑 / 调候三组协同各自独立成 10 分。扶抑协同在候选诊断质量上并入日主承载 b。
+    const peiheDetail = peihe && peihe.detail ? peihe.detail : {};
+    const rawA = Number(peihe && peihe.A != null ? peihe.A : peiheDetail.A_raw ?? 0) || 0;
+    const rawC = Number(peihe && peihe.C != null ? peihe.C : peiheDetail.C_raw ?? 0) || 0;
+    const rawD = Number(peihe && peihe.D != null ? peihe.D : peiheDetail.D_raw ?? 0) || 0;
+    const rawFitA = Number(dm && dm.a != null ? dm.a : 0) || 0;
+    const stateScore = legacyCore['4.1'];
+    const structureMissing = stateScore == null || !peihe || peihe.score == null || dm.a == null;
+    const structureBreakdown = {
+      state: stateScore == null ? null : round(stateScore / 20 * 10, 2),
+      core: round(rawA / 4 * 3, 2),
+      ji: round(rawC / 2 * 2, 2),
+      completeness: round(rawD / 2 * 2, 2),
+      fit: round(rawFitA / 8 * 3, 2),
+      raw: { state: stateScore, A: rawA, C: rawC, D: rawD, fit_a: rawFitA }
+    };
+    const structureScore = structureMissing ? null : clamp(round(
+      (structureBreakdown.state ?? 0) + structureBreakdown.core + structureBreakdown.ji +
+      structureBreakdown.completeness + structureBreakdown.fit, 2), 0, 20);
+
+    const dayB = Number(dm && dm.b != null ? dm.b : 0) || 0;
+    const fuyiAdapt = dayB / 4 * 10;
+    const bestFuyi = clamp(round(0.7 * bestFuyiDiagnosis + 0.3 * fuyiAdapt, 2), 0, 10);
+
+    // R12 分项映射：4.1 为并入后的格局成败；4.2/4.3/4.4 为三组 0–10 协同分。
     const parts = {
-      '4.1': legacyCore['4.1'] == null ? null : round(legacyCore['4.1'], 2),
-      '4.2': clamp(round(bestXiang / 10 * 12, 2), 0, 12),
-      '4.3': clamp(round(bestFuyi / 10 * 12, 2), 0, 12),
-      '4.4': clamp(round(bestTiaohou / 10 * 10, 2), 0, 10)
+      '4.1': structureScore,
+      '4.2': clamp(round(bestXiang, 2), 0, 10),
+      '4.3': bestFuyi,
+      '4.4': clamp(round(bestTiaohou, 2), 0, 10)
     };
     const coreTotal = Object.values(parts).reduce((s, v) => s + (v == null ? 0 : v), 0);
     const luckScore = luck && luck.score != null ? luck.score : 0;
+    const r12MissingHigh = { '4.1': 20, '4.2': 10, '4.3': 10, '4.4': 10, '6.1': 6, '6.2': 8, '6.3': 4 };
     let rawLow = clamp(coreTotal + suppScore + luckScore, 0, 100);
     let rawHigh = clamp(coreTotal + suppScore + (luck && luck.score != null ? luck.score : 25), 0, 100);
-    (unknownParts || []).forEach(k => { if (missingHigh && missingHigh[k]) rawHigh += missingHigh[k]; });
+    (unknownParts || []).forEach(k => { if (r12MissingHigh[k]) rawHigh += r12MissingHigh[k]; });
     rawHigh = clamp(rawHigh, 0, 100);
     let postLow, postHigh;
     if (veto.overall === 'unknown') { postLow = Math.min(rawLow, 45); postHigh = Math.min(rawHigh, 100); }
@@ -2333,7 +2360,15 @@ function createEngine(DATA){
       source: 'yonghen_diagnosis',
       parts,
       core_total: round(coreTotal, 2),
-      best: { xiang: round(bestXiang, 2), tiaohou: round(bestTiaohou, 2), fuyi: round(bestFuyi, 2) },
+      structure: structureBreakdown,
+      synergy: {
+        xiang: round(bestXiang, 2),
+        fuyi: bestFuyi,
+        fuyi_diagnosis: round(bestFuyiDiagnosis, 2),
+        tiaohou: round(bestTiaohou, 2),
+        daymaster_carry: dayB
+      },
+      best: { xiang: round(bestXiang, 2), tiaohou: round(bestTiaohou, 2), fuyi: bestFuyi, fuyi_diagnosis: round(bestFuyiDiagnosis, 2) },
       consistency_score: diagnosis.consistency_score,
       aligned_count: (diagnosis.aligned_elements || []).length,
       luck_positive_ratio: diagnosis.luck_positive_ratio,
@@ -2341,7 +2376,7 @@ function createEngine(DATA){
       post_low: round(postLow, 2), post_high: round(postHigh, 2),
       mingju_low: round(mingjuLow, 2), mingju_high: round(mingjuHigh, 2),
       comprehensive_low: round(comprehensiveLow, 2), comprehensive_high: round(comprehensiveHigh, 2),
-      note: 'R12 双轨候选：相神/调候/扶抑按透藏、根气、方向一致与岁运耦合折算；默认 used_in_total=false，正式总分仍走 legacy。'
+      note: 'R12 重构候选：格局核心/忌神/完整度/格局适配并入格局成败；相神、扶抑、调候协同各 10 分；默认 used_in_total=false，正式总分仍走 legacy。'
     };
   }
   // ---------- 4.5 流通图 ----------
@@ -3393,8 +3428,8 @@ function createEngine(DATA){
     unknownParts.forEach(k=>{ if(missingHigh[k]) rawHigh+=missingHigh[k]; });
     rawLow=clamp(rawLow,0,100); rawHigh=clamp(rawHigh,0,100);
     const r12Track=buildR12Track({
-      diagnosis:yonghenDiagnosis, legacyCore:coreParts, suppScore, luck, veto,
-      zeri, shensha:shenshaAdj, flowBonus, unknownParts:missingParts, missingHigh
+      diagnosis:yonghenDiagnosis, legacyCore:coreParts, peihe, dm, suppScore, luck, veto,
+      zeri, shensha:shenshaAdj, flowBonus, unknownParts:missingParts
     });
     let postLow,postHigh,finalLow,finalHigh,singleEligible;
     if(veto.overall==='unknown'){
