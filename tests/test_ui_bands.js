@@ -105,8 +105,8 @@ for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm
 assert(/province:'北京市', city:'北京', longitude:116\.41/.test(src), '八字评分默认出生地应为北京市');
 assert(src.includes('value="116.41"'), '八字评分经度默认值应为北京 116.41');
 assert(src.includes('id="baziRules"'), '八字评分页缺少底部评分细则卡片');
-assert(src.includes("id=\"prefAlgorithm\"") && src.includes("algorithm:'legacy'") && src.includes("经典子平基线") && src.includes("R12 用神协同候选"), '前端双算法选择器缺少默认基线或两套算法命名');
-assert(built.includes('prefAlgorithm') && built.includes('经典子平基线') && built.includes('R12 用神协同候选'), '构建产物缺少双算法选择器');
+assert(src.includes("id=\"prefAlgorithm\"") && src.includes("id=\"prefAlgorithmBazi\"") && src.includes("algorithm:'legacy'") && src.includes("经典子平基线") && src.includes("R12 用神协同候选"), '前端双算法选择器缺少默认基线、两套算法命名或双页面同步');
+assert(built.includes('prefAlgorithm') && built.includes('prefAlgorithmBazi') && built.includes('经典子平基线') && built.includes('R12 用神协同候选'), '构建产物缺少双算法选择器');
 assert(src.includes('function scoreRulesHTML') && src.includes('${scoreRulesHTML(r, finalComplete)}') && src.includes('scoreRulesHTML(r, complete)'), '评分细则须由弹窗与八字评分页共用同一份渲染');
 assert(src.includes('function renderBaziRules'), '缺少底部评分细则渲染函数');
 assert(src.includes('xiang_rank') && src.includes('主相神') && src.includes('次相神'), '缺少相神主次展示');

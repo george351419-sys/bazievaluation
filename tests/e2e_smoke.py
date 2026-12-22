@@ -174,6 +174,8 @@ def main():
             page.wait_for_timeout(900)
             page.click("#tabBazi")
             page.wait_for_timeout(400)
+            assert page.locator("#prefAlgorithmBazi").is_visible(), "单盘页应直接显示算法选择器"
+            assert page.locator("#prefAlgorithmBazi").input_value() == "r12", "单盘页算法选择器应同步为 R12"
             r12_text = page.locator("#baziResult").inner_text()
             assert "R12 用神协同候选" in r12_text, "R12 候选算法标签应显示在八字结果卡"
             with page.expect_download() as di_r12:
@@ -187,6 +189,7 @@ def main():
             page.wait_for_timeout(900)
             page.click("#tabBazi")
             page.wait_for_timeout(400)
+            assert page.locator("#prefAlgorithmBazi").input_value() == "legacy", "切回基线后单盘页选择器应同步"
 
             # 6b) 八字计算进行中触发校验失败，同样不应锁死按钮与状态
             page.evaluate("() => { runBaziCompute(); const el = document.getElementById('bzChartInput'); el.value = ''; runBaziCompute(); }")

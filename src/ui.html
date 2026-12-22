@@ -180,6 +180,8 @@ input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,inp
 .ghost-btn{border:1px solid var(--line); background:transparent; border-radius:9px; padding:6px 12px; font-size:11.5px; color:var(--muted)}
 .ghost-btn:hover{color:var(--cinnabar); border-color:rgba(179,75,54,.35)}
 .form-footer{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
+.footer-prefs{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.footer-prefs select{min-width:170px}
 .btn-primary{border:0; border-radius:12px; padding:11px 26px; background:linear-gradient(180deg,#236455,#1a4d40); color:#fbf7ee; font-size:14px; font-weight:600; letter-spacing:.04em; box-shadow:0 10px 22px -14px rgba(20,60,50,.9); transition:.18s ease}
 .btn-primary:hover{transform:translateY(-1px); box-shadow:0 14px 26px -14px rgba(20,60,50,.85)}
 .btn-primary:disabled{opacity:.55; cursor:wait; transform:none}
@@ -626,7 +628,6 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
           <div class="field"><label class="field-label" for="longitude">经度 °E</label><input type="number" id="longitude" step="0.01" min="60" max="150" value="121.42"></div>
         </div>
         <div class="adv-grid pref-grid">
-          <div class="field"><label class="field-label" for="prefAlgorithm">评分算法</label><select id="prefAlgorithm"><option value="legacy">经典子平基线（默认）</option><option value="r12">R12 用神协同候选</option></select></div>
           <div class="field"><label class="field-label" for="prefScoreMode">排序口径</label><select id="prefScoreMode"><option value="comprehensive">综合评分（命局 + 神煞 + 择日）</option><option value="mingju">命局质量分（不含神煞 / 择日）</option></select></div>
           <div class="field"><label class="field-label" for="prefSchool">用神流派侧重</label><select id="prefSchool"><option value="balanced">三派综合（默认）</option><option value="tiaohou">调候优先</option><option value="geju">格局优先</option><option value="fuyi">扶抑优先</option></select></div>
           <div class="field"><label class="field-label" for="prefBands">分数色带</label><select id="prefBands"><option value="color">百分位色带（默认）</option><option value="plain">朴素单色</option></select></div>
@@ -637,6 +638,10 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
 
       <div id="formError" class="form-error hidden"></div>
       <div class="form-footer">
+        <div class="footer-prefs">
+          <label class="field-label" for="prefAlgorithm">评分算法 <small>默认基线，R12 为候选对照</small></label>
+          <select id="prefAlgorithm"><option value="legacy">经典子平基线（默认）</option><option value="r12">R12 用神协同候选</option></select>
+        </div>
         <button type="submit" class="btn-primary" id="runBtn">开始计算</button>
         <span class="calc-state hidden" id="calcState"></span>
         <span class="form-note" id="formNote"></span>
@@ -710,6 +715,10 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
         </div>
         <div id="bzError" class="form-error hidden"></div>
         <div class="form-footer">
+          <div class="footer-prefs">
+            <label class="field-label" for="prefAlgorithmBazi">评分算法 <small>默认基线，R12 为候选对照</small></label>
+            <select id="prefAlgorithmBazi"><option value="legacy">经典子平基线（默认）</option><option value="r12">R12 用神协同候选</option></select>
+          </div>
           <button type="submit" class="btn-primary" id="bzRunBtn">开始评分</button>
           <span class="calc-state hidden" id="bzCalcState"></span>
           <span class="form-note">综合评分与择时系统共用同一套规则引擎</span>
@@ -777,11 +786,12 @@ function schoolLabel(v){
   return ({balanced:'三派综合', tiaohou:'调候优先', geju:'格局优先', fuyi:'扶抑优先'})[v] || '三派综合';
 }
 function applyPrefsUI(){
-  const sm=$('prefScoreMode'), sc=$('prefSchool'), bd=$('prefBands'), al=$('prefAlgorithm');
+  const sm=$('prefScoreMode'), sc=$('prefSchool'), bd=$('prefBands'), al=$('prefAlgorithm'), alBazi=$('prefAlgorithmBazi');
   if(sm) sm.value = PREFS.scoreMode;
   if(sc) sc.value = PREFS.school;
   if(bd) bd.value = PREFS.bands;
   if(al) al.value = PREFS.algorithm;
+  if(alBazi) alBazi.value = PREFS.algorithm;
   document.body.classList.toggle('plain-bands', PREFS.bands === 'plain');
 }
 const CITIES = CT_DATA.cities;
@@ -3209,7 +3219,7 @@ setActiveTab(location.hash === '#bazi' ? 'bazi' : 'timing');
 
 $('inputForm').addEventListener('submit', e => { e.preventDefault(); runCompute(); });
 $('inputForm').addEventListener('change', e => {
-  if(e.target && ['clearSaved','projectTitle','prefAlgorithm','prefScoreMode','prefSchool','prefBands'].includes(e.target.id)) return;
+  if(e.target && ['clearSaved','projectTitle','prefAlgorithm','prefAlgorithmBazi','prefScoreMode','prefSchool','prefBands'].includes(e.target.id)) return;
   if(e.target && (e.target.id==='startDate' || e.target.id==='endDate')) updateRangeMeta();
   if(e.target && e.target.id==='longitude'){ /* 手动经度不跟随城市 */ }
   scheduleCompute();
@@ -3339,11 +3349,11 @@ document.addEventListener('click', e => {
   const detail = e.target.closest('#result [data-id]');
   if(detail){ openModal(detail.dataset.id); return; }
 });
-['prefAlgorithm','prefScoreMode','prefSchool','prefBands'].forEach(id => {
+['prefAlgorithm','prefAlgorithmBazi','prefScoreMode','prefSchool','prefBands'].forEach(id => {
   const el = $(id);
   if(!el) return;
   el.addEventListener('change', () => {
-    PREFS.algorithm = ['legacy','r12'].includes($('prefAlgorithm').value) ? $('prefAlgorithm').value : 'legacy';
+    PREFS.algorithm = ['legacy','r12'].includes(el.value) ? el.value : 'legacy';
     PREFS.scoreMode = $('prefScoreMode').value === 'mingju' ? 'mingju' : 'comprehensive';
     PREFS.school = ['balanced','tiaohou','geju','fuyi'].includes($('prefSchool').value) ? $('prefSchool').value : 'balanced';
     PREFS.bands = $('prefBands').value === 'plain' ? 'plain' : 'color';
