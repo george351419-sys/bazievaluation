@@ -427,6 +427,18 @@ details.acc[open] .acc-hint{display:none}
 .why-step-head .ws-p{margin-left:auto; font-size:10.5px; color:var(--ink-2); font-weight:600; font-variant-numeric:tabular-nums}
 .why-step-list{margin:0; padding-left:15px; display:flex; flex-direction:column; gap:3px; font-size:10.8px; color:var(--muted); line-height:1.65}
 .why-step-list b{color:var(--ink-2); font-weight:600; white-space:nowrap}
+.r12-record-list{display:flex; flex-direction:column; gap:8px; margin:6px 0 0}
+.r12-record{border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.62); padding:9px 11px}
+.r12-record-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+.r12-record-name{font-family:"Noto Serif SC",serif; font-size:12.5px; font-weight:700; color:var(--ink)}
+.r12-record-badges{display:flex; gap:5px; flex-wrap:wrap}
+.r12-badge{font-size:10px; line-height:1.5; border:1px solid var(--line); border-radius:6px; padding:1px 6px; color:var(--muted); background:rgba(255,255,255,.55)}
+.r12-badge--score{color:var(--jade); border-color:rgba(30,90,74,.25); background:var(--gold-soft); font-weight:700}
+.r12-record-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 12px}
+.r12-record-fact{display:flex; gap:6px; font-size:11px; line-height:1.6; min-width:0}
+.r12-record-fact b{white-space:nowrap; color:var(--muted); font-weight:600}
+.r12-record-evidence{margin-top:6px; font-size:10.8px; color:var(--muted); line-height:1.65}
+.r12-record-score{margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); font-size:11px; line-height:1.65; color:var(--ink-2)}
 .why-half{padding-top:4px; margin-top:4px; border-top:1px dashed var(--line)}
 .why-half:first-of-type{border-top:none; padding-top:0; margin-top:0}
 .why-half-head{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:2px}
@@ -463,6 +475,7 @@ details.acc[open] .acc-hint{display:none}
   .bz-score-line strong{font-size:42px}
   .bz-sec-card{padding:13px 11px 14px}
   .bz-rule-grid{grid-template-columns:1fr 1fr}
+  .r12-record-grid{grid-template-columns:1fr}
   .bz-rules-card{padding:13px 11px 15px}
   .history-card{padding:15px 13px 15px}
   .history-item-head{padding:10px 11px}
@@ -1824,16 +1837,41 @@ function r12RecordBreakdown(x){
   const parts=[`基础 ${num1(base)}`,`方向 ${num1(dirBonus)}`,`贴邻 ${num1(adjBonus)}`,`受损 ${'−'+num1(dmgPen)}`,`岁运 ${luckSign}${num1(Math.abs(luckBonus))}`];
   return {score, base, dimCount, dirBonus, adjBonus, dmgPen, luckBonus, dmg, parts, flags:(x.damage&&x.damage.flags)||[], luck};
 }
-function r12RecordText(x){
+function r12DamageText(level){
+  return ({strong:'强克受损', moderate:'中等受损', light:'轻微受损', none:'未见受损'}[level]) || level || '未见受损';
+}
+function r12RecordHTML(x){
   const b=r12RecordBreakdown(x);
   const rootEv=r12RootEvText(x.root_evidence||[]);
-  const supportTxt=b.dimCount?`方向支持 ${b.dimCount} 派`:'无三派同向支持';
+  const visibleTxt=x.visible?'透干':(x.hidden?'藏支':'未见');
+  const supportTxt=b.dimCount?`${b.dimCount} 派支持`:'无三派同向支持';
   const adjTxt=x.adjacent_to_anchor?'贴近格局锚点':'离格局锚点较远';
-  const dmgTxt=b.dmg==='none'?'未见受损':`受损 ${b.dmg}（${(b.flags||[]).join('、')||'无额外标记'}）`;
+  const flags=(b.flags||[]).map(esc).join('、');
+  const dmgTxt=b.dmg==='none' ? '未见受损' : `${r12DamageText(b.dmg)}${flags?`（${flags}）`:''}`;
   const luckTxt=x.luck_coupling?r12LuckText(x.luck_coupling.status):'—';
   const legacy=x.legacy_ref||{};
-  const legacyTxt=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:(legacy.fuyi_rank?`；扶抑次序第 ${legacy.fuyi_rank}`:'');
-  return `${x.stem}（${x.ten_god}，${x.element||'—'}）：${x.visible?'透干':(x.hidden?'藏支':'未见')}，${r12TierText(x.root_tier)}，根气 ${num2(x.root)}；${supportTxt}，${adjTxt}；${dmgTxt}；岁运${luckTxt}；根气来源：${rootEv}。诊断 ${num1(b.score)}/10 = ${b.parts.join(' + ')}${legacyTxt}`;
+  const rankBadge=legacy.fuyi_rank?`<span class="r12-badge">扶抑次序第 ${legacy.fuyi_rank}</span>`:'';
+  const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';
+  return `<article class="r12-record">
+    <div class="r12-record-head">
+      <span class="r12-record-name">${esc(x.stem)}（${esc(x.ten_god||'—')} · ${esc(x.element||'—')}）</span>
+      <span class="r12-record-badges">
+        <span class="r12-badge">${visibleTxt}</span>
+        <span class="r12-badge">${r12TierText(x.root_tier)}</span>
+        <span class="r12-badge r12-badge--score">诊断 ${num1(b.score)}/10</span>
+        ${rankBadge}
+      </span>
+    </div>
+    <div class="r12-record-grid">
+      <div class="r12-record-fact"><b>根气</b><span>${num2(x.root)}</span></div>
+      <div class="r12-record-fact"><b>方向支持</b><span>${supportTxt}</span></div>
+      <div class="r12-record-fact"><b>位置</b><span>${adjTxt}</span></div>
+      <div class="r12-record-fact"><b>岁运</b><span>${luckTxt}</span></div>
+    </div>
+    <div class="r12-record-fact" style="margin-top:6px"><b>受损</b><span>${dmgTxt}</span></div>
+    <div class="r12-record-evidence">根气来源：${rootEv}</div>
+    <div class="r12-record-score">诊断 ${num1(b.score)}/10 = ${b.parts.join(' + ')}${legacyLine}</div>
+  </article>`;
 }
 function expR12Structure(r, src){
   const g41=r.four['4.1']||{}, g42=r.four['4.2']||{}, g43=r.four['4.3']||{}, sd=r.strength_detail||{}, fd=r.favored_detail||{};
@@ -1874,7 +1912,7 @@ function expR12Structure(r, src){
 function expR12Synergy(r, src, role){
   const rt=src.track||{};
   const groups={xiang:r.yonghen_diagnosis&&r.yonghen_diagnosis.geju_xiang, fuyi:r.yonghen_diagnosis&&r.yonghen_diagnosis.fuyi, tiaohou:r.yonghen_diagnosis&&r.yonghen_diagnosis.tiaohou_records};
-  const records=(groups[role]||[]).map(r12RecordText);
+  const records=(groups[role]||[]).map(r12RecordHTML);
   const title={xiang:'相神协同', fuyi:'扶抑协同', tiaohou:'调候协同'}[role];
   const score=role==='fuyi'?rt.best.fuyi:rt.best[role];
   let formula='';
@@ -1891,9 +1929,9 @@ function expR12Synergy(r, src, role){
     formula=`${title} = 候选诊断质量 ${num1(score)}/10（透藏 / 根气 / 方向一致 / 贴邻 / 受损 / 岁运）`;
     logic=[`<b>候选质量取最高项</b>：同一组内若有多条候选，逐条计算基础根气、方向支持、贴邻锚点、受损扣分与岁运加减，取诊断质量最高者作为本项得分。`];
   }
-  logic=logic.concat([
-    records.length ? `<b>候选记录</b>：${records.join('；')}。` : '本造未检出对应候选，记 0 分。'
-  ]);
+  const recordBlock=records.length
+    ? `<div class="why-block"><div class="why-block-title">候选记录</div><div class="r12-record-list">${records.join('')}</div></div>`
+    : expLogic(['本造未检出对应候选，记 0 分。']);
   const rules=[
     '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
     '根气：强根 ≥0.60、有效根 ≥0.30、微根 >0；同五行异阴阳按偏根折减。',
@@ -1903,7 +1941,7 @@ function expR12Synergy(r, src, role){
     '岁运耦合：大运透出或补根为 +1；藏支有根但岁运未补 −0.5；原局无根只靠岁运虚浮不加分。藏支待运透干单列，不直接等同原局已经透出。',
     '诊断质量基础分：透干强根 4、透干有效根 3、透干微根 2；藏支强根 3、藏支有效根 1.5、藏支微根 1；再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];
-  return expHead('当前得分', num1(score), ' / 10', formula) + expLogic(logic) + expRules(rules);
+  return expHead('当前得分', num1(score), ' / 10', formula) + expLogic(logic) + recordBlock + expRules(rules);
 }
 function cpVal(src, key){ return src.parts ? src.parts[key] : null; }
 
