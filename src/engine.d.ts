@@ -173,12 +173,36 @@ export interface ScoreTracks {
   note: string;
 }
 
+export interface R12Track {
+  enabled: boolean;
+  used_in_total: boolean;
+  source: 'yonghen_diagnosis';
+  parts: Record<'4.1' | '4.2' | '4.3' | '4.4', number | null>;
+  core_total: number;
+  best: { xiang: number; tiaohou: number; fuyi: number };
+  consistency_score: number;
+  aligned_count: number;
+  luck_positive_ratio: number;
+  raw_low: number;
+  raw_high: number;
+  post_low: number;
+  post_high: number;
+  mingju_low: number;
+  mingju_high: number;
+  comprehensive_low: number;
+  comprehensive_high: number;
+  note: string;
+}
+
 export interface Scores {
   core_total: number;
   core_parts: Record<'4.1' | '4.2' | '4.3' | '4.4', number>;
   alt_core_total: number;
   alt_core_parts: Record<'4.1' | '4.2' | '4.3' | '4.4', number>;
   alt_track: AltTrack | null;
+  r12_core_total: number;
+  r12_core_parts: Record<'4.1' | '4.2' | '4.3' | '4.4', number | null>;
+  r12_track: R12Track | null;
   luck_total: number;
   supplement_total: number;
   supplement_parts: Record<'6.1' | '6.2' | '6.3', number>;
@@ -223,6 +247,7 @@ export interface ComputeResult {
   six: Record<string, unknown>;
   ge_quality_shadow: GeQualityShadow | null;
   yonghen_diagnosis: YonghenDiagnosis | null;
+  r12_track: R12Track | null;
   events: unknown[];
   special_rules: unknown;
   veto: { overall: string; [key: string]: unknown };

@@ -108,6 +108,15 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
   });
   assert.ok(typeof y.shadow_score === 'number' && y.shadow_score >= 0 && y.shadow_score <= 100);
   assert.ok(y.redundancy.flags.some(f=>f.code==='state_duplicate'));
+  const rt = r.r12_track;
+  assert.ok(rt);
+  assert.strictEqual(rt.used_in_total, false);
+  assert.strictEqual(r.scores.r12_track.used_in_total, false);
+  ['4.1','4.2','4.3','4.4'].forEach(k=>assert.ok(typeof rt.parts[k] === 'number' || rt.parts[k] === null));
+  assert.ok(r.scores.r12_core_total >= 0 && r.scores.r12_core_total <= 54);
+  assert.ok(rt.comprehensive_low <= rt.comprehensive_high);
+  assert.strictEqual(r.flags.r12_dual_track, true);
+  assert.strictEqual(r.flags.r12_used_in_total, false);
 });
 test('阳刃格藏支泄秀：藏支中气以上根食伤回落成中有败，余气微根/无食仍真破格', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,

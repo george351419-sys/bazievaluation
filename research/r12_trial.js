@@ -62,6 +62,8 @@ function computeCase(tuple, dataset) {
     ge: r.bazi_core.main_ge_name, geStatus: r.bazi_core.geju_status,
     final: Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10,
     mingju: Math.round((r.scores.tracks.mingju_quality_low + r.scores.tracks.mingju_quality_high) / 2 * 10) / 10,
+    r12_final: Math.round((r.r12_track.comprehensive_low + r.r12_track.comprehensive_high) / 2 * 10) / 10,
+    r12_mingju: Math.round((r.r12_track.mingju_low + r.r12_track.mingju_high) / 2 * 10) / 10,
     ...extractFeatures(y),
   };
 }
@@ -110,6 +112,8 @@ function auc(pos, neg) {
 
 const FEATURES = [
   ['final', '现行综合分（基线）'],
+  ['r12_final', 'R12 双轨综合分（候选）'],
+  ['r12_mingju', 'R12 双轨命局分（候选）'],
   ['shadow_score', 'R12 影子总分'],
   ['best_xiang', '最佳相神质量'],
   ['best_tiaohou', '最佳调候质量'],
@@ -269,11 +273,12 @@ ${sampleSamples(report.holdout, 'false_high')}
 
 ## 三、验收结论
 
-1. **R12 影子总分暂不并入正式总分**：开发集 AUC ${report.dev.features.shadow_score.auc_high_vs_t3.toFixed(3)}（基线 ${baseline.dev.toFixed(3)}），留出集 AUC ${report.holdout.features.shadow_score.auc_high_vs_t3.toFixed(3)}（基线 ${baseline.holdout.toFixed(3)}），两套样本均低于现行综合分基线。
-2. **本轮通过正式合并门槛的特征**：${qualified.length ? qualified.map(x => `${x.label}（开发 ${x.dev.toFixed(3)} / 留出 ${x.holdout.toFixed(3)}）`).join('、') : '无'}。门槛为开发集与留出集 AUC 均 >0.5、高−T3 均差同向为正，且 AUC 均高于现行基线。
-3. **弱正向线索仅保留诊断**：调候质量在两套样本均为弱正向；扶抑质量与大运耦合在留出集较强，但开发集边际有限，不能单独提权。
-4. **假高未被 R12 压低**：开发集假高影子均值 ${report.dev.divergence.means.false_high.shadow_score.toFixed(1)}，高于 T3 对照 ${report.dev.divergence.means.t3_other.shadow_score.toFixed(1)}；留出集同样为 ${report.holdout.divergence.means.false_high.shadow_score.toFixed(1)} vs ${report.holdout.divergence.means.t3_other.shadow_score.toFixed(1)}。说明当前“透干/强根/方向支持”的正向信号偏表面，尚未把病药负载、纯杂程度、残余忌神等降档信号纳入足够权重。
-5. **下一步方向**：继续保留 R12 影子字段；离线试算优先转向假高鉴别器，复查成格质量/病药负载、忌神透藏根气、结构纯杂与合绊方向，避免再给用神侧叠加正向权重。
+1. **R12 双轨候选与影子总分暂不并入正式总分**：R12 双轨综合分开发集 AUC ${report.dev.features.r12_final.auc_high_vs_t3.toFixed(3)}（基线 ${baseline.dev.toFixed(3)}），留出集 AUC ${report.holdout.features.r12_final.auc_high_vs_t3.toFixed(3)}（基线 ${baseline.holdout.toFixed(3)}）；R12 影子总分开发集 AUC ${report.dev.features.shadow_score.auc_high_vs_t3.toFixed(3)}，留出集 AUC ${report.holdout.features.shadow_score.auc_high_vs_t3.toFixed(3)}。双集均未达到合并门槛。
+2. **R12 命局分不能单独提权**：开发集 AUC ${report.dev.features.r12_mingju.auc_high_vs_t3.toFixed(3)} 略高于基线，但留出集 AUC ${report.holdout.features.r12_mingju.auc_high_vs_t3.toFixed(3)} 低于 ${baseline.holdout.toFixed(3)}，泛化方向不一致。
+3. **本轮通过正式合并门槛的特征**：${qualified.length ? qualified.map(x => `${x.label}（开发 ${x.dev.toFixed(3)} / 留出 ${x.holdout.toFixed(3)}）`).join('、') : '无'}。门槛为开发集与留出集 AUC 均 >0.5、高−T3 均差同向为正，且 AUC 均高于现行基线。
+4. **弱正向线索仅保留诊断**：调候质量在两套样本均为弱正向；扶抑质量与大运耦合在留出集较强，但开发集边际有限，不能单独提权。
+5. **假高未被 R12 压低**：开发集假高影子均值 ${report.dev.divergence.means.false_high.shadow_score.toFixed(1)}，高于 T3 对照 ${report.dev.divergence.means.t3_other.shadow_score.toFixed(1)}；留出集同样为 ${report.holdout.divergence.means.false_high.shadow_score.toFixed(1)} vs ${report.holdout.divergence.means.t3_other.shadow_score.toFixed(1)}。说明当前“透干/强根/方向支持”的正向信号偏表面，尚未把病药负载、纯杂程度、残余忌神等降档信号纳入足够权重。
+6. **下一步方向**：继续保留 R12 影子字段；离线试算优先转向假高鉴别器，复查成格质量/病药负载、忌神透藏根气、结构纯杂与合绊方向，避免再给用神侧叠加正向权重。
 `;
 fs.writeFileSync(path.join(root, 'R12影子诊断离线试算报告.md'), md);
 

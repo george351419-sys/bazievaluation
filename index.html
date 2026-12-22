@@ -1235,6 +1235,9 @@ return {
   // R10 双轨影子口径：默认不替换正式总分；仅输出 alt_* 诊断字段，便于离线试算与回退。
   // alt_xiang10：相神 0–4 线性折到 0–10；alt_geju：原 4.1 状态分 + 移入的格局核心/忌神状态，按 20 分封顶。
   const R10_FLAGS = Object.assign({ dual_track_shadow:true, alt_used_in_total:false }, (typeof globalThis!=='undefined' && globalThis.__R10_FLAGS) || {});
+  // R12 双轨：默认保留 legacy 4.1/4.2/4.3/4.4 正式总分；R12 只输出 r12_* 诊断轨道。
+  // apply_to_total 为预留离线对照开关；当前保持关闭，正式链路未启用 R12 分项替换。
+  const R12_FLAGS = Object.assign({ dual_track:true, apply_to_total:false }, (typeof globalThis!=='undefined' && globalThis.__R12_FLAGS) || {});
 
 // 喜用神三派方向融合独立模块：Node 直接 require；浏览器由 build.py 内联为 CTXiyong
 const XiyongModule = (typeof module !== 'undefined' && module.exports && typeof require === 'function')
@@ -3515,6 +3518,49 @@ function createEngine(DATA){
       note:'R12 影子诊断：相神/调候/扶抑的透藏、根气、方向一致与岁运耦合只作离线复核；正式总分仍走 legacy 4.1/4.2/4.3/4.4。'
     };
   }
+  function buildR12Track(opts){
+    const { diagnosis, legacyCore, suppScore, luck, veto, zeri, shensha, flowBonus, unknownParts, missingHigh } = opts;
+    const bestQuality = arr => (arr || []).reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
+    const bestXiang = bestQuality(diagnosis.geju_xiang);
+    const bestTiaohou = bestQuality(diagnosis.tiaohou_records);
+    const bestFuyi = bestQuality(diagnosis.fuyi);
+    // R12 分项映射：4.1 保留 legacy 结构门槛；4.2/4.3/4.4 由用神透藏×根气×方向×岁运影子质量折算。
+    const parts = {
+      '4.1': legacyCore['4.1'] == null ? null : round(legacyCore['4.1'], 2),
+      '4.2': clamp(round(bestXiang / 10 * 12, 2), 0, 12),
+      '4.3': clamp(round(bestFuyi / 10 * 12, 2), 0, 12),
+      '4.4': clamp(round(bestTiaohou / 10 * 10, 2), 0, 10)
+    };
+    const coreTotal = Object.values(parts).reduce((s, v) => s + (v == null ? 0 : v), 0);
+    const luckScore = luck && luck.score != null ? luck.score : 0;
+    let rawLow = clamp(coreTotal + suppScore + luckScore, 0, 100);
+    let rawHigh = clamp(coreTotal + suppScore + (luck && luck.score != null ? luck.score : 25), 0, 100);
+    (unknownParts || []).forEach(k => { if (missingHigh && missingHigh[k]) rawHigh += missingHigh[k]; });
+    rawHigh = clamp(rawHigh, 0, 100);
+    let postLow, postHigh;
+    if (veto.overall === 'unknown') { postLow = Math.min(rawLow, 45); postHigh = Math.min(rawHigh, 100); }
+    else { postLow = Math.min(rawLow, veto.cap); postHigh = Math.min(rawHigh, veto.cap); }
+    const mingjuLow = clamp(postLow + flowBonus, 0, 100);
+    const mingjuHigh = clamp(postHigh + flowBonus, 0, 100);
+    const comprehensiveLow = clamp(postLow + zeri.zeri_total + shensha.score + flowBonus, 0, 100);
+    const comprehensiveHigh = clamp(postHigh + zeri.zeri_total + shensha.score + flowBonus, 0, 100);
+    return {
+      enabled: R12_FLAGS.dual_track,
+      used_in_total: !!R12_FLAGS.apply_to_total,
+      source: 'yonghen_diagnosis',
+      parts,
+      core_total: round(coreTotal, 2),
+      best: { xiang: round(bestXiang, 2), tiaohou: round(bestTiaohou, 2), fuyi: round(bestFuyi, 2) },
+      consistency_score: diagnosis.consistency_score,
+      aligned_count: (diagnosis.aligned_elements || []).length,
+      luck_positive_ratio: diagnosis.luck_positive_ratio,
+      raw_low: round(rawLow, 2), raw_high: round(rawHigh, 2),
+      post_low: round(postLow, 2), post_high: round(postHigh, 2),
+      mingju_low: round(mingjuLow, 2), mingju_high: round(mingjuHigh, 2),
+      comprehensive_low: round(comprehensiveLow, 2), comprehensive_high: round(comprehensiveHigh, 2),
+      note: 'R12 双轨候选：相神/调候/扶抑按透藏、根气、方向一致与岁运耦合折算；默认 used_in_total=false，正式总分仍走 legacy。'
+    };
+  }
   // ---------- 4.5 流通图 ----------
   function validEdge(a,b,policy){
     const reasons=[];
@@ -4563,6 +4609,10 @@ function createEngine(DATA){
     const missingHigh={'4.1':20,'4.2':12,'4.3':12,'4.4':10,'6.1':6,'6.2':8,'6.3':4};
     unknownParts.forEach(k=>{ if(missingHigh[k]) rawHigh+=missingHigh[k]; });
     rawLow=clamp(rawLow,0,100); rawHigh=clamp(rawHigh,0,100);
+    const r12Track=buildR12Track({
+      diagnosis:yonghenDiagnosis, legacyCore:coreParts, suppScore, luck, veto,
+      zeri, shensha:shenshaAdj, flowBonus, unknownParts:missingParts, missingHigh
+    });
     let postLow,postHigh,finalLow,finalHigh,singleEligible;
     if(veto.overall==='unknown'){
       // V3 待确认时封顶上限未知，但任何否决组合的最高上限不超过 100、最低不低于 45（3 项触发=45）；
@@ -4640,10 +4690,12 @@ function createEngine(DATA){
       flow_bonus:flowBonus,
       ge_quality_shadow:geQualityShadow,
       yonghen_diagnosis:yonghenDiagnosis,
+      r12_track:r12Track,
       events, special_rules:rules63,
       veto, luck, zeri, shensha:shenshaAdj,
       scores:{
         core_total:coreScore, core_parts:coreParts, alt_core_total:altCoreTotal, alt_core_parts:altCoreParts, alt_track:altTrack,
+        r12_core_total:r12Track.core_total, r12_core_parts:r12Track.parts, r12_track:r12Track,
         luck_total:luck.score, supplement_total:suppScore, supplement_parts:suppParts,
         raw_quality_low:rawLow, raw_quality_high:rawHigh, post_veto_low:postLow, post_veto_high:postHigh,
         final_low:finalLow, final_high:finalHigh, single_score_display_eligible:singleEligible, research_comparison_eligible:researchEligible,
@@ -4654,7 +4706,8 @@ function createEngine(DATA){
       },
       unknown_parts:unknownParts,
       flags:{sex_unknown:!sex, veto_unknown:veto.overall==='unknown', state_space_overflow:false, pillar_divergent:pillarDivergent, research_only:true,
-        r10_dual_track:R10_FLAGS.dual_track_shadow, r10_used_in_total:R10_FLAGS.alt_used_in_total, r12_yonghen_diagnosis:true},
+        r10_dual_track:R10_FLAGS.dual_track_shadow, r10_used_in_total:R10_FLAGS.alt_used_in_total,
+        r12_yonghen_diagnosis:true, r12_dual_track:R12_FLAGS.dual_track, r12_used_in_total:R12_FLAGS.apply_to_total},
       explain
     };
     return out;
