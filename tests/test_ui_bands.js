@@ -105,11 +105,11 @@ for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm
 assert(/province:'北京市', city:'北京', longitude:116\.41/.test(src), '八字评分默认出生地应为北京市');
 assert(src.includes('value="116.41"'), '八字评分经度默认值应为北京 116.41');
 assert(src.includes('id="baziRules"'), '八字评分页缺少底部评分细则卡片');
-assert(src.includes("id=\"prefAlgorithm\"") && src.includes("id=\"prefAlgorithmBazi\"") && src.includes("algorithm:'legacy'") && src.includes("经典子平基线") && src.includes("R12 用神协同候选"), '前端双算法选择器缺少默认基线、两套算法命名或双页面同步');
-assert(built.includes('prefAlgorithm') && built.includes('prefAlgorithmBazi') && built.includes('经典子平基线') && built.includes('R12 用神协同候选'), '构建产物缺少双算法选择器');
+assert(src.includes("id=\"prefAlgorithm\"") && src.includes("id=\"prefAlgorithmBazi\"") && src.includes("algorithm:'legacy'") && src.includes("现行基线（经典子平）") && src.includes("综合候选（R12 协同）"), '前端双算法选择器缺少默认基线、两套算法命名或双页面同步');
+assert(built.includes('prefAlgorithm') && built.includes('prefAlgorithmBazi') && built.includes('现行基线（经典子平）') && built.includes('综合候选（R12 协同）'), '构建产物缺少双算法选择器');
 assert(src.includes("相神协同(10) / 扶抑协同(10) / 调候协同(10)") && src.includes('格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3'), 'R12 候选分项公式与说明未落地');
-assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('R12 候选原局'), '构建产物缺少 R12 协同分项与说明');
-for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '强克受损']) {
+assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
+for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '强克受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
   assert(built.includes(token), `构建产物缺少 R12 详细计算过程：${token}`);
 }

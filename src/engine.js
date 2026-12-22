@@ -2132,7 +2132,7 @@ function createEngine(DATA){
   // 只输出离线诊断字段，不并入正式总分；用于复核相神、调候、扶抑是否只看根气，
   // 以及 4.1/4.2/4.3 之间是否存在状态、格神根气、相神忌神重复记账。
   function computeYonghenDiagnosisJS(input){
-    const chart=input.chart, heu=input.heu, geju=input.geju, peihe=input.peihe, dm=input.dm,
+    const chart=input.chart, heu=input.heu, geju=input.geju, gejuDetail=input.gejuDetail||{}, peihe=input.peihe, dm=input.dm,
       tiaohou=input.tiaohou, xiyong=input.xiyong, luck=input.luck, rootOf=input.rootOf;
     const dayGan=chart.day.gan;
     const visibleStems=PILLARS.map(p=>chart[p].gan);
@@ -2213,8 +2213,8 @@ function createEngine(DATA){
       return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive};
     };
     const adjacentFor=(rec, role)=>{
-      if(role==='geju_xiang' && geju.xiang_adjacent_to_ge!=null) return !!geju.xiang_adjacent_to_ge;
-      const anchor=geju.ge_pillar||'month';
+      if(role==='geju_xiang' && gejuDetail.xiang_adjacent_to_ge!=null) return !!gejuDetail.xiang_adjacent_to_ge;
+      const anchor=gejuDetail.ge_pillar||geju.ge_pillar||'month';
       return !!(rec.pillar && PILLAR_POS[anchor]!=null && PILLAR_POS[rec.pillar]!=null && Math.abs(PILLAR_POS[anchor]-PILLAR_POS[rec.pillar])<=1);
     };
     const qualityScore=(rec, role, damage, luckC)=>{
@@ -3411,7 +3411,7 @@ function createEngine(DATA){
       });
       luck.direction_basis = {year_gan:chart.year.gan, year_yang:(STEMS.indexOf(chart.year.gan)%2===0), sex:sex||null};
     }
-    const yonghenDiagnosis=computeYonghenDiagnosisJS({chart,heu,geju,peihe,dm,tiaohou,xiyong:xiyongFusion,luck,rootOf});
+    const yonghenDiagnosis=computeYonghenDiagnosisJS({chart,heu,geju,gejuDetail,peihe,dm,tiaohou,xiyong:xiyongFusion,luck,rootOf});
     const zeri=evaluateZeriJS(chart, physicalEpoch, civilWall, input.parentBranches, errorMin);
     const shenshaAdj=evaluateShenshaAdjust(baziDetail);
     const PART_LABELS={'4.1':'格局成败','4.2':'格局配合','4.3':'日主适配','4.4':'调候质量','4.5':'整体流通','5.2':'岁运适配','6.1':'格局外协调','6.2':'关键干支结构','6.3':'特殊结构保护','veto':'否决检查'};

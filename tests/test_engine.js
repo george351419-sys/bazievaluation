@@ -123,6 +123,20 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
   assert.strictEqual(r.flags.r12_dual_track, true);
   assert.strictEqual(r.flags.r12_used_in_total, false);
 });
+test('R12 贴邻锚点：以格局详情中的格神柱位为锚，不应默认落回月令', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r = ov('丁未 丁未 己亥 丙寅');
+  assert.strictEqual(r.geju_detail.ge_pillar, 'year');
+  const byStem = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(x=>[x.stem, x]));
+  assert.strictEqual(byStem.甲.pillar, 'year');
+  assert.strictEqual(byStem.甲.adjacent_to_anchor, true);
+  assert.strictEqual(byStem.壬.pillar, 'day');
+  assert.strictEqual(byStem.壬.adjacent_to_anchor, false);
+  const fuyi = Object.fromEntries(r.yonghen_diagnosis.fuyi.map(x=>[x.stem, x]));
+  assert.strictEqual(fuyi.乙.adjacent_to_anchor, true);
+  assert.strictEqual(fuyi.癸.adjacent_to_anchor, false);
+});
 test('阳刃格藏支泄秀：藏支中气以上根食伤回落成中有败，余气微根/无食仍真破格', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});

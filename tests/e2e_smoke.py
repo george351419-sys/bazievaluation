@@ -177,12 +177,12 @@ def main():
             assert page.locator("#prefAlgorithmBazi").is_visible(), "单盘页应直接显示算法选择器"
             assert page.locator("#prefAlgorithmBazi").input_value() == "r12", "单盘页算法选择器应同步为 R12"
             r12_text = page.locator("#baziResult").inner_text()
-            assert "R12 用神协同候选" in r12_text, "R12 候选算法标签应显示在八字结果卡"
+            assert "综合候选（R12 协同）" in r12_text, "综合候选算法标签应显示在八字结果卡"
             with page.expect_download() as di_r12:
                 page.click("#exportBaziJson")
             r12_data = json.loads(Path(di_r12.value.path()).read_text(encoding="utf-8"))
             assert r12_data.get("algorithm") == "r12"
-            assert r12_data.get("algorithm_label") == "R12 用神协同候选"
+            assert r12_data.get("algorithm_label") == "综合候选（R12 协同）"
             page.click("#tabTiming")
             page.wait_for_timeout(300)
             page.select_option("#prefAlgorithm", "legacy")

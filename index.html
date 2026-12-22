@@ -438,6 +438,7 @@ details.acc[open] .acc-hint{display:none}
 .r12-record-fact{display:flex; gap:6px; font-size:11px; line-height:1.6; min-width:0}
 .r12-record-fact b{white-space:nowrap; color:var(--muted); font-weight:600}
 .r12-record-evidence{margin-top:6px; font-size:10.8px; color:var(--muted); line-height:1.65}
+.r12-evidence-list{margin:3px 0 0; padding-left:16px; display:flex; flex-direction:column; gap:3px}
 .r12-record-score{margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); font-size:11px; line-height:1.65; color:var(--ink-2)}
 .why-half{padding-top:4px; margin-top:4px; border-top:1px dashed var(--line)}
 .why-half:first-of-type{border-top:none; padding-top:0; margin-top:0}
@@ -645,7 +646,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
           <div class="field"><label class="field-label" for="prefSchool">用神流派侧重</label><select id="prefSchool"><option value="balanced">三派综合（默认）</option><option value="tiaohou">调候优先</option><option value="geju">格局优先</option><option value="fuyi">扶抑优先</option></select></div>
           <div class="field"><label class="field-label" for="prefBands">分数色带</label><select id="prefBands"><option value="color">百分位色带（默认）</option><option value="plain">朴素单色</option></select></div>
         </div>
-        <div class="pref-note">偏好仅保存在本机浏览器；默认使用「经典子平基线」，R12 仅作候选离线对照。切换「用神流派侧重」会重新计算三派候选次序，评分口径、算法与流派选择会写入导出 JSON，方便复核。</div>
+        <div class="pref-note">偏好仅保存在本机浏览器；默认使用「现行基线」，综合候选（R12 协同）仅作离线对照，不替换正式总分。切换「用神流派侧重」会重新计算三派候选次序，评分口径、算法与流派选择会写入导出 JSON，方便复核。</div>
         <div class="adv-actions"><button type="button" class="ghost-btn" id="clearSaved">清除最近表单输入</button></div>
       </details>
 
@@ -653,7 +654,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
       <div class="form-footer">
         <div class="footer-prefs">
           <label class="field-label" for="prefAlgorithm">评分算法 <small>默认基线，R12 为候选对照</small></label>
-          <select id="prefAlgorithm"><option value="legacy">经典子平基线（默认）</option><option value="r12">R12 用神协同候选</option></select>
+          <select id="prefAlgorithm"><option value="legacy">现行基线（经典子平·默认）</option><option value="r12">综合候选（R12 协同）</option></select>
         </div>
         <button type="submit" class="btn-primary" id="runBtn">开始计算</button>
         <span class="calc-state hidden" id="calcState"></span>
@@ -730,7 +731,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
         <div class="form-footer">
           <div class="footer-prefs">
             <label class="field-label" for="prefAlgorithmBazi">评分算法 <small>默认基线，R12 为候选对照</small></label>
-            <select id="prefAlgorithmBazi"><option value="legacy">经典子平基线（默认）</option><option value="r12">R12 用神协同候选</option></select>
+            <select id="prefAlgorithmBazi"><option value="legacy">现行基线（经典子平·默认）</option><option value="r12">综合候选（R12 协同）</option></select>
           </div>
           <button type="submit" class="btn-primary" id="bzRunBtn">开始评分</button>
           <span class="calc-state hidden" id="bzCalcState"></span>
@@ -3372,7 +3373,7 @@ function createEngine(DATA){
   // 只输出离线诊断字段，不并入正式总分；用于复核相神、调候、扶抑是否只看根气，
   // 以及 4.1/4.2/4.3 之间是否存在状态、格神根气、相神忌神重复记账。
   function computeYonghenDiagnosisJS(input){
-    const chart=input.chart, heu=input.heu, geju=input.geju, peihe=input.peihe, dm=input.dm,
+    const chart=input.chart, heu=input.heu, geju=input.geju, gejuDetail=input.gejuDetail||{}, peihe=input.peihe, dm=input.dm,
       tiaohou=input.tiaohou, xiyong=input.xiyong, luck=input.luck, rootOf=input.rootOf;
     const dayGan=chart.day.gan;
     const visibleStems=PILLARS.map(p=>chart[p].gan);
@@ -3453,8 +3454,8 @@ function createEngine(DATA){
       return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive};
     };
     const adjacentFor=(rec, role)=>{
-      if(role==='geju_xiang' && geju.xiang_adjacent_to_ge!=null) return !!geju.xiang_adjacent_to_ge;
-      const anchor=geju.ge_pillar||'month';
+      if(role==='geju_xiang' && gejuDetail.xiang_adjacent_to_ge!=null) return !!gejuDetail.xiang_adjacent_to_ge;
+      const anchor=gejuDetail.ge_pillar||geju.ge_pillar||'month';
       return !!(rec.pillar && PILLAR_POS[anchor]!=null && PILLAR_POS[rec.pillar]!=null && Math.abs(PILLAR_POS[anchor]-PILLAR_POS[rec.pillar])<=1);
     };
     const qualityScore=(rec, role, damage, luckC)=>{
@@ -4651,7 +4652,7 @@ function createEngine(DATA){
       });
       luck.direction_basis = {year_gan:chart.year.gan, year_yang:(STEMS.indexOf(chart.year.gan)%2===0), sex:sex||null};
     }
-    const yonghenDiagnosis=computeYonghenDiagnosisJS({chart,heu,geju,peihe,dm,tiaohou,xiyong:xiyongFusion,luck,rootOf});
+    const yonghenDiagnosis=computeYonghenDiagnosisJS({chart,heu,geju,gejuDetail,peihe,dm,tiaohou,xiyong:xiyongFusion,luck,rootOf});
     const zeri=evaluateZeriJS(chart, physicalEpoch, civilWall, input.parentBranches, errorMin);
     const shenshaAdj=evaluateShenshaAdjust(baziDetail);
     const PART_LABELS={'4.1':'格局成败','4.2':'格局配合','4.3':'日主适配','4.4':'调候质量','4.5':'整体流通','5.2':'岁运适配','6.1':'格局外协调','6.2':'关键干支结构','6.3':'特殊结构保护','veto':'否决检查'};
@@ -4895,8 +4896,8 @@ const HISTORY = {records:[], expandedId:null};
 const PREFS_KEY = 'ct_v34_prefs';
 const DEFAULT_PREFS = {scoreMode:'comprehensive', school:'balanced', bands:'color', algorithm:'legacy'};
 const ALGORITHMS = {
-  legacy: {label:'经典子平基线', short:'现行基线', note:'现行 4.1/4.2/4.3/4.4 正式规则，默认启用'},
-  r12: {label:'R12 用神协同候选', short:'R12 候选', note:'格局成败 20 = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3；相神协同(10) / 扶抑协同(10) / 调候协同(10)，未并入正式总分'}
+  legacy: {label:'现行基线（经典子平）', short:'现行基线', note:'现行 4.1/4.2/4.3/4.4 正式规则，默认启用'},
+  r12: {label:'综合候选（R12 协同）', short:'综合候选', note:'格局成败 20 = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3；相神协同(10) / 扶抑协同(10) / 调候协同(10)，未并入正式总分'}
 };
 function loadPrefs(){
   try {
@@ -5935,10 +5936,11 @@ function r12LuckText(status){
 function r12TierText(tier){
   return ({strong:'强根（≥0.60）', mid:'有效根（≥0.30）', weak:'微根（>0）', none:'无根'}[tier]) || tier || '—';
 }
-function r12RootEvText(evs){
-  if(!evs || !evs.length) return '未见同五行藏干';
-  return evs.map(e=>`${PILLAR_SHORT[e.pillar]||e.pillar}支${e.branch}藏${e.hidden_stem||e.hidden}（${e.hidden_level||e.level||'—'}${e.same_polarity===false?'·异阴阳×0.80':''}，计${num2(e.weight||e.root||0)}）`).join('、');
+function r12RootEvLines(evs){
+  if(!evs || !evs.length) return ['未见同五行藏干'];
+  return evs.map(e=>`${PILLAR_SHORT[e.pillar]||e.pillar}支${e.branch}藏${e.hidden_stem||e.hidden}（${e.hidden_level||e.level||'—'}${e.same_polarity===false?'·异阴阳×0.80':''}，计${num2(e.weight||e.root||0)}）`);
 }
+function r12RootEvText(evs){ return r12RootEvLines(evs).join('、'); }
 function r12RecordBreakdown(x){
   const dimCount=(x.direction_support||[]).length;
   const base = x.visible ? (x.root>=0.6?4:x.root>=0.3?3:2) : (x.root>=0.6?3:x.root>=0.3?1.5:x.root>0?1:0);
@@ -5957,12 +5959,19 @@ function r12RecordBreakdown(x){
 function r12DamageText(level){
   return ({strong:'强克受损', moderate:'中等受损', light:'轻微受损', none:'未见受损'}[level]) || level || '未见受损';
 }
-function r12RecordHTML(x){
+const R12_PILLAR_POS={year:0,month:1,day:2,hour:3};
+function r12RecordHTML(x, anchor, anchorRole, anchorStem){
   const b=r12RecordBreakdown(x);
-  const rootEv=r12RootEvText(x.root_evidence||[]);
+  const rootEv=r12RootEvLines(x.root_evidence||[]);
   const visibleTxt=x.visible?'透干':(x.hidden?'藏支':'未见');
   const supportTxt=b.dimCount?`${b.dimCount} 派支持`:'无三派同向支持';
-  const adjTxt=x.adjacent_to_anchor?'贴近格局锚点':'离格局锚点较远';
+  const anchorLabel=ROLE_CN[anchor]||anchor;
+  const candLabel=ROLE_CN[x.pillar]||x.pillar||'柱位未定';
+  const posDelta=x.pillar&&anchor!=null ? Math.abs(R12_PILLAR_POS[anchor]-R12_PILLAR_POS[x.pillar]) : null;
+  const distTxt=posDelta==null?'柱位未定':posDelta===0?'同柱锚点':posDelta===1?'相邻一柱':posDelta===2?'相隔两柱':'遥隔三柱';
+  const locTxt=posDelta==null?'':(posDelta===0 ? `${anchorLabel}` : `${anchorLabel}–${candLabel}`);
+  const distPart=posDelta==null?'柱位未定':distTxt;
+  const adjTxt=x.adjacent_to_anchor?`贴近格局锚点（${locTxt}${locTxt?'，':''}${distPart}）`:`离格局锚点较远（${locTxt}${locTxt?'，':''}${distPart}）`;
   const flags=(b.flags||[]).map(esc).join('、');
   const dmgTxt=b.dmg==='none' ? '未见受损' : `${r12DamageText(b.dmg)}${flags?`（${flags}）`:''}`;
   const luckTxt=x.luck_coupling?r12LuckText(x.luck_coupling.status):'—';
@@ -5982,11 +5991,12 @@ function r12RecordHTML(x){
     <div class="r12-record-grid">
       <div class="r12-record-fact"><b>根气</b><span>${num2(x.root)}</span></div>
       <div class="r12-record-fact"><b>方向支持</b><span>${supportTxt}</span></div>
+      <div class="r12-record-fact"><b>锚点</b><span>${anchorLabel}（${esc(anchorRole||'格局锚点')}${anchorStem&&anchorStem!=='—'?` · ${esc(anchorStem)}`:''}）</span></div>
       <div class="r12-record-fact"><b>位置</b><span>${adjTxt}</span></div>
       <div class="r12-record-fact"><b>岁运</b><span>${luckTxt}</span></div>
     </div>
     <div class="r12-record-fact" style="margin-top:6px"><b>受损</b><span>${dmgTxt}</span></div>
-    <div class="r12-record-evidence">根气来源：${rootEv}</div>
+    <div class="r12-record-evidence"><b>根气来源</b><ul class="r12-evidence-list">${rootEv.map(line=>`<li>${line}</li>`).join('')}</ul></div>
     <div class="r12-record-score">诊断 ${num1(b.score)}/10 = ${b.parts.join(' + ')}${legacyLine}</div>
   </article>`;
 }
@@ -6029,7 +6039,10 @@ function expR12Structure(r, src){
 function expR12Synergy(r, src, role){
   const rt=src.track||{};
   const groups={xiang:r.yonghen_diagnosis&&r.yonghen_diagnosis.geju_xiang, fuyi:r.yonghen_diagnosis&&r.yonghen_diagnosis.fuyi, tiaohou:r.yonghen_diagnosis&&r.yonghen_diagnosis.tiaohou_records};
-  const records=(groups[role]||[]).map(r12RecordHTML);
+  const anchor=r.geju_detail&&r.geju_detail.ge_pillar||'month';
+  const anchorRole=r.geju_detail&&r.geju_detail.ge_pillar_role||'格局锚点';
+  const anchorStem=r.geju_detail&&r.geju_detail.ge_shen||'—';
+  const records=(groups[role]||[]).map(x=>r12RecordHTML(x,anchor,anchorRole,anchorStem));
   const title={xiang:'相神协同', fuyi:'扶抑协同', tiaohou:'调候协同'}[role];
   const score=role==='fuyi'?rt.best.fuyi:rt.best[role];
   let formula='';
@@ -6053,7 +6066,7 @@ function expR12Synergy(r, src, role){
     '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
     '根气：强根 ≥0.60、有效根 ≥0.30、微根 >0；同五行异阴阳按偏根折减。',
     '方向一致：检查格局相神、调候、扶抑三派是否同向；支持派数越多加分越高，方向冲突时不给同向加分。',
-    '贴邻锚点：相神贴近格局锚点（月令/格神位）加 1 分；扶抑、调候候选按对应锚点判断远近。',
+    '贴邻锚点：先取格神所在柱位为锚（年/月/日/时；禄刃格锚为日柱，外格锚为外格核心柱）。候选柱位与锚点同柱或相邻一柱记为贴近，相隔两柱/三柱记为离远；相神组优先采用格局详情已判定的贴邻结论。',
     '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录并扣分；强克 −1.5、中等受损 −1、轻微受损 −0.5；有有效救应可减轻。',
     '岁运耦合：大运透出或补根为 +1；藏支有根但岁运未补 −0.5；原局无根只靠岁运虚浮不加分。藏支待运透干单列，不直接等同原局已经透出。',
     '诊断质量基础分：透干强根 4、透干有效根 3、透干微根 2；藏支强根 3、藏支有效根 1.5、藏支微根 1；再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
@@ -7470,7 +7483,7 @@ function renderBaziRules(){
   const [cl, ch] = bc ? candidateScores(bc) : [NaN, NaN];
   const complete = bc ? (Number.isFinite(cl) && Number.isFinite(ch) && Math.abs(ch - cl) < 0.05) : (r ? Math.abs(r.scores.final_high - r.scores.final_low) < 0.05 : false);
   const coreNote = alg === 'r12'
-    ? '<b>R12 候选原局</b>：原局 50 = 格局成败 20 + 相神协同 10 + 扶抑协同 10 + 调候协同 10；格局核心、忌神、完整度、格局适配已并入格局成败，不在其它分项重复记账。'
+    ? '<b>综合候选原局</b>：原局 50 = 格局成败 20 + 相神协同 10 + 扶抑协同 10 + 调候协同 10；格局核心、忌神、完整度、格局适配已并入格局成败，不在其它分项重复记账。'
     : '<b>总分构成</b>：原局 54 + 岁运 25 + 结构 18 = 97 分基础盘，流通加成最多 +6；规则封顶后计入择日与神煞，最终限制在 0–100 分。';
   const notes = [
     coreNote,
