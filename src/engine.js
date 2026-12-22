@@ -2125,6 +2125,179 @@ function createEngine(DATA){
       share_f:heu.share_f, fit_rule_id:'JS-WS-FK-v1.3.2', is_follow:isFollow, has_support:hasSupport, support_els:supportEls,
       ge_state:geju.resolved_state, tag:heu.tag, note:'4.3 JS 适配层（旺衰能量账 + product_policy_initial）'};
   }
+  // ---------- R12 用神透藏 / 方向一致 / 岁运耦合影子诊断 ----------
+  // 只输出离线诊断字段，不并入正式总分；用于复核相神、调候、扶抑是否只看根气，
+  // 以及 4.1/4.2/4.3 之间是否存在状态、格神根气、相神忌神重复记账。
+  function computeYonghenDiagnosisJS(input){
+    const chart=input.chart, heu=input.heu, geju=input.geju, peihe=input.peihe, dm=input.dm,
+      tiaohou=input.tiaohou, xiyong=input.xiyong, luck=input.luck, rootOf=input.rootOf;
+    const dayGan=chart.day.gan;
+    const visibleStems=PILLARS.map(p=>chart[p].gan);
+    const hiddenStems=PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>g));
+    const PILLAR_POS={year:0,month:1,day:2,hour:3};
+    const rows=(xiyong&&xiyong.candidates)||[];
+    const dims=(xiyong&&xiyong.dims)||{geju:[],tiaohou:[],fuyi:[]};
+    const rowForEl=el=>rows.find(r=>r.wuxing===el);
+    const rootTier=root=>{ root=Number(root)||0; return root>=0.6?'strong':root>=0.3?'mid':root>0?'weak':'none'; };
+    const presence=stem=>{
+      const visible=visibleStems.includes(stem);
+      const hidden=hiddenStems.includes(stem);
+      const rootInfo=rootOf(STEM_EL[stem], stem);
+      const root=rootInfo.root_level;
+      const pillar=visible?PILLARS.find(p=>chart[p].gan===stem):((rootInfo.evidence||[])[0]&&rootInfo.evidence[0].pillar)||null;
+      return {visible, hidden, absent:!visible&&!hidden, root:round(root,4), root_tier:rootTier(root), pillar, root_evidence:rootInfo.evidence||[]};
+    };
+    const elementRecord=(el, opts={})=>{
+      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const hiddenForEl=hiddenStems.some(g=>STEM_EL[g]===el);
+      const stem=opts.preferred_stem&&STEM_EL[opts.preferred_stem]===el ? opts.preferred_stem
+        : (visibleForEl.find(g=>yinYang(g)===yinYang(dayGan)) || visibleForEl[0] || repStemForEl(el,chart,dayGan));
+      const pres=presence(stem);
+      const row=rowForEl(el);
+      return {
+        stem, element:el, ten_god:tenGod(dayGan,stem),
+        visible:pres.visible, hidden:hiddenForEl, absent:!pres.visible&&!hiddenForEl,
+        root:pres.root, root_tier:pres.root_tier, pillar:pres.pillar,
+        root_evidence:pres.root_evidence, visible_stems:visibleForEl,
+        direction_support:(row&&row.support)||[], qualified_support:(row&&row.qualified_support)||[],
+        direction_roles:(row&&row.roles)||{}, against_fuyi:!!(row&&row.against_fuyi),
+        legacy_ref:opts.legacy_ref||null
+      };
+    };
+    const damageForRecord=(rec, role)=>{
+      const el=rec.element, controller=CONTROLLED_BY[el];
+      const ctrlStem=repStemForEl(controller,chart,dayGan);
+      const ctrlVisible=visibleStems.some(g=>STEM_EL[g]===controller);
+      const ctrlRoot=rootOf(controller,ctrlStem).root_level;
+      const controller_threat=ctrlVisible && ctrlRoot>0;
+      const hePartner=visibleStems.find(g=>g!==rec.stem && STEM_HE_PAIR.has(rec.stem+g));
+      const heRole=hePartner? (hePartner===dayGan?'day'
+        : (heu.geju.ge_shen===hePartner?'ge'
+        : ((heu.geju.xiang_shen_list||[]).includes(hePartner)?'xiang'
+        : ((heu.geju.ji_shen_list||[]).includes(hePartner)?'ji':'other')))) : null;
+      const smashed=(heu.geju.xiang_root_smashed||[]).includes(rec.stem);
+      const rootClashed=(rec.root_evidence||[]).some(e=>e.clashed);
+      const rescueEffective=role==='tiaohou' && tiaohou.rescue_state==='effective';
+      let damage_level='none';
+      if(smashed||rootClashed) damage_level='moderate';
+      if(controller_threat && !rescueEffective) damage_level=ctrlRoot>=0.6?'strong':'moderate';
+      else if(controller_threat && rescueEffective) damage_level='light';
+      return {
+        controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
+        controller_threat, he_partner:hePartner, he_role:heRole, smashed, root_clashed:rootClashed,
+        rescue_effective:rescueEffective, damage_level,
+        flags:[
+          ...(controller_threat?[`忌神五行${controller}${ctrlRoot>=0.6?'透干强根':'透干有根'}`]:[]),
+          ...(hePartner?[`天干五合${rec.stem}${hePartner}（${heRole||'other'}）`]:[]),
+          ...(smashed?['相神根支俱冲']:[]),
+          ...(rootClashed?['根支逢冲']:[])
+        ]
+      };
+    };
+    const luckCoupling=rec=>{
+      if(!luck||!luck.steps) return {status:'unknown', luck_gan_hits:0, luck_zhi_hits:0, positive:false};
+      const ganHits=luck.steps.filter(s=>s.gan_step&&s.gan_step.element===rec.element).length;
+      const zhiHits=luck.steps.filter(s=>s.zhi_step&&s.zhi_step.element===rec.element).length;
+      const total=ganHits+zhiHits;
+      let status;
+      if(total===0) status='no_luck_signal';
+      else if(!rec.visible&&rec.root>0&&ganHits>0) status='natal_root_luck_transparent';
+      else if(rec.visible&&zhiHits>0) status='natal_visible_luck_root';
+      else if(rec.visible&&ganHits>0) status='natal_visible_luck_transparent';
+      else if(rec.root>0) status='natal_root_luck_absent';
+      else status='luck_floating';
+      const positive=['natal_root_luck_transparent','natal_visible_luck_root','natal_visible_luck_transparent'].includes(status);
+      return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive};
+    };
+    const adjacentFor=(rec, role)=>{
+      if(role==='geju_xiang' && geju.xiang_adjacent_to_ge!=null) return !!geju.xiang_adjacent_to_ge;
+      const anchor=geju.ge_pillar||'month';
+      return !!(rec.pillar && PILLAR_POS[anchor]!=null && PILLAR_POS[rec.pillar]!=null && Math.abs(PILLAR_POS[anchor]-PILLAR_POS[rec.pillar])<=1);
+    };
+    const qualityScore=(rec, role, damage, luckC)=>{
+      const dimCount=(rec.direction_support||[]).length;
+      let base=rec.visible ? (rec.root>=0.6?4:rec.root>=0.3?3:2) : (rec.root>=0.6?3:rec.root>=0.3?1.5:rec.root>0?1:0);
+      let score=base + (dimCount>=2?1:dimCount===1?0.5:0) + (adjacentFor(rec,role)?1:0);
+      if(damage.damage_level==='strong') score-=1.5;
+      else if(damage.damage_level==='moderate') score-=1;
+      else if(damage.damage_level==='light') score-=0.5;
+      if(luckC.positive) score+=1;
+      else if(luckC.status==='natal_root_luck_absent') score-=0.5;
+      return clamp(round(score,2),0,10);
+    };
+    const enrich=(rec, role)=>{
+      const damage=damageForRecord(rec, role);
+      const luckC=luckCoupling(rec);
+      const adjacent=adjacentFor(rec, role);
+      return Object.assign({}, rec, {role, adjacent_to_anchor:adjacent, damage, luck_coupling:luckC, quality_score:qualityScore(rec,role,damage,luckC)});
+    };
+
+    const xiangEval=(peihe.detail&&peihe.detail.xiang_eval)||[];
+    const geju_xiang=xiangEval.map(x=>enrich(elementRecord(STEM_EL[x.stem],{preferred_stem:x.stem,legacy_ref:{legacy_score:x.score,mode:x.mode}}),'geju_xiang'));
+
+    const tiaohou_records=[];
+    if(tiaohou.primary && tiaohou.primary!=='—'){
+      const rec=elementRecord(STEM_EL[tiaohou.primary],{preferred_stem:tiaohou.primary,legacy_ref:{legacy_score:tiaohou.score,row:tiaohou.row,restriction:tiaohou.restriction,rescue_state:tiaohou.rescue_state}});
+      tiaohou_records.push(enrich(rec,'tiaohou'));
+    }
+    if(tiaohou.secondary){
+      const rec=elementRecord(STEM_EL[tiaohou.secondary],{preferred_stem:tiaohou.secondary,legacy_ref:{legacy_score:tiaohou.score,row:'secondary'}});
+      tiaohou_records.push(enrich(rec,'tiaohou'));
+    }
+
+    const fuyi_els=heu.fuyi_favored||(dims.fuyi||[]);
+    const fuyi=fuyi_els.map((el,i)=>enrich(elementRecord(el,{legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}),'fuyi'));
+
+    const intersect=(...arr)=>[...new Set(arr.flat())].filter(x=>arr.every(a=>a.includes(x)));
+    const aligned_elements=intersect(dims.geju,dims.tiaohou,dims.fuyi);
+    const two_way={
+      geju_tiaohou:intersect(dims.geju,dims.tiaohou),
+      geju_fuyi:intersect(dims.geju,dims.fuyi),
+      tiaohou_fuyi:intersect(dims.tiaohou,dims.fuyi)
+    };
+    const allRecords=[...geju_xiang,...tiaohou_records,...fuyi];
+    const bestScore=arr=>arr.reduce((m,x)=>Math.max(m,x.quality_score),0);
+    const luckSignalRecords=allRecords.filter(r=>r.luck_coupling.status!=='no_luck_signal'&&r.luck_coupling.status!=='unknown');
+    const luckPositiveRatio=luckSignalRecords.length?luckSignalRecords.filter(r=>r.luck_coupling.positive).length/luckSignalRecords.length:0;
+    const consistency_score=aligned_elements.length/3;
+    const shadow_score=round(clamp(
+      0.30*bestScore(geju_xiang)/10 + 0.20*bestScore(tiaohou_records)/10 + 0.20*bestScore(fuyi)/10 +
+      0.20*consistency_score + 0.10*luckPositiveRatio, 0,1)*100,1);
+
+    const redundancy={
+      state_reused_in:['4.1 格局成败状态分','4.2 F 状态分','4.2 D 完整度','4.3 aBase 状态闸门'],
+      ge_root_reused_in:['4.2 P 格神力量','4.3 a 格局用字根气'],
+      xiang_ji_reused_in:['4.1 状态推导','4.2 B 相神','4.2 C 忌神'],
+      legacy:{
+        state:geju.resolved_state||null,
+        A:peihe.A??null, B:peihe.B??null, C:peihe.C??null, D:peihe.D??null,
+        dm_a:dm.a??null, dm_b:dm.b??null, dm_has_support:!!dm.has_support,
+        tiaohou_score:tiaohou.score??null
+      },
+      flags:[
+        {code:'state_duplicate', severity:'high', evidence:`格局状态「${geju.resolved_state||'待定'}」同时影响 4.1 状态分、4.2 F=${peihe.A_F??'—'}、4.2 D=${peihe.D??'—'}、4.3 aBase=${dm.a_base??'—'}。`},
+        {code:'ge_root_duplicate', severity:'medium', evidence:'格神/格局用字根气同时进入 4.2 P 与 4.3 a，需要在重构时只保留一处主记账。'},
+        {code:'xiang_ji_duplicate', severity:'medium', evidence:'相神与忌神先参与 4.1 状态推导，又在 4.2 B/C 计分；影子层用于拆分贡献，不直接放大权重。'}
+      ]
+    };
+    const ownership={
+      '4.1':'结构门槛：只判定成格/成中有败/败中有救/真破格与否决，不做连续质量加分。',
+      '4.2':'结构配合：评格神、相神、忌神的透藏、根气、位置、受损；不再用状态衍生 F/D 重复加分。',
+      '4.3':'日主平衡：只评日主根气与纯扶抑喜用支持，不再重复评价格神根气。',
+      '4.4':'调候独立：首用/次用的透藏、根气、救应及与格局方向的冲突。',
+      '5.2':'岁运引动：判断大运是否透干、扶根、引动病药；大运虚浮不替代原局力量。'
+    };
+    return {
+      version:'yonghen-shadow-v1', used_in_total:false,
+      consistency_score:round(consistency_score,3), aligned_elements, two_way,
+      direction_conflicts:rows.filter(r=>r.against_fuyi).map(r=>({element:r.wuxing, support:r.support, roles:r.roles})),
+      geju_xiang, tiaohou_records, fuyi,
+      redundancy, ownership,
+      luck_positive_ratio:round(luckPositiveRatio,3),
+      shadow_score,
+      note:'R12 影子诊断：相神/调候/扶抑的透藏、根气、方向一致与岁运耦合只作离线复核；正式总分仍走 legacy 4.1/4.2/4.3/4.4。'
+    };
+  }
   // ---------- 4.5 流通图 ----------
   function validEdge(a,b,policy){
     const reasons=[];
@@ -3157,6 +3330,7 @@ function createEngine(DATA){
       });
       luck.direction_basis = {year_gan:chart.year.gan, year_yang:(STEMS.indexOf(chart.year.gan)%2===0), sex:sex||null};
     }
+    const yonghenDiagnosis=computeYonghenDiagnosisJS({chart,heu,geju,peihe,dm,tiaohou,xiyong:xiyongFusion,luck,rootOf});
     const zeri=evaluateZeriJS(chart, physicalEpoch, civilWall, input.parentBranches, errorMin);
     const shenshaAdj=evaluateShenshaAdjust(baziDetail);
     const PART_LABELS={'4.1':'格局成败','4.2':'格局配合','4.3':'日主适配','4.4':'调候质量','4.5':'整体流通','5.2':'岁运适配','6.1':'格局外协调','6.2':'关键干支结构','6.3':'特殊结构保护','veto':'否决检查'};
@@ -3248,6 +3422,7 @@ function createEngine(DATA){
       six:{'6.1':s61.detail,'6.2':s62.detail,'6.3':s63.detail},
       flow_bonus:flowBonus,
       ge_quality_shadow:geQualityShadow,
+      yonghen_diagnosis:yonghenDiagnosis,
       events, special_rules:rules63,
       veto, luck, zeri, shensha:shenshaAdj,
       scores:{
@@ -3257,11 +3432,12 @@ function createEngine(DATA){
         final_low:finalLow, final_high:finalHigh, single_score_display_eligible:singleEligible, research_comparison_eligible:researchEligible,
         tracks,
         ge_quality_shadow: geQualityShadow,
+        yonghen_diagnosis: yonghenDiagnosis,
         zeri, shensha_total:shenshaAdj.score, flow_bonus:flowBonus
       },
       unknown_parts:unknownParts,
       flags:{sex_unknown:!sex, veto_unknown:veto.overall==='unknown', state_space_overflow:false, pillar_divergent:pillarDivergent, research_only:true,
-        r10_dual_track:R10_FLAGS.dual_track_shadow, r10_used_in_total:R10_FLAGS.alt_used_in_total},
+        r10_dual_track:R10_FLAGS.dual_track_shadow, r10_used_in_total:R10_FLAGS.alt_used_in_total, r12_yonghen_diagnosis:true},
       explain
     };
     return out;

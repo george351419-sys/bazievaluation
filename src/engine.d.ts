@@ -54,6 +54,46 @@ export interface GeQualityShadow {
   note: string;
 }
 
+export interface YonghenRecord {
+  stem: HeavenlyStem;
+  element: string;
+  ten_god: string;
+  visible: boolean;
+  hidden: boolean;
+  absent: boolean;
+  root: number;
+  root_tier: 'strong' | 'mid' | 'weak' | 'none';
+  pillar: 'year' | 'month' | 'day' | 'hour' | null;
+  root_evidence: Array<Record<string, unknown>>;
+  direction_support: string[];
+  qualified_support: string[];
+  direction_roles: Record<string, number>;
+  against_fuyi: boolean;
+  legacy_ref: Record<string, unknown> | null;
+  role: 'geju_xiang' | 'tiaohou' | 'fuyi';
+  adjacent_to_anchor: boolean;
+  damage: Record<string, unknown>;
+  luck_coupling: Record<string, unknown>;
+  quality_score: number;
+}
+
+export interface YonghenDiagnosis {
+  version: string;
+  used_in_total: false;
+  consistency_score: number;
+  aligned_elements: string[];
+  two_way: Record<string, string[]>;
+  direction_conflicts: Array<Record<string, unknown>>;
+  geju_xiang: YonghenRecord[];
+  tiaohou_records: YonghenRecord[];
+  fuyi: YonghenRecord[];
+  redundancy: Record<string, unknown>;
+  ownership: Record<string, string>;
+  luck_positive_ratio: number;
+  shadow_score: number;
+  note: string;
+}
+
 export interface XiangCooperationShadow {
   /** 相神配合影子分（0–10），仅诊断，不进入正式总分 */
   score: number;
@@ -152,6 +192,7 @@ export interface Scores {
   research_comparison_eligible: boolean;
   tracks: ScoreTracks;
   ge_quality_shadow: GeQualityShadow | null;
+  yonghen_diagnosis: YonghenDiagnosis | null;
   zeri: Record<string, unknown>;
   shensha_total: number;
   flow_bonus: number;
@@ -181,6 +222,7 @@ export interface ComputeResult {
   four: Record<string, unknown>;
   six: Record<string, unknown>;
   ge_quality_shadow: GeQualityShadow | null;
+  yonghen_diagnosis: YonghenDiagnosis | null;
   events: unknown[];
   special_rules: unknown;
   veto: { overall: string; [key: string]: unknown };

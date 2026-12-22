@@ -92,6 +92,23 @@ test('相神诊断层：成局名称、格神贴邻与影子分不进入正式�
   assert.ok(lu.geju_detail.xiang_adjacency_reason.includes('隔位'));
   assert.strictEqual(lu.geju_detail.xiang_cooperation_shadow.used_in_total, false);
 });
+test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输出，不进正式总分', () => {
+  const ov = (pillars, sex='male') => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex, parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r = ov('丁未 丁未 己亥 丁卯');
+  const y = r.yonghen_diagnosis;
+  assert.ok(y);
+  assert.strictEqual(y.used_in_total, false);
+  assert.strictEqual(r.scores.yonghen_diagnosis.used_in_total, false);
+  ['geju_xiang','tiaohou_records','fuyi'].forEach(k=>assert.ok(Array.isArray(y[k])));
+  [...y.geju_xiang, ...y.tiaohou_records, ...y.fuyi].forEach(x=>{
+    assert.ok(x.quality_score >= 0 && x.quality_score <= 10);
+    assert.ok(['strong','mid','weak','none'].includes(x.root_tier));
+    assert.ok(x.damage && x.luck_coupling);
+  });
+  assert.ok(typeof y.shadow_score === 'number' && y.shadow_score >= 0 && y.shadow_score <= 100);
+  assert.ok(y.redundancy.flags.some(f=>f.code==='state_duplicate'));
+});
 test('阳刃格藏支泄秀：藏支中气以上根食伤回落成中有败，余气微根/无食仍真破格', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
