@@ -137,7 +137,7 @@ test('R12 贴邻锚点：以格局详情中的格神柱位为锚，不应默认�
   assert.strictEqual(fuyi.乙.adjacent_to_anchor, true);
   assert.strictEqual(fuyi.癸.adjacent_to_anchor, false);
 });
-test('R12 扶抑与偏印候选：同五行阴阳两干分别列候选，偏印格另列七杀杀印相生候选', () => {
+test('R12 扶抑与偏印候选：同五行阴阳两干分别列候选，偏印格七杀进入正式相神表', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
   const r = ov('丁未 丁未 己亥 丙寅');
@@ -145,7 +145,7 @@ test('R12 扶抑与偏印候选：同五行阴阳两干分别列候选，偏印�
   assert.ok(fuyi.甲, '甲木藏时支寅本气，应作为扶抑候选单列');
   assert.strictEqual(fuyi.甲.pillar, 'year');
   const xiang = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(x=>[x.stem, x]));
-  assert.ok(xiang.乙, '偏印格 R12 候选应另列七杀（杀印相生）');
+  assert.ok(xiang.乙, '偏印格正式相神表应含七杀（杀印相生）');
   assert.strictEqual(xiang.乙.ten_god, '七杀');
 });
 test('R12 岁运窗口：命中大运落在 20–50 岁外时，候选岁运加分按 ×0.5 折算', () => {
@@ -1285,11 +1285,11 @@ test('多路线格局：多条路线同时透出时以根气更强者为主，�
   assert.strictEqual(c.geju_detail.route_label, '食神制杀');
   assert.deepStrictEqual(c.geju_detail.xiang_shen_list, ['辛']);
 });
-test('相神补齐 GE_YONG：偏印格加正官/伤官，七杀格加羊刃驾杀（劫财）', () => {
-  // 偏印格：庚午 戊寅 庚戌 乙酉，新增正官、伤官候选；午/戌藏丁正官入相神候选
+test('相神补齐 GE_YONG：偏印格加正官/七杀/伤官，七杀格加羊刃驾杀（劫财）', () => {
+  // 偏印格：庚午 戊寅 庚戌 乙酉，新增正官、七杀、伤官候选；午/戌藏丁正官入相神候选
   const pian = calc('1990-02-14T18:00', {sex:'male'});
   assert.strictEqual(pian.geju_detail.main_ge_name, '偏印格');
-  assert.deepStrictEqual(pian.geju_detail.xiang_rule_ten_gods, ['正财','偏财','正官','伤官']);
+  assert.deepStrictEqual(pian.geju_detail.xiang_rule_ten_gods, ['正财','偏财','正官','七杀','伤官']);
   assert.ok(pian.geju_detail.xiang_shen_list.includes('丁')); // 正官（官印相生）
   assert.deepStrictEqual(pian.geju_detail.ji_rule_ten_gods, ['食神']);
   // 七杀格·羊刃驾杀：乙巳 己卯 己卯 戊辰，劫财戊透时干 → 取羊刃驾杀，相神戊

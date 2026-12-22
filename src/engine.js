@@ -738,7 +738,7 @@ function createEngine(DATA){
     食神: {good:true, routes:null, xiang:['正财','偏财','七杀','正印'], xiang_weak:['比肩','劫财'], ji:['偏印']},
     七杀: {good:false, routes:{食神制杀:{xiang:['食神'],ji:['正官','偏印','正财','偏财']}, 杀印相生:{xiang:['正印','偏印'],ji:['正官','正财','偏财']}, 伤官制杀:{xiang:['伤官'],ji:['正官','正财','偏财']}, 羊刃驾杀:{xiang:['劫财'],ji:['正官','正财','偏财']}}},
     伤官: {good:false, routes:{伤官配印:{xiang:['正印','偏印'],ji:['正官','正财','偏财']}, 伤官生财:{xiang:['正财','偏财'],ji:['正官']}, 伤官制杀:{xiang:['七杀'],ji:['正官','正财','偏财']}}},
-    偏印: {good:false, routes:null, xiang:['正财','偏财','正官','伤官'], ji:['食神']}
+    偏印: {good:false, routes:null, xiang:['正财','偏财','正官','七杀','伤官'], ji:['食神']}
   };
   // 十神敌对对（对称判定，不分五行方向）：伤官见官、比劫夺财、枭神夺食、官杀混杂、贪财坏印等经典敌对关系；
   // 路线条件性忌神（如伤官生财、杀印相生中的财/印）不列入敌对对，避免误伤顺用路线。
@@ -1352,9 +1352,15 @@ function createEngine(DATA){
           saviorStems = nonDayStems.filter(g => g!==st && rescueTen.includes(tenGod(dayGan,g)) && rootOf(STEM_EL[g], g).root_level > 0);
           // 天干五合合去 / 合绊忌神：忌神被另一干合住，亦成救应
           heRescue = nonDayStems.find(g => g!==st && controlWuhePair(st,g)) || null;
-          // 藏支救应：救神不透天干，但藏干同十神且有根 → 部分救应（败中有救，不判真破格）
+          // 藏支救应：救神不透天干，但须来自外部未逢冲的支中中气/本气有效根，才记部分救应；
+          // 日主自根、根支逢冲或仅余气微根，不构成可托底的外部救神。
           hiddenSavior = PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>({g,p})))
-            .filter(x => x.g!==st && !(x.p==='day' && x.g===dayGan) && rescueTen.includes(tenGod(dayGan,x.g)) && rootOf(STEM_EL[x.g], x.g).root_level > 0)
+            .filter(x => {
+              if(x.g===st || (x.p==='day' && x.g===dayGan)) return false;
+              if(!rescueTen.includes(tenGod(dayGan,x.g))) return false;
+              const evidence=(rootOf(STEM_EL[x.g], x.g).evidence||[]);
+              return evidence.some(e=>!e.clashed && e.weight>=0.30);
+            })
             .map(x=>x.g);
           rescueState = (saviorStems.length>0 || !!heRescue) ? 'effective' : (hiddenSavior.length ? 'partial' : 'none');
           rescued = rescueState !== 'none';
@@ -2253,13 +2259,6 @@ function createEngine(DATA){
 
     const xiangEval=(peihe.detail&&peihe.detail.xiang_eval)||[];
     const geju_xiang=xiangEval.map(x=>enrich(elementRecord(STEM_EL[x.stem],{preferred_stem:x.stem,legacy_ref:{legacy_score:x.score,mode:x.mode}}),'geju_xiang'));
-    // R12 候选轨道专用：偏印格另把七杀列为杀印相生候选；不进入 legacy 正式相神表与正式总分。
-    if(gejuDetail.main_ge_name==='偏印格'){
-      const shaStem=STEMS.find(g=>tenGod(dayGan,g)==='七杀');
-      if(shaStem && !xiangEval.some(x=>x.stem===shaStem)){
-        geju_xiang.push(enrich(elementRecord(STEM_EL[shaStem],{preferred_stem:shaStem,legacy_ref:{legacy_score:null,mode:'r12_extra_xiang'}}),'geju_xiang'));
-      }
-    }
 
     const tiaohou_records=[];
     if(tiaohou.primary && tiaohou.primary!=='—'){
