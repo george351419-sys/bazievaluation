@@ -128,9 +128,9 @@ test('1990-02-13 己酉男命：正官暗格真破格、忌神伤官庚、中和
   assert.strictEqual(r.geju_detail.ge_visible, false);
   assert.strictEqual(r.four['4.1'].resolved_state, '败中有救');
   assert.strictEqual(r.four['4.1'].score, 11);
-  assert.strictEqual(r.four['4.2'].score, 9);
+  assert.strictEqual(r.four['4.2'].score, 10);
   assert.strictEqual(r.geju_detail.ge_ten, '正官');
-  assert.deepStrictEqual(r.four['4.2'].detail.raw_scores, {A:3,B:3,C:1,D:2});
+  assert.deepStrictEqual(r.four['4.2'].detail.raw_scores, {A:3,B:4,C:1,D:2});
   assert.strictEqual(r.four['4.2'].A_F, 2);
   assert.deepStrictEqual(r.geju_detail.ji_rule_ten_gods, ['伤官','七杀']);
   assert.deepStrictEqual(r.geju_detail.ji_shen_list, ['庚']);
@@ -395,7 +395,7 @@ test('4.1/4.2 根气：同五行异阴阳偏根×0.80（乙见寅藏甲=0.576；
   assert.strictEqual(jia.root, 0.72);
   assert.deepStrictEqual(yi.root_evidence, [{pillar:'month',branch:'寅',hidden_stem:'甲',hidden_level:'本',clashed:false,target_stem:'乙',same_polarity:false,polarity_factor:0.8,weight:0.576}]);
   assert.strictEqual(yi.score, 3);
-  assert.strictEqual(jia.score, 3);
+  assert.strictEqual(jia.score, 4);
 });
 test('禄刃格相神规则与取用一致：建禄甲木月透丙食神，规则文字不再显示为“无”', () => {
   const r = calc('1994-02-17T12:00');
@@ -1636,10 +1636,10 @@ test('第 94 轮规则：建禄敌对降档 / 伤官用劫 / 伤官见官两印�
   assert.strictEqual(r.bazi_core.geju_status, '成中有败');
   assert.deepStrictEqual(r.geju_detail.xiang_root_smashed, ['甲']);
   assert.ok((r.scores.final_low + r.scores.final_high) / 2 < 64);
-  // 同型 T1 高贵财格不被误伤（财格身弱方案未落地，仍成格 75.0）
+  // 同型 T1 高贵财格不被误伤（藏支强根相神可按强根档升格，成格 76.0）
   r = run('甲子 壬申 己亥 辛未');
   assert.strictEqual(r.bazi_core.geju_status, '成格');
-  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 75.0);
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 76.0);
 });
 
 test('第 95 轮规则：两气成象按干支本气补判（相生限日主为生方；相克单列；无支根反克不入）', () => {

@@ -7,24 +7,24 @@
           "tier": 1,
           "n": 106,
           "meanShadow": 14.56,
-          "meanFinal": 63.93
+          "meanFinal": 64.14
         },
         {
           "tier": 2,
           "n": 230,
           "meanShadow": 14.97,
-          "meanFinal": 64.01
+          "meanFinal": 64.18
         },
         {
           "tier": 3,
           "n": 138,
           "meanShadow": 13.34,
-          "meanFinal": 60.73
+          "meanFinal": 60.93
         }
       ],
       "aucShadow": 0.583786231884058,
       "aucG41": 0.5739410800552105,
-      "aucFinal": 0.5731538992408558,
+      "aucFinal": 0.5726039510006902,
       "changedPositive": 127
     },
     "holdout": {
@@ -34,24 +34,24 @@
           "tier": 1,
           "n": 13,
           "meanShadow": 15.25,
-          "meanFinal": 69.4
+          "meanFinal": 69.78
         },
         {
           "tier": 2,
           "n": 65,
           "meanShadow": 13.91,
-          "meanFinal": 63.06
+          "meanFinal": 63.28
         },
         {
           "tier": 3,
           "n": 42,
           "meanShadow": 15.11,
-          "meanFinal": 59.84
+          "meanFinal": 59.93
         }
       ],
       "aucShadow": 0.4184981684981685,
       "aucG41": 0.3876678876678877,
-      "aucFinal": 0.6155372405372406,
+      "aucFinal": 0.6190476190476191,
       "changedPositive": 41
     },
     "chengSaturation": {
@@ -338,7 +338,7 @@
       "tier": 2,
       "ge": "正官格",
       "state": "成格无破",
-      "final": 84.3,
+      "final": 85.3,
       "g41": 20,
       "shadow": 20,
       "delta": 0,
@@ -349,7 +349,7 @@
         "structure": 1,
         "stability": 1
       },
-      "shadowTotal": 84.3
+      "shadowTotal": 85.3
     },
     {
       "name": "食财印相碍·寅辰",

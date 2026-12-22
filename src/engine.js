@@ -1962,7 +1962,7 @@ function createEngine(DATA){
     const xiangEval = [];
     for(const st of xiang){
       const rootInfo = rootOf(STEM_EL[st], st), vis = visibleStems.includes(st), hid = hiddenStemsAll.includes(st), r = rootInfo.root_level;
-      let val = vis && r>=0.6 ? 4 : vis && r>0 ? 3 : vis ? 2 : (hid && r>=0.6 ? 3 : hid ? 1 : 0);
+      let val = vis && r>=0.6 ? 4 : vis && r>0 ? 3 : vis ? 2 : (hid && r>=0.6 ? 4 : hid ? 1 : 0);
       if((gj.xiang_root_smashed||[]).includes(st)) val = Math.min(val, 2);
       xiangEval.push({stem:st, ten_god:tenGod(chart.day.gan, st), visible:vis, hidden:hid, root:round(r,4), root_evidence:(rootInfo.evidence||[]).map(x=>({pillar:x.pillar,branch:x.branch,hidden_stem:x.hidden_stem,hidden_level:x.hidden_level,clashed:x.clashed,target_stem:x.target_stem,same_polarity:x.same_polarity,polarity_factor:x.polarity_factor,weight:x.weight})), score:val, mode:'direct'});
       if(val>B_raw) B_raw=val;

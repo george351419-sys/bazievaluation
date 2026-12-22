@@ -12,84 +12,84 @@
     "n": 474,
     "mingju": {
       "n": 474,
-      "mean": 64.4,
-      "median": 65.2,
-      "q1": 59.1,
-      "q3": 71.4,
+      "mean": 64.6,
+      "median": 65.4,
+      "q1": 59.4,
+      "q3": 71.5,
       "tiers": [
         {
           "tier": 1,
           "n": 106,
-          "mean": 65,
-          "median": 65.9
+          "mean": 65.2,
+          "median": 66.1
         },
         {
           "tier": 2,
           "n": 230,
-          "mean": 65.6,
+          "mean": 65.8,
           "median": 66.1
         },
         {
           "tier": 3,
           "n": 138,
-          "mean": 62.1,
-          "median": 62
+          "mean": 62.3,
+          "median": 62.2
         }
       ],
-      "spearman": -0.1036,
-      "auc_t1_vs_t3": 0.5792,
-      "auc_high_vs_t3": 0.5878,
-      "ks_high_vs_t3": 0.19490000000000002,
+      "spearman": -0.1035,
+      "auc_t1_vs_t3": 0.5795,
+      "auc_high_vs_t3": 0.5867,
+      "ks_high_vs_t3": 0.2051,
       "mean_diff_high_minus_t3": 3.3,
       "ci95_mean_diff": [
         1.1,
         5.6
       ],
       "ci95_auc_high_vs_t3": [
-        0.531,
+        0.53,
         0.641
       ],
       "top10_high_rate": 74.5,
-      "bottom10_t3_rate": 38.3
+      "bottom10_t3_rate": 40.4
     },
     "comprehensive": {
       "n": 474,
-      "mean": 63,
-      "median": 63.9,
-      "q1": 57.3,
+      "mean": 63.2,
+      "median": 64.3,
+      "q1": 57.7,
       "q3": 71.9,
       "tiers": [
         {
           "tier": 1,
           "n": 106,
-          "mean": 63.9,
-          "median": 65.1
+          "mean": 64.1,
+          "median": 65.4
         },
         {
           "tier": 2,
           "n": 230,
-          "mean": 64,
-          "median": 64.5
+          "mean": 64.2,
+          "median": 64.6
         },
         {
           "tier": 3,
           "n": 138,
-          "mean": 60.7,
-          "median": 62.3
+          "mean": 60.9,
+          "median": 62.4
         }
       ],
-      "spearman": -0.0935,
-      "auc_t1_vs_t3": 0.5728,
-      "auc_high_vs_t3": 0.5732,
-      "ks_high_vs_t3": 0.1444,
-      "mean_diff_high_minus_t3": 3.3,
+      "spearman": -0.0942,
+      "auc_t1_vs_t3": 0.5732,
+      "auc_high_vs_t3": 0.5726,
+      "ks_high_vs_t3": 0.1623,
+      "mean_diff_high_minus_t3": 3.2,
       "ci95_mean_diff": [
         0.8,
         5.6
       ],
       "ci95_auc_high_vs_t3": [
-        0.52,
-        0.63
+        0.519,
+        0.629
       ],
       "top10_high_rate": 74.5,
       "bottom10_t3_rate": 38.3
@@ -108,22 +108,22 @@
     "n": 120,
     "mingju": {
       "n": 120,
-      "mean": 63.9,
-      "median": 63.9,
-      "q1": 59.2,
-      "q3": 69,
+      "mean": 64.1,
+      "median": 64.4,
+      "q1": 59.4,
+      "q3": 69.5,
       "tiers": [
         {
           "tier": 1,
           "n": 13,
-          "mean": 69.9,
-          "median": 67.1
+          "mean": 70.2,
+          "median": 67.4
         },
         {
           "tier": 2,
           "n": 65,
-          "mean": 64.3,
-          "median": 63.4
+          "mean": 64.5,
+          "median": 63.5
         },
         {
           "tier": 3,
@@ -132,60 +132,60 @@
           "median": 63.2
         }
       ],
-      "spearman": -0.251,
-      "auc_t1_vs_t3": 0.8086,
-      "auc_high_vs_t3": 0.6041,
-      "ks_high_vs_t3": 0.2015,
-      "mean_diff_high_minus_t3": 3.9,
+      "spearman": -0.2626,
+      "auc_t1_vs_t3": 0.8159,
+      "auc_high_vs_t3": 0.6099,
+      "ks_high_vs_t3": 0.2033,
+      "mean_diff_high_minus_t3": 4.1,
       "ci95_mean_diff": [
-        0.8,
-        7.1
+        0.9,
+        7.2
       ],
       "ci95_auc_high_vs_t3": [
-        0.501,
-        0.701
+        0.509,
+        0.71
       ],
       "top10_high_rate": 83.3,
       "bottom10_t3_rate": 50
     },
     "comprehensive": {
       "n": 120,
-      "mean": 62.6,
-      "median": 62.6,
-      "q1": 57.2,
-      "q3": 68.9,
+      "mean": 62.8,
+      "median": 62.8,
+      "q1": 57.5,
+      "q3": 69.3,
       "tiers": [
         {
           "tier": 1,
           "n": 13,
-          "mean": 69.4,
+          "mean": 69.8,
           "median": 69.4
         },
         {
           "tier": 2,
           "n": 65,
-          "mean": 63.1,
+          "mean": 63.3,
           "median": 62.5
         },
         {
           "tier": 3,
           "n": 42,
-          "mean": 59.8,
+          "mean": 59.9,
           "median": 60.6
         }
       ],
-      "spearman": -0.2572,
-      "auc_t1_vs_t3": 0.8031,
-      "auc_high_vs_t3": 0.6155,
-      "ks_high_vs_t3": 0.2546,
-      "mean_diff_high_minus_t3": 4.3,
+      "spearman": -0.2631,
+      "auc_t1_vs_t3": 0.8059,
+      "auc_high_vs_t3": 0.619,
+      "ks_high_vs_t3": 0.2802,
+      "mean_diff_high_minus_t3": 4.4,
       "ci95_mean_diff": [
-        0.3,
-        8.2
+        0.5,
+        8.4
       ],
       "ci95_auc_high_vs_t3": [
-        0.512,
-        0.705
+        0.517,
+        0.709
       ],
       "top10_high_rate": 91.7,
       "bottom10_t3_rate": 41.7
