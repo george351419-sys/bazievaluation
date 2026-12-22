@@ -2594,8 +2594,9 @@ function createEngine(DATA){
           // 天干五合合去 / 合绊忌神：忌神被另一干合住，亦成救应
           heRescue = nonDayStems.find(g => g!==st && controlWuhePair(st,g)) || null;
           // 藏支救应：救神不透天干，但藏干同十神且有根 → 部分救应（败中有救，不判真破格）
-          hiddenSavior = PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>g))
-            .filter(g => g!==st && rescueTen.includes(tenGod(dayGan,g)) && rootOf(STEM_EL[g], g).root_level > 0);
+          hiddenSavior = PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>({g,p})))
+            .filter(x => x.g!==st && !(x.p==='day' && x.g===dayGan) && rescueTen.includes(tenGod(dayGan,x.g)) && rootOf(STEM_EL[x.g], x.g).root_level > 0)
+            .map(x=>x.g);
           rescueState = (saviorStems.length>0 || !!heRescue) ? 'effective' : (hiddenSavior.length ? 'partial' : 'none');
           rescued = rescueState !== 'none';
         }
@@ -3386,27 +3387,39 @@ function createEngine(DATA){
     const presence=stem=>{
       const visible=visibleStems.includes(stem);
       const hidden=hiddenStems.includes(stem);
+      if(!visible&&!hidden) return {visible:false,hidden:false,absent:true,root:0,root_tier:'none',pillar:null,root_evidence:[]};
       const rootInfo=rootOf(STEM_EL[stem], stem);
       const root=rootInfo.root_level;
       const pillar=visible?PILLARS.find(p=>chart[p].gan===stem):((rootInfo.evidence||[])[0]&&rootInfo.evidence[0].pillar)||null;
-      return {visible, hidden, absent:!visible&&!hidden, root:round(root,4), root_tier:rootTier(root), pillar, root_evidence:rootInfo.evidence||[]};
+      return {visible, hidden, absent:false, root:round(root,4), root_tier:rootTier(root), pillar, root_evidence:rootInfo.evidence||[]};
     };
-    const elementRecord=(el, opts={})=>{
-      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
-      const hiddenForEl=hiddenStems.some(g=>STEM_EL[g]===el);
-      const stem=opts.preferred_stem&&STEM_EL[opts.preferred_stem]===el ? opts.preferred_stem
-        : (visibleForEl.find(g=>yinYang(g)===yinYang(dayGan)) || visibleForEl[0] || repStemForEl(el,chart,dayGan));
+    const recordForStem=(el, stem, opts={})=>{
       const pres=presence(stem);
       const row=rowForEl(el);
+      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
       return {
         stem, element:el, ten_god:tenGod(dayGan,stem),
-        visible:pres.visible, hidden:hiddenForEl, absent:!pres.visible&&!hiddenForEl,
+        visible:pres.visible, hidden:pres.hidden, absent:!pres.visible&&!pres.hidden,
         root:pres.root, root_tier:pres.root_tier, pillar:pres.pillar,
         root_evidence:pres.root_evidence, visible_stems:visibleForEl,
         direction_support:(row&&row.support)||[], qualified_support:(row&&row.qualified_support)||[],
         direction_roles:(row&&row.roles)||{}, against_fuyi:!!(row&&row.against_fuyi),
         legacy_ref:opts.legacy_ref||null
       };
+    };
+    const elementRecord=(el, opts={})=>{
+      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const stem=opts.preferred_stem&&STEM_EL[opts.preferred_stem]===el ? opts.preferred_stem
+        : (visibleForEl.find(g=>yinYang(g)===yinYang(dayGan)) || visibleForEl[0] || repStemForEl(el,chart,dayGan));
+      return recordForStem(el,stem,opts);
+    };
+    const elementRecords=(el, opts={})=>{
+      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const hiddenForEl=hiddenStems.filter(g=>STEM_EL[g]===el);
+      const rep=repStemForEl(el,chart,dayGan);
+      const stems=uniq([...visibleForEl,...hiddenForEl,rep]);
+      if(!stems.length) return [elementRecord(el,opts)];
+      return stems.map(st=>recordForStem(el,st,opts));
     };
     const damageForRecord=(rec, role)=>{
       const el=rec.element, controller=CONTROLLED_BY[el];
@@ -3439,10 +3452,13 @@ function createEngine(DATA){
       };
     };
     const luckCoupling=rec=>{
-      if(!luck||!luck.steps) return {status:'unknown', luck_gan_hits:0, luck_zhi_hits:0, positive:false};
+      if(!luck||!luck.steps) return {status:'unknown', luck_gan_hits:0, luck_zhi_hits:0, positive:false, age_weight:1};
       const ganHits=luck.steps.filter(s=>s.gan_step&&s.gan_step.element===rec.element).length;
       const zhiHits=luck.steps.filter(s=>s.zhi_step&&s.zhi_step.element===rec.element).length;
       const total=ganHits+zhiHits;
+      const inAgeWindow=s=>s.start_age<50 && s.end_age>20;
+      const hitSteps=luck.steps.filter(s=>(s.gan_step&&s.gan_step.element===rec.element)||(s.zhi_step&&s.zhi_step.element===rec.element));
+      const ageWeight=hitSteps.some(inAgeWindow)?1:0.5;
       let status;
       if(total===0) status='no_luck_signal';
       else if(!rec.visible&&rec.root>0&&ganHits>0) status='natal_root_luck_transparent';
@@ -3451,7 +3467,7 @@ function createEngine(DATA){
       else if(rec.root>0) status='natal_root_luck_absent';
       else status='luck_floating';
       const positive=['natal_root_luck_transparent','natal_visible_luck_root','natal_visible_luck_transparent'].includes(status);
-      return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive};
+      return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive, age_weight:ageWeight, in_age_window:hitSteps.some(inAgeWindow)};
     };
     const adjacentFor=(rec, role)=>{
       if(role==='geju_xiang' && gejuDetail.xiang_adjacent_to_ge!=null) return !!gejuDetail.xiang_adjacent_to_ge;
@@ -3465,7 +3481,7 @@ function createEngine(DATA){
       if(damage.damage_level==='strong') score-=1.5;
       else if(damage.damage_level==='moderate') score-=1;
       else if(damage.damage_level==='light') score-=0.5;
-      if(luckC.positive) score+=1;
+      if(luckC.positive) score+=1*(luckC.age_weight??1);
       else if(luckC.status==='natal_root_luck_absent') score-=0.5;
       return clamp(round(score,2),0,10);
     };
@@ -3478,6 +3494,13 @@ function createEngine(DATA){
 
     const xiangEval=(peihe.detail&&peihe.detail.xiang_eval)||[];
     const geju_xiang=xiangEval.map(x=>enrich(elementRecord(STEM_EL[x.stem],{preferred_stem:x.stem,legacy_ref:{legacy_score:x.score,mode:x.mode}}),'geju_xiang'));
+    // R12 候选轨道专用：偏印格另把七杀列为杀印相生候选；不进入 legacy 正式相神表与正式总分。
+    if(gejuDetail.main_ge_name==='偏印格'){
+      const shaStem=STEMS.find(g=>tenGod(dayGan,g)==='七杀');
+      if(shaStem && !xiangEval.some(x=>x.stem===shaStem)){
+        geju_xiang.push(enrich(elementRecord(STEM_EL[shaStem],{preferred_stem:shaStem,legacy_ref:{legacy_score:null,mode:'r12_extra_xiang'}}),'geju_xiang'));
+      }
+    }
 
     const tiaohou_records=[];
     if(tiaohou.primary && tiaohou.primary!=='—'){
@@ -3490,7 +3513,7 @@ function createEngine(DATA){
     }
 
     const fuyi_els=heu.fuyi_favored||(dims.fuyi||[]);
-    const fuyi=fuyi_els.map((el,i)=>enrich(elementRecord(el,{legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}),'fuyi'));
+    const fuyi=fuyi_els.flatMap((el,i)=>elementRecords(el,{legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}).map(rec=>enrich(rec,'fuyi')));
 
     const intersect=(...arr)=>[...new Set(arr.flat())].filter(x=>arr.every(a=>a.includes(x)));
     const aligned_elements=intersect(dims.geju,dims.tiaohou,dims.fuyi);
@@ -5949,7 +5972,8 @@ function r12RecordBreakdown(x){
   const dmg = (x.damage && x.damage.damage_level) || 'none';
   const dmgPen = dmg==='strong'?1.5:dmg==='moderate'?1:dmg==='light'?0.5:0;
   const luck = x.luck_coupling||{};
-  const luckBonus = luck.positive?1:luck.status==='natal_root_luck_absent'?-0.5:0;
+  const ageWeight = luck.age_weight ?? 1;
+  const luckBonus = luck.positive?1*ageWeight:luck.status==='natal_root_luck_absent'?-0.5:0;
   const fallback = clamp(Math.round((base+dirBonus+adjBonus-dmgPen+luckBonus)*100)/100,0,10);
   const score = x.quality_score!=null ? clamp(Number(x.quality_score),0,10) : fallback;
   const luckSign = luckBonus>0?'+':luckBonus<0?'−':'±';
@@ -5974,7 +5998,8 @@ function r12RecordHTML(x, anchor, anchorRole, anchorStem){
   const adjTxt=x.adjacent_to_anchor?`贴近格局锚点（${locTxt}${locTxt?'，':''}${distPart}）`:`离格局锚点较远（${locTxt}${locTxt?'，':''}${distPart}）`;
   const flags=(b.flags||[]).map(esc).join('、');
   const dmgTxt=b.dmg==='none' ? '未见受损' : `${r12DamageText(b.dmg)}${flags?`（${flags}）`:''}`;
-  const luckTxt=x.luck_coupling?r12LuckText(x.luck_coupling.status):'—';
+  const luckAgeNote = b.luck.positive ? (b.luck.age_weight < 1 ? '（20–50岁外，加分×0.5）' : '（20–50岁内）') : '';
+  const luckTxt=x.luck_coupling?r12LuckText(x.luck_coupling.status)+luckAgeNote:'—';
   const legacy=x.legacy_ref||{};
   const rankBadge=legacy.fuyi_rank?`<span class="r12-badge">扶抑次序第 ${legacy.fuyi_rank}</span>`:'';
   const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';
@@ -6010,8 +6035,16 @@ function expR12Structure(r, src){
   const jiEv=(dt.ji_eval||[]).map(e=>{
     if(!e.visible) return `${e.ten_god}：原局未透干，不构成威胁 → 2 分`;
     if(e.threat||e.strong){
-      const rescue=e.savior?`；救应 ${e.savior}${e.rescue_state&&e.rescue_state!=='none'?`（${e.rescue_state}）`:'未透或无力'}`:'；无对应救神';
-      return `${e.stem}（${e.ten_god}）：透干且根气 ${num2(e.root)}，构成伤格${rescue} → 0 分`;
+      const hid=(e.hidden_savior_stems||[]).join('、');
+      let rescue=e.savior?`；救应 ${e.savior}`:'；无对应救神';
+      if(e.rescue_state==='effective'){
+        rescue+='（透干有根，已得救应） → 2 分';
+      } else if(e.rescue_state==='partial'){
+        rescue+=`（仅藏支部分救应：${hid||'—'}；日支同干为日主自根，不计外部救神） → 1 分`;
+      } else {
+        rescue+='（透干且有根，无有效救应） → 0 分';
+      }
+      return `${e.stem}（${e.ten_god}）：透干且根气 ${num2(e.root)}，构成伤格${rescue}`;
     }
     return `${e.stem}（${e.ten_god}）：透干但无根（虚透），未成势 → 1 分`;
   }).join('；') || '本格局规则表未列独立忌神条目，视为无忌神威胁，按规则给 2 分';
@@ -6030,7 +6063,7 @@ function expR12Structure(r, src){
     '取格与成败门槛沿用基线：月令藏干透出者为格神；透出比劫或全不透取月令本气；禄刃格另论。忌神透干通根且无有效救应为真破格，忌神虚透无根为成中有败，无透干忌神先记成格，暗格/格神根气不足/月支逢冲再降档。',
     '根气口径：地支藏干本气 0.60、中气 0.30、余气 0.10，月支×1.20，逢冲×0.70，封顶 1.00；同五行同阴阳系数 1.00，异阴阳偏根系数 0.80（如乙见寅中甲：0.60×1.20×0.80=0.576）。',
     '格局核心 A=力量 P+状态 F：格神即月干，或透干且根气≥0.60 → P=2；仅透干，或藏支且根气≥0.30 → P=1；其余 P=0。力量为 0 时 F=0；否则成格无破/败中有救 F=2、成中有败 F=1、真破格 F=0。',
-    '忌神 C：透干通根且无有效救应=0；忌神虚透无根=1；未透干或规则表未列独立忌神=2。完整度 D 随成败状态给 2/1/0。',
+    '忌神 C：透干通根且无有效救应=0；忌神虚透无根=1；未透干或规则表未列独立忌神=2。藏支救应只计其他地支中的同类救神；日支藏干与日主同干属日主自根，不计外部救神。完整度 D 随成败状态给 2/1/0。',
     '格局适配 a：真破格=0；格局用字强根（≥0.60）且原局有喜用=8；有根（0<根气<0.60）或原局有喜用=4；无根且无喜用=0。禄刃格另按月令冲刑保护系数折减。',
     `日主承载 ${g43.b??0}/4 不并入本项：本气/长生强根=4，中气=2，余气/微根=2，无根=0；它只进入 R12 扶抑协同的 0.3 权重。`
   ];
@@ -6052,7 +6085,7 @@ function expR12Synergy(r, src, role){
     const rootEv=(sd.day_root_evidence||[]).map(e=>`${PILLAR_SHORT[e.pillar]||''}支${e.branch}${e.transformed?`合化为${e.hidden}`:`藏${e.hidden}`}（${e.level||'—'}${e.chong?'，逢冲':''}${e.is_changsheng?'，十干长生':''}）`);
     formula=`扶抑协同 = 0.7×诊断 ${num1(rt.best.fuyi_diagnosis)}/10 + 0.3×日主承载 ${num1(rt.synergy.daymaster_carry)}/4×10 = ${num1(score)}/10`;
     logic=[
-      `<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：在纯扶抑喜用候选中，按透藏、根气、三派方向一致、贴邻锚点、受损合绊与岁运耦合取最佳记录。`,
+      `<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：在纯扶抑喜用候选中，同一五行若原局出现阴阳两干（如甲/乙），分别列候选；再按透藏、根气、三派方向一致、贴邻锚点、受损合绊与岁运耦合取最佳记录。`,
       `<b>日主承载 ${num1(rt.synergy.daymaster_carry)}/4</b>：日主有效根档 ${esc(sd.day_root_label||'—')}（折算根气 ${num2(g43.day_root||sd.day_root||0)}），藏干来源：${esc(rootEv.join('、')||'无')}；强根=4，中气/余气/微根=2，无根=0。`
     ];
   } else {
@@ -6064,11 +6097,12 @@ function expR12Synergy(r, src, role){
     : expLogic(['本造未检出对应候选，记 0 分。']);
   const rules=[
     '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
+    '偏印格在 R12 候选中另列七杀（杀印相生）；该候选只进入 R12 对照，不进入 legacy 正式相神表与正式总分。',
     '根气：强根 ≥0.60、有效根 ≥0.30、微根 >0；同五行异阴阳按偏根折减。',
     '方向一致：检查格局相神、调候、扶抑三派是否同向；支持派数越多加分越高，方向冲突时不给同向加分。',
-    '贴邻锚点：先取格神所在柱位为锚（年/月/日/时；禄刃格锚为日柱，外格锚为外格核心柱）。候选柱位与锚点同柱或相邻一柱记为贴近，相隔两柱/三柱记为离远；相神组优先采用格局详情已判定的贴邻结论。',
+    '贴邻锚点：先取格神天干所在柱位为锚（年/月/日/时；禄刃格锚为日柱，外格锚为外格核心柱）。透干候选按自身天干所在柱定位，不用藏干根位；藏支候选按首条根气所在柱定位。候选柱位与锚点同柱或相邻一柱记为贴近，相隔两柱/三柱记为离远；相神组优先采用格局详情已判定的贴邻结论。',
     '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录并扣分；强克 −1.5、中等受损 −1、轻微受损 −0.5；有有效救应可减轻。',
-    '岁运耦合：大运透出或补根为 +1；藏支有根但岁运未补 −0.5；原局无根只靠岁运虚浮不加分。藏支待运透干单列，不直接等同原局已经透出。',
+    '岁运耦合：大运透出或补根为 +1；命中大运落在 20–50 岁区间按全额，区间外命中加分×0.5；藏支有根但岁运未补 −0.5；原局无根只靠岁运虚浮不加分。藏支待运透干单列，不直接等同原局已经透出。',
     '诊断质量基础分：透干强根 4、透干有效根 3、透干微根 2；藏支强根 3、藏支有效根 1.5、藏支微根 1；再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];
   return expHead('当前得分', num1(score), ' / 10', formula) + expLogic(logic) + recordBlock + expRules(rules);

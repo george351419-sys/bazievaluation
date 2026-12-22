@@ -137,6 +137,26 @@ test('R12 贴邻锚点：以格局详情中的格神柱位为锚，不应默认�
   assert.strictEqual(fuyi.乙.adjacent_to_anchor, true);
   assert.strictEqual(fuyi.癸.adjacent_to_anchor, false);
 });
+test('R12 扶抑与偏印候选：同五行阴阳两干分别列候选，偏印格另列七杀杀印相生候选', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r = ov('丁未 丁未 己亥 丙寅');
+  const fuyi = Object.fromEntries(r.yonghen_diagnosis.fuyi.map(x=>[x.stem, x]));
+  assert.ok(fuyi.甲, '甲木藏时支寅本气，应作为扶抑候选单列');
+  assert.strictEqual(fuyi.甲.pillar, 'year');
+  const xiang = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(x=>[x.stem, x]));
+  assert.ok(xiang.乙, '偏印格 R12 候选应另列七杀（杀印相生）');
+  assert.strictEqual(xiang.乙.ten_god, '七杀');
+});
+test('R12 岁运窗口：命中大运落在 20–50 岁外时，候选岁运加分按 ×0.5 折算', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r = ov('癸酉 辛酉 乙未 己卯');
+  for(const x of r.yonghen_diagnosis.fuyi){
+    assert.strictEqual(x.luck_coupling.in_age_window, false);
+    assert.strictEqual(x.luck_coupling.age_weight, 0.5);
+  }
+});
 test('阳刃格藏支泄秀：藏支中气以上根食伤回落成中有败，余气微根/无食仍真破格', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});

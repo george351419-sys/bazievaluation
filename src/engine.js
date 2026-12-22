@@ -1353,8 +1353,9 @@ function createEngine(DATA){
           // 天干五合合去 / 合绊忌神：忌神被另一干合住，亦成救应
           heRescue = nonDayStems.find(g => g!==st && controlWuhePair(st,g)) || null;
           // 藏支救应：救神不透天干，但藏干同十神且有根 → 部分救应（败中有救，不判真破格）
-          hiddenSavior = PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>g))
-            .filter(g => g!==st && rescueTen.includes(tenGod(dayGan,g)) && rootOf(STEM_EL[g], g).root_level > 0);
+          hiddenSavior = PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>({g,p})))
+            .filter(x => x.g!==st && !(x.p==='day' && x.g===dayGan) && rescueTen.includes(tenGod(dayGan,x.g)) && rootOf(STEM_EL[x.g], x.g).root_level > 0)
+            .map(x=>x.g);
           rescueState = (saviorStems.length>0 || !!heRescue) ? 'effective' : (hiddenSavior.length ? 'partial' : 'none');
           rescued = rescueState !== 'none';
         }
@@ -2145,27 +2146,39 @@ function createEngine(DATA){
     const presence=stem=>{
       const visible=visibleStems.includes(stem);
       const hidden=hiddenStems.includes(stem);
+      if(!visible&&!hidden) return {visible:false,hidden:false,absent:true,root:0,root_tier:'none',pillar:null,root_evidence:[]};
       const rootInfo=rootOf(STEM_EL[stem], stem);
       const root=rootInfo.root_level;
       const pillar=visible?PILLARS.find(p=>chart[p].gan===stem):((rootInfo.evidence||[])[0]&&rootInfo.evidence[0].pillar)||null;
-      return {visible, hidden, absent:!visible&&!hidden, root:round(root,4), root_tier:rootTier(root), pillar, root_evidence:rootInfo.evidence||[]};
+      return {visible, hidden, absent:false, root:round(root,4), root_tier:rootTier(root), pillar, root_evidence:rootInfo.evidence||[]};
     };
-    const elementRecord=(el, opts={})=>{
-      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
-      const hiddenForEl=hiddenStems.some(g=>STEM_EL[g]===el);
-      const stem=opts.preferred_stem&&STEM_EL[opts.preferred_stem]===el ? opts.preferred_stem
-        : (visibleForEl.find(g=>yinYang(g)===yinYang(dayGan)) || visibleForEl[0] || repStemForEl(el,chart,dayGan));
+    const recordForStem=(el, stem, opts={})=>{
       const pres=presence(stem);
       const row=rowForEl(el);
+      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
       return {
         stem, element:el, ten_god:tenGod(dayGan,stem),
-        visible:pres.visible, hidden:hiddenForEl, absent:!pres.visible&&!hiddenForEl,
+        visible:pres.visible, hidden:pres.hidden, absent:!pres.visible&&!pres.hidden,
         root:pres.root, root_tier:pres.root_tier, pillar:pres.pillar,
         root_evidence:pres.root_evidence, visible_stems:visibleForEl,
         direction_support:(row&&row.support)||[], qualified_support:(row&&row.qualified_support)||[],
         direction_roles:(row&&row.roles)||{}, against_fuyi:!!(row&&row.against_fuyi),
         legacy_ref:opts.legacy_ref||null
       };
+    };
+    const elementRecord=(el, opts={})=>{
+      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const stem=opts.preferred_stem&&STEM_EL[opts.preferred_stem]===el ? opts.preferred_stem
+        : (visibleForEl.find(g=>yinYang(g)===yinYang(dayGan)) || visibleForEl[0] || repStemForEl(el,chart,dayGan));
+      return recordForStem(el,stem,opts);
+    };
+    const elementRecords=(el, opts={})=>{
+      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const hiddenForEl=hiddenStems.filter(g=>STEM_EL[g]===el);
+      const rep=repStemForEl(el,chart,dayGan);
+      const stems=uniq([...visibleForEl,...hiddenForEl,rep]);
+      if(!stems.length) return [elementRecord(el,opts)];
+      return stems.map(st=>recordForStem(el,st,opts));
     };
     const damageForRecord=(rec, role)=>{
       const el=rec.element, controller=CONTROLLED_BY[el];
@@ -2198,10 +2211,13 @@ function createEngine(DATA){
       };
     };
     const luckCoupling=rec=>{
-      if(!luck||!luck.steps) return {status:'unknown', luck_gan_hits:0, luck_zhi_hits:0, positive:false};
+      if(!luck||!luck.steps) return {status:'unknown', luck_gan_hits:0, luck_zhi_hits:0, positive:false, age_weight:1};
       const ganHits=luck.steps.filter(s=>s.gan_step&&s.gan_step.element===rec.element).length;
       const zhiHits=luck.steps.filter(s=>s.zhi_step&&s.zhi_step.element===rec.element).length;
       const total=ganHits+zhiHits;
+      const inAgeWindow=s=>s.start_age<50 && s.end_age>20;
+      const hitSteps=luck.steps.filter(s=>(s.gan_step&&s.gan_step.element===rec.element)||(s.zhi_step&&s.zhi_step.element===rec.element));
+      const ageWeight=hitSteps.some(inAgeWindow)?1:0.5;
       let status;
       if(total===0) status='no_luck_signal';
       else if(!rec.visible&&rec.root>0&&ganHits>0) status='natal_root_luck_transparent';
@@ -2210,7 +2226,7 @@ function createEngine(DATA){
       else if(rec.root>0) status='natal_root_luck_absent';
       else status='luck_floating';
       const positive=['natal_root_luck_transparent','natal_visible_luck_root','natal_visible_luck_transparent'].includes(status);
-      return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive};
+      return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive, age_weight:ageWeight, in_age_window:hitSteps.some(inAgeWindow)};
     };
     const adjacentFor=(rec, role)=>{
       if(role==='geju_xiang' && gejuDetail.xiang_adjacent_to_ge!=null) return !!gejuDetail.xiang_adjacent_to_ge;
@@ -2224,7 +2240,7 @@ function createEngine(DATA){
       if(damage.damage_level==='strong') score-=1.5;
       else if(damage.damage_level==='moderate') score-=1;
       else if(damage.damage_level==='light') score-=0.5;
-      if(luckC.positive) score+=1;
+      if(luckC.positive) score+=1*(luckC.age_weight??1);
       else if(luckC.status==='natal_root_luck_absent') score-=0.5;
       return clamp(round(score,2),0,10);
     };
@@ -2237,6 +2253,13 @@ function createEngine(DATA){
 
     const xiangEval=(peihe.detail&&peihe.detail.xiang_eval)||[];
     const geju_xiang=xiangEval.map(x=>enrich(elementRecord(STEM_EL[x.stem],{preferred_stem:x.stem,legacy_ref:{legacy_score:x.score,mode:x.mode}}),'geju_xiang'));
+    // R12 候选轨道专用：偏印格另把七杀列为杀印相生候选；不进入 legacy 正式相神表与正式总分。
+    if(gejuDetail.main_ge_name==='偏印格'){
+      const shaStem=STEMS.find(g=>tenGod(dayGan,g)==='七杀');
+      if(shaStem && !xiangEval.some(x=>x.stem===shaStem)){
+        geju_xiang.push(enrich(elementRecord(STEM_EL[shaStem],{preferred_stem:shaStem,legacy_ref:{legacy_score:null,mode:'r12_extra_xiang'}}),'geju_xiang'));
+      }
+    }
 
     const tiaohou_records=[];
     if(tiaohou.primary && tiaohou.primary!=='—'){
@@ -2249,7 +2272,7 @@ function createEngine(DATA){
     }
 
     const fuyi_els=heu.fuyi_favored||(dims.fuyi||[]);
-    const fuyi=fuyi_els.map((el,i)=>enrich(elementRecord(el,{legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}),'fuyi'));
+    const fuyi=fuyi_els.flatMap((el,i)=>elementRecords(el,{legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}).map(rec=>enrich(rec,'fuyi')));
 
     const intersect=(...arr)=>[...new Set(arr.flat())].filter(x=>arr.every(a=>a.includes(x)));
     const aligned_elements=intersect(dims.geju,dims.tiaohou,dims.fuyi);
