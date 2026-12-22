@@ -125,6 +125,7 @@ assert(src.includes('id="baziRules"'), '八字评分页缺少底部评分细则�
 assert(src.includes("id=\"prefAlgorithm\"") && src.includes("id=\"prefAlgorithmBazi\"") && src.includes("algorithm:'legacy'") && src.includes("现行基线（经典子平）") && src.includes("综合候选（R12 协同）"), '前端双算法选择器缺少默认基线、两套算法命名或双页面同步');
 assert(built.includes('prefAlgorithm') && built.includes('prefAlgorithmBazi') && built.includes('现行基线（经典子平）') && built.includes('综合候选（R12 协同）'), '构建产物缺少双算法选择器');
 assert(src.includes("相神协同(10) / 扶抑协同(10) / 调候协同(10)") && src.includes('格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3'), 'R12 候选分项公式与说明未落地');
+assert(src.includes('fitGuardTxt') && src.includes('禄刃格月令保护折减'), 'R12 格局适配缺少月令冲刑折减括号说明');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
 for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '强克受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);

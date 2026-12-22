@@ -1955,12 +1955,29 @@ function expR12Structure(r, src){
   const fitEv=r12RootEvText(g43.fit_root_evidence||[]);
   const fitRootTxt=g43.fit_root>=0.6?'强根':(g43.fit_root>0?'有根不足 0.60':'无根');
   const supportTxt=g43.has_support?`原局出现喜用 ${listCN(g43.support_els||fd.benming||[])}`:'原局未见喜用五行';
+  const fitGuard=g43.fit_month_guard;
+  let fitGuardTxt='';
+  if(fitGuard && fitGuard.lu_ren){
+    const guardParts=[];
+    if(fitGuard.clashed && fitGuard.factor<1){
+      guardParts.push(`月令${fitGuard.month_zhi}被${fitGuard.clash_zhi}六冲${fitGuard.resolved?'已合':'未合'}×${fitGuard.factor.toFixed(2)}`);
+    }
+    if(fitGuard.xing_type && fitGuard.xing_type!=='none' && fitGuard.xing_factor<1){
+      const otherBranches=(fitGuard.xing_involved||[]).filter(z=>z!==fitGuard.month_zhi).join('、');
+      guardParts.push(`${fitGuard.month_zhi}${otherBranches?'与'+otherBranches:''}${fitGuard.xing_type}${fitGuard.xing_resolved?'被合':'未合'}×${fitGuard.xing_factor.toFixed(2)}`);
+    }
+    if(guardParts.length){
+      const guardTotal=fitGuard.total_factor!=null?fitGuard.total_factor:1;
+      const baseFitA=g43.a_base!=null?g43.a_base:g43.a;
+      fitGuardTxt=`（禄刃格月令保护折减：${guardParts.join('、')}，${num1(baseFitA)}×${guardTotal.toFixed(2)}=${num2(g43.a)}）`;
+    }
+  }
   const logic=[
     `<b>状态 ${num1(st.state)}/10</b>：格局「${esc(g41.primary_geju||'—')} · ${esc(stateTxt)}」，基线状态分 ${num1(raw.state)}/20，按 ${num1(raw.state)}/20×10 折算到 10 分制。R12 不改写成败等级；成格无破 20、成中有败 14、败中有救 11、真破格 0。`,
     `<b>格局核心 ${num1(st.core)}/3</b>：原始核心 A=${raw.A}/4 = 力量 P=${dt.P??g42.A_P??0}/2 + 状态 F=${dt.F??g42.A_F??0}/2；格神 ${esc(geStem)}${dt.ge_visible?'透干':(dt.ge_hidden?'藏支':'未见')}，根气 ${num2(geRoot||0)}（>0 通根，≥0.30 有效根，≥0.60 强根）。按 A/4×3 折算到 3 分制。`,
     `<b>忌神防护 ${num1(st.ji)}/2</b>：原始忌神核验 C=${raw.C}/2。${esc(jiEv)}。`,
     `<b>完整度 ${num1(st.completeness)}/2</b>：原始完整度 D=${raw.D}/2；成格无破 / 败中有救=2，成中有败=1，真破格=0，按 D/2×2 折算。`,
-    `<b>格局适配 ${num1(st.fit)}/3</b>：格局用字 ${esc(g43.fit_stem||'—')}（${esc(g43.fit_role||'格神（格局核心）')}）根气 ${num2(g43.fit_root||0)}，${fitRootTxt}；根气来源：${fitEv}。${supportTxt}。基线适配分 a=${num2(g43.a??raw.fit_a)}/8，按 a/8×3 折算到 3 分制。`
+    `<b>格局适配 ${num1(st.fit)}/3</b>：格局用字 ${esc(g43.fit_stem||'—')}（${esc(g43.fit_role||'格神（格局核心）')}）根气 ${num2(g43.fit_root||0)}，${fitRootTxt}；根气来源：${fitEv}。${supportTxt}。基线适配分 a=${num2(g43.a??raw.fit_a)}/8，按 a/8×3 折算到 3 分制。${fitGuardTxt}`
   ];
   const rules=[
     'R12 格局成败 20 分 = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3；这五项在本项内合并记账，不再出现在其它分项。',
