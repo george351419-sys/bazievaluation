@@ -1519,6 +1519,84 @@ function createEngine(DATA){
       xiangRank.forEach(x=>{ x.main = x.stem===mainStem; x.role = x.main ? 'main' : 'secondary'; });
       xiangRank.sort((a,b)=> (b.main?1:0)-(a.main?1:0) || b.grade-a.grade || (b.visible?1:0)-(a.visible?1:0) || b.root-a.root || a.pillar_order-b.pillar_order || a.order-b.order);
     }
+
+    // ---- 诊断层：格神贴邻、成局名称、相神配合影子分（仅诊断，不进入正式总分）----
+    const mainRank = !special ? xiangRank.find(x=>x.main) || xiangRank[0] : null;
+    const shadowXiangStem = special ? (specialXiangStems[0] || null) : (mainRank ? mainRank.stem : null);
+    const shadowXiangPillar = shadowXiangStem
+      ? (nonDayStems.indexOf(shadowXiangStem) >= 0 ? ['year','month','hour'][nonDayStems.indexOf(shadowXiangStem)] : null)
+      : null;
+    const shadowVisible = !!shadowXiangStem && nonDayStems.includes(shadowXiangStem);
+    const shadowRoot = shadowXiangStem ? round(rootOf(STEM_EL[shadowXiangStem], shadowXiangStem).root_level, 4) : 0;
+    let gePillar = null;
+    if(special){
+      if(specialStem && nonDayStems.includes(specialStem)) gePillar = ['year','month','hour'][nonDayStems.indexOf(specialStem)];
+    } else if(luRen){
+      gePillar = 'day';
+    } else if(nonDayStems.includes(geStem)){
+      gePillar = ['year','month','hour'][nonDayStems.indexOf(geStem)];
+    } else if(monthHide.includes(geStem)){
+      gePillar = 'month';
+    }
+    const gePillarRole = special ? '外格核心' : (luRen ? '日主（禄刃格神）' : (gePillar==='month' && !geVisible ? '月令藏干' : '透干格神'));
+    let xiangAdjacent = null, xiangAdjacencyReason = '无主相神，未判定贴邻';
+    if(gePillar && shadowXiangPillar){
+      if(gePillar==='month' && !geVisible){
+        xiangAdjacent = shadowXiangPillar==='month';
+        xiangAdjacencyReason = xiangAdjacent
+          ? '格神藏于月令，月干相神贴邻月令'
+          : '格神藏于月令，相神在年/时为隔位';
+      } else if(Math.abs(PILLAR_POS[gePillar] - PILLAR_POS[shadowXiangPillar]) === 1){
+        xiangAdjacent = true;
+        xiangAdjacencyReason = `相神与${gePillarRole}相邻（${gePillar}–${shadowXiangPillar}）`;
+      } else {
+        xiangAdjacent = false;
+        xiangAdjacencyReason = `相神与${gePillarRole}相隔（${gePillar}–${shadowXiangPillar}）`;
+      }
+    }
+    const patternNameMap = {
+      '正印|正官':'官印相生', '偏印|正官':'官印相生', '正官|正印':'官印相生', '正官|偏印':'官印相生',
+      '正印|七杀':'杀印相生', '偏印|七杀':'杀印相生', '七杀|正印':'杀印相生', '七杀|偏印':'杀印相生',
+      '正印|食神':'食伤配印', '正印|伤官':'食伤配印', '偏印|食神':'食伤配印', '偏印|伤官':'食伤配印',
+      '七杀|食神':'食神制杀', '七杀|伤官':'伤官制杀', '七杀|劫财':'羊刃驾杀',
+      '伤官|正印':'伤官配印', '伤官|偏印':'伤官配印', '伤官|正财':'伤官生财', '伤官|偏财':'伤官生财', '伤官|七杀':'伤官制杀',
+      '食神|正财':'食神生财', '食神|偏财':'食神生财', '食神|七杀':'食神制杀', '食神|正印':'食神佩印', '食神|偏印':'食神佩印',
+      '正财|食神':'食伤生财', '正财|伤官':'食伤生财', '偏财|食神':'食伤生财', '偏财|伤官':'食伤生财',
+      '正财|正印':'财格佩印', '正财|偏印':'财格佩印', '偏财|正印':'财格佩印', '偏财|偏印':'财格佩印',
+      '正官|正财':'财生官', '正官|偏财':'财生官', '正财|正官':'财生官', '偏财|正官':'财生官',
+      '偏印|正财':'财星坏印', '偏印|偏财':'财星坏印',
+      '食神|比肩':'比劫夺食', '食神|劫财':'比劫夺食', '正印|劫财':'比劫帮印'
+    };
+    const mainTen = special ? null : (mainRank ? mainRank.ten_god : null);
+    let patternName = special ? null : (routeLabel && !['顺用','逆用','禄刃取相神'].includes(routeLabel) ? routeLabel : patternNameMap[`${geTen}|${mainTen}`] || null);
+    if(luRen && mainTen){
+      if(['正官','七杀'].includes(mainTen)) patternName = '禄刃用官杀';
+      else if(['正财','偏财'].includes(mainTen)) patternName = '禄刃用财';
+      else if(['食神','伤官'].includes(mainTen)) patternName = '禄刃泄秀';
+      else if(['正印','偏印'].includes(mainTen)) patternName = '禄刃用印';
+      else if(['比肩','劫财'].includes(mainTen)) patternName = '禄刃帮身';
+    }
+    const shadowSmashed = !special && !!shadowXiangStem && xiangRootSmashed.includes(shadowXiangStem);
+    const shadowWar = !special && backupXiang.some(x=>x.xiang_war);
+    let shadowBase = 0;
+    if(shadowXiangStem){
+      if(shadowVisible) shadowBase = 6 + 3 * shadowRoot + (xiangAdjacent ? 1 : 0);
+      else shadowBase = Math.min(3, 2 + 2 * shadowRoot);
+      if(shadowSmashed || shadowWar) shadowBase = Math.min(shadowBase, 2);
+    }
+    const shadowScore = Math.round(Math.min(10, Math.max(0, shadowBase)) * 100) / 100;
+    const xiangCooperationShadow = {
+      score: shadowScore,
+      visible: shadowVisible,
+      root: shadowRoot,
+      adjacent_to_ge: xiangAdjacent,
+      smashed: !!shadowSmashed,
+      war: !!shadowWar,
+      used_in_total: false,
+      basis: shadowXiangStem
+        ? `透干${shadowVisible?'是':'否'}；根气${shadowRoot.toFixed(2)}；${xiangAdjacencyReason}${shadowSmashed?'；根支俱冲':''}${shadowWar?'；备选相神相战':''}`
+        : '原局无可用相神候选'
+    };
     const geju = {
       main_ge_name: special ? special.name : geName,
       ge_status: special ? '成格' : geStatus,
@@ -1535,6 +1613,9 @@ function createEngine(DATA){
       main_xiang_stem: special ? null : mainXiangStem, main_xiang_pillar: special ? null : mainXiangPillar,
       backup_xiang_shen: special ? [] : backupXiang, xiang_rank: special ? [] : xiangRank,
       xiang_root_smashed: special ? [] : xiangRootSmashed,
+      ge_pillar: gePillar, ge_pillar_role: gePillarRole, xiang_pillar: shadowXiangPillar,
+      xiang_adjacent_to_ge: xiangAdjacent, xiang_adjacency_reason: xiangAdjacencyReason,
+      pattern_name: patternName, xiang_cooperation_shadow: xiangCooperationShadow,
       xiang_war: !special && backupXiang.some(x=>x.xiang_war),
       rescue_summary: special ? {rescued_strong:[], partial_strong:[], unresolved_strong:[], saviour_ten_gods:[]} : {rescued_strong:rescuedStrong.map(e=>e.stem), partial_strong:partialStrong.map(e=>e.stem), unresolved_strong:unresolvedStrong.map(e=>e.stem), saviour_ten_gods:uniq(jiEval.map(e=>e.savior).filter(Boolean))},
       route_label: special ? '外格顺势' : routeLabel, route_eval: special ? [] : routeEval, route_choice_reason: special ? '' : routeChoiceReason, is_yang_ren: special ? false : isYangRen, lu_xiang_eval: special ? [] : luXiangEval,

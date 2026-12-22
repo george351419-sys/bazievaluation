@@ -78,6 +78,20 @@ test('4.1/4.2 禄刃格：月干同日主不套用「格神即月干」，格神
   const r3 = calc('1990-01-13T12:00');
   assert.strictEqual(r3.geju_detail.lu_ren_basis, 'bijiao_fallback');
 });
+test('相神诊断层：成局名称、格神贴邻与影子分不进入正式总分', () => {
+  const ov = (pillars, sex='male') => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex, parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const yan = ov('癸未 辛酉 乙酉 丁亥');
+  assert.strictEqual(yan.geju_detail.pattern_name, '杀印相生');
+  assert.strictEqual(yan.geju_detail.xiang_adjacent_to_ge, true);
+  assert.strictEqual(yan.geju_detail.xiang_cooperation_shadow.used_in_total, false);
+  assert.ok(yan.geju_detail.xiang_cooperation_shadow.score >= 0 && yan.geju_detail.xiang_cooperation_shadow.score <= 10);
+  const lu = ov('乙未 甲申 癸巳 丙辰');
+  assert.strictEqual(lu.geju_detail.pattern_name, '食伤配印');
+  assert.strictEqual(lu.geju_detail.xiang_adjacent_to_ge, false);
+  assert.ok(lu.geju_detail.xiang_adjacency_reason.includes('隔位'));
+  assert.strictEqual(lu.geju_detail.xiang_cooperation_shadow.used_in_total, false);
+});
 test('阳刃格藏支泄秀：藏支中气以上根食伤回落成中有败，余气微根/无食仍真破格', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});

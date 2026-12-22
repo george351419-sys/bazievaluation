@@ -108,6 +108,8 @@ assert(src.includes('id="baziRules"'), '八字评分页缺少底部评分细则�
 assert(src.includes('function scoreRulesHTML') && src.includes('${scoreRulesHTML(r, c.complete)}') && src.includes('scoreRulesHTML(r, complete)'), '评分细则须由弹窗与八字评分页共用同一份渲染');
 assert(src.includes('function renderBaziRules'), '缺少底部评分细则渲染函数');
 assert(src.includes('xiang_rank') && src.includes('主相神') && src.includes('次相神'), '缺少相神主次展示');
+assert(src.includes('pattern_name') && src.includes('xiang_adjacent_to_ge') && src.includes('xiang_cooperation_shadow'), '缺少成局名称、格神贴邻与相神影子分诊断展示');
+assert(src.includes('贴邻格神') && src.includes('隔位') && src.includes('不并入正式总分'), '格局卡须区分贴邻/隔位并标注影子分不进总分');
 assert(src.includes('hostile_pair') && src.includes('pure_control') && src.includes('十神敌对对'), '备选相神须按五行相克/十神敌对对判定');
 assert(src.includes('五行能量占比') && src.includes('占比≥68%'), '6.1 缺少能量占比口径说明');
 for (const t of ['原局评分','岁运评分','结构补充','规则封顶','择日口径','神煞口径','百分位色带']) {

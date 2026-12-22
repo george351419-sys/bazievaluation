@@ -35,5 +35,24 @@
     "shadow_note": "ge_quality_shadow 仅诊断，未进 final",
     "engine_has_shadow": true,
     "shadow_used_in_total": false
+  },
+  {
+    "generated_at": "2026-12-22",
+    "engine_md5": "bbc5ac1cbdcbf5ce738951e05903e86e",
+    "n": 474,
+    "avg_all": 63,
+    "avg_tier1": 63.9,
+    "avg_tier2": 64,
+    "avg_tier3": 60.7,
+    "spearman_tier_final": -0.093,
+    "auc_good_vs_t3": 0.573,
+    "false_low_lt56": 65,
+    "false_high_gt64": 54,
+    "mingju_avg": 64.4,
+    "zeri_avg": -3.1,
+    "zeri_negative": 130,
+    "shadow_note": "ge_quality_shadow 仅诊断，未进 final",
+    "engine_has_shadow": true,
+    "shadow_used_in_total": false
   }
 ]

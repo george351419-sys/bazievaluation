@@ -1542,7 +1542,7 @@ function keyPointsHTML(r){
   const spInfo = gd.special_ge_info || g41.special_ge_info || null;
   const geSub = spInfo
     ? `${g41.resolved_state||''}${spInfo.type?` · ${spInfo.type}`:''}${spInfo.core_el?` · 顺势核心${spInfo.core_el}`:''}${spInfo.favored_els&&spInfo.favored_els.length?` · 用神${spInfo.favored_els[0]}${spInfo.favored_els.length>1?`、喜神${spInfo.favored_els.slice(1).join('、')}`:''}`:''}`
-    : `${g41.resolved_state||''}${gd.ge_variant&&gd.ge_variant!=='禄刃'?` · ${gd.ge_variant}`:''}${gd.ge_shen?` · 格神${gd.ge_shen}${geTen?`（${geTen}）`:''}`:''}${gd.month_zhi?` · 月令${gd.month_zhi}`:''}`;
+    : `${g41.resolved_state||''}${gd.pattern_name?` · ${gd.pattern_name}`:''}${gd.ge_variant&&gd.ge_variant!=='禄刃'?` · ${gd.ge_variant}`:''}${gd.ge_shen?` · 格神${gd.ge_shen}${geTen?`（${geTen}）`:''}`:''}${gd.month_zhi?` · 月令${gd.month_zhi}`:''}`;
   const wxTitle = sd.tag || (r.bazi_core && r.bazi_core.tag) || '—';
   const wxSub = `F ${num1(sd.F)} / K ${num1(sd.K)} · F占比 ${sd.share_f!=null?(sd.share_f*100).toFixed(1)+'%':'—'}`;
   const thTitle = g44.primary && g44.primary!=='—' ? `主用 ${g44.primary}（${g44.primary_state}）` : '调候表无匹配';
@@ -1596,6 +1596,8 @@ function keyPointsHTML(r){
       }).join('、');
       base += `；备选：${bTxt}`;
     }
+    if(gd.xiang_adjacent_to_ge === true) base += ' · 贴邻格神';
+    else if(gd.xiang_adjacent_to_ge === false) base += ' · 隔位';
     xiangDisplay=base;
   }
   const fuyiEls=(fus.fuyi_favored&&fus.fuyi_favored.length)?fus.fuyi_favored:(fd.fill||[]);
@@ -1793,6 +1795,10 @@ function exp41(r){
     const secs=xRank.filter(x=>!x.main);
     const fmtRk=x=>`${x.stem}（${x.ten_god}，${x.visible?`${PILLAR_SHORT[x.pillar]||x.pillar}干透出`:'仅藏支'}，根气 ${num2(x.root)}）`;
     logic.push(`<b>相神主次</b>：主相神 ${fmtRk(main)}${secs.length?`；次相神 ${secs.map(fmtRk).join('、')}`:''}；主相神按「透干优先、根气最高」取定。`);
+  }
+  const shadow=gd.xiang_cooperation_shadow;
+  if(shadow && shadow.score!=null){
+    logic.push(`<b>相神配合影子分</b>：${num2(shadow.score)}/10（诊断项，不并入正式总分）；${esc(shadow.basis||'')}。`);
   }
   const bXiang=(gd.backup_xiang_shen||[]);
   if(bXiang.length){

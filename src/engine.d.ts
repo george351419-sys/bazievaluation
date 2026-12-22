@@ -53,6 +53,29 @@ export interface GeQualityShadow {
   note: string;
 }
 
+export interface XiangCooperationShadow {
+  /** 相神配合影子分（0–10），仅诊断，不进入正式总分 */
+  score: number;
+  visible: boolean;
+  root: number;
+  adjacent_to_ge: boolean | null;
+  smashed: boolean;
+  war: boolean;
+  used_in_total: false;
+  basis: string;
+}
+
+export interface GeJuDetail {
+  ge_pillar?: 'year' | 'month' | 'day' | 'hour' | null;
+  ge_pillar_role?: string;
+  xiang_pillar?: 'year' | 'month' | 'day' | 'hour' | null;
+  xiang_adjacent_to_ge?: boolean | null;
+  xiang_adjacency_reason?: string;
+  pattern_name?: string | null;
+  xiang_cooperation_shadow?: XiangCooperationShadow | null;
+  [key: string]: unknown;
+}
+
 export interface ScoreTracks {
   /** 命局质量分（否决后，不含神煞与择日） */
   mingju_quality_low: number;
@@ -104,7 +127,7 @@ export interface ComputeResult {
   };
   bazi_detail: Record<string, unknown>;
   strength_detail: Record<string, unknown>;
-  geju_detail: Record<string, unknown> & { resolved_state?: string; score?: number | null };
+  geju_detail: GeJuDetail & { resolved_state?: string; score?: number | null };
   favored_detail: Record<string, unknown>;
   bingyao_detail: Record<string, unknown>;
   four: Record<string, unknown>;

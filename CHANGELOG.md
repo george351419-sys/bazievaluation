@@ -2,6 +2,16 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本。
 
+## [Unreleased]
+
+### Added
+- 相神配合诊断层：`geju_detail.pattern_name`（官印相生、杀印相生、食神制杀等成局名称）、`geju_detail.xiang_adjacent_to_ge` / `xiang_adjacency_reason`（相神与格神贴邻/隔位）、`geju_detail.xiang_cooperation_shadow`（0–10 相神配合影子分，含透干、根气、贴邻、根支俱冲、备选相神相战证据）。
+- 界面格局卡展示成局名称与贴邻/隔位标记；评分明细追加相神配合影子分行，明确标注为诊断项、不并入正式总分。
+- 类型声明补充相神配合影子分与格局诊断字段；引擎测试覆盖成局名称、贴邻判定、影子分边界与 `used_in_total:false`。
+
+### Changed
+- 正式 `4.1/4.2/4.3/4.4` 分值、权重与总分链路保持不变；相神提权未通过留出集护栏，本轮只保留离线诊断影子分。
+
 ## [1.0.0] - 2026-12-19
 
 ### Added
