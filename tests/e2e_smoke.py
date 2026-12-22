@@ -167,7 +167,28 @@ def main():
             assert bdata.get("metric_mode") == "comprehensive" and bdata.get("metric_label") == "综合评分", "八字导出应携带口径标记"
             assert page.locator("#baziResult .bz-score-head").inner_text().strip() == "综合评分", "综合口径下八字结果卡标题应为综合评分"
 
-            # 6a) 八字计算进行中触发校验失败，同样不应锁死按钮与状态
+            # 6a) 切换 R12 候选算法：界面标签与导出元数据应跟随；随后切回默认基线
+            page.click("#tabTiming")
+            page.wait_for_timeout(300)
+            page.select_option("#prefAlgorithm", "r12")
+            page.wait_for_timeout(900)
+            page.click("#tabBazi")
+            page.wait_for_timeout(400)
+            r12_text = page.locator("#baziResult").inner_text()
+            assert "R12 用神协同候选" in r12_text, "R12 候选算法标签应显示在八字结果卡"
+            with page.expect_download() as di_r12:
+                page.click("#exportBaziJson")
+            r12_data = json.loads(Path(di_r12.value.path()).read_text(encoding="utf-8"))
+            assert r12_data.get("algorithm") == "r12"
+            assert r12_data.get("algorithm_label") == "R12 用神协同候选"
+            page.click("#tabTiming")
+            page.wait_for_timeout(300)
+            page.select_option("#prefAlgorithm", "legacy")
+            page.wait_for_timeout(900)
+            page.click("#tabBazi")
+            page.wait_for_timeout(400)
+
+            # 6b) 八字计算进行中触发校验失败，同样不应锁死按钮与状态
             page.evaluate("() => { runBaziCompute(); const el = document.getElementById('bzChartInput'); el.value = ''; runBaziCompute(); }")
             page.wait_for_timeout(150)
             assert not page.locator("#bzRunBtn").is_disabled(), "八字校验失败后 bzRunBtn 不应保持禁用"
@@ -179,7 +200,7 @@ def main():
             page.wait_for_timeout(900)
             assert page.locator("#baziResult .bz-res-summary h2").inner_text().strip() == "甲辰 甲戌 丁酉 庚戌"
 
-            # 6b) 全局切换到命局质量分口径后，八字结果卡主分数与标题应跟随
+            # 6c) 全局切换到命局质量分口径后，八字结果卡主分数与标题应跟随
             page.click("#tabTiming")
             page.wait_for_timeout(300)
             page.select_option("#prefScoreMode", "mingju")
@@ -204,7 +225,7 @@ def main():
             assert page.locator("#detailModal").is_visible(), "八字详情弹窗应打开"
             page.click(".modal-close")
 
-            # 6c) 出生时间模式：详情弹窗须用原始输入重算（保留精确时刻），不能回落到时辰中点样本
+            # 6d) 出生时间模式：详情弹窗须用原始输入重算（保留精确时刻），不能回落到时辰中点样本
             #     北京时间 13:05 @116.41°E → 真太阳时 12:36；按未时中点 14:00 重算会变成 13:31
             page.click('[data-bz-mode="birth"]')
             page.wait_for_timeout(250)

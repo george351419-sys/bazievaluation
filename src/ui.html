@@ -626,11 +626,12 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
           <div class="field"><label class="field-label" for="longitude">经度 °E</label><input type="number" id="longitude" step="0.01" min="60" max="150" value="121.42"></div>
         </div>
         <div class="adv-grid pref-grid">
+          <div class="field"><label class="field-label" for="prefAlgorithm">评分算法</label><select id="prefAlgorithm"><option value="legacy">经典子平基线（默认）</option><option value="r12">R12 用神协同候选</option></select></div>
           <div class="field"><label class="field-label" for="prefScoreMode">排序口径</label><select id="prefScoreMode"><option value="comprehensive">综合评分（命局 + 神煞 + 择日）</option><option value="mingju">命局质量分（不含神煞 / 择日）</option></select></div>
           <div class="field"><label class="field-label" for="prefSchool">用神流派侧重</label><select id="prefSchool"><option value="balanced">三派综合（默认）</option><option value="tiaohou">调候优先</option><option value="geju">格局优先</option><option value="fuyi">扶抑优先</option></select></div>
           <div class="field"><label class="field-label" for="prefBands">分数色带</label><select id="prefBands"><option value="color">百分位色带（默认）</option><option value="plain">朴素单色</option></select></div>
         </div>
-        <div class="pref-note">偏好仅保存在本机浏览器；切换「用神流派侧重」会重新计算三派候选次序，默认始终为三派综合。评分口径与流派选择会写入导出 JSON，方便复核。</div>
+        <div class="pref-note">偏好仅保存在本机浏览器；默认使用「经典子平基线」，R12 仅作候选离线对照。切换「用神流派侧重」会重新计算三派候选次序，评分口径、算法与流派选择会写入导出 JSON，方便复核。</div>
         <div class="adv-actions"><button type="button" class="ghost-btn" id="clearSaved">清除最近表单输入</button></div>
       </details>
 
@@ -753,7 +754,11 @@ const HISTORY = {records:[], expandedId:null};
 
 /* ===== 第 98 轮：本机偏好（评分口径 / 用神流派 / 色带） ===== */
 const PREFS_KEY = 'ct_v34_prefs';
-const DEFAULT_PREFS = {scoreMode:'comprehensive', school:'balanced', bands:'color'};
+const DEFAULT_PREFS = {scoreMode:'comprehensive', school:'balanced', bands:'color', algorithm:'legacy'};
+const ALGORITHMS = {
+  legacy: {label:'经典子平基线', short:'现行基线', note:'现行 4.1/4.2/4.3/4.4 正式规则，默认启用'},
+  r12: {label:'R12 用神协同候选', short:'R12 候选', note:'相神 / 调候 / 扶抑的透藏、根气、方向一致与岁运耦合候选轨道，未并入正式总分'}
+};
 function loadPrefs(){
   try {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
@@ -761,7 +766,8 @@ function loadPrefs(){
     return {
       scoreMode: raw.scoreMode === 'mingju' ? 'mingju' : 'comprehensive',
       school: ['balanced','tiaohou','geju','fuyi'].includes(raw.school) ? raw.school : 'balanced',
-      bands: raw.bands === 'plain' ? 'plain' : 'color'
+      bands: raw.bands === 'plain' ? 'plain' : 'color',
+      algorithm: ['legacy','r12'].includes(raw.algorithm) ? raw.algorithm : 'legacy'
     };
   } catch(e){ return {...DEFAULT_PREFS}; }
 }
@@ -771,10 +777,11 @@ function schoolLabel(v){
   return ({balanced:'三派综合', tiaohou:'调候优先', geju:'格局优先', fuyi:'扶抑优先'})[v] || '三派综合';
 }
 function applyPrefsUI(){
-  const sm=$('prefScoreMode'), sc=$('prefSchool'), bd=$('prefBands');
+  const sm=$('prefScoreMode'), sc=$('prefSchool'), bd=$('prefBands'), al=$('prefAlgorithm');
   if(sm) sm.value = PREFS.scoreMode;
   if(sc) sc.value = PREFS.school;
   if(bd) bd.value = PREFS.bands;
+  if(al) al.value = PREFS.algorithm;
   document.body.classList.toggle('plain-bands', PREFS.bands === 'plain');
 }
 const CITIES = CT_DATA.cities;
@@ -868,6 +875,8 @@ function packCandidate(c){
   const o = {id:c.id, date:c.date, weekday:c.weekday, slotKey:c.slot && c.slot.key || '', slotName:c.slot && c.slot.name || '', slotRange:c.slot && c.slot.range || '', chart:c.chart||'',
     score:c.score, scoreHigh:c.scoreHigh, complete:!!c.complete, core:c.core, luck:c.luck, supp:c.supp, zeri:c.zeri,
     mingjuLow:c.mingjuLow, mingjuHigh:c.mingjuHigh, mingju:c.mingju, zeriScore:c.zeriScore,
+    r12Score:c.r12Score, r12ScoreHigh:c.r12ScoreHigh, r12MingjuLow:c.r12MingjuLow, r12MingjuHigh:c.r12MingjuHigh,
+    r12Core:c.r12Core, r12Parts:c.r12Parts,
     geju:c.geju||'', bj:c.bj||null};
   if(c.rank) o.rank = c.rank;
   if(c.error) o.error = c.error;
@@ -880,6 +889,8 @@ function unpackCandidate(x){
   const c = {id:x.id, date:x.date, weekday:x.weekday||weekdayCN(x.date), slot, bj:x.bj||null, chart:x.chart||'',
     score:x.score, scoreHigh:x.scoreHigh, complete:!!x.complete, core:x.core, luck:x.luck, supp:x.supp,
     zeri:x.zeri, mingjuLow:x.mingjuLow, mingjuHigh:x.mingjuHigh, mingju:x.mingju, zeriScore:x.zeriScore,
+    r12Score:x.r12Score, r12ScoreHigh:x.r12ScoreHigh, r12MingjuLow:x.r12MingjuLow, r12MingjuHigh:x.r12MingjuHigh,
+    r12Core:x.r12Core, r12Parts:x.r12Parts,
     geju:x.geju||''};
   if(x.rank) c.rank = x.rank;
   if(x.error) c.error = x.error;
@@ -1086,10 +1097,17 @@ function buildRange(p){
       const tr = r.scores.tracks || {};
       const mjLow = tr.mingju_quality_low != null ? tr.mingju_quality_low : low;
       const mjHigh = tr.mingju_quality_high != null ? tr.mingju_quality_high : high;
+      const rt = r.r12_track || null;
+      const r12Score = rt ? rt.comprehensive_low : null;
+      const r12ScoreHigh = rt ? rt.comprehensive_high : null;
+      const r12MingjuLow = rt ? rt.mingju_low : null;
+      const r12MingjuHigh = rt ? rt.mingju_high : null;
       const c = {
         id, date, weekday:day.weekday, slot:sd, bj, chart:r.chartText,
         score:low, scoreHigh:high, complete:Math.abs(high-low)<0.05,
         mingjuLow:mjLow, mingjuHigh:mjHigh, mingju:(mjLow+mjHigh)/2, zeriScore:(tr.zeri_score != null ? tr.zeri_score : r.zeri.zeri_total),
+        r12Score, r12ScoreHigh, r12MingjuLow, r12MingjuHigh,
+        r12Core:r.scores.r12_core_total, r12Parts:r.scores.r12_core_parts,
         core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
         geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju||''}${r.four['4.1'].resolved_state?' · '+r.four['4.1'].resolved_state:''}` : ''
       };
@@ -1130,21 +1148,54 @@ function slotBeijingTip(c){
   const w=c && c.bj; if(!w) return '';
   return `真太阳时（当地时间）${c.slot.range}，对应北京时间 ${bjRangeText(c)}`;
 }
+function activeAlgorithm(){ return ALGORITHMS[PREFS.algorithm] ? PREFS.algorithm : 'legacy'; }
+function scoreSource(r){
+  if(!r) return null;
+  const alg = activeAlgorithm();
+  if(alg === 'r12' && r.r12_track){
+    const t = r.r12_track;
+    return {
+      alg, label:ALGORITHMS.r12.label, low:t.comprehensive_low, high:t.comprehensive_high,
+      parts:r.scores.r12_core_parts, coreTotal:r.scores.r12_core_total,
+      mingjuLow:t.mingju_low, mingjuHigh:t.mingju_high, track:t
+    };
+  }
+  return {
+    alg:'legacy', label:ALGORITHMS.legacy.label,
+    low:r.scores.final_low, high:r.scores.final_high,
+    parts:r.scores.core_parts, coreTotal:r.scores.core_total,
+    mingjuLow:(r.scores.tracks||{}).mingju_quality_low, mingjuHigh:(r.scores.tracks||{}).mingju_quality_high,
+    track:null
+  };
+}
+function candidateScores(c){
+  if(!c) return [NaN, NaN];
+  const alg = activeAlgorithm();
+  if(alg === 'r12' && c.r12Score != null){
+    return PREFS.scoreMode === 'mingju' && c.r12MingjuLow != null ? [c.r12MingjuLow, c.r12MingjuHigh] : [c.r12Score, c.r12ScoreHigh];
+  }
+  return PREFS.scoreMode === 'mingju' && c.mingjuLow != null ? [c.mingjuLow, c.mingjuHigh] : [c.score, c.scoreHigh];
+}
+function currentMingju(c){
+  if(!c) return [NaN, NaN];
+  if(activeAlgorithm() === 'r12' && c.r12MingjuLow != null) return [c.r12MingjuLow, c.r12MingjuHigh];
+  return [c.mingjuLow, c.mingjuHigh];
+}
+function candidateComplete(c){
+  if(!c) return false;
+  const [low, high] = candidateScores(c);
+  return Number.isFinite(low) && Number.isFinite(high) && Math.abs(high - low) < 0.05;
+}
 function displayScore(c){
   if(!c) return NaN;
-  if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) return c.mingjuLow;
-  return c.score;
+  return candidateScores(c)[0];
 }
 function displayScoreHigh(c){
   if(!c) return NaN;
-  if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) return c.mingjuHigh != null ? c.mingjuHigh : c.mingjuLow;
-  return c.scoreHigh != null ? c.scoreHigh : c.score;
+  return candidateScores(c)[1] ?? candidateScores(c)[0];
 }
 function metricLabel(){ return PREFS.scoreMode === 'mingju' ? '命局质量分' : '综合评分'; }
-function rawScoreText(c){
-  if(!c || c.error) return '—';
-  return c.complete ? c.score.toFixed(1) : `${c.score.toFixed(1)}–${c.scoreHigh.toFixed(1)}`;
-}
+function algorithmLabel(){ return ALGORITHMS[activeAlgorithm()].label; }
 function rangeText(low, high){
   if(low == null || !Number.isFinite(low)) return '—';
   if(high == null || !Number.isFinite(high) || Math.abs(high - low) < 0.05) return low.toFixed(1);
@@ -1203,7 +1254,7 @@ function topCardHTML(c){
     <span class="top-chart mono">${esc(c.chart)}</span>
     <span class="top-score ${band.cls}"><strong>${esc(scoreText(c))}</strong><span>/ 100</span><span class="top-band">${band.pct}</span></span>
     <span class="top-range-hint">${esc(metricLabel())} · 区间 ${esc(rangeTip)} · 百分位 ${esc(band.pct)}</span>
-    <span class="top-parts"><span>原局 ${num1(c.core)}</span><span>岁运 ${num1(c.luck)}</span><span>补充 ${num1(c.supp)}</span></span>
+    <span class="top-parts"><span>原局 ${num1(activeAlgorithm()==='r12' && c.r12Core != null ? c.r12Core : c.core)}</span><span>岁运 ${num1(c.luck)}</span><span>补充 ${num1(c.supp)}</span></span>
     <span class="top-more">查看评分详情 →</span>
   </button>`;
 }
@@ -1239,17 +1290,19 @@ function buildCompareHTML(candidates, selectedIds, interactive){
   }
   const cards = selected.length ? selected.map(c => {
     const band = scoreBand(displayScore(c));
-    const mj = c.mingjuLow != null ? rangeText(c.mingjuLow, c.mingjuHigh) : '—';
+    const [mjLow, mjHigh] = currentMingju(c);
+    const mj = mjLow != null ? rangeText(mjLow, mjHigh) : '—';
+    const legacyText = c.complete ? c.score.toFixed(1) : `${c.score.toFixed(1)}–${c.scoreHigh.toFixed(1)}`;
     const zeri = c.zeriScore != null ? `${c.zeriScore > 0 ? '+' : ''}${num1(c.zeriScore)}` : '—';
     return `<article class="compare-card" data-compare-card="${esc(c.id)}">
       <h4>${esc(shortDateCN(c.date))} · ${esc(c.slot.name)} <span class="muted">${esc(c.slot.range)}</span></h4>
       <div class="cmp-chart mono">${esc(c.chart)}</div>
       <div class="cmp-row"><span>${esc(metricLabel())}</span><b class="${band.cls}">${esc(scoreText(c))}</b></div>
-      <div class="cmp-row"><span>综合分（正式）</span><b>${esc(rawScoreText(c))}</b></div>
+      <div class="cmp-row"><span>经典基线综合分</span><b>${esc(legacyText)}</b></div>
       <div class="cmp-row"><span>命局质量分</span><b>${esc(mj)}</b></div>
       <div class="cmp-row"><span>百分位</span><b>${esc(band.pct)}</b></div>
       <div class="cmp-row"><span>择日分</span><b>${esc(zeri)}</b></div>
-      <div class="cmp-row"><span>原局 / 岁运 / 结构</span><b>${num1(c.core)} / ${num1(c.luck)} / ${num1(c.supp)}</b></div>
+      <div class="cmp-row"><span>原局 / 岁运 / 结构</span><b>${num1(activeAlgorithm()==='r12' && c.r12Core != null ? c.r12Core : c.core)} / ${num1(c.luck)} / ${num1(c.supp)}</b></div>
       <div class="cmp-row"><span>格局</span><b>${esc(c.geju || '—')}</b></div>
       <div class="cmp-actions"><button type="button" class="tool-btn" data-id="${esc(c.id)}">查看详情</button></div>
     </article>`;
@@ -1289,7 +1342,7 @@ function exportTimingJSON(){
   const compareCandidates = [...new Set(STATE.compareIds.filter(Boolean))].map(id => STATE.byId.get(id)).filter(Boolean);
   const payload = {
     app:'BaziEvaluation', version:'1.0.0', exported_at:new Date().toISOString(),
-    preferences:{...PREFS}, params:STATE.params, metric_mode:PREFS.scoreMode, metric_label:metricLabel(),
+    preferences:{...PREFS}, params:STATE.params, algorithm:PREFS.algorithm, algorithm_label:algorithmLabel(), metric_mode:PREFS.scoreMode, metric_label:metricLabel(),
     tracks_note:'综合分=命局质量分+神煞+择日；命局质量分不含神煞与择日。',
     top:STATE.top.map(packCandidate),
     compare:compareCandidates.map(packCandidate),
@@ -1302,7 +1355,7 @@ function exportBaziJSON(){
   const r = BAZI_STATE.result;
   const payload = {
     app:'BaziEvaluation', version:'1.0.0', exported_at:new Date().toISOString(),
-    preferences:{...PREFS}, params:BAZI_STATE.params, meta:BAZI_STATE.meta,
+    preferences:{...PREFS}, params:BAZI_STATE.params, meta:BAZI_STATE.meta, algorithm:PREFS.algorithm, algorithm_label:algorithmLabel(),
     metric_mode:PREFS.scoreMode, metric_label:metricLabel(),
     tracks_note:'综合分=命局质量分+神煞+择日；命局质量分不含神煞与择日。',
     chart:r.chartText, scores:r.scores, geju:r.geju_detail, favored:r.favored_detail,
@@ -2604,13 +2657,14 @@ function vetoAccHTML(r){
 
 /* ---------- 评分细则（弹窗与八字评分页共用同一份渲染） ---------- */
 function scoreRulesHTML(r, complete){
-  const finalText = complete ? r.scores.final_low.toFixed(1) : `${num1(r.scores.final_low)}–${num1(r.scores.final_high)}`;
-  const cp=r.scores.core_parts, sp=r.scores.supplement_parts, g=r.four;
+  const src = scoreSource(r);
+  const finalText = complete ? src.low.toFixed(1) : `${num1(src.low)}–${num1(src.high)}`;
+  const cp=src.parts, sp=r.scores.supplement_parts, g=r.four;
   const gd=r.geju_detail||{};
   const g41=g['4.1']||{}, g42=g['4.2']||{}, g43=g['4.3']||{}, g44=g['4.4']||{}, g45=g['4.5']||{};
   const ls=r.luck.luck_start||{};
   const dir = ls.direction==='forward' ? '顺排' : ls.direction==='backward' ? '逆排' : '—';
-  const core=r.scores.core_total??0, luckT=r.scores.luck_total, supp=r.scores.supplement_total??0;
+  const core=src.coreTotal??0, luckT=r.scores.luck_total, supp=r.scores.supplement_total??0;
   const flowVal=r.scores.flow_bonus??(g45.score??0);
   const flowTxt=flowVal>0?`+${num1(flowVal)}`:'0';
   const cap = r.veto.cap==null ? 100 : r.veto.cap;
@@ -2640,10 +2694,10 @@ function scoreRulesHTML(r, complete){
   formula += ` → 最终 ${finalText}`;
 
   const sub41 = `${g41.primary_geju||'—'}${gd.ge_variant&&gd.ge_variant!=='禄刃'?'（'+gd.ge_variant+'）':''}${g41.resolved_state?' · '+g41.resolved_state:''}`;
-  const sub42 = g42 && g42.A!=null ? `格局核心 ${g42.A}/4 · 相神 ${g42.B??'—'}/4 · 忌神 ${g42.C??'—'}/2 · 完整度 ${g42.D??'—'}/2` : '';
+  const sub42 = src.alg==='r12' ? `相神协同 ${num1(src.track.best.xiang)}/10` : (g42 && g42.A!=null ? `格局核心 ${g42.A}/4 · 相神 ${g42.B??'—'}/4 · 忌神 ${g42.C??'—'}/2 · 完整度 ${g42.D??'—'}/2` : '');
   const fmt43a = g43 && g43.a!=null ? (Math.round(Number(g43.a)*100)/100) : '—';
-  const sub43 = g43 && g43.a!=null ? `格局适配 ${fmt43a}/8 · 日主承载 ${g43.b??'—'}/4` : '';
-  const sub44 = g44 ? `主用 ${g44.primary||'—'}${g44.primary_state?`（${g44.primary_state}）`:''}${g44.secondary?` · 次用 ${g44.secondary}`:''}` : '';
+  const sub43 = src.alg==='r12' ? `扶抑协同 ${num1(src.track.best.fuyi)}/10` : (g43 && g43.a!=null ? `格局适配 ${fmt43a}/8 · 日主承载 ${g43.b??'—'}/4` : '');
+  const sub44 = src.alg==='r12' ? `调候协同 ${num1(src.track.best.tiaohou)}/10` : (g44 ? `主用 ${g44.primary||'—'}${g44.primary_state?`（${g44.primary_state}）`:''}${g44.secondary?` · 次用 ${g44.secondary}`:''}` : '');
   const sub45 = FLOW_TXT[g45.flow_state] || g45.flow_state || '';
   const sub52 = ls.status==='ok' ? `起运 ${num1(ls.start_age_exact)} 岁 · ${dir}` : '岁运未定';
   const det61=r.six['6.1']||{}, det62=r.six['6.2']||{}, det63=r.six['6.3']||{};
@@ -2653,9 +2707,9 @@ function scoreRulesHTML(r, complete){
 
   const accCore = [
     accItem({key:'4.1', name:'格局成败', val:cp['4.1'], max:20, sub:sub41, body:exp41(r)}),
-    accItem({key:'4.2', name:'格局配合', val:cp['4.2'], max:12, sub:sub42, body:exp42(r)}),
-    accItem({key:'4.3', name:'日主适配', val:cp['4.3'], max:12, sub:sub43, body:exp43(r)}),
-    accItem({key:'4.4', name:'调候质量', val:cp['4.4'], max:10, sub:sub44, body:exp44(r)})
+    accItem({key:'4.2', name:src.alg==='r12' ? '相神协同' : '格局配合', val:cp['4.2'], max:12, sub:sub42, body:exp42(r)}),
+    accItem({key:'4.3', name:src.alg==='r12' ? '扶抑协同' : '日主适配', val:cp['4.3'], max:12, sub:sub43, body:exp43(r)}),
+    accItem({key:'4.4', name:src.alg==='r12' ? '调候协同' : '调候质量', val:cp['4.4'], max:10, sub:sub44, body:exp44(r)})
   ].join('');
   const accLuck = accItem({key:'5.2', name:'岁运适配', val:luckT, max:25, sub:sub52, body:exp52(r)});
   const accSupp = [
@@ -2664,8 +2718,9 @@ function scoreRulesHTML(r, complete){
     accItem({key:'6.3', name:'特殊结构保护', val:sp['6.3'], max:4, sub:sub63, body:exp63(r)})
   ].join('');
   const accFlow = accItem({key:'4.5', name:'整体流通（额外加分）', val:flowVal, max:6, sub:sub45, body:exp45(r)});
+  const algNote = `当前算法：${esc(src.label)}（${src.alg==='r12'?'候选轨道，未并入正式总分':'现行正式规则'}）`;
 
-  return `<div class="d-formula">${esc(formula)}</div>
+  return `<div class="d-formula">${esc(algNote)}<br>${esc(formula)}</div>
 
         ${vetoAccHTML(r)}
         <div class="acc-group-title"><span>原局评分</span><strong>${num1(core)} / 54</strong></div>
@@ -2690,8 +2745,11 @@ function scoreRulesHTML(r, complete){
 function renderDetailHTML(c, r){
   const ls=r.luck.luck_start||{};
   const dir = ls.direction==='forward' ? '顺排' : ls.direction==='backward' ? '逆排' : '—';
-  const finalText = c.complete ? r.scores.final_low.toFixed(1) : `${num1(r.scores.final_low)}–${num1(r.scores.final_high)}`;
-  const finalBand = scoreBand(r.scores.final_low);
+  const src = scoreSource(r);
+  const finalComplete = candidateComplete(c);
+  const finalText = finalComplete ? src.low.toFixed(1) : `${num1(src.low)}–${num1(src.high)}`;
+  const finalBand = scoreBand(src.low);
+  const [mjLow, mjHigh] = currentMingju(c);
   const metaLine = `排盘时刻：真太阳时 ${esc(r.time_info.true_solar_time)} / 北京时间 ${esc(r.time_info.civil_time)} · 农历 ${esc(r.paipan_meta['农历']||'—')} · 按${r.time_info.input_type==='civil'?'民用时':'真太阳时'}排盘 · ${esc(sexCN(r)||'性别未定')}`;
   const sec5 = ls.status==='ok' ? `起运 <strong>${num1(ls.start_age_exact)}</strong> 岁 · ${dir}` : '岁运未定';
 
@@ -2700,7 +2758,7 @@ function renderDetailHTML(c, r){
       <div>
         <div class="modal-kicker">评分详情</div>
         <div class="modal-title" id="modalTitle">${esc(dateCN(c.date))} · ${esc(c.slot.name)}</div>
-        <div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)} · 综合评分（正式）${PREFS.scoreMode === 'mingju' && c.mingjuLow != null ? ` · 当前排序口径：命局质量分 ${esc(rangeText(c.mingjuLow, c.mingjuHigh))}` : ''}</div>
+        <div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)} · ${esc(metricLabel())}（${esc(src.alg==='r12'?'候选':'正式')}）${PREFS.scoreMode === 'mingju' && mjLow != null ? ` · 当前排序口径：命局质量分 ${esc(rangeText(mjLow, mjHigh))}` : ''}</div>
         <div class="modal-time-note">对应北京时间：<b>${esc(bjRangeText(c))}</b></div>
       </div>
       <div class="modal-head-right">
@@ -2727,7 +2785,7 @@ function renderDetailHTML(c, r){
 
       <section class="d-sec">
         <div class="d-sec-head"><h3>评分细则</h3><span class="d-sec-total">点击每一项展开评分说明</span></div>
-        ${scoreRulesHTML(r, c.complete)}
+        ${scoreRulesHTML(r, finalComplete)}
       </section>
     </div>`;
 }
@@ -2972,11 +3030,15 @@ function runBaziCompute(){
       const ct = (r.time_info.civil_time || '').split(' ');
       const bj = ct.length >= 2 ? {start_date:ct[0], start_time:ct[1], end_date:ct[0], end_time:ct[1]} : null;
       const tr = r.scores.tracks || {};
+      const rt = r.r12_track || null;
       const c = {id:'bazi-single', date:dateForC, weekday:weekdayCN(dateForC), slot:slotMetaByTime(sampleForC), bj,
         chart:r.chartText, score:r.scores.final_low, scoreHigh:r.scores.final_high,
         complete:Math.abs(r.scores.final_high - r.scores.final_low) < 0.05,
         mingjuLow:tr.mingju_quality_low, mingjuHigh:tr.mingju_quality_high,
         mingju:(tr.mingju_quality_low != null ? (tr.mingju_quality_low + tr.mingju_quality_high)/2 : null),
+        r12Score:rt ? rt.comprehensive_low : null, r12ScoreHigh:rt ? rt.comprehensive_high : null,
+        r12MingjuLow:rt ? rt.mingju_low : null, r12MingjuHigh:rt ? rt.mingju_high : null,
+        r12Core:r.scores.r12_core_total, r12Parts:r.scores.r12_core_parts,
         zeriScore:(tr.zeri_score != null ? tr.zeri_score : r.zeri.zeri_total),
         core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
         geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju || ''}${r.four['4.1'].resolved_state ? ' · ' + r.four['4.1'].resolved_state : ''}` : ''};
@@ -3006,9 +3068,9 @@ function renderBaziResult(){
   const favored = fd.benming || [];
   const disliked = fd.luck_disliked || fd.disliked || [];
   const c = S.candidate;
-  const tr0 = r.scores.tracks || {};
-  const fallbackLow = (PREFS.scoreMode === 'mingju' && tr0.mingju_quality_low != null) ? tr0.mingju_quality_low : r.scores.final_low;
-  const fallbackHigh = (PREFS.scoreMode === 'mingju' && tr0.mingju_quality_high != null) ? tr0.mingju_quality_high : r.scores.final_high;
+  const src0 = scoreSource(r);
+  const fallbackLow = (PREFS.scoreMode === 'mingju' && src0.mingjuLow != null) ? src0.mingjuLow : src0.low;
+  const fallbackHigh = (PREFS.scoreMode === 'mingju' && src0.mingjuHigh != null) ? src0.mingjuHigh : src0.high;
   const low = c ? displayScore(c) : fallbackLow;
   const high = c ? displayScoreHigh(c) : fallbackHigh;
   const complete = Number.isFinite(low) && Number.isFinite(high) && Math.abs(high - low) < 0.05;
@@ -3025,11 +3087,10 @@ function renderBaziResult(){
   const g41 = r.four['4.1'] || {}, sd = r.strength_detail || {};
   const geTxt = `${g41.primary_geju || '—'}${g41.resolved_state ? ' · ' + g41.resolved_state : ''}`;
   const xyNote = `格局 ${geTxt} · 旺衰 ${sd.tag || '—'}；喜用原局与岁运共用，按顺位计权 1.00 / 0.75 / 0.55。`;
-  const core = r.scores.core_total ?? 0, luckT = r.scores.luck_total, supp = r.scores.supplement_total ?? 0;
+  const core = src0.coreTotal ?? 0, luckT = r.scores.luck_total, supp = r.scores.supplement_total ?? 0;
   const flow = r.scores.flow_bonus ?? 0, ztot = r.zeri.zeri_total ?? 0, shen = r.scores.shensha_total ?? 0;
   const signTxt = (v, digits) => v > 0 ? '+' + (digits === 1 ? num1(v) : String(Math.round(v*100)/100)) : (digits === 1 ? num1(v) : String(Math.round(v*100)/100));
-  const tr = r.scores.tracks || {};
-  const mjTxt = rangeText(tr.mingju_quality_low, tr.mingju_quality_high);
+  const mjTxt = rangeText(src0.mingjuLow, src0.mingjuHigh);
   const parts = [
     `<span class="bz-part">命局质量 <b>${esc(mjTxt)}</b></span>`,
     `<span class="bz-part">原局 <b>${num1(core)}</b>/54</span>`,
@@ -3064,6 +3125,7 @@ function renderBaziResult(){
         <span class="fact"><b>${esc(sexTxt)}</b></span>
         <span class="fact">${esc(meta.province || '')} · ${esc(meta.city || '')}</span>
         <span class="fact">${meta.mode === 'chart' ? '四柱输入' : (meta.timeType === 'civil' ? '北京时间' : '真太阳时')}</span>
+        <span class="fact school-badge">算法：${esc(algorithmLabel())}</span>
         <span class="fact school-badge">用神：${esc(schoolLabel(PREFS.school))}</span>
       </div>
     </div>
@@ -3110,7 +3172,9 @@ function baziRuleGroupHTML(g){
 function renderBaziRules(){
   const box = $('baziRules'); if(!box) return;
   const r = BAZI_STATE.result;
-  const complete = BAZI_STATE.candidate ? BAZI_STATE.candidate.complete : (r ? Math.abs(r.scores.final_high - r.scores.final_low) < 0.05 : false);
+  const bc = BAZI_STATE.candidate;
+  const [cl, ch] = bc ? candidateScores(bc) : [NaN, NaN];
+  const complete = bc ? (Number.isFinite(cl) && Number.isFinite(ch) && Math.abs(ch - cl) < 0.05) : (r ? Math.abs(r.scores.final_high - r.scores.final_low) < 0.05 : false);
   const notes = [
     '<b>总分构成</b>：原局 54 + 岁运 25 + 结构 18 = 97 分基础盘，流通加成最多 +6；规则封顶后计入择日与神煞，最终限制在 0–100 分。',
     '<b>规则封顶</b>：0 项否决触发 = 100；1 项 = 60；2 项 = 50；3 项 = 45。否决项为 V1 月令调候缺失、V2 日主身弱无根、V3 真破格。',
@@ -3145,7 +3209,7 @@ setActiveTab(location.hash === '#bazi' ? 'bazi' : 'timing');
 
 $('inputForm').addEventListener('submit', e => { e.preventDefault(); runCompute(); });
 $('inputForm').addEventListener('change', e => {
-  if(e.target && ['clearSaved','projectTitle','prefScoreMode','prefSchool','prefBands'].includes(e.target.id)) return;
+  if(e.target && ['clearSaved','projectTitle','prefAlgorithm','prefScoreMode','prefSchool','prefBands'].includes(e.target.id)) return;
   if(e.target && (e.target.id==='startDate' || e.target.id==='endDate')) updateRangeMeta();
   if(e.target && e.target.id==='longitude'){ /* 手动经度不跟随城市 */ }
   scheduleCompute();
@@ -3275,10 +3339,11 @@ document.addEventListener('click', e => {
   const detail = e.target.closest('#result [data-id]');
   if(detail){ openModal(detail.dataset.id); return; }
 });
-['prefScoreMode','prefSchool','prefBands'].forEach(id => {
+['prefAlgorithm','prefScoreMode','prefSchool','prefBands'].forEach(id => {
   const el = $(id);
   if(!el) return;
   el.addEventListener('change', () => {
+    PREFS.algorithm = ['legacy','r12'].includes($('prefAlgorithm').value) ? $('prefAlgorithm').value : 'legacy';
     PREFS.scoreMode = $('prefScoreMode').value === 'mingju' ? 'mingju' : 'comprehensive';
     PREFS.school = ['balanced','tiaohou','geju','fuyi'].includes($('prefSchool').value) ? $('prefSchool').value : 'balanced';
     PREFS.bands = $('prefBands').value === 'plain' ? 'plain' : 'color';

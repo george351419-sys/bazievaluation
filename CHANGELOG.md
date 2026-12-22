@@ -10,6 +10,7 @@
 - 成格质量影子分新增 `components.disease_load` 与 `unresolved_disease_events`：按未消解 severe/moderate/mild 事件折算病药负载，仍不并入正式总分。
 - 新增 R12 用神透藏 / 方向一致 / 岁运耦合影子诊断：`yonghen_diagnosis` 分别汇总格局相神、调候首用/次用、纯扶抑喜用的透藏、根气档位、方向交集、受损合绊与大运耦合；输出 `redundancy` 重复记账标记与建议分项职责，`used_in_total:false`，正式总分链路不变。
 - R12 双轨候选轨道：`scores.r12_track` / `scores.r12_core_parts` / `r12_core_total` 将最佳相神、调候、扶抑影子质量折算到 4.2/4.4/4.3，4.1 保留 legacy 结构门槛；默认 `used_in_total:false`，`final_low/final_high` 不替换，便于离线对照与回退。
+- 新增前端双算法选择器：默认启用「经典子平基线」（`legacy`，现行 4.1/4.2/4.3/4.4 正式规则），可切换「R12 用神协同候选」（`r12`，相神 / 调候 / 扶抑的透藏、根气、方向一致与岁运耦合候选轨道）；候选对象同时保存 legacy 与 R12 分数，对比卡片保留经典基线综合分对照，导出 JSON 记录 `algorithm` 与 `algorithm_label`。
 - 类型声明补充相神配合影子分、R10 双轨、路线诊断、合绊方向、病药负载与 R12 用神诊断字段；引擎测试覆盖成局名称、贴邻判定、影子分边界与 `used_in_total:false`。
 - 新增 `research/r12_trial.js` 与《R12影子诊断离线试算报告.md》：按 474 例开发集、120 例留出集复核 R12 各影子特征的 AUC、分档位均值与假低/假高背离表现；结论为影子总分暂不并入正式总分。
 - 新增 `research/r13_false_high_trial.js` 与《R13假高鉴别器离线试算报告.md》：复核病药负载、忌神透藏根气、未消解事件、合绊方向、格局状态桶与分项分数对 T3 假高样本的区分度；当前无信号通过正式合并门槛。

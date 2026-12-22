@@ -33,7 +33,7 @@ assert(src.includes('色带阈值按近5年全部时辰的综合评分分布标�
 // 八字评分结果卡：主分数与标题须跟随全局排序口径，候选缺失时按三轨分兜底
 assert(src.includes("const low = c ? displayScore(c) : fallbackLow;") && src.includes("const high = c ? displayScoreHigh(c) : fallbackHigh;"), '八字结果卡主分数未复用全局排序口径');
 assert(src.includes('<span class="bz-score-head">${esc(metricLabel())}</span>'), '八字结果卡标题未随排序口径切换');
-assert(src.includes("if(PREFS.scoreMode === 'mingju' && c.mingjuLow != null) return c.mingjuHigh != null ? c.mingjuHigh : c.mingjuLow;"), '命局口径区间高限回退不得混用综合分');
+assert(src.includes("if(alg === 'r12' && c.r12Score != null)") && src.includes("PREFS.scoreMode === 'mingju' && c.r12MingjuLow != null"), 'R12 候选与命局口径回退不得混用综合分');
 // 八字详情弹窗与导出：弹窗必须用原始输入重算（不能回落到时辰中点样本）；导出须携带口径标记
 assert(src.includes('c._inputOverride = {...input};') && !src.includes("if(meta.mode === 'chart') c._inputOverride"), '八字详情弹窗须固定携带原始输入重算');
 assert(src.includes('metric_mode:PREFS.scoreMode, metric_label:metricLabel()'), '八字评分导出缺少口径标记');
@@ -105,7 +105,9 @@ for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm
 assert(/province:'北京市', city:'北京', longitude:116\.41/.test(src), '八字评分默认出生地应为北京市');
 assert(src.includes('value="116.41"'), '八字评分经度默认值应为北京 116.41');
 assert(src.includes('id="baziRules"'), '八字评分页缺少底部评分细则卡片');
-assert(src.includes('function scoreRulesHTML') && src.includes('${scoreRulesHTML(r, c.complete)}') && src.includes('scoreRulesHTML(r, complete)'), '评分细则须由弹窗与八字评分页共用同一份渲染');
+assert(src.includes("id=\"prefAlgorithm\"") && src.includes("algorithm:'legacy'") && src.includes("经典子平基线") && src.includes("R12 用神协同候选"), '前端双算法选择器缺少默认基线或两套算法命名');
+assert(built.includes('prefAlgorithm') && built.includes('经典子平基线') && built.includes('R12 用神协同候选'), '构建产物缺少双算法选择器');
+assert(src.includes('function scoreRulesHTML') && src.includes('${scoreRulesHTML(r, finalComplete)}') && src.includes('scoreRulesHTML(r, complete)'), '评分细则须由弹窗与八字评分页共用同一份渲染');
 assert(src.includes('function renderBaziRules'), '缺少底部评分细则渲染函数');
 assert(src.includes('xiang_rank') && src.includes('主相神') && src.includes('次相神'), '缺少相神主次展示');
 assert(src.includes('pattern_name') && src.includes('xiang_adjacent_to_ge') && src.includes('xiang_cooperation_shadow'), '缺少成局名称、格神贴邻与相神影子分诊断展示');
