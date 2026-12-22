@@ -5919,31 +5919,72 @@ function r12LuckText(status){
     unknown:'岁运未定'
   })[status] || status || '—';
 }
+function r12TierText(tier){
+  return ({strong:'强根（≥0.60）', mid:'有效根（≥0.30）', weak:'微根（>0）', none:'无根'}[tier]) || tier || '—';
+}
+function r12RootEvText(evs){
+  if(!evs || !evs.length) return '未见同五行藏干';
+  return evs.map(e=>`${PILLAR_SHORT[e.pillar]||e.pillar}支${e.branch}藏${e.hidden_stem||e.hidden}（${e.hidden_level||e.level||'—'}${e.same_polarity===false?'·异阴阳×0.80':''}，计${num2(e.weight||e.root||0)}）`).join('、');
+}
+function r12RecordBreakdown(x){
+  const dimCount=(x.direction_support||[]).length;
+  const base = x.visible ? (x.root>=0.6?4:x.root>=0.3?3:2) : (x.root>=0.6?3:x.root>=0.3?1.5:x.root>0?1:0);
+  const dirBonus = dimCount>=2?1:dimCount===1?0.5:0;
+  const adjBonus = x.adjacent_to_anchor?1:0;
+  const dmg = (x.damage && x.damage.damage_level) || 'none';
+  const dmgPen = dmg==='strong'?1.5:dmg==='moderate'?1:dmg==='light'?0.5:0;
+  const luck = x.luck_coupling||{};
+  const luckBonus = luck.positive?1:luck.status==='natal_root_luck_absent'?-0.5:0;
+  const fallback = clamp(Math.round((base+dirBonus+adjBonus-dmgPen+luckBonus)*100)/100,0,10);
+  const score = x.quality_score!=null ? clamp(Number(x.quality_score),0,10) : fallback;
+  const luckSign = luckBonus>0?'+':luckBonus<0?'−':'±';
+  const parts=[`基础 ${num1(base)}`,`方向 ${num1(dirBonus)}`,`贴邻 ${num1(adjBonus)}`,`受损 ${'−'+num1(dmgPen)}`,`岁运 ${luckSign}${num1(Math.abs(luckBonus))}`];
+  return {score, base, dimCount, dirBonus, adjBonus, dmgPen, luckBonus, dmg, parts, flags:(x.damage&&x.damage.flags)||[], luck};
+}
 function r12RecordText(x){
-  const damage = x.damage && x.damage.damage_level && x.damage.damage_level !== 'none' ? `，受损 ${x.damage.damage_level}` : '';
-  const luck = x.luck_coupling ? r12LuckText(x.luck_coupling.status) : '—';
-  return `${x.stem}（${x.ten_god}）：${x.visible?'透干':'藏支/未见'}，根气 ${num2(x.root)}（${x.root_tier}）${damage}；${luck}`;
+  const b=r12RecordBreakdown(x);
+  const rootEv=r12RootEvText(x.root_evidence||[]);
+  const supportTxt=b.dimCount?`方向支持 ${b.dimCount} 派`:'无三派同向支持';
+  const adjTxt=x.adjacent_to_anchor?'贴近格局锚点':'离格局锚点较远';
+  const dmgTxt=b.dmg==='none'?'未见受损':`受损 ${b.dmg}（${(b.flags||[]).join('、')||'无额外标记'}）`;
+  const luckTxt=x.luck_coupling?r12LuckText(x.luck_coupling.status):'—';
+  const legacy=x.legacy_ref||{};
+  const legacyTxt=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:(legacy.fuyi_rank?`；扶抑次序第 ${legacy.fuyi_rank}`:'');
+  return `${x.stem}（${x.ten_god}，${x.element||'—'}）：${x.visible?'透干':(x.hidden?'藏支':'未见')}，${r12TierText(x.root_tier)}，根气 ${num2(x.root)}；${supportTxt}，${adjTxt}；${dmgTxt}；岁运${luckTxt}；根气来源：${rootEv}。诊断 ${num1(b.score)}/10 = ${b.parts.join(' + ')}${legacyTxt}`;
 }
 function expR12Structure(r, src){
-  const g41=r.four['4.1']||{}, g42=r.four['4.2']||{}, g43=r.four['4.3']||{};
+  const g41=r.four['4.1']||{}, g42=r.four['4.2']||{}, g43=r.four['4.3']||{}, sd=r.strength_detail||{}, fd=r.favored_detail||{};
   const dt=g42.detail||{}, st=(src.track&&src.track.structure)||{};
   const raw=st.raw||{};
   const stateTxt = g41.resolved_state || '待定';
+  const geStem=dt.ge_stem||g43.fit_stem||'—';
+  const geRoot=dt.ge_root!=null?dt.ge_root:g43.fit_root;
   const jiEv=(dt.ji_eval||[]).map(e=>{
-    if(!e.visible) return `${e.ten_god}未透干`;
-    return `${e.stem}（${e.ten_god}）${e.strong?'透干有根':'虚透无根'}`;
-  }).join('；') || '无独立忌神条目';
+    if(!e.visible) return `${e.ten_god}：原局未透干，不构成威胁 → 2 分`;
+    if(e.threat||e.strong){
+      const rescue=e.savior?`；救应 ${e.savior}${e.rescue_state&&e.rescue_state!=='none'?`（${e.rescue_state}）`:'未透或无力'}`:'；无对应救神';
+      return `${e.stem}（${e.ten_god}）：透干且根气 ${num2(e.root)}，构成伤格${rescue} → 0 分`;
+    }
+    return `${e.stem}（${e.ten_god}）：透干但无根（虚透），未成势 → 1 分`;
+  }).join('；') || '本格局规则表未列独立忌神条目，视为无忌神威胁，按规则给 2 分';
+  const fitEv=r12RootEvText(g43.fit_root_evidence||[]);
+  const fitRootTxt=g43.fit_root>=0.6?'强根':(g43.fit_root>0?'有根不足 0.60':'无根');
+  const supportTxt=g43.has_support?`原局出现喜用 ${listCN(g43.support_els||fd.benming||[])}`:'原局未见喜用五行';
   const logic=[
-    `<b>状态 ${num1(st.state)}/10</b>：格局「${esc(stateTxt)}」按基线状态分 ${num1(raw.state)}/20 折算到 10 分制。`,
-    `<b>格局核心 ${num1(st.core)}/3</b>：核心力量 ${raw.A}/4，按 A/4×3 折算；力量 ${dt.P??g42.A_P??'—'}/2、状态 ${dt.F??g42.A_F??'—'}/2。`,
-    `<b>忌神防护 ${num1(st.ji)}/2</b>：忌神核验 ${raw.C}/2；${esc(jiEv)}。`,
-    `<b>完整度 ${num1(st.completeness)}/2</b>：按成格状态 D=${raw.D}/2 折算。`,
-    `<b>格局适配 ${num1(st.fit)}/3</b>：${g43.fit_role||'格局核心'}根气 ${num2(raw.fit_a)}/8，按 fit_a/8×3 折算。`
+    `<b>状态 ${num1(st.state)}/10</b>：格局「${esc(g41.primary_geju||'—')} · ${esc(stateTxt)}」，基线状态分 ${num1(raw.state)}/20，按 ${num1(raw.state)}/20×10 折算到 10 分制。R12 不改写成败等级；成格无破 20、成中有败 14、败中有救 11、真破格 0。`,
+    `<b>格局核心 ${num1(st.core)}/3</b>：原始核心 A=${raw.A}/4 = 力量 P=${dt.P??g42.A_P??0}/2 + 状态 F=${dt.F??g42.A_F??0}/2；格神 ${esc(geStem)}${dt.ge_visible?'透干':(dt.ge_hidden?'藏支':'未见')}，根气 ${num2(geRoot||0)}（>0 通根，≥0.30 有效根，≥0.60 强根）。按 A/4×3 折算到 3 分制。`,
+    `<b>忌神防护 ${num1(st.ji)}/2</b>：原始忌神核验 C=${raw.C}/2。${esc(jiEv)}。`,
+    `<b>完整度 ${num1(st.completeness)}/2</b>：原始完整度 D=${raw.D}/2；成格无破 / 败中有救=2，成中有败=1，真破格=0，按 D/2×2 折算。`,
+    `<b>格局适配 ${num1(st.fit)}/3</b>：格局用字 ${esc(g43.fit_stem||'—')}（${esc(g43.fit_role||'格神（格局核心）')}）根气 ${num2(g43.fit_root||0)}，${fitRootTxt}；根气来源：${fitEv}。${supportTxt}。基线适配分 a=${num2(g43.a??raw.fit_a)}/8，按 a/8×3 折算到 3 分制。`
   ];
   const rules=[
-    'R12 格局成败 20 分 = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3。',
-    '格局核心、忌神、完整度、格局适配从原「格局配合 / 日主适配」移入本项，不在其它分项重复记账。',
-    '状态仍保留基线成败门槛；真破格、败中有救、成中有败、成格无破的等级判定不改写。'
+    'R12 格局成败 20 分 = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3；这五项在本项内合并记账，不再出现在其它分项。',
+    '取格与成败门槛沿用基线：月令藏干透出者为格神；透出比劫或全不透取月令本气；禄刃格另论。忌神透干通根且无有效救应为真破格，忌神虚透无根为成中有败，无透干忌神先记成格，暗格/格神根气不足/月支逢冲再降档。',
+    '根气口径：地支藏干本气 0.60、中气 0.30、余气 0.10，月支×1.20，逢冲×0.70，封顶 1.00；同五行同阴阳系数 1.00，异阴阳偏根系数 0.80（如乙见寅中甲：0.60×1.20×0.80=0.576）。',
+    '格局核心 A=力量 P+状态 F：格神即月干，或透干且根气≥0.60 → P=2；仅透干，或藏支且根气≥0.30 → P=1；其余 P=0。力量为 0 时 F=0；否则成格无破/败中有救 F=2、成中有败 F=1、真破格 F=0。',
+    '忌神 C：透干通根且无有效救应=0；忌神虚透无根=1；未透干或规则表未列独立忌神=2。完整度 D 随成败状态给 2/1/0。',
+    '格局适配 a：真破格=0；格局用字强根（≥0.60）且原局有喜用=8；有根（0<根气<0.60）或原局有喜用=4；无根且无喜用=0。禄刃格另按月令冲刑保护系数折减。',
+    `日主承载 ${g43.b??0}/4 不并入本项：本气/长生强根=4，中气=2，余气/微根=2，无根=0；它只进入 R12 扶抑协同的 0.3 权重。`
   ];
   return expHead('当前得分', num1(cpVal(src,'4.1')), ' / 20', '格局成败 = 状态 10 + 格局核心 3 + 忌神 2 + 完整度 2 + 格局适配 3') + expLogic(logic) + expRules(rules);
 }
@@ -5956,10 +5997,16 @@ function expR12Synergy(r, src, role){
   let formula='';
   let logic=[];
   if(role==='fuyi'){
+    const g43=r.four['4.3']||{}, sd=r.strength_detail||{};
+    const rootEv=(sd.day_root_evidence||[]).map(e=>`${PILLAR_SHORT[e.pillar]||''}支${e.branch}${e.transformed?`合化为${e.hidden}`:`藏${e.hidden}`}（${e.level||'—'}${e.chong?'，逢冲':''}${e.is_changsheng?'，十干长生':''}）`);
     formula=`扶抑协同 = 0.7×诊断 ${num1(rt.best.fuyi_diagnosis)}/10 + 0.3×日主承载 ${num1(rt.synergy.daymaster_carry)}/4×10 = ${num1(score)}/10`;
-    logic=[`<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：按透藏、根气、方向一致、受损合绊与岁运耦合取最佳候选。`, `<b>日主承载 ${num1(rt.synergy.daymaster_carry)}/4</b>：日主有根则能承接扶抑，无根只作虚浮帮扶。`];
+    logic=[
+      `<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：在纯扶抑喜用候选中，按透藏、根气、三派方向一致、贴邻锚点、受损合绊与岁运耦合取最佳记录。`,
+      `<b>日主承载 ${num1(rt.synergy.daymaster_carry)}/4</b>：日主有效根档 ${esc(sd.day_root_label||'—')}（折算根气 ${num2(g43.day_root||sd.day_root||0)}），藏干来源：${esc(rootEv.join('、')||'无')}；强根=4，中气/余气/微根=2，无根=0。`
+    ];
   } else {
-    formula=`${title} = 候选诊断质量 ${num1(score)}/10（透藏 / 根气 / 方向 / 受损 / 岁运）`;
+    formula=`${title} = 候选诊断质量 ${num1(score)}/10（透藏 / 根气 / 方向一致 / 贴邻 / 受损 / 岁运）`;
+    logic=[`<b>候选质量取最高项</b>：同一组内若有多条候选，逐条计算基础根气、方向支持、贴邻锚点、受损扣分与岁运加减，取诊断质量最高者作为本项得分。`];
   }
   logic=logic.concat([
     records.length ? `<b>候选记录</b>：${records.join('；')}。` : '本造未检出对应候选，记 0 分。'
@@ -5967,9 +6014,11 @@ function expR12Synergy(r, src, role){
   const rules=[
     '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
     '根气：强根 ≥0.60、有效根 ≥0.30、微根 >0；同五行异阴阳按偏根折减。',
-    '方向一致：检查格局相神、调候、扶抑三派是否同向；方向冲突时降权。',
-    '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录并扣分；有有效救应可减轻。',
-    '岁运耦合：大运透出或补根为正向；藏支待运透干单列，不直接等同原局已经透出。'
+    '方向一致：检查格局相神、调候、扶抑三派是否同向；支持派数越多加分越高，方向冲突时不给同向加分。',
+    '贴邻锚点：相神贴近格局锚点（月令/格神位）加 1 分；扶抑、调候候选按对应锚点判断远近。',
+    '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录并扣分；强克 −1.5、中等受损 −1、轻微受损 −0.5；有有效救应可减轻。',
+    '岁运耦合：大运透出或补根为 +1；藏支有根但岁运未补 −0.5；原局无根只靠岁运虚浮不加分。藏支待运透干单列，不直接等同原局已经透出。',
+    '诊断质量基础分：透干强根 4、透干有效根 3、透干微根 2；藏支强根 3、藏支有效根 1.5、藏支微根 1；再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];
   return expHead('当前得分', num1(score), ' / 10', formula) + expLogic(logic) + expRules(rules);
 }

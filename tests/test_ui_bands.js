@@ -109,6 +109,10 @@ assert(src.includes("id=\"prefAlgorithm\"") && src.includes("id=\"prefAlgorithmB
 assert(built.includes('prefAlgorithm') && built.includes('prefAlgorithmBazi') && built.includes('经典子平基线') && built.includes('R12 用神协同候选'), '构建产物缺少双算法选择器');
 assert(src.includes("相神协同(10) / 扶抑协同(10) / 调候协同(10)") && src.includes('格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3'), 'R12 候选分项公式与说明未落地');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('R12 候选原局'), '构建产物缺少 R12 协同分项与说明');
+for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ']) {
+  assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
+  assert(built.includes(token), `构建产物缺少 R12 详细计算过程：${token}`);
+}
 assert(src.includes('function scoreRulesHTML') && src.includes('${scoreRulesHTML(r, finalComplete)}') && src.includes('scoreRulesHTML(r, complete)'), '评分细则须由弹窗与八字评分页共用同一份渲染');
 assert(src.includes('function renderBaziRules'), '缺少底部评分细则渲染函数');
 assert(src.includes('xiang_rank') && src.includes('主相神') && src.includes('次相神'), '缺少相神主次展示');
