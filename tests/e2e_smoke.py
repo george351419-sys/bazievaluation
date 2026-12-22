@@ -184,6 +184,20 @@ def main():
             r12_data = json.loads(Path(di_r12.value.path()).read_text(encoding="utf-8"))
             assert r12_data.get("algorithm") == "r12"
             assert r12_data.get("algorithm_label") == "综合候选（R12 协同）"
+
+            # 6a-2) R12 禄刃格相刑折减：详情细则须展示冲/刑关系、系数与基础分折算
+            page.fill("#bzChartInput", "乙巳 甲申 庚午 丁丑")
+            page.click("#bzRunBtn")
+            page.wait_for_timeout(900)
+            page.click("#bzDetailBtn")
+            page.wait_for_timeout(300)
+            page.locator('#detailModal details[data-acc="4.1"] summary').first.click()
+            page.wait_for_timeout(100)
+            r12_modal = page.locator("#detailModal").inner_text()
+            assert "申与巳相刑（刑支未得外部合救）×0.90" in r12_modal, "R12 详情应展示相刑未合保护系数"
+            assert "8.0×0.90=7.20" in r12_modal, "R12 详情应展示基础分×系数=折减后适配分"
+            page.click(".modal-close")
+
             page.click("#tabTiming")
             page.wait_for_timeout(300)
             page.select_option("#prefAlgorithm", "legacy")
