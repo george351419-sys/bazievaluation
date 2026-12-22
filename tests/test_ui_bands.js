@@ -54,7 +54,7 @@ assert(src.includes('raw.schemaVersion !== 2') && src.includes('schemaVersion: 2
 assert(src.includes("if(!errRaw || !Number.isFinite(errorMinutes)") && src.includes("dp && dp.y >= 1901 && dp.y <= 2099"), '空时间误差与八字保存日期越界应被校验');
 // 第九轮审计：四柱直接输入模式不暴露/校验出生地经度，参考时刻固定 120°E；清除最近输入时复位保存态与错误态
 assert(src.includes('class="field f-bz-lon bz-birth-only"'), '直接输入四柱模式应隐藏出生地经度字段');
-assert(src.includes("return {mode, chart: parseChartInput($('bzChartInput').value), timeType, sex, province, city, longitude:120};"), '四柱参考时刻应固定使用 120°E 经度');
+assert(src.includes("return {mode, chart: parseChartInput($('bzChartInput').value), chartInput, timeType, sex, province, city, longitude:120, name};"), '四柱参考时刻应固定使用 120°E 经度，并保存姓名/备注');
 assert(src.includes("meta = {mode:'chart', chart:p.chart, province:p.province, city:p.city, longitude:120"), '四柱模式导出的 meta 经度应记录固定参考经度 120°E');
 assert(src.includes("const saveState = $('saveState');") && src.includes("saveState.textContent=''; saveState.className='save-state';"), '清除最近表单输入时应复位保存状态文案');
 // 第十轮审计：四柱草稿旧经度归一为 120°E；计算失败时清掉上一次八字结果，避免旧命盘与错误提示同屏
@@ -98,9 +98,14 @@ assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');
 assert(src.includes('备选相神默认不命中主路线忌神') && src.includes('实际核验忌神'), '规则说明缺少备选相神豁免口径');
-for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm"','id="bzChartInput"','id="bzDetailBtn"','ENGINE.findTimeForChart','viewBazi']) {
+for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm"','id="bzChartInput"','id="bzDetailBtn"','ENGINE.findTimeForChart','viewBazi','id="bzName"','id="saveBaziBtn"','id="bzHistoryList"','id="bzHistoryCard"']) {
   assert(src.includes(token), `八字评分页缺少关键结构：${token}`);
 }
+for (const token of ['BAZI_HISTORY_KEY', 'renderBaziHistoryList', 'openBaziHistoryRecord', 'saveBaziRecord', 'normalizeBaziHistoryRecord']) {
+  assert(src.includes(token), `八字历史记录缺少函数或存储键：${token}`);
+}
+assert(src.includes('<details class="bz-rule-detail" open>'), '本造逐项得分与计算过程应默认展开');
+assert(built.includes('id="bzName"') && built.includes('id="bzHistoryList"'), '构建产物缺少八字姓名输入或历史记录区域');
 // 八字评分页：默认出生地北京市 + 底部分项评分细则
 assert(/province:'北京市', city:'北京', longitude:116\.41/.test(src), '八字评分默认出生地应为北京市');
 assert(src.includes('value="116.41"'), '八字评分经度默认值应为北京 116.41');

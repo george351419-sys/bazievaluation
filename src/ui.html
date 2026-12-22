@@ -102,6 +102,7 @@ input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,inp
 .save-state{font-size:11.5px; color:var(--jade); min-height:1em}
 .save-state.err{color:var(--cinnabar)}
 .f-bz-full{grid-column:span 12}
+.f-bz-name{grid-column:span 12}
 .f-bz-loc{grid-column:span 5}
 .f-bz-sex{grid-column:span 3}
 .f-bz-lon{grid-column:span 4}
@@ -708,6 +709,14 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
             <input type="text" id="bzChartInput" maxlength="40" autocomplete="off" placeholder="例：甲辰 甲戌 丁酉 庚戌">
             <span class="field-hint" id="bzChartHint">四柱已定，出生地不改四柱与喜用；岁运与择日按同八字代表时刻推算。</span>
           </div>
+          <div class="field f-bz-name">
+            <label class="field-label" for="bzName">姓名 / 备注 <small>用于保存到历史记录，最多 30 字</small></label>
+            <div class="title-save-row">
+              <input type="text" id="bzName" maxlength="30" autocomplete="off" placeholder="例如：宝宝小名 / 本次命造备注">
+              <button type="button" class="btn-save" id="saveBaziBtn">保存记录</button>
+              <span class="save-state" id="bzSaveState" role="status" aria-live="polite"></span>
+            </div>
+          </div>
           <div class="field f-bz-loc">
             <span class="field-label">出生地点 <small>选择城市后自动填入经度</small></span>
             <div class="location-row">
@@ -741,6 +750,10 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
     </section>
 
     <section id="baziResult" aria-live="polite"></section>
+    <section class="card history-card" id="bzHistoryCard" aria-label="八字历史记录">
+      <div class="card-head"><h2>历史记录</h2><span class="muted" id="bzHistoryCount">本地保存 · 点击条目直接打开该条详细记录</span></div>
+      <div id="bzHistoryList"></div>
+    </section>
     <section class="card bz-rules-card" id="baziRules" aria-label="评分细则"></section>
   </section>
 </main>
@@ -3020,7 +3033,10 @@ function closeModal(){
 
 /* ===== 八字评分 Tab ===== */
 const BAZI_STORAGE_KEY = 'ct_v33_bazi_input';
-const BAZI_STATE = {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', province:'北京市', city:'北京', longitude:116.41, result:null, candidate:null, params:null, modalCtx:null, meta:null};
+const BAZI_HISTORY_KEY = 'ct_v34_bazi_history';
+const BAZI_HISTORY_MAX = 30;
+const BAZI_STATE = {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', name:'', province:'北京市', city:'北京', longitude:116.41, result:null, candidate:null, params:null, modalCtx:null, meta:null};
+const BAZI_HISTORY = {records:[], expandedId:null};
 let baziComputeSeq = 0;
 
 function resetBaziResult(){
@@ -3044,7 +3060,7 @@ function setActiveTab(tab){
   if(typeof renderMobileTop3 === 'function') renderMobileTop3();
 }
 function baziDefaultInput(){
-  return {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', province:'北京市', city:'北京', longitude:116.41};
+  return {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', name:'', province:'北京市', city:'北京', longitude:116.41};
 }
 function normalizeBaziSaved(raw){
   if(!raw || typeof raw !== 'object') return null;
@@ -3063,6 +3079,7 @@ function normalizeBaziSaved(raw){
     date: (() => { const dp = parseYMD(raw.date); return dp && dp.y >= 1901 && dp.y <= 2099 ? raw.date : d.date; })(),
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.time || '')) ? raw.time : d.time,
     chartInput: typeof raw.chartInput === 'string' ? raw.chartInput.slice(0, 40) : d.chartInput,
+    name: typeof raw.name === 'string' ? raw.name.trim().slice(0, 30) : '',
     province: prov, city, longitude
   };
 }
@@ -3080,6 +3097,7 @@ function saveBaziLast(){
       schemaVersion: 2,
       mode: BAZI_STATE.mode, timeType: BAZI_STATE.timeType, sex: BAZI_STATE.sex,
       date: $('bzDate').value, time: $('bzTime').value, chartInput: $('bzChartInput').value.trim(),
+      name: ($('bzName').value || '').trim().slice(0, 30),
       province: $('bzProvince').value, city: $('bzCity').value,
       longitude: BAZI_STATE.mode === 'chart' ? 120 : Number($('bzLongitude').value)
     }));
@@ -3118,6 +3136,7 @@ function fillBaziForm(p){
   $('bzProvince').value = p.province || $('bzProvince').options[0].value;
   populateBaziCities($('bzProvince').value, p.city, true);
   $('bzLongitude').value = p.longitude;
+  $('bzName').value = p.name || '';
   updateBaziModeUI();
 }
 function parseChartInput(str){
@@ -3160,6 +3179,8 @@ function readBaziForm(){
   const mode = BAZI_STATE.mode, timeType = BAZI_STATE.timeType, sex = BAZI_STATE.sex;
   const province = $('bzProvince').value, city = $('bzCity').value;
   if(!city) throw new Error('请选择出生城市');
+  const chartInput = ($('bzChartInput').value || '').trim();
+  const name = ($('bzName').value || '').trim().slice(0, 30);
   if(mode === 'birth'){
     const longitude = Number($('bzLongitude').value);
     if(!Number.isFinite(longitude) || longitude < 60 || longitude > 150) throw new Error('出生地经度需在 60–150°E 之间');
@@ -3168,10 +3189,10 @@ function readBaziForm(){
     if(!dp) throw new Error('请选择出生日期');
     if(dp.y < 1901 || dp.y > 2099) throw new Error('出生日期需在 1901–2099 年之间');
     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('请填写有效的出生时间（时:分）');
-    return {mode, date, time, timeType, sex, province, city, longitude};
+    return {mode, date, time, timeType, sex, province, city, longitude, chartInput, name};
   }
   // 直接输入四柱时，参考时刻固定按东经 120°E 找代表时刻；出生地仅作为记录，不参与排盘。
-  return {mode, chart: parseChartInput($('bzChartInput').value), timeType, sex, province, city, longitude:120};
+  return {mode, chart: parseChartInput($('bzChartInput').value), chartInput, timeType, sex, province, city, longitude:120, name};
 }
 function slotMetaByTime(t){
   const m = String(t || '').match(/^(\d{2}):(\d{2})/);
@@ -3243,7 +3264,7 @@ function runBaziCompute(){
       BAZI_STATE.params = computeParams;
       BAZI_STATE.modalCtx = {params:computeParams, candidates:[c]};
       BAZI_STATE.meta = meta;
-      BAZI_STATE.sex = p.sex; BAZI_STATE.province = p.province; BAZI_STATE.city = p.city;
+      BAZI_STATE.sex = p.sex; BAZI_STATE.province = p.province; BAZI_STATE.city = p.city; BAZI_STATE.name = p.name || '';
       renderBaziResult();
       saveBaziLast();
     } catch(e){ showBaziError(e.message || String(e)); resetBaziResult(); }
@@ -3350,6 +3371,139 @@ function renderBaziResult(){
   renderBaziRules();
 }
 
+function normalizeBaziHistoryParams(p){
+  if(!p || typeof p !== 'object') return null;
+  const mode = p.mode === 'chart' ? 'chart' : 'birth';
+  const timeType = p.timeType === 'true_solar' ? 'true_solar' : 'civil';
+  const sex = p.sex === 'female' ? 'female' : 'male';
+  const date = parseYMD(p.date) ? p.date : (mode === 'birth' ? '1990-02-13' : '');
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(p.time || '')) ? p.time : '12:00';
+  const chartInput = String(p.chartInput || '').slice(0, 40);
+  const province = CITIES.some(x => x.p === p.province) ? p.province : '北京市';
+  const cityPool = CITIES.filter(x => x.p === province);
+  const city = cityPool.some(x => x.c === p.city) ? p.city : cityPool[0].c;
+  const lon = Number(p.longitude);
+  const longitude = mode === 'chart' ? 120 : (Number.isFinite(lon) && lon >= 60 && lon <= 150 ? lon : 116.41);
+  const name = String(p.name || '').trim().slice(0, 30);
+  return {mode, date, time, timeType, sex, province, city, longitude, chartInput, name};
+}
+function normalizeBaziHistoryRecord(raw){
+  if(!raw || typeof raw !== 'object' || !raw.id || !raw.candidate || !raw.input) return null;
+  const params = normalizeBaziHistoryParams(raw.params);
+  if(!params) return null;
+  const candidate = raw.candidate;
+  if(!candidate || typeof candidate.id !== 'string' || !candidate.chart) return null;
+  candidate._inputOverride = raw.input || candidate._inputOverride;
+  const title = String(raw.title || raw.name || '').trim().slice(0, 30) || '未命名命造';
+  const meta = raw.meta && typeof raw.meta === 'object' ? raw.meta : {};
+  return {
+    id: String(raw.id), title, savedAt: Number(raw.savedAt) || Date.now(),
+    name: String(raw.name || '').trim().slice(0, 30),
+    params, meta, candidate, input: raw.input
+  };
+}
+function loadBaziHistory(){
+  let arr;
+  try { arr = JSON.parse(localStorage.getItem(BAZI_HISTORY_KEY) || '[]'); } catch(e){ arr = []; }
+  if(!Array.isArray(arr)) arr = [];
+  return arr.map(normalizeBaziHistoryRecord).filter(Boolean).slice(0, BAZI_HISTORY_MAX);
+}
+function saveBaziHistory(){
+  try {
+    localStorage.setItem(BAZI_HISTORY_KEY, JSON.stringify(BAZI_HISTORY.records));
+    return true;
+  } catch(e){ return false; }
+}
+function persistBaziHistoryWithTrim(){
+  if(saveBaziHistory()) return true;
+  while(BAZI_HISTORY.records.length > 1){
+    BAZI_HISTORY.records.pop();
+    if(saveBaziHistory()) return true;
+  }
+  return false;
+}
+function baziHistoryMetaText(rec){
+  const p = rec.params;
+  const sexTxt = p.sex === 'female' ? '女' : '男';
+  const place = `${p.province} · ${p.city}`;
+  const inputTxt = p.mode === 'chart' ? `四柱 ${esc(rec.candidate.chart)}` : `${place} · ${esc(p.date)} ${esc(p.time)}（${p.timeType === 'civil' ? '北京时间' : '真太阳时'}）`;
+  return `保存于 ${fmtSavedAt(rec.savedAt)} · ${sexTxt} · ${inputTxt}`;
+}
+function renderBaziHistoryList(){
+  const box = $('bzHistoryList'), countEl = $('bzHistoryCount');
+  if(!box) return;
+  const recs = BAZI_HISTORY.records || [];
+  if(countEl) countEl.textContent = recs.length ? `本地保存 ${recs.length} 条 · 点击条目直接打开该条详细记录` : '本地保存 · 点击条目直接打开该条详细记录';
+  if(!recs.length){
+    box.innerHTML = `<div class="history-empty">还没有保存记录。输入姓名或备注后点击「保存记录」，即可在这里查看当时的完整评分详情。</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="history-list">${recs.map(rec => {
+    const c = rec.candidate;
+    const scoreTxt = scoreText(c);
+    const band = scoreBand(displayScore(c));
+    return `<article class="history-item" data-bz-history-item="${esc(rec.id)}">
+      <button type="button" class="history-item-head" data-bz-history-open="${esc(rec.id)}" aria-expanded="false">
+        <span class="history-head-main">
+          <span class="history-title">${esc(rec.title)}</span>
+          <span class="history-meta">${baziHistoryMetaText(rec)}</span>
+        </span>
+        <span class="history-best">${esc(rec.candidate.chart)} · <b class="score-colored ${band.cls}">${esc(scoreTxt)}</b> 分</span>
+        <span class="history-toggle">查看详情</span>
+      </button>
+    </article>`;
+  }).join('')}</div>`;
+}
+function saveBaziRecord(){
+  const stateEl = $('bzSaveState');
+  const setMsg = (msg, err) => { if(stateEl){ stateEl.textContent = msg || ''; stateEl.className = 'save-state' + (err ? ' err' : ''); } };
+  if(!BAZI_STATE.result || !BAZI_STATE.candidate){ setMsg('请先开始评分', true); return; }
+  let p;
+  try { p = readBaziForm(); } catch(e){ setMsg(e.message || String(e), true); return; }
+  const record = {
+    id: 'bz_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7),
+    title: p.name || BAZI_STATE.result.chartText || '未命名命造',
+    savedAt: Date.now(), name: p.name, params: p, meta: BAZI_STATE.meta,
+    candidate: BAZI_STATE.candidate, input: BAZI_STATE.candidate._inputOverride
+  };
+  const prev = BAZI_HISTORY.records.slice();
+  BAZI_HISTORY.records.unshift(record);
+  if(BAZI_HISTORY.records.length > BAZI_HISTORY_MAX) BAZI_HISTORY.records.length = BAZI_HISTORY_MAX;
+  if(!persistBaziHistoryWithTrim()){
+    BAZI_HISTORY.records = prev;
+    setMsg('本地存储空间不足，保存失败', true);
+    renderBaziHistoryList();
+    return;
+  }
+  BAZI_STATE.name = p.name;
+  renderBaziHistoryList();
+  setMsg('已保存到历史记录', false);
+}
+function openBaziHistoryRecord(id){
+  const rec = BAZI_HISTORY.records.find(r => r.id === id);
+  if(!rec) return;
+  fillBaziForm(rec.params);
+  BAZI_STATE.mode = rec.params.mode;
+  BAZI_STATE.timeType = rec.params.timeType;
+  BAZI_STATE.sex = rec.params.sex;
+  BAZI_STATE.province = rec.params.province;
+  BAZI_STATE.city = rec.params.city;
+  BAZI_STATE.name = rec.params.name;
+  const c = rec.candidate;
+  const input = rec.input || c._inputOverride;
+  c._inputOverride = input;
+  let r;
+  try { r = ENGINE.computeAll(input); } catch(e){ showBaziError(e.message || String(e)); return; }
+  BAZI_STATE.result = r;
+  BAZI_STATE.candidate = c;
+  BAZI_STATE.params = rec.params;
+  BAZI_STATE.meta = rec.meta;
+  BAZI_STATE.modalCtx = {params: rec.params, candidates: [c]};
+  renderBaziResult();
+  renderBaziRules();
+  openModal(c.id, BAZI_STATE.modalCtx);
+}
+
 function baziRuleGroups(alg){
   const common = [
     {name:'岁运评分', max:25, items:[['5.2 岁运适配',25]]},
@@ -3388,7 +3542,7 @@ function renderBaziRules(){
     '<b>百分位色带</b>：色带阈值按近 5 年全部时辰的综合评分分布标定，以 P20 / P50 / P80 / P90 为界划分五段；切换到命局质量分口径时沿用同一阈值，仅作同尺对照。'
   ].map(t => `<li>${t}</li>`).join('');
   const detail = r
-    ? `<details class="bz-rule-detail"><summary>本造逐项得分与计算过程</summary><div class="bz-rule-detail-body">${scoreRulesHTML(r, complete)}</div></details>`
+    ? `<details class="bz-rule-detail" open><summary>本造逐项得分与计算过程</summary><div class="bz-rule-detail-body">${scoreRulesHTML(r, complete)}</div></details>`
     : `<div class="bz-rule-empty">输入八字并评分后，这里会展开本造的逐项得分与计算过程。</div>`;
   box.innerHTML = `
     <div class="card-head"><h2>评分细则</h2><span class="muted">与剖腹产择时共用同一套规则引擎 · 点击每一项可展开说明</span></div>
@@ -3407,6 +3561,8 @@ HISTORY.records = loadHistory();
 renderHistoryList();
 populateBaziProvinces();
 fillBaziForm(loadBaziSaved() || baziDefaultInput());
+BAZI_HISTORY.records = loadBaziHistory();
+renderBaziHistoryList();
 renderBaziResult();
 renderBaziRules();
 setActiveTab(location.hash === '#bazi' ? 'bazi' : 'timing');
@@ -3433,6 +3589,12 @@ $('city').addEventListener('change', () => {
 });
 $('baziForm').addEventListener('submit', e => { e.preventDefault(); runBaziCompute(); });
 $('baziForm').addEventListener('change', () => saveBaziLast());
+$('bzName').addEventListener('input', () => {
+  const el = $('bzSaveState');
+  if(el){ el.textContent=''; el.className='save-state'; }
+  saveBaziLast();
+});
+$('saveBaziBtn').addEventListener('click', saveBaziRecord);
 $('bzProvince').addEventListener('change', () => {
   populateBaziCities($('bzProvince').value, null, false);
   saveBaziLast();
@@ -3482,6 +3644,11 @@ document.addEventListener('click', e => {
   const bzDetail = e.target.closest('#bzDetailBtn');
   if(bzDetail){
     if(BAZI_STATE.candidate && BAZI_STATE.modalCtx) openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx);
+    return;
+  }
+  const bzHist = e.target.closest('[data-bz-history-open]');
+  if(bzHist){
+    openBaziHistoryRecord(bzHist.dataset.bzHistoryOpen);
     return;
   }
 });
@@ -3555,6 +3722,7 @@ document.addEventListener('click', e => {
     applyPrefsUI();
     HISTORY.records.forEach(rankHistoryRecord);
     renderHistoryList();
+    renderBaziHistoryList();
     runCompute();
     runBaziCompute();
   });

@@ -156,6 +156,7 @@ def main():
             page.wait_for_timeout(900)
             bazi_text = page.locator("#baziResult").inner_text()
             assert "命局质量" in bazi_text, "八字结果应显示命局质量分"
+            assert page.locator(".bz-rule-detail[open]").count() >= 1, "本造逐项得分与计算过程应默认展开"
             saved_chart = page.evaluate("JSON.parse(localStorage.getItem('ct_v33_bazi_input'))")
             assert saved_chart.get("mode") == "chart" and saved_chart.get("longitude") == 120, f"四柱草稿应固定记录 120°E：{saved_chart}"
             with page.expect_download() as di2:
@@ -202,6 +203,19 @@ def main():
             page.click("#bzRunBtn")
             page.wait_for_timeout(900)
             assert page.locator("#baziResult .bz-res-summary h2").inner_text().strip() == "甲辰 甲戌 丁酉 庚戌"
+
+            # 6b-2) 八字本地历史：保存备注后，点击历史条目直接打开该条详情
+            page.fill("#bzName", "历史测试命造")
+            page.click("#saveBaziBtn")
+            page.wait_for_timeout(300)
+            assert page.locator("#bzHistoryList .history-item").count() == 1, "保存后应出现 1 条八字历史记录"
+            hist_bazi = page.evaluate("JSON.parse(localStorage.getItem('ct_v34_bazi_history'))")
+            assert len(hist_bazi) == 1 and hist_bazi[0].get("name") == "历史测试命造", f"本地八字历史未正确保存：{hist_bazi}"
+            page.locator("[data-bz-history-open]").first.click()
+            page.wait_for_timeout(300)
+            assert page.locator("#detailModal").is_visible(), "点击八字历史条目应直接打开详情弹窗"
+            assert "甲辰 甲戌 丁酉 庚戌" in page.locator("#detailModal").inner_text(), "历史详情应保留原命盘四柱"
+            page.click(".modal-close")
 
             # 6c) 全局切换到命局质量分口径后，八字结果卡主分数与标题应跟随
             page.click("#tabTiming")
