@@ -19,10 +19,10 @@ const fake = {
   gejuDetail: { xiang_root_smashed: [], xiang_war: false, month_clashed: false, special_ge: false, main_xiang_stem: '甲', ge_root: 1 },
   s61: { score: 6 }, s62: { score: 8 }
 };
-const q = scoreCore.computeGeQualityShadow(fake.geju, fake.peihe, fake.gejuDetail, fake.s61, fake.s62);
+const q = scoreCore.computeGeQualityShadow(fake.geju, fake.peihe, fake.gejuDetail, fake.s61, fake.s62, []);
 assert.strictEqual(q.used_in_total, false);
 assert(q.score >= 14 && q.score <= 20, `影子分越界：${q.score}`);
-assert.deepStrictEqual(Object.keys(q.components).sort(), ['purity', 'root', 'stability', 'structure']);
+assert.deepStrictEqual(Object.keys(q.components).sort(), ['disease_load', 'purity', 'root', 'stability', 'structure']);
 assert.strictEqual(scoreCore.computeGeQualityShadow({ score: null, resolved_state: '格局待定' }, {}, {}, {}, {}), null);
 assert.strictEqual(scoreCore.GE_SCORE['真破格'], 0);
 

@@ -5,12 +5,13 @@
 ## [Unreleased]
 
 ### Added
-- 相神配合诊断层：`geju_detail.pattern_name`（官印相生、杀印相生、食神制杀等成局名称）、`geju_detail.xiang_adjacent_to_ge` / `xiang_adjacency_reason`（相神与格神贴邻/隔位）、`geju_detail.xiang_cooperation_shadow`（0–10 相神配合影子分，含透干、根气、贴邻、根支俱冲、备选相神相战证据）。
-- 界面格局卡展示成局名称与贴邻/隔位标记；评分明细追加相神配合影子分行，明确标注为诊断项、不并入正式总分。
-- 类型声明补充相神配合影子分与格局诊断字段；引擎测试覆盖成局名称、贴邻判定、影子分边界与 `used_in_total:false`。
+- R10 双轨影子口径：`scores.alt_track` 与 `scores.alt_core_parts` / `alt_core_total` 只作离线诊断；普通正格输出相神 0–10 影子分、格局核心 A 与忌神状态 C 影子迁移，外格仅保留相神 0–10 影子分。`used_in_total:false`，正式 `final_low/final_high` 仍走 legacy 4.1/4.2。
+- R11 背离诊断层：`geju_detail.route_diagnosis` 记录身弱侧加取、透干/藏支相神与未激活路线；`geju_detail.he_direction` 区分合去忌神、合绊相神、格相逢合与中性逢合，并记录隔位距离、根气与救神入局。
+- 成格质量影子分新增 `components.disease_load` 与 `unresolved_disease_events`：按未消解 severe/moderate/mild 事件折算病药负载，仍不并入正式总分。
+- 类型声明补充相神配合影子分、R10 双轨、路线诊断、合绊方向与病药负载字段；引擎测试覆盖成局名称、贴邻判定、影子分边界与 `used_in_total:false`。
 
 ### Changed
-- 正式 `4.1/4.2/4.3/4.4` 分值、权重与总分链路保持不变；相神提权未通过留出集护栏，本轮只保留离线诊断影子分。
+- 正式 `4.1/4.2/4.3/4.4` 分值、权重与总分链路保持不变；相神提权、粗粒度成格降档、合绊惩罚均未通过留出集护栏，本轮只保留离线诊断影子分与背离归因字段。
 
 ## [1.0.0] - 2026-12-19
 

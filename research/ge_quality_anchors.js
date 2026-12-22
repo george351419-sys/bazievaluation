@@ -56,7 +56,7 @@ const md = `# 成格质量连续影子分与成对锚点报告（第 98 轮）\n
 `> 本报告只展示**诊断性影子分** \`ge_quality_shadow\`，它不进入正式总分，不改 4.1 状态分。\n>\n` +
 `## 一、口径\n\n` +
 `- 状态区间：成格无破 \`14–20\`、成中有败 \`10–14\`、败中有救 \`7–11\`、真破格 \`0\`；\n` +
-`- 连续质量比：用神/主相神根气 \`40%\` + 清纯度（忌神轻重）\`25%\` + 结构病神（6.1/6.2 得分）\`20%\` + 稳定性（根支俱冲/相战/月令冲）\`15%\`；\n` +
+`- 连续质量比：用神/主相神根气 \`35%\` + 清纯度（忌神轻重）\`25%\` + 结构病神（6.1/6.2 得分）\`15%\` + 稳定性（根支俱冲/相战/月令冲）\`15%\` + 未消解病药负载 \`10%\`；\n` +
 `- 字段位置：\`computeAll().scores.ge_quality_shadow = { score, ratio, components, source_root, used_in_total:false }\`；\n` +
 `- 硬纪律：正式 4.1/总分不变；先用开发集与留出集对照，不通过不改正式公式。\n\n` +
 `## 二、开发集与留出集对照\n\n` +
@@ -71,15 +71,15 @@ const md = `# 成格质量连续影子分与成对锚点报告（第 98 轮）\n
 `| 主格 | 应低（T3 影子最低） | 低分 | 4.1 | delta | 应高（T1/T2 影子最高） | 高分 | 4.1 | delta | 分差 |\n| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |\n` +
 pairs.slice(0, 10).map(p => `| ${p.ge} | ${p.low.name} | ${p.low.shadow} | ${p.low.g41} | ${p.low.delta} | ${p.high.name} | ${p.high.shadow} | ${p.high.g41} | ${p.high.delta} | ${p.gap} |`).join('\n') + `\n\n` +
 `### 尾部反例：成格无破但 T3 影子仍 ≥18.5\n\n` +
-`| 人物 | 主格 | 影子分 | 根气 | 清纯度 | 结构 | 稳定 |\n| --- | --- | ---: | ---: | ---: | ---: | ---: |\n` +
-[...cg].filter(r => r.tier === 3 && r.shadow >= 18.5).sort((a, b) => b.shadow - a.shadow).slice(0, 8).map(r => `| ${r.name} | ${r.ge} | ${r.shadow} | ${r.comps.root} | ${r.comps.purity} | ${r.comps.structure} | ${r.comps.stability} |`).join('\n') + `\n\n` +
+`| 人物 | 主格 | 影子分 | 根气 | 清纯度 | 结构 | 稳定 | 病药负载 |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n` +
+[...cg].filter(r => r.tier === 3 && r.shadow >= 18.5).sort((a, b) => b.shadow - a.shadow).slice(0, 8).map(r => `| ${r.name} | ${r.ge} | ${r.shadow} | ${r.comps.root} | ${r.comps.purity} | ${r.comps.structure} | ${r.comps.stability} | ${r.comps.disease_load} |`).join('\n') + `\n\n` +
 `### 附录：成格无破子集 T3 低分与 T1/T2 高分榜\n\n` +
 `### 应低：T3 中影子分最低（成格但病重）\n\n` +
-`| 人物 | 格局 | 4.1 状态分 | 影子分 | delta | 根气 | 清纯度 | 结构 | 稳定 | 释因 |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n` +
-lowT3.map(r => `| ${r.name} | ${r.ge} | ${r.g41} | ${r.shadow} | ${r.delta.toFixed(1)} | ${r.comps.root} | ${r.comps.purity} | ${r.comps.structure} | ${r.comps.stability} | ${r.tier === 3 ? 'T3 反例' : ''} |`).join('\n') + `\n\n` +
+`| 人物 | 格局 | 4.1 状态分 | 影子分 | delta | 根气 | 清纯度 | 结构 | 稳定 | 病药负载 | 释因 |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n` +
+lowT3.map(r => `| ${r.name} | ${r.ge} | ${r.g41} | ${r.shadow} | ${r.delta.toFixed(1)} | ${r.comps.root} | ${r.comps.purity} | ${r.comps.structure} | ${r.comps.stability} | ${r.comps.disease_load} | ${r.tier === 3 ? 'T3 反例' : ''} |`).join('\n') + `\n\n` +
 `### 应高：T1/T2 中影子分最高（成格且用神有力）\n\n` +
-`| 人物 | 格局 | 4.1 状态分 | 影子分 | delta | 根气 | 清纯度 | 结构 | 稳定 | 释因 |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n` +
-highGood.map(r => `| ${r.name} | ${r.ge} | ${r.g41} | ${r.shadow} | ${r.delta.toFixed(1)} | ${r.comps.root} | ${r.comps.purity} | ${r.comps.structure} | ${r.comps.stability} | ${r.tier <= 2 ? 'T1/T2 正例' : ''} |`).join('\n') + `\n\n` +
+`| 人物 | 格局 | 4.1 状态分 | 影子分 | delta | 根气 | 清纯度 | 结构 | 稳定 | 病药负载 | 释因 |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n` +
+highGood.map(r => `| ${r.name} | ${r.ge} | ${r.g41} | ${r.shadow} | ${r.delta.toFixed(1)} | ${r.comps.root} | ${r.comps.purity} | ${r.comps.structure} | ${r.comps.stability} | ${r.comps.disease_load} | ${r.tier <= 2 ? 'T1/T2 正例' : ''} |`).join('\n') + `\n\n` +
 `## 四、结论与纪律\n\n` +
 `1. 相对原 4.1 状态分，影子分把 AUC 从开发集 \`${res.dev.aucG41?.toFixed(3)}\` 提到 \`${res.dev.aucShadow?.toFixed(3)}\`，留出集从 \`${res.holdout.aucG41?.toFixed(3)}\` 提到 \`${res.holdout.aucShadow?.toFixed(3)}\`；但留出集影子分单独 AUC 仅 \`${res.holdout.aucShadow?.toFixed(3)}\`，低于随机基线，且显著低于综合分 \`${res.holdout.aucFinal?.toFixed(3)}\`（开发集 \`${res.dev.aucFinal?.toFixed(3)}\`），不具备泛化判别力。\n` +
 `2. 结论：影子分暂时**只作诊断，不进入正式总分**（\`used_in_total:false\`），不改变 \`raw_quality\`、\`final\`、UI 分数与任何测试基线。\n` +

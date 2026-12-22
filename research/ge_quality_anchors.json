@@ -6,26 +6,26 @@
         {
           "tier": 1,
           "n": 106,
-          "meanShadow": 14.56,
+          "meanShadow": 14.45,
           "meanFinal": 64.14
         },
         {
           "tier": 2,
           "n": 230,
-          "meanShadow": 14.97,
+          "meanShadow": 14.88,
           "meanFinal": 64.18
         },
         {
           "tier": 3,
           "n": 138,
-          "meanShadow": 13.34,
+          "meanShadow": 13.24,
           "meanFinal": 60.93
         }
       ],
-      "aucShadow": 0.583786231884058,
+      "aucShadow": 0.5871614044168392,
       "aucG41": 0.5739410800552105,
       "aucFinal": 0.5726039510006902,
-      "changedPositive": 127
+      "changedPositive": 129
     },
     "holdout": {
       "n": 120,
@@ -33,31 +33,31 @@
         {
           "tier": 1,
           "n": 13,
-          "meanShadow": 15.25,
+          "meanShadow": 15.08,
           "meanFinal": 69.78
         },
         {
           "tier": 2,
           "n": 65,
-          "meanShadow": 13.91,
+          "meanShadow": 13.8,
           "meanFinal": 63.28
         },
         {
           "tier": 3,
           "n": 42,
-          "meanShadow": 15.11,
+          "meanShadow": 15.1,
           "meanFinal": 59.93
         }
       ],
-      "aucShadow": 0.4184981684981685,
+      "aucShadow": 0.4155982905982906,
       "aucG41": 0.3876678876678877,
       "aucFinal": 0.6190476190476191,
       "changedPositive": 41
     },
     "chengSaturation": {
       "n": 203,
-      "ge185": 144,
-      "ge195": 58
+      "ge185": 135,
+      "ge195": 26
     }
   },
   "lowT3": [
@@ -68,16 +68,17 @@
       "state": "成格无破",
       "final": 60.1,
       "g41": 20,
-      "shadow": 15,
-      "delta": -5,
-      "ratio": 0.163,
+      "shadow": 15.6,
+      "delta": -4.4,
+      "ratio": 0.259,
       "comps": {
         "root": 0,
         "purity": 0,
         "structure": 0.063,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 1
       },
-      "shadowTotal": 55.1
+      "shadowTotal": 55.7
     },
     {
       "name": "叶畅二贫",
@@ -86,16 +87,17 @@
       "state": "成格无破",
       "final": 62.3,
       "g41": 20,
-      "shadow": 15.8,
-      "delta": -4.199999999999999,
-      "ratio": 0.296,
+      "shadow": 16.3,
+      "delta": -3.6999999999999993,
+      "ratio": 0.389,
       "comps": {
         "root": 0,
         "purity": 0.483,
         "structure": 0.125,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 1
       },
-      "shadowTotal": 58.1
+      "shadowTotal": 58.6
     },
     {
       "name": "官根熬干·巳巳",
@@ -104,16 +106,17 @@
       "state": "成格无破",
       "final": 58.4,
       "g41": 20,
-      "shadow": 16.7,
-      "delta": -3.3000000000000007,
-      "ratio": 0.45,
+      "shadow": 17.1,
+      "delta": -2.8999999999999986,
+      "ratio": 0.511,
       "comps": {
         "root": 0,
         "purity": 1,
         "structure": 0.25,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.733
       },
-      "shadowTotal": 55.1
+      "shadowTotal": 55.5
     },
     {
       "name": "成局无着·卯未",
@@ -122,16 +125,17 @@
       "state": "成格无破",
       "final": 74,
       "g41": 20,
-      "shadow": 17,
-      "delta": -3,
-      "ratio": 0.5,
+      "shadow": 17.2,
+      "delta": -2.8000000000000007,
+      "ratio": 0.528,
       "comps": {
         "root": 0,
         "purity": 1,
         "structure": 0.5,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.533
       },
-      "shadowTotal": 71
+      "shadowTotal": 71.2
     },
     {
       "name": "任氏自造·辰辰",
@@ -140,34 +144,17 @@
       "state": "成格无破",
       "final": 69.6,
       "g41": 20,
-      "shadow": 17.2,
-      "delta": -2.8000000000000007,
-      "ratio": 0.536,
+      "shadow": 17.3,
+      "delta": -2.6999999999999993,
+      "ratio": 0.553,
       "comps": {
         "root": 0.167,
         "purity": 0.828,
         "structure": 0.563,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.533
       },
-      "shadowTotal": 66.8
-    },
-    {
-      "name": "丐者·亥亥",
-      "tier": 3,
-      "ge": "月劫格",
-      "state": "成格无破",
-      "final": 53.8,
-      "g41": 20,
-      "shadow": 17.3,
-      "delta": -2.6999999999999993,
-      "ratio": 0.542,
-      "comps": {
-        "root": 0.167,
-        "purity": 1,
-        "structure": 0.375,
-        "stability": 1
-      },
-      "shadowTotal": 51.1
+      "shadowTotal": 66.9
     },
     {
       "name": "两官竞出·寅寅",
@@ -176,34 +163,36 @@
       "state": "成格无破",
       "final": 74.8,
       "g41": 20,
-      "shadow": 17.6,
-      "delta": -2.3999999999999986,
-      "ratio": 0.6,
+      "shadow": 17.4,
+      "delta": -2.6000000000000014,
+      "ratio": 0.57,
       "comps": {
         "root": 0,
         "purity": 1,
         "structure": 1,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.2
       },
-      "shadowTotal": 72.4
+      "shadowTotal": 72.2
     },
     {
-      "name": "化火贫药·午戊",
+      "name": "丐者·亥亥",
       "tier": 3,
       "ge": "月劫格",
       "state": "成格无破",
-      "final": 55.7,
+      "final": 53.8,
       "g41": 20,
-      "shadow": 17.8,
-      "delta": -2.1999999999999993,
-      "ratio": 0.635,
+      "shadow": 17.5,
+      "delta": -2.5,
+      "ratio": 0.588,
       "comps": {
-        "root": 0.4,
+        "root": 0.167,
         "purity": 1,
         "structure": 0.375,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.733
       },
-      "shadowTotal": 53.5
+      "shadowTotal": 51.3
     },
     {
       "name": "水泛木浮·亥子",
@@ -214,12 +203,13 @@
       "g41": 20,
       "shadow": 17.8,
       "delta": -2.1999999999999993,
-      "ratio": 0.625,
+      "ratio": 0.63,
       "comps": {
         "root": 1,
         "purity": 0,
         "structure": 0.375,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.733
       },
       "shadowTotal": 74.4
     },
@@ -230,16 +220,36 @@
       "state": "成格无破",
       "final": 78.3,
       "g41": 20,
-      "shadow": 18.1,
-      "delta": -1.8999999999999986,
-      "ratio": 0.683,
+      "shadow": 17.9,
+      "delta": -2.1000000000000014,
+      "ratio": 0.656,
       "comps": {
         "root": 0.333,
         "purity": 1,
         "structure": 0.75,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.267
       },
-      "shadowTotal": 76.4
+      "shadowTotal": 76.2
+    },
+    {
+      "name": "化火贫药·午戊",
+      "tier": 3,
+      "ge": "月劫格",
+      "state": "成格无破",
+      "final": 55.7,
+      "g41": 20,
+      "shadow": 18,
+      "delta": -2,
+      "ratio": 0.67,
+      "comps": {
+        "root": 0.4,
+        "purity": 1,
+        "structure": 0.375,
+        "stability": 1,
+        "disease_load": 0.733
+      },
+      "shadowTotal": 53.7
     },
     {
       "name": "四金临绝·卯卯",
@@ -248,145 +258,39 @@
       "state": "成格无破",
       "final": 54.6,
       "g41": 20,
-      "shadow": 18.2,
-      "delta": -1.8000000000000007,
-      "ratio": 0.7,
+      "shadow": 18,
+      "delta": -2,
+      "ratio": 0.672,
       "comps": {
         "root": 1,
         "purity": 0.2,
         "structure": 0.5,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.467
       },
-      "shadowTotal": 52.8
+      "shadowTotal": 52.6
     },
     {
-      "name": "沈郎中·卯卯",
+      "name": "母多子病·申辰",
       "tier": 3,
-      "ge": "从财格",
+      "ge": "七杀格",
       "state": "成格无破",
-      "final": 59.6,
+      "final": 69.6,
       "g41": 20,
-      "shadow": 18.4,
-      "delta": -1.6000000000000014,
-      "ratio": 0.735,
+      "shadow": 18.1,
+      "delta": -1.8999999999999986,
+      "ratio": 0.687,
       "comps": {
-        "root": 1,
-        "purity": 0.2,
+        "root": 0.48,
+        "purity": 1,
         "structure": 0.75,
-        "stability": 0.9
+        "stability": 1,
+        "disease_load": 0.067
       },
-      "shadowTotal": 58
+      "shadowTotal": 67.7
     }
   ],
   "highGood": [
-    {
-      "name": "李状元·卯亥",
-      "tier": 1,
-      "ge": "正印格",
-      "state": "成格无破",
-      "final": 89.3,
-      "g41": 20,
-      "shadow": 20,
-      "delta": 0,
-      "ratio": 1,
-      "comps": {
-        "root": 1,
-        "purity": 1,
-        "structure": 1,
-        "stability": 1
-      },
-      "shadowTotal": 89.3
-    },
-    {
-      "name": "西王大尉·丑子",
-      "tier": 2,
-      "ge": "建禄格",
-      "state": "成格无破",
-      "final": 83.7,
-      "g41": 20,
-      "shadow": 20,
-      "delta": 0,
-      "ratio": 1,
-      "comps": {
-        "root": 1,
-        "purity": 1,
-        "structure": 1,
-        "stability": 1
-      },
-      "shadowTotal": 83.7
-    },
-    {
-      "name": "杨洪六公·亥丁",
-      "tier": 2,
-      "ge": "阳刃格",
-      "state": "成格无破",
-      "final": 82.6,
-      "g41": 20,
-      "shadow": 20,
-      "delta": 0,
-      "ratio": 1,
-      "comps": {
-        "root": 1,
-        "purity": 1,
-        "structure": 1,
-        "stability": 1
-      },
-      "shadowTotal": 82.6
-    },
-    {
-      "name": "宣参国·寅亥",
-      "tier": 2,
-      "ge": "正官格",
-      "state": "成格无破",
-      "final": 85.3,
-      "g41": 20,
-      "shadow": 20,
-      "delta": 0,
-      "ratio": 1,
-      "comps": {
-        "root": 1,
-        "purity": 1,
-        "structure": 1,
-        "stability": 1
-      },
-      "shadowTotal": 85.3
-    },
-    {
-      "name": "食财印相碍·寅辰",
-      "tier": 2,
-      "ge": "建禄格",
-      "state": "成格无破",
-      "final": 84.1,
-      "g41": 20,
-      "shadow": 20,
-      "delta": 0,
-      "ratio": 1,
-      "comps": {
-        "root": 1,
-        "purity": 1,
-        "structure": 1,
-        "stability": 1
-      },
-      "shadowTotal": 84.1
-    },
-    {
-      "name": "王元鼎",
-      "tier": 2,
-      "ge": "偏印格",
-      "state": "成格无破",
-      "final": 75.1,
-      "g41": 20,
-      "shadow": 19.9,
-      "delta": -0.10000000000000142,
-      "ratio": 0.975,
-      "comps": {
-        "root": 1,
-        "purity": 1,
-        "structure": 0.875,
-        "stability": 1
-      },
-      "shadowTotal": 75
-    },
     {
       "name": "词林·辛酉丑",
       "tier": 2,
@@ -394,34 +298,17 @@
       "state": "成格无破",
       "final": 88.1,
       "g41": 20,
-      "shadow": 19.9,
-      "delta": -0.10000000000000142,
-      "ratio": 0.975,
+      "shadow": 19.6,
+      "delta": -0.3999999999999986,
+      "ratio": 0.941,
       "comps": {
         "root": 1,
         "purity": 1,
         "structure": 0.875,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.6
       },
-      "shadowTotal": 88
-    },
-    {
-      "name": "观察·戊寅未",
-      "tier": 2,
-      "ge": "七杀格",
-      "state": "成格无破",
-      "final": 76.1,
-      "g41": 20,
-      "shadow": 19.9,
-      "delta": -0.10000000000000142,
-      "ratio": 0.975,
-      "comps": {
-        "root": 1,
-        "purity": 1,
-        "structure": 0.875,
-        "stability": 1
-      },
-      "shadowTotal": 76
+      "shadowTotal": 87.7
     },
     {
       "name": "一品·戊申辰",
@@ -430,16 +317,131 @@
       "state": "成格无破",
       "final": 76.7,
       "g41": 20,
-      "shadow": 19.9,
-      "delta": -0.10000000000000142,
-      "ratio": 0.975,
+      "shadow": 19.6,
+      "delta": -0.3999999999999986,
+      "ratio": 0.941,
       "comps": {
         "root": 1,
         "purity": 1,
         "structure": 0.875,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.6
       },
-      "shadowTotal": 76.6
+      "shadowTotal": 76.3
+    },
+    {
+      "name": "陆副使·辰丙",
+      "tier": 2,
+      "ge": "建禄格",
+      "state": "成格无破",
+      "final": 78.2,
+      "g41": 20,
+      "shadow": 19.6,
+      "delta": -0.3999999999999986,
+      "ratio": 0.925,
+      "comps": {
+        "root": 1,
+        "purity": 1,
+        "structure": 1,
+        "stability": 0.9,
+        "disease_load": 0.4
+      },
+      "shadowTotal": 77.8
+    },
+    {
+      "name": "张謇·卯卯",
+      "tier": 1,
+      "ge": "建禄格",
+      "state": "成格无破",
+      "final": 68.4,
+      "g41": 20,
+      "shadow": 19.6,
+      "delta": -0.3999999999999986,
+      "ratio": 0.926,
+      "comps": {
+        "root": 1,
+        "purity": 1,
+        "structure": 0.688,
+        "stability": 1,
+        "disease_load": 0.733
+      },
+      "shadowTotal": 68
+    },
+    {
+      "name": "方伯富寿·午寅",
+      "tier": 1,
+      "ge": "建禄格",
+      "state": "成格无破",
+      "final": 70.2,
+      "g41": 20,
+      "shadow": 19.6,
+      "delta": -0.3999999999999986,
+      "ratio": 0.926,
+      "comps": {
+        "root": 1,
+        "purity": 1,
+        "structure": 0.688,
+        "stability": 1,
+        "disease_load": 0.733
+      },
+      "shadowTotal": 69.8
+    },
+    {
+      "name": "干支同流·申卯",
+      "tier": 2,
+      "ge": "正印格",
+      "state": "成格无破",
+      "final": 78.7,
+      "g41": 20,
+      "shadow": 19.6,
+      "delta": -0.3999999999999986,
+      "ratio": 0.941,
+      "comps": {
+        "root": 1,
+        "purity": 1,
+        "structure": 0.875,
+        "stability": 1,
+        "disease_load": 0.6
+      },
+      "shadowTotal": 78.3
+    },
+    {
+      "name": "财多身弱·巳未",
+      "tier": 2,
+      "ge": "建禄格",
+      "state": "成格无破",
+      "final": 78.8,
+      "g41": 20,
+      "shadow": 19.6,
+      "delta": -0.3999999999999986,
+      "ratio": 0.94,
+      "comps": {
+        "root": 1,
+        "purity": 1,
+        "structure": 0.688,
+        "stability": 1,
+        "disease_load": 0.867
+      },
+      "shadowTotal": 78.4
+    },
+    {
+      "name": "观察·戊寅未",
+      "tier": 2,
+      "ge": "七杀格",
+      "state": "成格无破",
+      "final": 76.1,
+      "g41": 20,
+      "shadow": 19.5,
+      "delta": -0.5,
+      "ratio": 0.921,
+      "comps": {
+        "root": 1,
+        "purity": 1,
+        "structure": 0.875,
+        "stability": 1,
+        "disease_load": 0.4
+      },
+      "shadowTotal": 75.6
     },
     {
       "name": "通政·丙寅巳",
@@ -448,34 +450,36 @@
       "state": "成格无破",
       "final": 84.5,
       "g41": 20,
-      "shadow": 19.9,
-      "delta": -0.10000000000000142,
-      "ratio": 0.975,
+      "shadow": 19.5,
+      "delta": -0.5,
+      "ratio": 0.921,
       "comps": {
         "root": 1,
         "purity": 1,
         "structure": 0.875,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.4
       },
-      "shadowTotal": 84.4
+      "shadowTotal": 84
     },
     {
-      "name": "邹应辰给事",
-      "tier": 2,
+      "name": "黄状元",
+      "tier": 1,
       "ge": "建禄格",
       "state": "成格无破",
-      "final": 79.3,
+      "final": 79.1,
       "g41": 20,
-      "shadow": 19.9,
-      "delta": -0.10000000000000142,
-      "ratio": 0.975,
+      "shadow": 19.5,
+      "delta": -0.5,
+      "ratio": 0.922,
       "comps": {
         "root": 1,
         "purity": 1,
-        "structure": 0.875,
-        "stability": 1
+        "structure": 0.75,
+        "stability": 1,
+        "disease_load": 0.6
       },
-      "shadowTotal": 79.2
+      "shadowTotal": 78.6
     },
     {
       "name": "假神化煞·戌戌",
@@ -484,16 +488,36 @@
       "state": "成格无破",
       "final": 73.4,
       "g41": 20,
-      "shadow": 19.9,
-      "delta": -0.10000000000000142,
-      "ratio": 0.975,
+      "shadow": 19.5,
+      "delta": -0.5,
+      "ratio": 0.921,
       "comps": {
         "root": 1,
         "purity": 1,
         "structure": 0.875,
-        "stability": 1
+        "stability": 1,
+        "disease_load": 0.4
       },
-      "shadowTotal": 73.3
+      "shadowTotal": 72.9
+    },
+    {
+      "name": "女二品·酉午",
+      "tier": 2,
+      "ge": "月劫格",
+      "state": "成格无破",
+      "final": 83.5,
+      "g41": 20,
+      "shadow": 19.5,
+      "delta": -0.5,
+      "ratio": 0.921,
+      "comps": {
+        "root": 1,
+        "purity": 1,
+        "structure": 0.875,
+        "stability": 1,
+        "disease_load": 0.4
+      },
+      "shadowTotal": 83
     }
   ]
 }

@@ -798,9 +798,9 @@ const CT_DATA = {"solarTerms":{"start":1900,"lon":120,"names":["小寒","大寒"
   /**
    * 第 98 轮：成格质量连续影子评分（只做诊断，不进入正式总分）。
    * 成格无破 14–20 / 成中有败 10–14 / 败中有救 7–11 / 真破格 0；
-   * 连续质量比 = 根气 40% + 清纯度 25% + 结构病神 20% + 稳定性 15%。
+   * 连续质量比 = 根气 35% + 清纯度 25% + 结构病神 15% + 稳定性 15% + 未消解病药 10%。
    */
-  function computeGeQualityShadow(geju, peihe, gejuDetail, s61, s62) {
+  function computeGeQualityShadow(geju, peihe, gejuDetail, s61, s62, events) {
     if (!geju || geju.score == null) return null;
     const state = geju.resolved_state;
     const base = GE_QUALITY_BASE[state] ?? 0, span = GE_QUALITY_SPAN[state] ?? 0;
@@ -842,15 +842,21 @@ const CT_DATA = {"solarTerms":{"start":1900,"lon":120,"names":["小寒","大寒"
     if (gejuDetail && gejuDetail.month_clashed) stability -= 0.1;
     stability = clamp(stability, 0, 1);
 
-    const ratio = clamp(0.4 * rootScore + 0.25 * purity + 0.2 * structure + 0.15 * stability, 0, 1);
+    const sevWeight = { severe: 1, moderate: 0.6, mild: 0.2, mitigated: 0, unknown: 0 };
+    const unresolved = Array.isArray(events) ? events.filter(e => !e.resolved && e.direction !== 'positive') : [];
+    const diseaseRaw = unresolved.reduce((sum, e) => sum + (sevWeight[e.effective_severity] ?? 0.2), 0);
+    const diseaseLoad = clamp(diseaseRaw / 3, 0, 1);
+
+    const ratio = clamp(0.35 * rootScore + 0.25 * purity + 0.15 * structure + 0.15 * stability + 0.10 * diseaseLoad, 0, 1);
     const score = round(base + span * ratio, 1);
     return {
       score,
       state_base: base,
       state_span: span,
       ratio: round(ratio, 3),
-      components: { root: round(rootScore, 3), purity: round(purity, 3), structure: round(structure, 3), stability: round(stability, 3) },
+      components: { root: round(rootScore, 3), purity: round(purity, 3), structure: round(structure, 3), stability: round(stability, 3), disease_load: round(diseaseLoad, 3) },
       source_root: round(root, 4),
+      unresolved_disease_events: unresolved.length,
       used_in_total: false,
       note: '成格质量连续影子分（14–20 为成格无破区间）；只作诊断字段，不参与正式总分。'
     };
@@ -1226,6 +1232,9 @@ return {
   const R94_FLAGS = Object.assign({ P01:true, P11A:true, P11B:true, P12A:true }, (typeof globalThis!=='undefined' && globalThis.__R94_FLAGS) || {});
   // R95 规则开关（第 95 轮落地：两气成象干支本气补判；可通过 globalThis.__R95_FLAGS 关闭对照）
   const R95_FLAGS = Object.assign({ twoLineSurface:true }, (typeof globalThis!=='undefined' && globalThis.__R95_FLAGS) || {});
+  // R10 双轨影子口径：默认不替换正式总分；仅输出 alt_* 诊断字段，便于离线试算与回退。
+  // alt_xiang10：相神 0–4 线性折到 0–10；alt_geju：原 4.1 状态分 + 移入的格局核心/忌神状态，按 20 分封顶。
+  const R10_FLAGS = Object.assign({ dual_track_shadow:true, alt_used_in_total:false }, (typeof globalThis!=='undefined' && globalThis.__R10_FLAGS) || {});
 
 // 喜用神三派方向融合独立模块：Node 直接 require；浏览器由 build.py 内联为 CTXiyong
 const XiyongModule = (typeof module !== 'undefined' && module.exports && typeof require === 'function')
@@ -2007,7 +2016,7 @@ function createEngine(DATA){
       cands.sort((a,b)=> b.root-a.root || posList.indexOf(a.pillar)-posList.indexOf(b.pillar));
       return {route:rk, active:cands.length>0, visible_count:cands.length,
         best_root:cands.length?cands[0].root:0, best_stem:cands.length?cands[0].stem:null,
-        best_pillar:cands.length?cands[0].pillar:null, candidates:cands, order:idx};
+        best_pillar:cands.length?cands[0].pillar:null, candidates:cands, order:idx, route_spec:rt};
     });
     const active=evals.filter(x=>x.active);
     const cmp=(a,b)=> b.best_root-a.best_root || b.visible_count-a.visible_count ||
@@ -2576,6 +2585,29 @@ function createEngine(DATA){
     const rescuedStrong = strongJi.filter(e=>e.rescue_state==='effective');
     const partialStrong = strongJi.filter(e=>e.rescue_state==='partial');
     const unresolvedStrong = strongJi.filter(e=>e.rescue_state==='none');
+    // 合绊方向诊断（R11 影子口径，不改正式成败/扣分）：区分“合去忌神”“合绊相神”“中性逢合”，并记录隔位、根气与是否救神入局。
+    const heDirection = [];
+    const hePos=[['year','month'],['month','hour'],['year','hour']];
+    hePos.forEach(([pa,pb])=>{
+      const a=chart[pa].gan, b=chart[pb].gan;
+      if(!controlWuhePair(a,b)) return;
+      const evA=jiEval.find(e=>e.stem===a), evB=jiEval.find(e=>e.stem===b);
+      const aJi=!!(evA&&evA.strong), bJi=!!(evB&&evB.strong);
+      const aXiang=xiangStems.includes(a), bXiang=xiangStems.includes(b);
+      const aGe=geStem===a, bGe=geStem===b;
+      const aSavior=!!(evB&&(evB.savior_stems||[]).includes(a));
+      const bSavior=!!(evA&&(evA.savior_stems||[]).includes(b));
+      const rescueJi=(aJi&&bSavior)||(bJi&&aSavior)||(aJi&&evA.he_rescue===b)||(bJi&&evB.he_rescue===a);
+      const banXiang=!rescueJi&&(aXiang||bXiang)&&!(aGe||bGe);
+      const rootA=rootOf(STEM_EL[a],a).root_level, rootB=rootOf(STEM_EL[b],b).root_level;
+      heDirection.push({
+        pair:[a,b], pillars:[pa,pb], distance:Math.abs(PILLAR_POS[pa]-PILLAR_POS[pb]),
+        a:{stem:a, ji:aJi, xiang:aXiang, ge:aGe, savior:bSavior, root:round(rootA,4)},
+        b:{stem:b, ji:bJi, xiang:bXiang, ge:bGe, savior:aSavior, root:round(rootB,4)},
+        rescue_ji:rescueJi, ban_xiang:banXiang, rooted:Math.max(rootA,rootB)>=0.40,
+        direction: rescueJi ? 'rescue_ji' : (banXiang ? 'ban_xiang' : ((aXiang||bXiang)&&(aGe||bGe) ? 'ge_xiang_he' : 'neutral_he'))
+      });
+    });
     const fmtJi = arr => arr.map(e=>`${e.stem}（${e.ten_god}）`).join('、');
     let geStatus, statusNote;
     if(luRen){
@@ -2808,6 +2840,17 @@ function createEngine(DATA){
         ? `透干${shadowVisible?'是':'否'}；根气${shadowRoot.toFixed(2)}；${xiangAdjacencyReason}${shadowSmashed?'；根支俱冲':''}${shadowWar?'；备选相神相战':''}`
         : '原局无可用相神候选'
     };
+    const routeDiagnosis = {
+      weak_side: weakSide,
+      chosen_route: routeLabel,
+      visible_xiang: xiangStems.filter(g=>nonDayStems.includes(g)),
+      hidden_xiang: xiangStems.filter(g=>!nonDayStems.includes(g)),
+      inactive_routes: routeEval.filter(x=>!x.active).map(x=>({
+        route:x.route,
+        expected_xiang:(x.route_spec&&x.route_spec.xiang)||[]
+      })),
+      reason: routeChoiceReason
+    };
     const geju = {
       main_ge_name: special ? special.name : geName,
       ge_status: special ? '成格' : geStatus,
@@ -2829,7 +2872,7 @@ function createEngine(DATA){
       pattern_name: patternName, xiang_cooperation_shadow: xiangCooperationShadow,
       xiang_war: !special && backupXiang.some(x=>x.xiang_war),
       rescue_summary: special ? {rescued_strong:[], partial_strong:[], unresolved_strong:[], saviour_ten_gods:[]} : {rescued_strong:rescuedStrong.map(e=>e.stem), partial_strong:partialStrong.map(e=>e.stem), unresolved_strong:unresolvedStrong.map(e=>e.stem), saviour_ten_gods:uniq(jiEval.map(e=>e.savior).filter(Boolean))},
-      route_label: special ? '外格顺势' : routeLabel, route_eval: special ? [] : routeEval, route_choice_reason: special ? '' : routeChoiceReason, is_yang_ren: special ? false : isYangRen, lu_xiang_eval: special ? [] : luXiangEval,
+      route_label: special ? '外格顺势' : routeLabel, route_eval: special ? [] : routeEval, route_choice_reason: special ? '' : routeChoiceReason, route_diagnosis: special ? null : routeDiagnosis, he_direction: special ? [] : heDirection, is_yang_ren: special ? false : isYangRen, lu_xiang_eval: special ? [] : luXiangEval,
       is_cong: special ? true : false, is_fake_cong: special ? false : !!ws.cong_info.is_fake_cong,
       basis: geBasis,
       adapter: 'JS_GEJU_REF_v2',
@@ -3137,6 +3180,12 @@ function createEngine(DATA){
     const anyWeak=jiEval.some(e=>e.visible && !e.threat);
     const C_raw=anyThreat?0:(anyWeak?1:2);
     const D_raw=(state==='成格无破' || state==='败中有救')?2:(state==='成中有败'?1:0);
+    const specialAltB10=R10_FLAGS.dual_track_shadow?round(B_raw/4*10,2):null;
+    const specialAltTrack=R10_FLAGS.dual_track_shadow?{
+      enabled:true, xiang_10:specialAltB10, geju_core_moved:null, ji_state_moved:null,
+      completeness:D_raw, alt_geju_score:null, alt_peihe_score:round((specialAltB10||0)+D_raw,2),
+      used_in_total:false, note:'外格保留 legacy 顺势/逆势计分；R10 仅输出相神 0–10 影子分，不移动核心与忌神项。'
+    }:null;
     const detail={
       special_ge:true, special_ge_info:sp, ge_stem:gj.ge_shen, ge_element:coreEl, ge_visible:corePres.visible, ge_hidden:corePres.hidden, ge_root:round(corePres.root,4),
       P, F, A_raw, B_raw, C_raw, D_raw, month_stem_is_ge:false,
@@ -3145,7 +3194,8 @@ function createEngine(DATA){
       ji_rule_ten_gods:[], ji_effective_ten_gods:[], ji_rule_elements:(sp.ji_els||[]).slice(), ji_effective_elements:(sp.ji_els||[]).slice(), ji_stems:jiEval.filter(e=>e.visible).map(e=>e.stem).filter(s=>s!=='—'),
       ji_eval:jiEval, ji_policy:'special_ge_ji', ji_threat:anyThreat, ji_weak_present:anyWeak,
       backup_xiang_shen:[], xiang_war:false, ge_variant:'外格', rescue_summary:gj.rescue_summary||{},
-      D_state:state, raw_scores:{A:A_raw,B:B_raw,C:C_raw,D:D_raw}, pre_zero_total:A_raw+B_raw+C_raw+D_raw
+      D_state:state, raw_scores:{A:A_raw,B:B_raw,C:C_raw,D:D_raw}, pre_zero_total:A_raw+B_raw+C_raw+D_raw,
+      alt_track:specialAltTrack
     };
     return {score:A_raw+B_raw+C_raw+D_raw, A:A_raw,B:B_raw,C:C_raw,D:D_raw, A_P:P, A_F:F, C_na_policy:anyThreat?null:(anyWeak?null:'no_threat_two'), status:'scored',
       note:'外格按顺势喜神与逆势忌神单独计分', rule_note:'外格「格局配合」：核心五行气势 + 顺势喜神 + 逆势忌神 + 完整度', detail};
@@ -3208,6 +3258,24 @@ function createEngine(DATA){
     // ---- D 完整度 ----
     let D_raw=0;
     if(state==='成格无破' || state==='败中有救') D_raw=2; else if(state==='成中有败') D_raw=1;
+    // R10 影子双轨：不替换正式分。B 相神 0–4 折到 0–10；C 忌神 0–2 折到 0–4 后并入格局成败；
+    // 格局成败以 legacy 状态分为基准，叠加格局核心 A 与移入的忌神状态 C，按 20 分封顶。
+    const altB10 = R10_FLAGS.dual_track_shadow ? round(B_raw/4*10, 2) : 0;
+    const altC4 = R10_FLAGS.dual_track_shadow ? round(C_raw/2*4, 2) : 0;
+    const altGejuScore = R10_FLAGS.dual_track_shadow ? clamp(round(GE_SCORE[state] + (A_raw-2) + (altC4-2), 2), 0, 20) : null;
+    const altPeiheScore = R10_FLAGS.dual_track_shadow ? round(altB10 + D_raw, 2) : null;
+    const altTrack = R10_FLAGS.dual_track_shadow ? {
+      enabled:true,
+      xiang_10:altB10,
+      geju_core_moved:A_raw,
+      ji_state_moved:C_raw,
+      ji_state_moved_scaled:altC4,
+      completeness:D_raw,
+      alt_geju_score:altGejuScore,
+      alt_peihe_score:altPeiheScore,
+      used_in_total:false,
+      note:'R10 影子口径：相神 0–10；格局核心与忌神状态并入格局成败 20 分。正式总分仍走 legacy 4.1/4.2。'
+    } : null;
     const detail = {
       ge_stem:geStem, ge_visible:geVis, ge_hidden:geHid, ge_root:round(geRoot,4), P, F, A_raw,
       month_stem_is_ge: !gj.lu_ren && geStem===chart.month.gan,
@@ -3216,12 +3284,13 @@ function createEngine(DATA){
       ji_eval:jiEval, ji_policy:jiPolicy, ji_threat:anyThreat, ji_weak_present:anyWeak,
       backup_xiang_shen:gj.backup_xiang_shen||[], xiang_war:!!gj.xiang_war,
       ge_variant:gj.ge_variant||'明格', rescue_summary:gj.rescue_summary||{},
-      D_state:state, raw_scores:{A:A_raw,B:B_raw,C:C_raw,D:D_raw}, pre_zero_total:A_raw+B_raw+C_raw+D_raw
+      D_state:state, raw_scores:{A:A_raw,B:B_raw,C:C_raw,D:D_raw}, pre_zero_total:A_raw+B_raw+C_raw+D_raw,
+      alt_track:altTrack
     };
     if(isTrueBreak){
       return {score:0, A:0,B:0,C:0,D:0, A_P:P, A_F:F, C_na_policy:null, status:'not_applicable',
         note:'真破格：「格局配合」整项固定为 0，四个子项不再单独计分', rule_note:'格局配合对照 bazixiyong geju.py（忌神规则表）',
-        detail:Object.assign({},detail,{reason:'true_break', raw_scores:{A:A_raw,B:B_raw,C:C_raw,D:D_raw}})};
+        detail:Object.assign({},detail,{reason:'true_break', raw_scores:{A:A_raw,B:B_raw,C:C_raw,D:D_raw}, alt_track:null})};
     }
     return {score:A_raw+B_raw+C_raw+D_raw, A:A_raw,B:B_raw,C:C_raw,D:D_raw, A_P:P, A_F:F, C_na_policy:C_na, status:'scored',
       rule_note:'格局配合对照 bazixiyong geju.py（忌神规则表）', detail};
@@ -4277,9 +4346,16 @@ function createEngine(DATA){
     const s61=score61(events), s62=score62(events, sex, chart);
     const rules63=buildSpecialRulesJS(chart, flow.flow_state, rootOf);
     const s63=score63(rules63);
-    const geQualityShadow=computeGeQualityShadowJS(geju, peihe, gejuDetail, s61, s62);
+    const geQualityShadow=computeGeQualityShadowJS(geju, peihe, gejuDetail, s61, s62, events);
     const coreParts={'4.1':geju.score,'4.2':peihe.score,'4.3':dm.score,'4.4':tiaohou.score};
     const coreScore=Object.values(coreParts).reduce((s,v)=>s+(v==null?0:v),0);
+    const altTrack=(peihe.detail&&peihe.detail.alt_track)||null;
+    const altCoreParts={
+      '4.1': altTrack&&altTrack.alt_geju_score!=null ? altTrack.alt_geju_score : geju.score,
+      '4.2': altTrack ? altTrack.alt_peihe_score : peihe.score,
+      '4.3': dm.score, '4.4': tiaohou.score
+    };
+    const altCoreTotal=Object.values(altCoreParts).reduce((s,v)=>s+(v==null?0:v),0);
     const flowBonus=flow.score==null?0:flow.score; // 4.5 整体流通改为额外加分，不占 100 分基础盘
     const suppParts={'6.1':s61.score==='unknown'?null:s61.score,'6.2':s62.score==='unknown'?null:s62.score,'6.3':s63.score==='unknown'?null:s63.score};
     const suppScore=Object.values(suppParts).reduce((s,v)=>s+(v==null?0:v),0);
@@ -4392,7 +4468,8 @@ function createEngine(DATA){
       events, special_rules:rules63,
       veto, luck, zeri, shensha:shenshaAdj,
       scores:{
-        core_total:coreScore, core_parts:coreParts, luck_total:luck.score, supplement_total:suppScore, supplement_parts:suppParts,
+        core_total:coreScore, core_parts:coreParts, alt_core_total:altCoreTotal, alt_core_parts:altCoreParts, alt_track:altTrack,
+        luck_total:luck.score, supplement_total:suppScore, supplement_parts:suppParts,
         raw_quality_low:rawLow, raw_quality_high:rawHigh, post_veto_low:postLow, post_veto_high:postHigh,
         final_low:finalLow, final_high:finalHigh, single_score_display_eligible:singleEligible, research_comparison_eligible:researchEligible,
         tracks,
@@ -4400,7 +4477,8 @@ function createEngine(DATA){
         zeri, shensha_total:shenshaAdj.score, flow_bonus:flowBonus
       },
       unknown_parts:unknownParts,
-      flags:{sex_unknown:!sex, veto_unknown:veto.overall==='unknown', state_space_overflow:false, pillar_divergent:pillarDivergent, research_only:true},
+      flags:{sex_unknown:!sex, veto_unknown:veto.overall==='unknown', state_space_overflow:false, pillar_divergent:pillarDivergent, research_only:true,
+        r10_dual_track:R10_FLAGS.dual_track_shadow, r10_used_in_total:R10_FLAGS.alt_used_in_total},
       explain
     };
     return out;

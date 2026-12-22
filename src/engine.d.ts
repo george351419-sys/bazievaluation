@@ -47,8 +47,9 @@ export interface GeQualityShadow {
   state_base: number;
   state_span: number;
   ratio: number;
-  components: { root: number; purity: number; structure: number; stability: number };
+  components: { root: number; purity: number; structure: number; stability: number; disease_load: number };
   source_root: number;
+  unresolved_disease_events?: number;
   used_in_total: false;
   note: string;
 }
@@ -65,6 +66,48 @@ export interface XiangCooperationShadow {
   basis: string;
 }
 
+export interface AltTrack {
+  /** R10 影子双轨开关；正式总分仍走 legacy 口径 */
+  enabled: boolean;
+  /** 相神 0–10 影子分 */
+  xiang_10: number | null;
+  /** 从 legacy 4.2 移入格局成败的格局核心 A 分（0–4） */
+  geju_core_moved: number | null;
+  /** 从 legacy 4.2 移入格局成败的忌神状态 C 分（0–2） */
+  ji_state_moved: number | null;
+  /** 忌神状态折到 0–4 的影子分 */
+  ji_state_moved_scaled?: number | null;
+  /** 完整度 D 分（0–2） */
+  completeness: number;
+  /** 影子口径格局成败分（0–20） */
+  alt_geju_score: number | null;
+  /** 影子口径格局配合分（相神 0–10 + 完整度） */
+  alt_peihe_score: number | null;
+  used_in_total: false;
+  note: string;
+}
+
+export interface RouteDiagnosis {
+  weak_side: boolean;
+  chosen_route: string;
+  visible_xiang: HeavenlyStem[];
+  hidden_xiang: HeavenlyStem[];
+  inactive_routes: { route: string; expected_xiang: string[] }[];
+  reason: string;
+}
+
+export interface HeDirectionEntry {
+  pair: [HeavenlyStem, HeavenlyStem];
+  pillars: ['year' | 'month' | 'hour', 'year' | 'month' | 'hour'];
+  distance: number;
+  a: { stem: HeavenlyStem; ji: boolean; xiang: boolean; ge: boolean; savior: boolean; root: number };
+  b: { stem: HeavenlyStem; ji: boolean; xiang: boolean; ge: boolean; savior: boolean; root: number };
+  rescue_ji: boolean;
+  ban_xiang: boolean;
+  rooted: boolean;
+  direction: 'rescue_ji' | 'ban_xiang' | 'ge_xiang_he' | 'neutral_he';
+}
+
 export interface GeJuDetail {
   ge_pillar?: 'year' | 'month' | 'day' | 'hour' | null;
   ge_pillar_role?: string;
@@ -73,6 +116,8 @@ export interface GeJuDetail {
   xiang_adjacency_reason?: string;
   pattern_name?: string | null;
   xiang_cooperation_shadow?: XiangCooperationShadow | null;
+  route_diagnosis?: RouteDiagnosis | null;
+  he_direction?: HeDirectionEntry[];
   [key: string]: unknown;
 }
 
@@ -91,6 +136,9 @@ export interface ScoreTracks {
 export interface Scores {
   core_total: number;
   core_parts: Record<'4.1' | '4.2' | '4.3' | '4.4', number>;
+  alt_core_total: number;
+  alt_core_parts: Record<'4.1' | '4.2' | '4.3' | '4.4', number>;
+  alt_track: AltTrack | null;
   luck_total: number;
   supplement_total: number;
   supplement_parts: Record<'6.1' | '6.2' | '6.3', number>;
