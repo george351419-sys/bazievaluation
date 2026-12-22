@@ -2167,7 +2167,7 @@ function createEngine(DATA){
         visible:pres.visible, hidden:pres.hidden, absent:!pres.visible&&!pres.hidden,
         root:pres.root, root_tier:pres.root_tier, pillar:pres.pillar,
         root_evidence:pres.root_evidence, visible_stems:visibleForEl,
-        direction_support:(row&&row.support)||[], qualified_support:(row&&row.qualified_support)||[],
+        direction_support:(row&&row.qualified_support)||[], qualified_support:(row&&row.qualified_support)||[], raw_support:(row&&row.support)||[],
         direction_roles:(row&&row.roles)||{}, against_fuyi:!!(row&&row.against_fuyi),
         legacy_ref:opts.legacy_ref||null
       };
@@ -2188,8 +2188,9 @@ function createEngine(DATA){
     };
     const damageForRecord=(rec, role)=>{
       const el=rec.element, controller=CONTROLLED_BY[el];
-      const ctrlStem=repStemForEl(controller,chart,dayGan);
-      const ctrlVisible=visibleStems.some(g=>STEM_EL[g]===controller);
+      const ctrlVisibleStems=visibleStems.filter(g=>STEM_EL[g]===controller);
+      const ctrlStem=ctrlVisibleStems.reduce((best,g)=>rootOf(controller,g).root_level>rootOf(controller,best).root_level?g:best, repStemForEl(controller,chart,dayGan));
+      const ctrlVisible=ctrlVisibleStems.length>0;
       const ctrlRoot=rootOf(controller,ctrlStem).root_level;
       const controller_threat=ctrlVisible && ctrlRoot>0;
       const hePartner=visibleStems.find(g=>g!==rec.stem && STEM_HE_PAIR.has(rec.stem+g));
@@ -2255,7 +2256,8 @@ function createEngine(DATA){
       return 0;
     };
     const qualityScore=(rec, role, damage, luckC)=>{
-      const dimCount=(rec.direction_support||[]).length;
+      if(rec.absent) return 0;
+      const dimCount=(rec.qualified_support||rec.direction_support||[]).length;
       const base=rootBaseScore(rec);
       let score=base + (dimCount>=2?1:dimCount===1?0.5:0) + (adjacentFor(rec,role)?1:0);
       if(damage.damage_level==='strong') score-=1.5;

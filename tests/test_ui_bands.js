@@ -25,11 +25,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[49.69,1],[49.7,2],[59.29,2],[59.3,3],[67.29,3],[67.3,4],[70.69,4],[70.7,5]];
+const r12Cases = [[49.59,1],[49.6,2],[59.19,2],[59.2,3],[67.19,3],[67.2,4],[70.59,4],[70.6,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[51.39,1],[51.4,2],[59.99,2],[60.0,3],[66.89,3],[66.9,4],[69.89,4],[69.9,5]];
+const r12MingjuCases = [[51.29,1],[51.3,2],[59.99,2],[60.0,3],[66.79,3],[66.8,4],[69.69,4],[69.7,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }

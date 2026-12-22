@@ -67,6 +67,7 @@ export interface YonghenRecord {
   root_evidence: Array<Record<string, unknown>>;
   direction_support: string[];
   qualified_support: string[];
+  raw_support?: string[];
   direction_roles: Record<string, number>;
   against_fuyi: boolean;
   legacy_ref: Record<string, unknown> | null;

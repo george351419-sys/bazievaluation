@@ -105,6 +105,8 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
     assert.ok(x.quality_score >= 0 && x.quality_score <= 10);
     assert.ok(['strong','mid','weak','none'].includes(x.root_tier));
     assert.ok(x.damage && x.luck_coupling);
+    assert.strictEqual(x.direction_support, x.qualified_support, 'R12 方向加分只能计入合格支持派');
+    if(x.absent) assert.strictEqual(x.quality_score, 0, '原局未透未藏的候选不得获得诊断正向分');
   });
   assert.ok(typeof y.shadow_score === 'number' && y.shadow_score >= 0 && y.shadow_score <= 100);
   assert.ok(y.redundancy.flags.some(f=>f.code==='state_duplicate'));
