@@ -3418,6 +3418,11 @@ function createEngine(DATA){
     const xiangStems=new Set(heu.geju.xiang_shen_list||[]);
     const STEM_CLASH_PAIRS=[['甲','庚'],['乙','辛'],['丙','壬'],['丁','癸']];
     const STEM_CLASH=new Set(); STEM_CLASH_PAIRS.forEach(([a,b])=>{STEM_CLASH.add(a+b);STEM_CLASH.add(b+a);});
+    // 前5年运干五合可解化的原局天干关键结构：合住其中的攻方十神（如癸合戊劫财，解比劫夺财）。
+    const STEM_STRUCT_ATTACKER_GODS={
+      '比劫夺财':['比肩','劫财'], '伤官见官':['伤官'], '枭印夺食':['偏印'],
+      '财来坏印':['正财','偏财'], '财党七杀':['正财','偏财'], '官杀混杂':['正官','七杀']
+    };
     const HE_HALF_FACTOR=0.5;
     // 地支合组：六合、三合全组、半三合（生旺/旺墓两支，含中神）、三会全组；不含拱合（无中神的两端支）
     function zhiHeGroupsFor(ch, pool){
@@ -3546,13 +3551,44 @@ function createEngine(DATA){
             remaining_nonbranch_events:natalPendingNonbranch.map(evBrief),suppressed:[]};
         }
       }
-      const luckHeActive=!!(luckHe && luckHe.groups.length);
+      // 前5年天干半段：运干五合合住原局天干结构事件的攻方（如癸合戊劫财），本半段视为解化；
+      // 只解化无地支参与的天干事件，不动地支事件，也不改原局静态 6.2 分。
+      let stemHe=null;
+      if(focus==='gan' && natalPendingNonbranch.length){
+        const boundPairs=[];
+        natalGans.forEach((g,gi)=>{
+          const p=PILLARS[gi];
+          if(p==='day' || !STEM_HE_PAIR.has(plan.gan+g)) return;
+          boundPairs.push({pillar:p,gan:g});
+        });
+        if(boundPairs.length){
+          const isAttackerBound=e=>(e.evidence||[]).some(ev=>{
+            const ps=ev.pillars||[], gs=ev.ten_gods||[], attackers=STEM_STRUCT_ATTACKER_GODS[e.relation_type]||[];
+            if(!attackers.length) return false;
+            return ps.some((p,i)=>gs[i]&&attackers.includes(gs[i])&&boundPairs.some(b=>b.pillar===p));
+          });
+          const resolved=natalPendingNonbranch.filter(isAttackerBound);
+          if(resolved.length){
+            const remaining=natalPendingNonbranch.filter(e=>!resolved.includes(e));
+            stemHe={label:boundPairs.map(b=>plan.gan+b.gan+'五合').join('、'),
+              pair:boundPairs.map(b=>plan.gan+b.gan),
+              bound:boundPairs.map(b=>b.gan), bound_pillars:boundPairs.map(b=>b.pillar),
+              resolved_events:resolved.map(evBrief), remaining_events:remaining.map(evBrief), suppressed:[]};
+          }
+        }
+      }
+      const branchResolvedN=(luckHe&&luckHe.resolved_events)?luckHe.resolved_events.length:0;
+      const branchRemainingN=(luckHe&&luckHe.remaining_events)?luckHe.remaining_events.length:natalPendingBranch.length;
+      const stemResolvedN=(stemHe&&stemHe.resolved_events)?stemHe.resolved_events.length:0;
+      const stemRemainingN=(stemHe&&stemHe.remaining_events)?stemHe.remaining_events.length:natalPendingNonbranch.length;
+      const resolvedAny=(branchResolvedN+stemResolvedN)>0;
+      const allPendingResolved=branchRemainingN===0 && stemRemainingN===0;
       const effBases={...bases};
-      if(luckHeActive && bingyao && bingyao.source==='secondary' && luckHe.remaining_events.length===0 && (luckHe.remaining_nonbranch_events||[]).length===0){
-        // 病去为愈：本半段运支合住原局病处参与支并解化全部未解中重度结构事件 → 病药记满分 1.00；
-        // 结构变化只记本半段增量（原局结构清空后给无破基线 0.50，若本半段又有喜用助结构再取正面权重）。
+      // 结构变化按本半段解化后的结构状态重取中性基线（0.50 只作无正面时底分，不叠加）。
+      if(resolvedAny && allPendingResolved && comp['6.1']===6) effBases.B_struct=0.5;
+      if(resolvedAny && allPendingResolved && bingyao && bingyao.source==='secondary'){
+        // 病去为愈：本半段合解全部未解中重度结构事件 → 病药记满分 1.00。
         effBases.B_bing=1;
-        effBases.B_struct=comp['6.1']===6?0.5:0;
       }
       if(geEl && els.has(geEl)) gEvents.push(['positive',`luck:${plan.index}:gj`]);
       // 若克格神的五行同时是相神候选（如偏印格用财、七杀格食神制杀、伤官配印、禄刃用官杀），按相神正面计，不判「克格神」
@@ -3691,7 +3727,7 @@ function createEngine(DATA){
         gan:plan.gan, zhi:plan.zhi,
         start_age: focus==='gan' ? plan.start_age : plan.start_age+5,
         end_age: focus==='gan' ? plan.start_age+5 : plan.end_age,
-        dims, p, effective_baselines:effBases, luck_he:luckHe,
+        dims, p, effective_baselines:effBases, luck_he:luckHe, stem_he:stemHe,
         events:{'格局维护':gEvents,'日主喜用':fEvents,'病药':bEvents,'结构变化':sEvents}};
     }
     const steps=plans.map(plan=>{

@@ -246,13 +246,36 @@ def main():
             page.fill("#bzName", "历史测试命造")
             page.click("#saveBaziBtn")
             page.wait_for_timeout(300)
-            assert page.locator("#bzHistoryList .history-item").count() == 1, "保存后应出现 1 条八字历史记录"
-            card_box = page.locator("#bzHistoryCard").bounding_box()
-            form_box = page.locator("#viewBazi .form-card").bounding_box()
-            assert card_box and form_box and card_box["x"] > form_box["x"] + form_box["width"] - 1, "八字历史记录应位于主内容右侧栏，而不是中间或底部"
-            assert card_box["y"] < 180, f"八字历史记录应贴近右上角，实际 y={card_box['y']}"
+            assert page.locator("#bzHistoryBtn").is_visible(), "保存后八字页顶部应显示历史记录按钮"
+            assert page.locator("#bzHistoryPop").is_hidden(), "历史记录列表默认应收起，不占用页面"
+            btn_box = page.locator("#bzHistoryBtn").bounding_box()
+            vp = page.viewport_size
+            assert btn_box and btn_box["y"] < 120 and btn_box["x"] + btn_box["width"] > vp["width"] * 0.6, f"历史记录按钮应位于顶部右上角，实际 {btn_box}"
+            page.click("#bzHistoryBtn")
+            page.wait_for_timeout(250)
+            assert page.locator("#bzHistoryPop").is_visible(), "点击历史记录按钮应弹出历史列表"
+            assert page.locator("#bzHistoryList .history-item").count() == 1, "弹出列表应显示已保存的 1 条八字历史"
+            shown_before = page.locator("#bzHistoryList .history-best b").first.inner_text().strip()
+            assert shown_before and shown_before != "1.0", f"历史列表应显示实时评分而非篡改值，实际 {shown_before}"
             hist_bazi = page.evaluate("JSON.parse(localStorage.getItem('ct_v34_bazi_history'))")
             assert len(hist_bazi) == 1 and hist_bazi[0].get("name") == "历史测试命造", f"本地八字历史未正确保存：{hist_bazi}"
+            # 篡改存档里的旧快照分数后刷新：列表仍须按当前引擎实时重算，不能回显存档旧分
+            page.evaluate("""() => {
+                const recs = JSON.parse(localStorage.getItem('ct_v34_bazi_history'));
+                recs[0].candidate.score = 1.0; recs[0].candidate.scoreHigh = 1.0;
+                recs[0].candidate.r12Score = 1.0; recs[0].candidate.r12ScoreHigh = 1.0;
+                localStorage.setItem('ct_v34_bazi_history', JSON.stringify(recs));
+            }""")
+            page.reload()
+            page.wait_for_timeout(900)
+            if not page.locator("#bzHistoryBtn").is_visible():
+                page.click("#tabBazi")
+                page.wait_for_timeout(350)
+            page.click("#bzHistoryBtn")
+            page.wait_for_timeout(250)
+            assert page.locator("#bzHistoryPop").is_visible(), "刷新后点击历史按钮应再次弹出列表"
+            shown_after = page.locator("#bzHistoryList .history-best b").first.inner_text().strip()
+            assert shown_after == shown_before, f"历史列表分数应按当前算法实时重算为 {shown_before}，不能显示存档旧分 1.0，实际 {shown_after}"
             page.locator("[data-bz-history-open]").first.click()
             page.wait_for_timeout(300)
             assert page.locator("#detailModal").is_visible(), "点击八字历史条目应直接打开详情弹窗"
@@ -262,6 +285,9 @@ def main():
             # 6c) 全局切换到命局质量分口径后，八字结果卡主分数与标题应跟随
             page.click("#tabTiming")
             page.wait_for_timeout(300)
+            if not page.locator("#prefScoreMode").is_visible():
+                page.click("#advBox summary")
+                page.wait_for_timeout(150)
             page.select_option("#prefScoreMode", "mingju")
             page.wait_for_timeout(900)
             page.click("#tabBazi")

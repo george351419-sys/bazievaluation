@@ -118,15 +118,16 @@ assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');
 assert(src.includes('备选相神默认不命中主路线忌神') && src.includes('实际核验忌神'), '规则说明缺少备选相神豁免口径');
-for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm"','id="bzChartInput"','id="bzDetailBtn"','ENGINE.findTimeForChart','viewBazi','id="bzName"','id="saveBaziBtn"','id="bzHistoryList"','id="bzHistoryCard"']) {
+for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm"','id="bzChartInput"','id="bzDetailBtn"','ENGINE.findTimeForChart','viewBazi','id="bzName"','id="saveBaziBtn"','id="bzHistoryList"','id="bzHistoryBtn"','id="bzHistoryPop"']) {
   assert(src.includes(token), `八字评分页缺少关键结构：${token}`);
 }
 for (const token of ['BAZI_HISTORY_KEY', 'renderBaziHistoryList', 'openBaziHistoryRecord', 'saveBaziRecord', 'normalizeBaziHistoryRecord']) {
   assert(src.includes(token), `八字历史记录缺少函数或存储键：${token}`);
 }
-assert(/<aside class="bz-side"[\s\S]*?id="bzHistoryCard"/.test(src), '八字历史记录应放在右侧栏 aside.bz-side 中');
-assert(src.includes('.bz-side{grid-column:2') && src.includes('position:sticky; top:76px'), '右侧历史记录栏应固定在右上并随滚动吸顶');
-assert(src.includes('@media(max-width:1120px)') && src.includes('.bz-main > .hero{order:1}') && src.includes('.bz-main > .form-card{order:2}'), '窄屏下历史记录应排在表单之后、结果之前');
+assert(src.includes('<div class="top-actions">') && /<div class="top-actions">[\s\S]{0,500}id="bzHistoryBtn"[\s\S]{0,500}id="bzHistoryPop"/.test(src), '八字历史记录应改为顶部右上角按钮 + 下拉列表');
+assert(src.includes('.top-history-btn{display:none') && src.includes('body[data-tab="bazi"] .top-history-btn{display:inline-flex}') && src.includes('.history-pop{position:absolute'), '历史记录按钮仅在八字页显示，并以浮层形式弹出');
+assert(!src.includes('<aside class="bz-side"') && !src.includes('id="bzHistoryCard"'), '旧右侧常驻历史栏应已移除');
+assert(src.includes('function recomputeBaziHistoryRecord') && src.includes('fresh = recomputeBaziHistoryRecord(rec)') && src.includes('let c = rec.candidate, failed = false;') && src.includes('scoreText(c)'), '历史列表与详情应按当前引擎实时重算，而不是显示保存时的旧快照分数');
 assert(src.includes('<details class="bz-rule-detail" open>'), '本造逐项得分与计算过程应默认展开');
 assert(built.includes('id="bzName"') && built.includes('id="bzHistoryList"'), '构建产物缺少八字姓名输入或历史记录区域');
 // 八字评分页：默认出生地北京市 + 底部分项评分细则

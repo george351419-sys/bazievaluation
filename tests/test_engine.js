@@ -2517,4 +2517,38 @@ test('第 97 轮口径修复：未成外格的假从不在 4.3 复用外格 foll
   assert.strictEqual(sp.four['4.3'].is_follow, true);
 });
 
+test('第45轮：运干五合合住劫财，本半段解化原局天干结构事件并恢复结构基线', () => {
+  // 庚午 戊寅 己酉 壬申（男）：月干戊劫财克时干壬正财 → 原局比劫夺财（中度，6.2 扣2）
+  const r = calc('1990-02-13T16:53', {timeType:'trueSolar', longitude:121.42, sex:'male'});
+  assert.strictEqual(r.scores.supplement_parts['6.2'], 6);
+  assert.deepStrictEqual(r.six['6.2'].events, ['stemstr:比劫夺财:month:hour']);
+  // 第5步癸未，前5年运干癸与原局月干戊成癸戊五合：合住攻方劫财戊，本半段解化比劫夺财
+  const gui = r.luck.steps.find(s=>s.gan==='癸' && s.zhi==='未');
+  assert.ok(gui, '应存在癸未大运');
+  const gs = gui.gan_step;
+  assert.ok(gs.stem_he && gs.stem_he.label==='癸戊五合');
+  assert.deepStrictEqual(gs.stem_he.bound_pillars, ['month']);
+  assert.deepStrictEqual(gs.stem_he.bound, ['戊']);
+  assert.strictEqual(gs.stem_he.resolved_events.length, 1);
+  assert.strictEqual(gs.stem_he.resolved_events[0].id, 'stemstr:比劫夺财:month:hour');
+  assert.strictEqual(gs.stem_he.remaining_events.length, 0);
+  // 原局唯一未解中重度结构事件被解化 → 本半段结构基线从0回到0.50；正面水0.75更高，仍取0.75−0.20=0.55
+  assert.strictEqual(gs.effective_baselines.B_struct, 0.5);
+  assert.strictEqual(gs.dims['结构变化'], 0.55);
+  // 合住戊同时是合绊喜用土透干，小损0.20仍保留（同一合的正反两面）
+  const bind = gs.events['结构变化'].find(e=>e[1]==='luck:4:stem_he_bind:month:favored');
+  assert.ok(bind && bind[0]==='penalty' && bind[2]===0.2);
+  // 只影响本半段岁运口径，不改原局静态6.2分；病药仍为格局病伤官见官未解 → 0
+  assert.strictEqual(r.scores.supplement_parts['6.2'], 6);
+  assert.strictEqual(gs.dims['病药'], 0);
+  assert.strictEqual(gs.effective_baselines.B_bing, 0);
+  // 后5年未土只论地支午未六合，不拿天干癸戊合解天干事件；比劫夺财仍未解，结构基线维持0
+  assert.strictEqual(gui.zhi_step.effective_baselines.B_struct, 0);
+  assert.ok(gui.zhi_step.luck_he.remaining_nonbranch_events.some(e=>e.id==='stemstr:比劫夺财:month:hour'));
+  // 对照第6步甲申：前5年甲与日干己五合，但日干不参与外部结构事件 → 不解比劫夺财，基线仍0
+  const jia = r.luck.steps.find(s=>s.gan==='甲' && s.zhi==='申');
+  assert.strictEqual(jia.gan_step.stem_he, null);
+  assert.strictEqual(jia.gan_step.effective_baselines.B_struct, 0);
+});
+
 console.log(`\n${passed} tests passed`);

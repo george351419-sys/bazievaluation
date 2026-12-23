@@ -56,6 +56,18 @@ p{margin:0}
 .brand-sub{font-size:10.5px; color:var(--muted); letter-spacing:.08em}
 .top-chip{display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:99px; border:1px solid var(--line); background:rgba(255,255,255,.55); font-size:11px; color:var(--muted); white-space:nowrap}
 .top-chip b{color:var(--jade); font-weight:600}
+.top-actions{display:flex; align-items:center; gap:8px; position:relative; margin-left:auto}
+.top-history-btn{display:none; align-items:center; gap:6px; padding:7px 13px; border-radius:99px; border:1px solid rgba(30,90,74,.28); background:rgba(255,255,255,.72); color:var(--jade); font-size:12px; font-weight:600; white-space:nowrap; cursor:pointer; transition:.16s ease}
+.top-history-btn:hover{background:#fff; border-color:var(--jade)}
+body[data-tab="bazi"] .top-history-btn{display:inline-flex}
+.top-history-count{display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:var(--jade); color:#fffdf8; font-size:10px; font-weight:700; line-height:1}
+.history-pop{position:absolute; top:calc(100% + 12px); right:0; width:min(430px, calc(100vw - 24px)); max-height:min(72vh, 620px); overflow-y:auto; padding:14px 14px 15px; border:1px solid var(--line-strong); border-radius:16px; background:var(--card); box-shadow:0 22px 60px -24px rgba(20,42,35,.55); z-index:70; scrollbar-width:thin}
+.history-pop[hidden]{display:none!important}
+.history-pop-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px}
+.history-pop-head h2{font-family:"Noto Serif SC",serif; font-size:18px; margin:0}
+.history-pop-head .muted{display:block; margin-top:3px; font-size:11px; color:var(--muted); line-height:1.5}
+.history-pop-close{width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.65); color:var(--muted); font-size:17px; line-height:1; display:grid; place-items:center; flex:none}
+.history-pop-close:hover{color:var(--ink); border-color:var(--line-strong)}
 .tab-switch{display:flex; gap:3px; padding:3px; background:rgba(20,42,35,.07); border-radius:11px; flex:none}
 .tab-btn{border:0; background:transparent; border-radius:8px; padding:7px 15px; font-size:12.5px; font-weight:500; color:var(--muted); transition:.18s ease; white-space:nowrap}
 .tab-btn:hover{color:var(--ink)}
@@ -215,19 +227,10 @@ input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,inp
 .history-detail .sec-head{margin-top:18px}
 .history-detail .score-legend{margin-bottom:4px}
 .history-detail .day-list{gap:10px}
-/* 八字评分：历史记录固定在右上侧栏，结果与规则留在左侧主栏 */
-.bz-layout{display:grid; grid-template-columns:minmax(0,1fr) 336px; column-gap:20px; align-items:start}
-.bz-main{display:contents}
-.bz-main > *{grid-column:1; min-width:0}
-.bz-side{grid-column:2; grid-row:1 / span 40; align-self:start; position:sticky; top:76px; min-width:0; max-height:calc(100vh - 92px); overflow-y:auto; padding:10px 0 12px; scrollbar-width:thin}
-.bz-side .history-card{margin-top:0; padding:15px 14px 16px}
-.bz-side .history-card .card-head{flex-direction:column; align-items:flex-start; gap:3px; margin-bottom:10px}
-.bz-side .history-card .card-head .muted{line-height:1.55}
-.bz-side .history-item-head{padding:10px 11px; align-items:flex-start; gap:7px}
-.bz-side .history-head-main{flex:1 1 100%}
-.bz-side .history-title{font-size:14.5px}
-.bz-side .history-best{white-space:normal; line-height:1.55}
-.bz-side .history-toggle{margin-left:auto}
+/* 八字评分：主内容占满；历史记录收进顶部右侧按钮弹层 */
+.bz-layout{display:block}
+.bz-main{display:block}
+.bz-main > *{min-width:0}
 .result-summary{display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:18px}
 .summary-kicker{font-size:11.5px; color:var(--cinnabar); font-weight:600; letter-spacing:.14em}
 .result-summary h2{font-size:25px; margin-top:4px; font-weight:700}
@@ -474,14 +477,6 @@ details.acc[open] .acc-hint{display:none}
 .z-status.na{background:rgba(20,42,35,.06); color:var(--muted)}
 .z-status.unknown{background:rgba(20,42,35,.06); color:var(--muted)}
 
-@media(max-width:1120px){
-  .bz-layout{display:flex; flex-direction:column; align-items:stretch}
-  .bz-side{position:static; order:3; width:100%; max-height:none; overflow:visible; padding:0}
-  .bz-side .history-card{margin-top:14px}
-  .bz-main > .hero{order:1}
-  .bz-main > .form-card{order:2}
-  .bz-main > :not(.hero):not(.form-card){order:4}
-}
 @media(max-width:1080px){
   .f-date,.f-type,.f-loc,.f-sex,.f-adv,.f-parent,.f-bz-loc,.f-bz-sex,.f-bz-lon{grid-column:span 12}
   .top-grid{grid-template-columns:repeat(3,1fr)}
@@ -492,6 +487,9 @@ details.acc[open] .acc-hint{display:none}
   .hero-sub{font-size:13px}
   .form-card{padding:16px 14px 14px}
   .top-chip{display:none}
+  .top-actions{gap:4px}
+  .top-history-btn{padding:6px 10px; font-size:11px}
+  .history-pop{position:fixed; top:64px; left:12px; right:12px; width:auto; max-height:calc(100vh - 80px)}
   .brand-sub{display:none}
   .topbar-inner{gap:8px}
   .tab-btn{padding:7px 11px; font-size:12px}
@@ -571,7 +569,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
 @media print{
   body{background:#fff!important}
   body::before{display:none!important}
-  .topbar,.mobile-top3,.result-tools,.compare-selects,.hero,.form-card,.history-card,.bz-rules-card,.modal,.no-print{display:none!important}
+  .topbar,.mobile-top3,.result-tools,.compare-selects,.hero,.form-card,.history-card,.history-pop,.bz-rules-card,.modal,.no-print{display:none!important}
   body.print-mode-timing #viewBazi, body.print-mode-bazi #viewTiming{display:none!important}
   body.print-mode-bazi #viewBazi .form-card, body.print-mode-bazi #viewBazi .hero{display:none!important}
   .wrap{width:100%; max-width:none; padding:0}
@@ -597,7 +595,17 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
       <button type="button" class="tab-btn" id="tabTiming" role="tab" data-app-tab="timing" aria-selected="true" aria-controls="viewTiming">剖腹产择时</button>
       <button type="button" class="tab-btn" id="tabBazi" role="tab" data-app-tab="bazi" aria-selected="false" aria-controls="viewBazi">八字评分</button>
     </nav>
-    <span class="top-chip"><b>同一套规则</b>· 喜用与综合评分</span>
+    <div class="top-actions">
+      <span class="top-chip"><b>同一套规则</b>· 喜用与综合评分</span>
+      <button type="button" class="top-history-btn" id="bzHistoryBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bzHistoryPop">历史记录 <span class="top-history-count" id="bzHistoryBtnCount">0</span></button>
+      <section class="history-pop" id="bzHistoryPop" role="dialog" aria-label="八字历史记录" hidden>
+        <div class="history-pop-head">
+          <div><h2>历史记录</h2><span class="muted" id="bzHistoryCount">本地保存 · 分数按当前算法实时重算</span></div>
+          <button type="button" class="history-pop-close" id="bzHistoryClose" aria-label="关闭历史记录">×</button>
+        </div>
+        <div id="bzHistoryList"></div>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -778,12 +786,6 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
     <section id="baziResult" aria-live="polite"></section>
     <section class="card bz-rules-card" id="baziRules" aria-label="评分细则"></section>
     </div>
-    <aside class="bz-side" aria-label="右上角历史记录">
-      <section class="card history-card" id="bzHistoryCard" aria-label="八字历史记录">
-        <div class="card-head"><h2>历史记录</h2><span class="muted" id="bzHistoryCount">本地保存 · 点击条目直接打开该条详细记录</span></div>
-        <div id="bzHistoryList"></div>
-      </section>
-    </aside>
     </div>
   </section>
 </main>
@@ -4707,6 +4709,11 @@ function createEngine(DATA){
     const xiangStems=new Set(heu.geju.xiang_shen_list||[]);
     const STEM_CLASH_PAIRS=[['甲','庚'],['乙','辛'],['丙','壬'],['丁','癸']];
     const STEM_CLASH=new Set(); STEM_CLASH_PAIRS.forEach(([a,b])=>{STEM_CLASH.add(a+b);STEM_CLASH.add(b+a);});
+    // 前5年运干五合可解化的原局天干关键结构：合住其中的攻方十神（如癸合戊劫财，解比劫夺财）。
+    const STEM_STRUCT_ATTACKER_GODS={
+      '比劫夺财':['比肩','劫财'], '伤官见官':['伤官'], '枭印夺食':['偏印'],
+      '财来坏印':['正财','偏财'], '财党七杀':['正财','偏财'], '官杀混杂':['正官','七杀']
+    };
     const HE_HALF_FACTOR=0.5;
     // 地支合组：六合、三合全组、半三合（生旺/旺墓两支，含中神）、三会全组；不含拱合（无中神的两端支）
     function zhiHeGroupsFor(ch, pool){
@@ -4835,13 +4842,44 @@ function createEngine(DATA){
             remaining_nonbranch_events:natalPendingNonbranch.map(evBrief),suppressed:[]};
         }
       }
-      const luckHeActive=!!(luckHe && luckHe.groups.length);
+      // 前5年天干半段：运干五合合住原局天干结构事件的攻方（如癸合戊劫财），本半段视为解化；
+      // 只解化无地支参与的天干事件，不动地支事件，也不改原局静态 6.2 分。
+      let stemHe=null;
+      if(focus==='gan' && natalPendingNonbranch.length){
+        const boundPairs=[];
+        natalGans.forEach((g,gi)=>{
+          const p=PILLARS[gi];
+          if(p==='day' || !STEM_HE_PAIR.has(plan.gan+g)) return;
+          boundPairs.push({pillar:p,gan:g});
+        });
+        if(boundPairs.length){
+          const isAttackerBound=e=>(e.evidence||[]).some(ev=>{
+            const ps=ev.pillars||[], gs=ev.ten_gods||[], attackers=STEM_STRUCT_ATTACKER_GODS[e.relation_type]||[];
+            if(!attackers.length) return false;
+            return ps.some((p,i)=>gs[i]&&attackers.includes(gs[i])&&boundPairs.some(b=>b.pillar===p));
+          });
+          const resolved=natalPendingNonbranch.filter(isAttackerBound);
+          if(resolved.length){
+            const remaining=natalPendingNonbranch.filter(e=>!resolved.includes(e));
+            stemHe={label:boundPairs.map(b=>plan.gan+b.gan+'五合').join('、'),
+              pair:boundPairs.map(b=>plan.gan+b.gan),
+              bound:boundPairs.map(b=>b.gan), bound_pillars:boundPairs.map(b=>b.pillar),
+              resolved_events:resolved.map(evBrief), remaining_events:remaining.map(evBrief), suppressed:[]};
+          }
+        }
+      }
+      const branchResolvedN=(luckHe&&luckHe.resolved_events)?luckHe.resolved_events.length:0;
+      const branchRemainingN=(luckHe&&luckHe.remaining_events)?luckHe.remaining_events.length:natalPendingBranch.length;
+      const stemResolvedN=(stemHe&&stemHe.resolved_events)?stemHe.resolved_events.length:0;
+      const stemRemainingN=(stemHe&&stemHe.remaining_events)?stemHe.remaining_events.length:natalPendingNonbranch.length;
+      const resolvedAny=(branchResolvedN+stemResolvedN)>0;
+      const allPendingResolved=branchRemainingN===0 && stemRemainingN===0;
       const effBases={...bases};
-      if(luckHeActive && bingyao && bingyao.source==='secondary' && luckHe.remaining_events.length===0 && (luckHe.remaining_nonbranch_events||[]).length===0){
-        // 病去为愈：本半段运支合住原局病处参与支并解化全部未解中重度结构事件 → 病药记满分 1.00；
-        // 结构变化只记本半段增量（原局结构清空后给无破基线 0.50，若本半段又有喜用助结构再取正面权重）。
+      // 结构变化按本半段解化后的结构状态重取中性基线（0.50 只作无正面时底分，不叠加）。
+      if(resolvedAny && allPendingResolved && comp['6.1']===6) effBases.B_struct=0.5;
+      if(resolvedAny && allPendingResolved && bingyao && bingyao.source==='secondary'){
+        // 病去为愈：本半段合解全部未解中重度结构事件 → 病药记满分 1.00。
         effBases.B_bing=1;
-        effBases.B_struct=comp['6.1']===6?0.5:0;
       }
       if(geEl && els.has(geEl)) gEvents.push(['positive',`luck:${plan.index}:gj`]);
       // 若克格神的五行同时是相神候选（如偏印格用财、七杀格食神制杀、伤官配印、禄刃用官杀），按相神正面计，不判「克格神」
@@ -4980,7 +5018,7 @@ function createEngine(DATA){
         gan:plan.gan, zhi:plan.zhi,
         start_age: focus==='gan' ? plan.start_age : plan.start_age+5,
         end_age: focus==='gan' ? plan.start_age+5 : plan.end_age,
-        dims, p, effective_baselines:effBases, luck_he:luckHe,
+        dims, p, effective_baselines:effBases, luck_he:luckHe, stem_he:stemHe,
         events:{'格局维护':gEvents,'日主喜用':fEvents,'病药':bEvents,'结构变化':sEvents}};
     }
     const steps=plans.map(plan=>{
@@ -7247,20 +7285,32 @@ function stepDimLines(st, r){
   const dims = st.dims || {};
   const bases = st.effective_baselines || (r.luck && r.luck.baselines) || {};
   const he = st.luck_he || null;
+  const stemHe = st.stem_he || null;
   const heBits = [];
   let heUntouched = [];
   let heRemaining = [];
+  let stemRemaining = [];
+  const evLabel0 = e => `${e.relation_type}${(e.branches&&e.branches.length)?'·'+e.branches.join(''):''}`;
   if(he && he.groups && he.groups.length){
     heBits.push(`运支${st.zhi}与原局成${he.groups.map(g=>g.label).join('、')}${he.bound&&he.bound.length?`（合住${he.bound.join('、')}）`:''}`);
-    const evLabel = e => `${e.relation_type}${(e.branches&&e.branches.length)?'·'+e.branches.join(''):''}`;
-    const resolved = (he.resolved_events || []).map(evLabel);
-    const remaining = (he.remaining_events || []).map(evLabel);
+    const resolved = (he.resolved_events || []).map(evLabel0);
+    const remaining = (he.remaining_events || []).map(evLabel0);
     heRemaining = remaining;
-    heUntouched = (he.remaining_nonbranch_events || []).map(evLabel);
+    heUntouched = (he.remaining_nonbranch_events || []).map(evLabel0);
     if(resolved.length) heBits.push(`解化原局地支事件：${resolved.join('、')}`);
     if(remaining.length) heBits.push(`仍有未解化地支事件：${remaining.join('、')}`);
     else if(resolved.length) heBits.push('原局参与合的地支事件已全部解化');
     if(heUntouched.length) heBits.push(`另有天干结构事件${heUntouched.join('、')}不参与地支合解（不受影响）`);
+  }
+  if(stemHe && (stemHe.resolved_events || []).length){
+    const resolved = stemHe.resolved_events.map(evLabel0);
+    const remaining = (stemHe.remaining_events || []).map(evLabel0);
+    stemRemaining = remaining;
+    const boundTxt = (stemHe.bound_pillars || []).map(p=>`${PILLAR_SHORT[p]||''}干`).join('、') + (stemHe.bound || []).join('、');
+    heBits.push(`运干${st.gan}合住原局${boundTxt}（${stemHe.label}）`);
+    heBits.push(`解化原局天干结构事件：${resolved.join('、')}（本半段不再计该项结构病）`);
+    if(remaining.length) heBits.push(`仍有未解化天干结构事件：${remaining.join('、')}`);
+    else if(!heRemaining.length) heBits.push('原局结构事件已清空，结构基线回到 0.50（只作无正面时底分）');
   }
   const heNote = heBits.join('；');
   const baseMap = {'格局维护':'B_gj','日主喜用':'B_fit','病药':'B_bing','结构变化':'B_struct'};
@@ -7276,14 +7326,21 @@ function stepDimLines(st, r){
   const bingIsGuansha = /伤官见官/.test(bingLabel);
   const structureBaseWhy = (b) => {
     const bits=[];
-    if(b===0.5) bits.push('原局「格局外协调」满分且本半段已无未解化中重度结构事件 → 结构基线0.50');
+    if(b===0.5){
+      const justResolved=(stemHe && (stemHe.resolved_events||[]).length) || (he && (he.resolved_events||[]).length);
+      if(justResolved) bits.push('本半段合解已清空原局未解化中重度结构事件 → 结构基线回到0.50（只作无正面时底分）');
+      else bits.push('原局「格局外协调」满分且本半段已无未解化中重度结构事件 → 结构基线0.50');
+    }
     else if(b===0){
       if(heRemaining.length && heUntouched.length){
         bits.push(`原局仍有未化解地支结构事件（${heRemaining.join('、')}）及天干关键结构事件（${heUntouched.join('、')}）→ 结构基线0.00；天干事件不受运支${st.zhi}之合影响`);
       } else if(heRemaining.length){
         bits.push(`原局仍有未化解地支结构事件（${heRemaining.join('、')}）→ 结构基线0.00`);
-      } else if(heUntouched.length){
-        bits.push(`原局仍有未化解天干关键结构事件（${heUntouched.join('、')}）→ 结构基线0.00；天干事件不受运支${st.zhi}之合影响`);
+      } else if(heUntouched.length || stemRemaining.length){
+        const unresolved=[...heUntouched,...stemRemaining];
+        bits.push(st.focus==='gan'
+          ? `原局仍有未化解天干关键结构事件（${unresolved.join('、')}）→ 结构基线0.00`
+          : `原局仍有未化解天干关键结构事件（${unresolved.join('、')}）→ 结构基线0.00；天干事件不受运支${st.zhi}之合影响`);
       } else {
         bits.push('原局结构有破或仍有未解决的中重度结构事件 → 结构基线0.00');
       }
@@ -7321,6 +7378,7 @@ function stepDimLines(st, r){
       if(posW!=null){
         sources.push(`底分 ${nv(posW)}：${pos.map(fmtEv).join('；')}（同维多条正面取最高权重，不叠加）`);
         if(dim==='结构变化' && bBase===0) sources.push(`结构基线为0：${structureBaseWhy(0)}；本半段有喜用助结构，仍按正面底分计`);
+        else if(dim==='结构变化' && bBase>=0.5 && (stemHe || (he && (he.resolved_events||[]).length))) sources.push(`原局结构事件已在本半段解化 → 结构基线 ${nv(bBase)}（仅作无正面时底分，本半段正面 ${nv(posW)} 更高，不叠加）`);
       } else {
         let baseLine=`底分 ${nv(bBase)}：无正面事件，取${baseName}`;
         if(dim==='结构变化') baseLine+=`（${structureBaseWhy(bBase)}）`;
@@ -7372,13 +7430,13 @@ function exp52(r){
     '日主喜用：半段五行命中岁运喜用 → 正面，取该喜用的顺位权重；命中岁运忌神五行 → 负面（0）；同一维正负并见时负面优先。岁运喜用与原局喜用同源，均采用三派方向融合结果，不再另设冬夏补足近似；喜用与忌神互斥。',
     '三派方向融合（移植 bazixiyong direction_v7）：格局候选取相神（主用/次用）与救应药神；调候候选取《穷通宝鉴》日干×月支候选五行（首用等级3、其余2）；扶抑候选取身强身弱喜用。季节主序：冬夏月调候＞格局＞扶抑，春秋月格局＞扶抑＞调候；中和偏旺/偏弱时扶抑移到最后且计权×0.5。每个五行按「同时支持的派数层级（格局+调候双派3；单派+扶抑且非中和2；单派1；仅扶抑0）→ 格局结构位（仅格局主序时比较经典主用2/次用1）→ 按本造主序（季节、中和降权与流派偏好后的 priority）依次比较各派等级、扶抑内部次序 → 派系权重」排序，前3名为第一至第三喜用；格局忌神与扶抑反向五行剔除已入喜用者后列为岁运忌神。',
     '病药（独立于日主喜用）：病神取「格局成败」「格局配合」忌神表中透干的忌神（如正官格的伤官、七杀）；透干有根为重病，虚透无根为轻病。药神优先取救神表（如正官格伤官见官取正印/偏印，即印克食伤），无救神条目时取克病神的五行；药在原局仅藏支未透只算潜在药、不算有效救应。半段五行引动病神五行 → 负面（病处加重）；半段见药神五行 → 正面（取药神权重，通常沿用该五行的喜用顺位权重）；同一半段病药并见时不再直接归 0：正面分/基线照记，再按引动病神的硬负面扣 1.00（有合减半扣 0.50），结果可为负；天干半段与地支半段分开判断，不互相压制。',
-    '病药基线：格局重病（如伤官见官透干有根、未得有效救应）→ 0；仅轻病且原局已有透干有根救神 → 0.50；无透干格局忌神时，若存在未化解的「格局外协调/关键干支结构」中重度事件 → 0，否则 → 0.50。后5年运支参与合且把原局全部未解化中重度结构事件解化时，本半段病药达到“病去为愈”→ 基线直接取 1.00（不再用喜用0.55压低）；仍有未解化事件则维持 0。前5年/后5年分别按所在半段判断，互不挪用。',
+    '病药基线：格局重病（如伤官见官透干有根、未得有效救应）→ 0；仅轻病且原局已有透干有根救神 → 0.50；无透干格局忌神时，若存在未化解的「格局外协调/关键干支结构」中重度事件 → 0，否则 → 0.50。次要结构病在后5年运支合解、或前5年运干五合合住结构攻方，且把原局全部未解化中重度结构事件解化时，本半段病药达到“病去为愈”→ 基线直接取 1.00（不再用喜用0.55压低）；仍有未解化事件则维持 0。前5年/后5年分别按所在半段判断，互不挪用。',
     '次要结构病口径：若格局忌神表未取到透干忌神（无格局病），但原局存在未化解的「格局外协调/关键干支结构」中重度事件，则按该事件记病。后5年地支半段计「大运地支冲原局日支/月支」或「大运地支害月令/格神正根、相神正根」→ 负面（病药受损，且半段不再计喜用解病）；前5年天干半段运干五合绊住调候用神/相神 → 负面（药神/用神被合绊）。未全部解化时，其余半段命中岁运喜用且未命中岁运忌神、且本半段无未减半的病药硬负面事件 → 正面（喜用解病，按喜用顺位 1.00 / 0.75 / 0.55），否则取基线。',
-    '结构变化（前5年天干半段计天干相冲、运干五合绊用神；后5年地支半段计地支六冲、六害、三刑/相刑、自刑；两半段都含喜用助结构正面）：以正面分或结构基线为底，再减去硬负面、有合减半硬负面与小损扣分；病药与结构变化最低不设 0 分，扣分可以超过正面分/基线而为负值（单步质量 p 仍截断在 0–1）。病药看原局病处是否解除/药神是否到位（全部解化记 1.00），并减病神被引动、药神被合绊、冲害病处等扣分；结构变化只看本半段结构增减（有喜用助结构取正面权重、无破中性基线 0.50，再扣冲刑害/合绊小损，不把病愈重复给满分）。',
-    '事件归属：结构变化/病药合解只清点 6.1/6.2 中「带地支参与」的结构事件；无地支参与的天干关键结构（如月干戊克时干壬的「比劫夺财」）不会被地支合住或解化，也不列进「仍有未解化」清单，只按原样计入原局结构基线。格局病「伤官见官」属于病药维度（来源于格局忌神表），不是 6.2 关键干支结构事件，不参与结构变化计分，也不会被大运地支合解。',
-    '天干相冲与五合绊用神（前5年）：① 相冲只论甲庚、乙辛、丙壬、丁癸；天干层面只有冲「透出的格神（非禄刃格）」或「透出的相神」才算冲格局用神 → 硬负面；冲普通月干（月干并非格神/相神透干）、冲其余原局天干（含禄刃格冲日主而不涉相神透干）→ 天干相冲小损，每项扣 0.30（有合减半 0.15）。② 运干与原局非日干天干成五合（甲己、乙庚、丙辛、丁壬、戊癸）且被合干为调候用神（主/次用天干）、相神透干、格神透干或喜用透干 → 合绊用神，结构小损每项扣 0.20；其中合绊调候用神或相神，同时在病药维记「药神/用神被合绊」负面。',
+    '结构变化（前5年天干半段计天干相冲、运干五合绊用神及五合解化天干结构攻方；后5年地支半段计地支六冲、六害、三刑/相刑、自刑及地支合解；两半段都含喜用助结构正面）：以正面分或结构基线为底，再减去硬负面、有合减半硬负面与小损扣分；病药与结构变化最低不设 0 分，扣分可以超过正面分/基线而为负值（单步质量 p 仍截断在 0–1）。病药看原局病处是否解除/药神是否到位（全部解化记 1.00），并减病神被引动、药神被合绊、冲害病处等扣分；结构变化只看本半段结构增减（有喜用助结构取正面权重、无破中性基线 0.50，再扣冲刑害/合绊小损，不把病愈重复给满分）。',
+    '事件归属：地支合解只清点 6.1/6.2 中「带地支参与」的结构事件；无地支参与的天干关键结构（如月干戊克时干壬的「比劫夺财」）不会被地支合住或解化，也不列进地支合解清单。但在前5年天干半段，若运干五合合住该天干结构的攻方十神（如癸合戊劫财），本半段视为解化该项结构事件；结构基线按剩余未解事件判断，全部解化时回到 0.50（仅作无正面时底分，不叠加正面）。改变的是本半段岁运口径，不回写原局静态 6.2 分。格局病「伤官见官」属病药维度（来源于格局忌神表），不是 6.2 关键干支结构事件，不参与结构变化计分，也不会被大运地支合解。',
+    '天干相冲与五合绊用神（前5年）：① 相冲只论甲庚、乙辛、丙壬、丁癸；天干层面只有冲「透出的格神（非禄刃格）」或「透出的相神」才算冲格局用神 → 硬负面；冲普通月干（月干并非格神/相神透干）、冲其余原局天干（含禄刃格冲日主而不涉相神透干）→ 天干相冲小损，每项扣 0.30（有合减半 0.15）。② 运干与原局非日干天干成五合（甲己、乙庚、丙辛、丁壬、戊癸）且被合干为调候用神（主/次用天干）、相神透干、格神透干或喜用透干 → 合绊用神，结构小损每项扣 0.20；其中合绊调候用神或相神，同时在病药维记「药神/用神被合绊」负面。③ 运干五合若合住天干关键结构的攻方十神（比劫夺财之比劫/比肩、伤官见官之伤官、枭印夺食之偏印、财来坏印/财党七杀之财、官杀混杂之官杀），本半段解化该结构事件；同一合若同时合绊喜用/调候/相神，正反两面同时记录，不因解化而免除合绊小损。',
     '地支六冲、六害与刑（后5年）：硬负面——① 大运地支冲原局月令（月支/格神正根）；② 大运地支害原局月令（月支/格神正根，如申亥相害）；③ 大运地支补齐原局三刑全组（寅巳申 / 丑戌未），或原局已有三刑全组、大运再见其中一支（三刑加剧），且三刑全组涉及月令（原局月支在全组内）。小损扣分（不直接清零）——④ 大运地支冲其他地支，按所伤格局根气分级：格神同阴阳本气/中气/余气根（非月令）每项扣 0.40；格神异阴阳本气/中气/余气根（旁根）每项扣 0.30；相神同阴阳根（本/中/余）每项扣 0.30；相神异阴阳旁根不升格为格局根气；未涉以上根气每项扣 0.30；⑤ 大运地支害其他地支：害格神同阴阳根/相神正根按上项根气扣分，普通六害每项扣 0.20；⑥ 三刑全组不涉及月令，每项扣 0.40；⑦ 大运地支与原局支构成相刑（子卯、寅巳、巳申、丑戌、戌未；已计入三刑全组时不重复），每项扣 0.20；⑧ 大运地支与原局同属自刑支（辰、午、酉、亥）构成自刑，每项扣 0.20。三刑全组内的寅申 / 丑未冲并入三刑一次，不重复扣六冲。',
-    '有合先论合（天干与地支同规）：不论天干五合还是地支六合、三合全组、半三合（生旺两支或旺墓两支，如寅午、午戌、巳酉、酉丑；不含无中神的拱合如寅戌、巳丑）、三会全组，有合时仍考虑冲、刑、害的负向影响，但对应扣分减半：六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10，六害按原档×0.5；硬负面×0.5 扣分（扣 0.50 而非 1.00）。原局未解化中重度结构事件只要有参与支被合住，本半段视为已解，剩余未解事件清空时病药按 1.00 回补（病去为愈）、结构变化按 0.50 回补，仍有未解事件则维持 0；解化原局旧事件不豁免本半段运支新触发的冲刑害扣分。',
+    '有合先论合（天干与地支同规）：不论天干五合还是地支六合、三合全组、半三合（生旺两支或旺墓两支，如寅午、午戌、巳酉、酉丑；不含无中神的拱合如寅戌、巳丑）、三会全组，有合时仍考虑冲、刑、害的负向影响，但对应扣分减半：六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10，六害按原档×0.5；硬负面×0.5 扣分（扣 0.50 而非 1.00）。原局未解化中重度结构事件只要有参与支被合住（地支半段）或攻方透干被运干五合合住（天干半段），本半段视为已解；剩余未解事件清空时结构变化按 0.50 回补，次要结构病（病源＝关键干支结构）的病药按 1.00 回补（病去为愈），仍有未解事件则维持 0；解化原局旧事件不豁免本半段新触发的冲刑害或合绊用神扣分。',
     '扣分计分与负分下限：格局维护、日主喜用保持「无合硬负面取 0；有合硬负面按原正面分/基线×0.5」；病药与结构变化不再把硬负面直接归 0，而是统一按扣分计算：硬负面全额扣 1.00（有合减半扣 0.50），小损按事件档位扣分（有合时已×0.5）。两维最低分不设 0 分，扣分可以超过正面分/基线而为负分。正面事件在病药/结构变化仍取同维最高权重，不重复累加；小损可累计。',
     '单维取值：同维正面事件取最高权重（格局维护=1.00；喜用相关=命中的喜用顺位权重 1.00 / 0.75 / 0.55；病药取药神权重；结构变化取喜用助结构权重）；完全无正面时取基线（格局/喜用/病药/结构各自基线）。格局维护与日主喜用遇硬负面取 0、有合硬负面按×0.5；病药与结构变化按「正面分或基线 − 硬负面扣分 − 有合减半扣分 − 小损扣分」计算，可为负。',
     '负面计分的分层设计：格局维护、日主喜用是不可替代的一票否决维度——格局维护看「格神是否被克」、日主喜用看「是否直中岁运忌神」，硬负面时直接取 0（有合减半按正面分/基线×0.5），正面事件不能抵消，避免十年大运“一边得助、一边受损”被平均分掩盖。病药与结构变化不适用一票否决，统一按扣分累计：硬负面全额定为扣 1.00（有合减半扣 0.50），小损照档位扣分，最低不设 0 分、可为负；正面事件只作为底分参与抵扣，不能消除扣分记录。结构变化中的硬负面为「天干冲格神/相神透干、冲月令、害月令、涉及月令的三刑全组」；其余六冲小损（0.30）、格神同阴阳非月令根受损（0.40）、格神异阴阳旁根或相神同阴阳根受损（0.30）、普通六害（0.20）、不涉月令的三刑（0.40）、相刑/自刑（0.20）、运干五合绊用神（0.20）均按小损扣分。',
@@ -7876,7 +7934,7 @@ const BAZI_STORAGE_KEY = 'ct_v33_bazi_input';
 const BAZI_HISTORY_KEY = 'ct_v34_bazi_history';
 const BAZI_HISTORY_MAX = 30;
 const BAZI_STATE = {mode:'birth', timeType:'civil', sex:'male', date:'1990-02-13', time:'12:00', chartInput:'甲辰 甲戌 丁酉 庚戌', name:'', province:'北京市', city:'北京', longitude:116.41, result:null, candidate:null, params:null, modalCtx:null, meta:null};
-const BAZI_HISTORY = {records:[], expandedId:null};
+const BAZI_HISTORY = {records:[], expandedId:null, popOpen:false};
 let baziComputeSeq = 0;
 
 function resetBaziResult(){
@@ -7897,6 +7955,7 @@ function setActiveTab(tab){
   if(vb) vb.classList.toggle('hidden', t !== 'bazi');
   document.body.dataset.tab = t;
   document.title = t === 'bazi' ? '八字评分 · 喜用与综合评分' : '剖腹产择时 · 时辰评分与推荐';
+  if(t !== 'bazi' && typeof setBaziHistoryPop === 'function') setBaziHistoryPop(false);
   if(typeof renderMobileTop3 === 'function') renderMobileTop3();
 }
 function baziDefaultInput(){
@@ -8045,6 +8104,27 @@ function showBaziError(msg){
   if(msg){ el.textContent = msg; el.classList.remove('hidden'); }
   else { el.textContent = ''; el.classList.add('hidden'); }
 }
+function buildBaziCandidate(r, meta, input){
+  const dateForC = meta.mode === 'chart' ? meta.matchedDate : meta.date;
+  const sampleForC = meta.mode === 'chart' ? meta.matchedSample : meta.time;
+  const ct = (r.time_info.civil_time || '').split(' ');
+  const bj = ct.length >= 2 ? {start_date:ct[0], start_time:ct[1], end_date:ct[0], end_time:ct[1]} : null;
+  const tr = r.scores.tracks || {};
+  const rt = r.r12_track || null;
+  const c = {id:'bazi-single', date:dateForC, weekday:weekdayCN(dateForC), slot:slotMetaByTime(sampleForC), bj,
+    chart:r.chartText, score:r.scores.final_low, scoreHigh:r.scores.final_high,
+    complete:Math.abs(r.scores.final_high - r.scores.final_low) < 0.05,
+    mingjuLow:tr.mingju_quality_low, mingjuHigh:tr.mingju_quality_high,
+    mingju:(tr.mingju_quality_low != null ? (tr.mingju_quality_low + tr.mingju_quality_high)/2 : null),
+    r12Score:rt ? rt.comprehensive_low : null, r12ScoreHigh:rt ? rt.comprehensive_high : null,
+    r12MingjuLow:rt ? rt.mingju_low : null, r12MingjuHigh:rt ? rt.mingju_high : null,
+    r12Core:r.scores.r12_core_total, r12Parts:r.scores.r12_core_parts,
+    zeriScore:(tr.zeri_score != null ? tr.zeri_score : r.zeri.zeri_total),
+    core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
+    geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju || ''}${r.four['4.1'].resolved_state ? ' · ' + r.four['4.1'].resolved_state : ''}` : ''};
+  c._inputOverride = {...input};
+  return c;
+}
 function runBaziCompute(){
   const seq = ++baziComputeSeq;
   let p;
@@ -8081,24 +8161,7 @@ function runBaziCompute(){
         meta = {mode:'chart', chart:p.chart, province:p.province, city:p.city, longitude:120, sex:p.sex,
           matchedDate:match.date, matchedSample:match.sample, matchedWeekday:match.weekday, approximate:!!match.approximate, note:match.note || ''};
       }
-      const dateForC = meta.mode === 'chart' ? meta.matchedDate : meta.date;
-      const sampleForC = meta.mode === 'chart' ? meta.matchedSample : meta.time;
-      const ct = (r.time_info.civil_time || '').split(' ');
-      const bj = ct.length >= 2 ? {start_date:ct[0], start_time:ct[1], end_date:ct[0], end_time:ct[1]} : null;
-      const tr = r.scores.tracks || {};
-      const rt = r.r12_track || null;
-      const c = {id:'bazi-single', date:dateForC, weekday:weekdayCN(dateForC), slot:slotMetaByTime(sampleForC), bj,
-        chart:r.chartText, score:r.scores.final_low, scoreHigh:r.scores.final_high,
-        complete:Math.abs(r.scores.final_high - r.scores.final_low) < 0.05,
-        mingjuLow:tr.mingju_quality_low, mingjuHigh:tr.mingju_quality_high,
-        mingju:(tr.mingju_quality_low != null ? (tr.mingju_quality_low + tr.mingju_quality_high)/2 : null),
-        r12Score:rt ? rt.comprehensive_low : null, r12ScoreHigh:rt ? rt.comprehensive_high : null,
-        r12MingjuLow:rt ? rt.mingju_low : null, r12MingjuHigh:rt ? rt.mingju_high : null,
-        r12Core:r.scores.r12_core_total, r12Parts:r.scores.r12_core_parts,
-        zeriScore:(tr.zeri_score != null ? tr.zeri_score : r.zeri.zeri_total),
-        core:r.scores.core_total, luck:r.scores.luck_total, supp:r.scores.supplement_total, zeri:r.zeri.zeri_total,
-        geju:r.four['4.1'] ? `${r.four['4.1'].primary_geju || ''}${r.four['4.1'].resolved_state ? ' · ' + r.four['4.1'].resolved_state : ''}` : ''};
-      c._inputOverride = {...input}; // 详情弹窗固定用原始输入重算，避免出生时间模式回落到时辰中点样本
+      const c = buildBaziCandidate(r, meta, input); // 详情弹窗固定用原始输入重算，避免出生时间模式回落到时辰中点样本
       BAZI_STATE.result = r;
       BAZI_STATE.candidate = c;
       BAZI_STATE.params = computeParams;
@@ -8277,26 +8340,54 @@ function baziHistoryMetaText(rec){
   const inputTxt = p.mode === 'chart' ? `四柱 ${esc(rec.candidate.chart)}` : `${place} · ${esc(p.date)} ${esc(p.time)}（${p.timeType === 'civil' ? '北京时间' : '真太阳时'}）`;
   return `保存于 ${fmtSavedAt(rec.savedAt)} · ${sexTxt} · ${inputTxt}`;
 }
+function baziHistoryInput(rec){
+  const saved = rec.input || (rec.candidate && rec.candidate._inputOverride);
+  if(saved && typeof saved === 'object') return {...saved};
+  const p = rec.params || {};
+  if(p.mode === 'chart'){
+    return {dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:p.sex,
+      chartOverride:parseChartInput(p.chartInput || ''), parentBranches:[], errorMinutes:0};
+  }
+  return {dateTime:`${p.date}T${p.time}`, timeType:p.timeType, longitude:p.longitude, city:p.city,
+    sex:p.sex, parentBranches:[], errorMinutes:0};
+}
+function recomputeBaziHistoryRecord(rec){
+  // 历史列表永不直接展示存档时的旧分数：每次渲染都按当前引擎、当前算法/流派偏好由原始输入重算。
+  const input = {...baziHistoryInput(rec), schoolPreference:PREFS.school};
+  const r = ENGINE.computeAll(input);
+  const meta = (rec.meta && typeof rec.meta === 'object') ? rec.meta : {};
+  const candidate = buildBaziCandidate(r, meta, input);
+  return {r, candidate, meta, input};
+}
+function setBaziHistoryPop(open){
+  BAZI_HISTORY.popOpen = !!open;
+  const pop = $('bzHistoryPop'), btn = $('bzHistoryBtn');
+  if(pop) pop.hidden = !open;
+  if(btn) btn.setAttribute('aria-expanded', String(!!open));
+  if(open) renderBaziHistoryList();
+}
 function renderBaziHistoryList(){
-  const box = $('bzHistoryList'), countEl = $('bzHistoryCount');
-  if(!box) return;
+  const box = $('bzHistoryList'), countEl = $('bzHistoryCount'), btnCount = $('bzHistoryBtnCount');
   const recs = BAZI_HISTORY.records || [];
-  if(countEl) countEl.textContent = recs.length ? `本地保存 ${recs.length} 条 · 点击条目直接打开该条详细记录` : '本地保存 · 点击条目直接打开该条详细记录';
+  if(btnCount) btnCount.textContent = String(recs.length);
+  if(countEl) countEl.textContent = recs.length ? `本地保存 ${recs.length} 条 · 分数按当前算法实时重算` : '本地保存 · 分数按当前算法实时重算';
+  if(!box) return;
   if(!recs.length){
-    box.innerHTML = `<div class="history-empty">还没有保存记录。输入姓名或备注后点击「保存记录」，即可在这里查看当时的完整评分详情。</div>`;
+    box.innerHTML = `<div class="history-empty">还没有保存记录。输入姓名或备注后点击「保存记录」，个人历史会收进这里。</div>`;
     return;
   }
   box.innerHTML = `<div class="history-list">${recs.map(rec => {
-    const c = rec.candidate;
-    const scoreTxt = scoreText(c);
-    const band = scoreBand(displayScore(c));
+    let c = rec.candidate, failed = false;
+    try { c = recomputeBaziHistoryRecord(rec).candidate; } catch(e){ failed = true; }
+    const scoreTxt = failed ? '—' : scoreText(c);
+    const band = scoreBand(failed ? 0 : displayScore(c));
     return `<article class="history-item" data-bz-history-item="${esc(rec.id)}">
       <button type="button" class="history-item-head" data-bz-history-open="${esc(rec.id)}" aria-expanded="false">
         <span class="history-head-main">
           <span class="history-title">${esc(rec.title)}</span>
           <span class="history-meta">${baziHistoryMetaText(rec)}</span>
         </span>
-        <span class="history-best">${esc(rec.candidate.chart)} · <b class="score-colored ${band.cls}">${esc(scoreTxt)}</b> 分</span>
+        <span class="history-best">${esc(c.chart || rec.candidate.chart)} · <b class="score-colored ${band.cls}">${esc(scoreTxt)}</b> 分</span>
         <span class="history-toggle">查看详情</span>
       </button>
     </article>`;
@@ -8330,6 +8421,8 @@ function saveBaziRecord(){
 function openBaziHistoryRecord(id){
   const rec = BAZI_HISTORY.records.find(r => r.id === id);
   if(!rec) return;
+  let fresh;
+  try { fresh = recomputeBaziHistoryRecord(rec); } catch(e){ showBaziError(e.message || String(e)); return; }
   fillBaziForm(rec.params);
   BAZI_STATE.mode = rec.params.mode;
   BAZI_STATE.timeType = rec.params.timeType;
@@ -8337,15 +8430,11 @@ function openBaziHistoryRecord(id){
   BAZI_STATE.province = rec.params.province;
   BAZI_STATE.city = rec.params.city;
   BAZI_STATE.name = rec.params.name;
-  const c = rec.candidate;
-  const input = rec.input || c._inputOverride;
-  c._inputOverride = input;
-  let r;
-  try { r = ENGINE.computeAll(input); } catch(e){ showBaziError(e.message || String(e)); return; }
+  const c = fresh.candidate, r = fresh.r;
   BAZI_STATE.result = r;
   BAZI_STATE.candidate = c;
   BAZI_STATE.params = rec.params;
-  BAZI_STATE.meta = rec.meta;
+  BAZI_STATE.meta = fresh.meta;
   BAZI_STATE.modalCtx = {params: rec.params, candidates: [c]};
   renderBaziResult();
   renderBaziRules();
@@ -8496,11 +8585,17 @@ document.addEventListener('click', e => {
     if(BAZI_STATE.candidate && BAZI_STATE.modalCtx) openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx);
     return;
   }
+  const bzHistBtn = e.target.closest('#bzHistoryBtn');
+  if(bzHistBtn){ setBaziHistoryPop(!BAZI_HISTORY.popOpen); return; }
+  const bzHistClose = e.target.closest('#bzHistoryClose');
+  if(bzHistClose){ setBaziHistoryPop(false); return; }
   const bzHist = e.target.closest('[data-bz-history-open]');
   if(bzHist){
+    setBaziHistoryPop(false);
     openBaziHistoryRecord(bzHist.dataset.bzHistoryOpen);
     return;
   }
+  if(BAZI_HISTORY.popOpen && !e.target.closest('#bzHistoryPop') && !e.target.closest('#bzHistoryBtn')) setBaziHistoryPop(false);
 });
 window.addEventListener('hashchange', () => setActiveTab(location.hash === '#bazi' ? 'bazi' : 'timing'));
 document.addEventListener('click', e => {
@@ -8590,7 +8685,11 @@ document.addEventListener('click', e => {
   if(mt){ openModal(mt.dataset.mobileTop); return; }
 });
 $('detailModal').addEventListener('click', e => { if(e.target === $('detailModal')) closeModal(); });
-document.addEventListener('keydown', e => { if(e.key==='Escape' && !$('detailModal').hidden) closeModal(); });
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(!$('detailModal').hidden){ closeModal(); return; }
+  if(BAZI_HISTORY.popOpen) setBaziHistoryPop(false);
+});
 
 runBaziCompute();
 runCompute();
