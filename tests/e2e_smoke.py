@@ -203,7 +203,7 @@ def main():
             page.click("#bzRunBtn")
             page.wait_for_timeout(900)
             rank_text = page.locator("#baziResult").inner_text()
-            assert "主 火（丁/丙，诊断8.0·藏支）；次 水（壬，诊断3.0）" in rank_text, "目标盘 R12 应显示主火、次水且火标藏支"
+            assert "主 火（丁/丙，诊断7.9·藏支）；次 水（壬，诊断3.0）" in rank_text, "目标盘 R12 应显示主火、次水且火标藏支"
             assert "主 水（壬" not in rank_text, "非有效支持候选不得占 R12 主相神"
             page.click("#bzDetailBtn")
             page.wait_for_timeout(300)
@@ -223,7 +223,7 @@ def main():
             page.click("#bzRunBtn")
             page.wait_for_timeout(900)
             r46_text = page.locator("#baziResult").inner_text()
-            assert "主 火（丙/丁，诊断8.5）；次 土（戊，诊断7.0·藏支）" in r46_text, "目标女命 R12 相神榜应为火8.5、土7.0、金6.0"
+            assert "主 火（丙/丁，诊断8.1）；次 土（戊，诊断6.8·藏支）" in r46_text, "目标女命 R12 相神榜应为火8.1、土6.8、金6.0"
             page.click("#bzDetailBtn")
             page.wait_for_timeout(300)
             for acc in ("4.2", "4.3", "4.4"):
@@ -234,7 +234,7 @@ def main():
             assert "日柱（日主干 · 壬）" in r46_modal and "贴近日主锚点（日柱–时柱，相邻一柱）" in r46_modal, "扶抑时干辛应贴近日主干壬"
             assert "时柱（日主核心根 · 癸·丑）" in r46_modal and "贴近日主根锚点（时柱，同柱锚点）" in r46_modal, "扶抑藏支癸应锚日主核心根丑并计同柱贴近"
             assert "诊断 7.0/10" in r46_modal and "扶抑协同" in r46_modal and "6.4/10" in r46_modal, "扶抑协同应随日主锚点更新为6.4"
-            assert "诊断 8.0/10" in r46_modal, "调候丙隔一位五合叠加后应8.0"
+            assert "诊断 7.6/10" in r46_modal, "调候丙隔一位五合叠加后按根质系数应7.6"
             page.click(".modal-close")
             page.wait_for_timeout(150)
             page.click('[data-bz-sex="male"]')

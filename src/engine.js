@@ -2569,7 +2569,19 @@ function createEngine(DATA){
       const adjacent=d<=1;
       return {basis:'root', pillar:candPillar, anchor, adjacentPillar:adjacent?candPillar:null, adjacent, note:null, anchor_kind:'ge_root', anchor_role:geAnchorRole, anchor_stem:geAnchorStem};
     };
-    const rootBaseScore=rec=>{
+    // 根质系数：根气证据里异阴阳偏根已按×0.80计；候选基础分再按同阴阳1.0、异阴阳0.9加权，
+    // 避免同阴阳根与异阴阳根落在同一强根档时基础分完全一样（如丙丁同见午寅）。
+    const rootPolarityFactor=rec=>{
+      const evs=rec.root_evidence||[];
+      let same=0, opp=0;
+      evs.forEach(e=>{
+        const w=Number(e.weight)||0;
+        if(e.same_polarity===false) opp+=w; else same+=w;
+      });
+      const total=same+opp;
+      return total>0 ? (same+opp*0.9)/total : 1;
+    };
+    const rootBandScore=rec=>{
       const root=Number(rec.root)||0;
       if(rec.visible){
         if(root>=0.60) return 7;
@@ -2584,6 +2596,7 @@ function createEngine(DATA){
       if(root>0) return 1.5;
       return 0;
     };
+    const rootBaseScore=rec=>round(rootBandScore(rec)*rootPolarityFactor(rec),2);
     const qualityScore=(rec, role, damage, luckC, adjacent)=>{
       if(rec.absent) return 0;
       const dimCount=(rec.qualified_support||rec.direction_support||[]).length;
@@ -2606,6 +2619,7 @@ function createEngine(DATA){
         role, position_basis:pos.basis, position_pillar:pos.pillar, position_anchor_pillar:pos.anchor, position_note:pos.note||null,
         position_anchor_kind:pos.anchor_kind||null, position_anchor_role:pos.anchor_role||null, position_anchor_stem:pos.anchor_stem||null,
         adjacent_to_anchor:adjacent, adjacent_pillar:adjacentPillar,
+        root_polarity_factor:round(rootPolarityFactor(rec),4),
         damage, luck_coupling:luckC, quality_score:qualityScore(rec,role,damage,luckC,adjacent)
       });
     };
