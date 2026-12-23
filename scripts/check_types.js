@@ -43,7 +43,12 @@ for (const k of ['controller', 'controller_stem', 'controller_visible', 'control
 for (const k of ['status', 'luck_gan_hits', 'luck_zhi_hits', 'positive', 'age_weight']) {
   assert(k in yhSample.geju_xiang[0].luck_coupling, `R12LuckCoupling 缺字段 ${k}`);
 }
+for (const k of ['position_basis', 'position_pillar', 'position_anchor_pillar', 'position_note', 'adjacent_to_anchor', 'adjacent_pillar']) {
+  assert(k in yhSample.geju_xiang[0], `YonghenRecord 缺位置字段 ${k}`);
+}
+assert('ge_root_anchor' in yhSample, 'YonghenDiagnosis 缺 ge_root_anchor 字段');
 assert(/damage: R12Damage;/.test(dts) && /luck_coupling: R12LuckCoupling;/.test(dts), 'YonghenRecord 需引用细化后的 R12Damage / R12LuckCoupling');
+assert(/position_basis: 'visible' \| 'root' \| null;/.test(dts) && /ge_root_anchor: R12CoreRoot \| null;/.test(dts), 'engine.d.ts 需声明位置分轨与格神根锚点字段');
 assert(!Array.isArray(sample.flags), 'flags 不能声明为数组');
 assert(dts.includes('flags: Record<string, unknown>') && dts.includes('zeri: Record<string, unknown>'), 'engine.d.ts 的 flags/zeri 类型需与实际对象对齐');
 // 用神流派偏好（第 98 轮真实参数）：同一命例在调候优先下喜用排序应可与三派综合不同

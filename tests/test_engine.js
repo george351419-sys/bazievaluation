@@ -164,7 +164,9 @@ test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候
   assert.strictEqual(f5['壬'].damage.he_source_pillar, 'day');
   assert.strictEqual(f5['壬'].damage.he_partner_pillar, 'hour');
   assert.strictEqual(f5['壬'].damage.damage_level, 'light');
-  assert.strictEqual(f5['壬'].quality_score, 8);
+  // 壬水与调候候选癸水同五行异阴阳：调候支持精确到天干后，壬只计扶抑 1 派，方向分由 +1 降为 +0.5。
+  assert.deepStrictEqual(f5['壬'].qualified_support, ['fuyi']);
+  assert.strictEqual(f5['壬'].quality_score, 7.5);
   assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('年干·格神·合去忌神不扣')>=0));
   assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('日干·格神·合绊')>=0));
   assert.ok(!f5['壬'].damage.flags.some(f=>/(·)(day|ge|xiang|ji|other)(·|）)/.test(f)), '五合受损说明不得暴露内部角色代码');
@@ -287,6 +289,11 @@ test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，
   assert.strictEqual(p1.damage.controller_threat, true);
   assert.strictEqual(p1.damage.controller_visible, false);
   assert.ok(p1.damage.flags.some(f=>f.indexOf('忌神五行金藏支成势')>=0));
+  const p1b = r1.yonghen_diagnosis.tiaohou_records.find(x=>x.stem==='丙');
+  assert.strictEqual(p1b.position_basis, 'root');
+  assert.strictEqual(p1b.position_pillar, null);
+  assert.strictEqual(p1b.position_anchor_pillar, 'month');
+  assert.strictEqual(p1b.adjacent_to_anchor, false);
   // 留出·官杀·032：调候 scope=none（主用受保护），即使忌神土透干有强根也不得判受克
   const r2 = ov('壬子 壬子 丙戌 戊戌');
   const th2 = r2.four['4.4'].restriction_scope;
@@ -296,19 +303,25 @@ test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，
   assert.strictEqual(p2.damage.controller_threat, false);
   assert.strictEqual(p2.damage.damage_level, 'none');
   assert.ok(!p2.damage.flags.some(f=>f.indexOf('忌神五行')>=0));
-  // 吴经熊：外格核心乙为日干，无格柱时锚点取日柱，年干壬不再按月份误判贴邻
+  // 吴经熊：外格核心乙为日干，透干锚点仍取日柱；藏干壬改按格神同阴阳核心根（月支卯）判定位置，不再统一锚日柱。
   const r3 = ov('己亥 丁卯 乙未 己卯');
   assert.strictEqual(r3.geju_detail.special_ge, true);
   assert.strictEqual(r3.geju_detail.ge_pillar, null);
   assert.strictEqual(r3.yonghen_diagnosis.anchor.pillar, 'day');
   const x3 = Object.fromEntries(r3.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
   assert.strictEqual(x3['丁'].adjacent_to_anchor, true);
-  assert.strictEqual(x3['壬'].adjacent_to_anchor, false);
+  assert.strictEqual(x3['壬'].position_basis, 'root');
+  assert.strictEqual(x3['壬'].position_pillar, 'year');
+  assert.strictEqual(x3['壬'].position_anchor_pillar, 'month');
+  assert.strictEqual(x3['壬'].adjacent_to_anchor, true);
   // 陆维屏：格神藏月令的“仅月干相神算贴邻”只限制相神，不限制扶抑候选按正常柱距判贴邻
   const r4 = ov('乙未 甲申 癸巳 丙辰');
   const f4 = Object.fromEntries(r4.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
   assert.strictEqual(f4['癸'].pillar, 'day');
   assert.strictEqual(f4['癸'].adjacent_to_anchor, true);
+  const x4 = Object.fromEntries(r4.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
+  assert.strictEqual(x4['乙'].position_note, '主相神沿用格局详情贴邻结论（未计贴近）');
+  assert.strictEqual(x4['癸'].position_note, '格神藏月令，仅月干相神算贴邻');
 });
 test('R12 通用克神排除日主：扶抑候选不把日干本人当作外部忌神', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
@@ -469,19 +482,60 @@ test('R12 禄刃格月令相刑折减：基础分 8×0.90=7.20，格局适配 2.
   assert.strictEqual(r.r12_track.structure.fit, 2.7);
   assert.strictEqual(r.r12_track.structure.raw.fit_a, 7.2);
 });
-test('R12 贴邻锚点：以格局详情中的格神柱位为锚，不应默认落回月令', () => {
+test('R12 贴邻锚点：透干按格神天干柱位，藏支按格神同阴阳核心根位与候选取用根位', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
   const r = ov('丁未 丁未 己亥 丙寅');
   assert.strictEqual(r.geju_detail.ge_pillar, 'year');
+  assert.strictEqual(r.yonghen_diagnosis.ge_root_anchor.pillar, 'month');
   const byStem = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(x=>[x.stem, x]));
   assert.strictEqual(byStem.甲.pillar, 'year');
-  assert.strictEqual(byStem.甲.adjacent_to_anchor, true);
-  assert.strictEqual(byStem.壬.pillar, 'day');
-  assert.strictEqual(byStem.壬.adjacent_to_anchor, false);
+  assert.strictEqual(byStem.甲.position_basis, 'root');
+  assert.strictEqual(byStem.甲.position_pillar, 'hour'); // 同阴阳核心根：寅藏甲本气，不取年未异阴阳乙余
+  assert.strictEqual(byStem.甲.position_anchor_pillar, 'month');
+  assert.strictEqual(byStem.甲.adjacent_to_anchor, false);
+  assert.strictEqual(byStem.壬.position_pillar, 'day');
+  assert.strictEqual(byStem.壬.adjacent_to_anchor, true); // 日支亥相对格神根月支未相邻一柱
   const fuyi = Object.fromEntries(r.yonghen_diagnosis.fuyi.map(x=>[x.stem, x]));
+  assert.strictEqual(fuyi.乙.position_pillar, 'month');
   assert.strictEqual(fuyi.乙.adjacent_to_anchor, true);
   assert.strictEqual(fuyi.癸.adjacent_to_anchor, false);
+});
+test('R12 调候方向支持精确到天干 + 藏支位置只看同阴阳核心根（乙巳 甲申 庚午 丁丑）', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'female', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r = ov('乙巳 甲申 庚午 丁丑');
+  const y = r.yonghen_diagnosis;
+  assert.deepStrictEqual(r.four['4.4'].candidates, ['丁','甲']);
+  assert.strictEqual(y.anchor.pillar, 'day');
+  assert.strictEqual(y.ge_root_anchor.pillar, 'month');
+  assert.strictEqual(y.ge_root_anchor.branch, '申');
+  assert.strictEqual(y.ge_root_anchor.hidden_stem, '庚');
+  const fuyi = Object.fromEntries(y.fuyi.map(x=>[x.stem, x]));
+  // 调候用丁火与甲木：同五行异阴阳的丙火、乙木不继承调候支持
+  assert.deepStrictEqual(fuyi['丙'].qualified_support, ['geju','fuyi']);
+  assert.deepStrictEqual(fuyi['乙'].qualified_support, ['fuyi']);
+  assert.deepStrictEqual(fuyi['丁'].qualified_support, ['geju','tiaohou','fuyi']);
+  assert.deepStrictEqual(fuyi['甲'].qualified_support, ['tiaohou','fuyi']);
+  // 丙藏支：同阴阳根在年支巳藏丙，与格神庚根月支申相邻一柱 → 贴近（不再按日柱判远）
+  assert.strictEqual(fuyi['丙'].visible, false);
+  assert.strictEqual(fuyi['丙'].position_basis, 'root');
+  assert.strictEqual(fuyi['丙'].position_pillar, 'year');
+  assert.strictEqual(fuyi['丙'].position_anchor_pillar, 'month');
+  assert.strictEqual(fuyi['丙'].adjacent_to_anchor, true);
+  assert.strictEqual(fuyi['丙'].quality_score, 7.5);
+  // 癸藏支：申藏壬为异阴阳偏根不参与位置，只看时支丑藏癸；丑与格神根月支申相隔两柱 → 离远
+  assert.strictEqual(fuyi['癸'].visible, false);
+  assert.strictEqual(fuyi['癸'].position_pillar, 'hour');
+  assert.strictEqual(fuyi['癸'].position_anchor_pillar, 'month');
+  assert.strictEqual(fuyi['癸'].adjacent_to_anchor, false);
+  assert.strictEqual(fuyi['癸'].quality_score, 4.8);
+  // 丁透干：仍按天干柱位（时干）与格神天干（日干庚）相邻 → 贴近
+  assert.strictEqual(fuyi['丁'].position_basis, 'visible');
+  assert.strictEqual(fuyi['丁'].position_pillar, 'hour');
+  assert.strictEqual(fuyi['丁'].position_anchor_pillar, 'day');
+  assert.strictEqual(fuyi['丁'].adjacent_to_anchor, true);
+  assert.strictEqual(fuyi['丁'].quality_score, 9.5);
 });
 test('R12 扶抑与偏印候选：同五行阴阳两干分别列候选，偏印格七杀进入正式相神表', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,

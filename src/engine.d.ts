@@ -138,6 +138,14 @@ export interface YonghenRecord {
   against_fuyi: boolean;
   legacy_ref: Record<string, unknown> | null;
   role: 'geju_xiang' | 'tiaohou' | 'fuyi';
+  /** 位置判定依据：透干看天干柱位与格神天干柱位；藏支看候选同阴阳核心根位与格神同阴阳核心根位 */
+  position_basis: 'visible' | 'root' | null;
+  /** 本记录用于位置判定的候选柱位（藏支取同阴阳核心根柱） */
+  position_pillar: 'year' | 'month' | 'day' | 'hour' | null;
+  /** 本记录实际采用的锚点柱位（透干为格神天干柱；藏支为格神同阴阳核心根柱） */
+  position_anchor_pillar: 'year' | 'month' | 'day' | 'hour' | null;
+  /** 位置显示补充说明（如主相神沿用格局详情贴邻结论、藏月仅月干相神算贴邻）；无则 null */
+  position_note: string | null;
   adjacent_to_anchor: boolean;
   adjacent_pillar: 'year' | 'month' | 'day' | 'hour' | null;
   damage: R12Damage;
@@ -149,6 +157,8 @@ export interface YonghenDiagnosis {
   version: string;
   used_in_total: false;
   anchor: { pillar: string | null; role: string | null; stem: string | null };
+  /** 格神自身的同阴阳核心根（藏支位置锚点）；格神无同阴阳根时为 null */
+  ge_root_anchor: R12CoreRoot | null;
   consistency_score: number;
   aligned_elements: string[];
   two_way: Record<string, string[]>;

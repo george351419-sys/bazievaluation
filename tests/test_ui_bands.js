@@ -25,11 +25,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[50.29,1],[50.3,2],[59.69,2],[59.7,3],[67.69,3],[67.7,4],[71.19,4],[71.2,5]];
+const r12Cases = [[49.99,1],[50.0,2],[59.69,2],[59.7,3],[67.49,3],[67.5,4],[71.19,4],[71.2,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[52.09,1],[52.1,2],[60.19,2],[60.2,3],[67.39,3],[67.4,4],[70.39,4],[70.4,5]];
+const r12MingjuCases = [[51.89,1],[51.9,2],[60.19,2],[60.2,3],[67.29,3],[67.3,4],[70.19,4],[70.2,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }
@@ -136,7 +136,14 @@ assert(src.includes('调候自身判定') && src.includes('未构成受克时不
 assert(src.includes('命中 2 派及以上 +1、仅 1 派 +0.5') && src.includes('不撤销格局/调候已给的合格支持分') && !src.includes('方向冲突时不给同向加分'), 'R12 方向支持说明未按合格支持派口径修正');
 assert(src.includes('属纯扶抑忌神·扶抑反向') && src.includes('无合格支持派'), 'R12 候选记录缺少扶抑反向/无合格支持派提示');
 assert(src.includes('主相神「根支俱冲」只记在相神组的主相神候选上'), 'R12 受损说明缺少相神根支俱冲归属边界');
-assert(src.includes("x.absent?'原局未见，不参与贴邻判定'"), 'R12 未见候选不应显示贴邻距离');
+assert(src.includes("if(x.absent) adjTxt='原局未见，不参与贴邻判定';"), 'R12 未见候选不应显示贴邻距离');
+// 第三十轮：主结果页补大运排布 + 调候方向支持精确到天干 + 透干/藏支分锚点
+assert(src.includes('<h2>大运排布</h2>') && src.includes('${luckChartHTML(r)}') && src.indexOf('<h2>四柱排盘</h2>') < src.indexOf('<h2>大运排布</h2>'), '八字评分主结果页须在四柱排盘下方显示大运排布');
+assert(src.includes('起运 ${num1(ls.start_age_exact)} 岁'), '主结果页大运排布缺少起运/顺逆摘要');
+assert(src.includes('调候派系精确到天干主/次用字') && src.includes('同五行异阴阳干（如丙火、乙木）不继承调候支持'), 'R12 方向支持说明缺少调候精确到天干口径');
+assert(src.includes('位置关系分透干与藏支两套锚点') && src.includes('不再统一锚日柱') && src.includes('同阴阳核心根') && src.includes('异阴阳偏根不参与') && src.includes('记未计贴邻'), 'R12 贴邻说明缺少透干/藏支分轨与新锚点口径');
+assert(src.includes('position_basis') && src.includes('ge_root_anchor') && src.includes('格神根锚点'), 'R12 候选卡缺少藏支格神根锚点展示');
+assert(src.includes('const candPillar=useRoot?x.position_pillar:(x.position_pillar||x.adjacent_pillar||x.pillar);'), '藏支无同阴阳根时不得回退展示异阴阳根柱位');
 // 第二十九轮：核心根 + 六害口径、基线参照来源说明
 assert(src.includes('·核心根') && src.includes('核心根所在支与其他柱支成六害') && src.includes('地支六害损根'), 'R12 说明缺少核心根与六害口径');
 assert(src.includes('同阴阳本气 → 同阴阳中气 → 同阴阳余气 → 异阴阳本气 → 异阴阳中气 → 异阴阳余气'), 'R12 说明缺少核心根优先级');

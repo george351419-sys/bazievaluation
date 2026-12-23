@@ -2175,6 +2175,20 @@ function createEngine(DATA){
       });
       return ordered[0].e;
     };
+    // 格神自身的同阴阳核心根：藏支候选的贴邻比较不再统一锚日柱，而以格神根所在支位为锚。
+    const geStem=(gejuDetail.ge_shen&&STEM_EL[gejuDetail.ge_shen])?gejuDetail.ge_shen:null;
+    const geRootEvs=geStem?(rootOf(STEM_EL[geStem],geStem).evidence||[]):[];
+    const geSameRootEvs=geRootEvs.filter(e=>e.same_polarity===true);
+    const geCoreRoot=coreRootEvidence(geSameRootEvs);
+    const geRootPillar=(geCoreRoot&&PILLAR_POS[geCoreRoot.pillar]!=null)?geCoreRoot.pillar:null;
+    const geRootAnchor=geCoreRoot?{
+      pillar:geCoreRoot.pillar, branch:geCoreRoot.branch, hidden_stem:geCoreRoot.hidden_stem,
+      hidden_level:geCoreRoot.hidden_level, same_polarity:true, weight:round(geCoreRoot.weight,4)
+    }:null;
+    // 调候方向支持精确到天干：调候用丁火时丙火不继承调候派，仅同字主/次用天干保留 tiaohou 支持。
+    const tiaohouStems=(tiaohou&&Array.isArray(tiaohou.candidates)&&tiaohou.candidates.length)
+      ? tiaohou.candidates.filter(s=>s&&s!=='—')
+      : [tiaohou&&tiaohou.primary,tiaohou&&tiaohou.secondary].filter(s=>s&&s!=='—');
     const presence=stem=>{
       const el=STEM_EL[stem];
       const visiblePillars=PILLARS.filter(p=>chart[p].gan===stem);
@@ -2191,13 +2205,19 @@ function createEngine(DATA){
       const pres=presence(stem);
       const row=rowForEl(el);
       const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const keepTiaohou=tiaohouStems.includes(stem);
+      const filterDims=arr=>(arr||[]).filter(d=>d!=='tiaohou'||keepTiaohou);
+      const qualified=filterDims(row&&row.qualified_support);
+      const rawDims=filterDims(row&&row.support);
+      const directionRoles=Object.assign({},(row&&row.roles)||{});
+      if(!keepTiaohou) delete directionRoles.tiaohou;
       return {
         stem, element:el, ten_god:tenGod(dayGan,stem),
         visible:pres.visible, hidden:pres.hidden, absent:!pres.visible&&!pres.hidden,
         root:pres.root, root_tier:pres.root_tier, pillar:pres.pillar, visible_pillars:pres.visible_pillars||[],
         root_evidence:pres.root_evidence, visible_stems:visibleForEl,
-        direction_support:(row&&row.qualified_support)||[], qualified_support:(row&&row.qualified_support)||[], raw_support:(row&&row.support)||[],
-        direction_roles:(row&&row.roles)||{}, against_fuyi:!!(row&&row.against_fuyi),
+        direction_support:qualified, qualified_support:qualified, raw_support:rawDims,
+        direction_roles:directionRoles, against_fuyi:!!(row&&row.against_fuyi),
         legacy_ref:opts.legacy_ref||null
       };
     };
@@ -2358,30 +2378,49 @@ function createEngine(DATA){
       const positive=['natal_root_luck_transparent','natal_root_luck_root','natal_visible_luck_root','natal_visible_luck_transparent','luck_root_supplied'].includes(status);
       return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive, age_weight:ageWeight, in_age_window:hitSteps.some(inAgeWindow)};
     };
-    const candidatePillarsFor=rec=>{
+    // R12 位置关系分透干/藏支两套锚点：
+    // - 透干候选：看候选天干柱位与格神天干柱位是否同柱/相邻；
+    // - 藏支候选：不再统一锚日柱，改看候选自身「同阴阳核心根」所在支位与格神「同阴阳核心根」所在支位是否同柱/相邻；
+    //   异阴阳偏根不参与位置判定（如癸见申藏壬为异阴阳，不拿申位来算贴邻）。
+    const positionForRecord=(rec,role)=>{
+      if(rec.absent) return {basis:null, pillar:null, anchor:null, adjacentPillar:null, adjacent:false, note:null};
       if(rec.visible){
+        const anchor=anchorPillar&&PILLAR_POS[anchorPillar]!=null?anchorPillar:null;
         const vp=(rec.visible_pillars&&rec.visible_pillars.length)?rec.visible_pillars:(rec.pillar?[rec.pillar]:[]);
-        return vp.filter(p=>PILLAR_POS[p]!=null);
+        const cand=vp.filter(p=>PILLAR_POS[p]!=null);
+        if(!anchor||!cand.length) return {basis:'visible', pillar:cand[0]||null, anchor, adjacentPillar:null, adjacent:false, note:null};
+        const nearest=cand.slice().sort((a,b)=>Math.abs(PILLAR_POS[a]-PILLAR_POS[anchor])-Math.abs(PILLAR_POS[b]-PILLAR_POS[anchor]) || PILLAR_POS[a]-PILLAR_POS[b])[0];
+        if(role==='geju_xiang' && gejuDetail.main_xiang_stem && rec.stem===gejuDetail.main_xiang_stem && gejuDetail.xiang_adjacent_to_ge!=null){
+          if(!gejuDetail.xiang_adjacent_to_ge){
+            const firstP=cand[0]||nearest;
+            const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[firstP]);
+            return {basis:'visible', pillar:firstP, anchor, adjacentPillar:null, adjacent:false,
+              note:d<=1?'主相神沿用格局详情贴邻结论（未计贴近）':null};
+          }
+          return {basis:'visible', pillar:nearest, anchor, adjacentPillar:nearest, adjacent:true, note:null};
+        }
+        if(role==='geju_xiang' && anchor==='month' && gejuDetail.ge_visible===false){
+          const hit=cand.includes('month')?'month':null;
+          const shown=hit||nearest;
+          const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[shown]);
+          return {basis:'visible', pillar:shown, anchor, adjacentPillar:hit, adjacent:!!hit,
+            note:!hit&&d<=1?'格神藏月令，仅月干相神算贴邻':null};
+        }
+        let best=null, bestDist=99;
+        for(const p of cand){
+          const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[p]);
+          if(d<=1 && d<bestDist){ best=p; bestDist=d; }
+        }
+        return {basis:'visible', pillar:best||nearest, anchor, adjacentPillar:best, adjacent:!!best, note:null};
       }
-      return rec.pillar && PILLAR_POS[rec.pillar]!=null ? [rec.pillar] : [];
-    };
-    const adjacentPillarFor=(rec, role)=>{
-      if(!anchorPillar || PILLAR_POS[anchorPillar]==null) return null;
-      const cand=candidatePillarsFor(rec);
-      if(!cand.length) return null;
-      if(role==='geju_xiang' && gejuDetail.main_xiang_stem && rec.stem===gejuDetail.main_xiang_stem && gejuDetail.xiang_adjacent_to_ge!=null){
-        if(!gejuDetail.xiang_adjacent_to_ge) return null;
-        return cand.slice().sort((a,b)=>Math.abs(PILLAR_POS[a]-PILLAR_POS[anchorPillar])-Math.abs(PILLAR_POS[b]-PILLAR_POS[anchorPillar]) || PILLAR_POS[a]-PILLAR_POS[b])[0];
-      }
-      if(role==='geju_xiang' && anchorPillar==='month' && gejuDetail.ge_visible===false){
-        return rec.visible && cand.includes('month') ? 'month' : null;
-      }
-      let best=null, bestDist=99;
-      for(const p of cand){
-        const d=Math.abs(PILLAR_POS[anchorPillar]-PILLAR_POS[p]);
-        if(d<=1 && d<bestDist){ best=p; bestDist=d; }
-      }
-      return best;
+      const sameEvs=(rec.root_evidence||[]).filter(e=>e.same_polarity===true);
+      const rootCore=coreRootEvidence(sameEvs);
+      const candPillar=(rootCore&&PILLAR_POS[rootCore.pillar]!=null)?rootCore.pillar:null;
+      const anchor=geRootPillar;
+      if(!anchor||!candPillar) return {basis:'root', pillar:candPillar, anchor, adjacentPillar:null, adjacent:false, note:null};
+      const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[candPillar]);
+      const adjacent=d<=1;
+      return {basis:'root', pillar:candPillar, anchor, adjacentPillar:adjacent?candPillar:null, adjacent, note:null};
     };
     const rootBaseScore=rec=>{
       const root=Number(rec.root)||0;
@@ -2413,9 +2452,14 @@ function createEngine(DATA){
     const enrich=(rec, role)=>{
       const damage=damageForRecord(rec, role);
       const luckC=luckCoupling(rec);
-      const adjacentPillar=adjacentPillarFor(rec, role);
+      const pos=positionForRecord(rec, role);
+      const adjacentPillar=pos.adjacentPillar;
       const adjacent=!!adjacentPillar;
-      return Object.assign({}, rec, {role, adjacent_to_anchor:adjacent, adjacent_pillar:adjacentPillar, damage, luck_coupling:luckC, quality_score:qualityScore(rec,role,damage,luckC,adjacent)});
+      return Object.assign({}, rec, {
+        role, position_basis:pos.basis, position_pillar:pos.pillar, position_anchor_pillar:pos.anchor, position_note:pos.note||null,
+        adjacent_to_anchor:adjacent, adjacent_pillar:adjacentPillar,
+        damage, luck_coupling:luckC, quality_score:qualityScore(rec,role,damage,luckC,adjacent)
+      });
     };
 
     const xiangEval=(peihe.detail&&peihe.detail.xiang_eval)||[];
@@ -2476,6 +2520,7 @@ function createEngine(DATA){
     return {
       version:'yonghen-shadow-v1', used_in_total:false,
       anchor:{pillar:anchorPillar||null, role:gejuDetail.ge_pillar_role||null, stem:gejuDetail.ge_shen||null},
+      ge_root_anchor:geRootAnchor,
       consistency_score:round(consistency_score,3), aligned_elements, two_way,
       direction_conflicts:rows.filter(r=>r.against_fuyi).map(r=>({element:r.wuxing, support:r.support, roles:r.roles})),
       geju_xiang, tiaohou_records, fuyi,
