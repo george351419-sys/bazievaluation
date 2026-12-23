@@ -2363,8 +2363,9 @@ function createEngine(DATA){
           const dist=j-i;
           if(dist>2) continue; // 隔两位：不影响
           let srcPos=null, partnerPos=null;
-          if(gi===rec.stem && visiblePillars.includes(PILLARS[i]) && gj!==rec.stem){ srcPos=i; partnerPos=j; }
-          else if(gj===rec.stem && visiblePillars.includes(PILLARS[j]) && gi!==rec.stem){ srcPos=j; partnerPos=i; }
+          // 日干本身不是外部透干候选来源：避免日主自合被误记为同名相神/调候候选的牵绊。
+          if(gi===rec.stem && PILLARS[i]!=='day' && visiblePillars.includes(PILLARS[i]) && gj!==rec.stem){ srcPos=i; partnerPos=j; }
+          else if(gj===rec.stem && PILLARS[j]!=='day' && visiblePillars.includes(PILLARS[j]) && gi!==rec.stem){ srcPos=j; partnerPos=i; }
           if(srcPos==null) continue;
           const formal=formalWenheByPair.get(`${i}-${j}`);
           if(dist===1 && !formal) continue; // 被 ganLock 挤掉的相邻争合配对不重复计
@@ -2553,7 +2554,8 @@ function createEngine(DATA){
         const anchor_kind=hasDayRoot?'day_root':'day_branch_fallback';
         const anchor_role=hasDayRoot?'日主核心根':'日主无根·日支兜底';
         const anchor_stem=hasDayRoot?`${dayRootAnchor.hidden_stem}·${dayRootAnchor.branch}`:chart.day.zhi;
-        if(!candPillar) return {basis:'root', pillar:null, anchor, adjacentPillar:null, adjacent:false, note:null, anchor_kind, anchor_role, anchor_stem};
+        if(!candPillar) return {basis:'root', pillar:null, anchor, adjacentPillar:null, adjacent:false,
+          note:hasDayRoot?null:'日主无根，以日支距离兜底', anchor_kind, anchor_role, anchor_stem};
         const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[candPillar]);
         const adjacent=d<=1;
         return {basis:'root', pillar:candPillar, anchor, adjacentPillar:adjacent?candPillar:null, adjacent,

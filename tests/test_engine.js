@@ -2628,8 +2628,16 @@ test('第46轮：候选透干天干五合按柱距分档，扶抑与调候一律
   const nrTh = Object.fromEntries(noRoot.yonghen_diagnosis.tiaohou_records.map(x=>[x.stem,x]));
   assert.strictEqual(nrTh['戊'].position_anchor_kind, 'day_branch_fallback');
   assert.strictEqual(nrTh['戊'].adjacent_to_anchor, true);
+  assert.strictEqual(nrTh['辛'].position_pillar, null, '调候辛仅有异阴阳根、无同阴阳核心根，不参与藏支贴邻');
+  assert.strictEqual(nrTh['辛'].position_note, '日主无根，以日支距离兜底', '候选无同阴阳根时仍保留日主无根兜底说明');
   // 日主自身五合不进入候选受损：丁壬紧邻只影响月干丁候选（其合伴是日主），不得反写成日主候选受损
   assert.strictEqual(nrTh['戊'].damage.he_events.length, 0);
+  // 荣宗敬 癸酉 庚申 戊午 甲寅：日干戊与年干癸隔一位五合，但日干自身不是外部相神候选来源，不得误记给同名戊相神记录
+  const rz = calc('2000-01-01T12:00', {sex:'male', chartOverride:{year:{gan:'癸',zhi:'酉'},month:{gan:'庚',zhi:'申'},day:{gan:'戊',zhi:'午'},hour:{gan:'甲',zhi:'寅'}}});
+  const rzWu = rz.yonghen_diagnosis.geju_xiang.find(x=>x.stem==='戊');
+  assert.ok(rzWu && rzWu.visible_pillars.includes('day'));
+  assert.ok(!rzWu.damage.he_events.some(e=>e.he_source_pillar==='day'), '日干自身五合不得作为候选来源事件');
+  assert.ok(!rzWu.damage.flags.some(f=>f.indexOf('天干五合戊癸')>=0), '日干戊癸合不得挂到同名戊候选受损说明');
 });
 
 console.log(`\n${passed} tests passed`);

@@ -140,7 +140,7 @@
         "median": 7.5,
         "auc_high_vs_t3": 0.534,
         "mean_diff_high_minus_t3": 0.2,
-        "spearman_vs_tier": -0.069,
+        "spearman_vs_tier": -0.07,
         "corr_vs_final": 0.266,
         "tier_means": [
           {

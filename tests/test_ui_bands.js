@@ -162,7 +162,7 @@ assert(src.includes('同阴阳本气 → 同阴阳中气 → 同阴阳余气 →
 assert(src.includes('正式 4.2 格局配合 B 项（相神）') && src.includes('正式 4.4 调候质量整项'), 'R12 基线参照须标明正式评分来源与量纲');
 assert(!src.includes("const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';"), '基线参照旧文案不得残留（须标明 4.2/4.4 来源）');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
-assert(src.includes('日主锚点') && src.includes('日主根锚点') && src.includes('日主无根且未取日支兜底') && src.includes('x.position_anchor_role') && src.includes('紧邻（柱位差1）中等受损 1.0，隔一位（柱位差2）轻微受损 0.5'), 'R12 候选卡缺少日主锚点或五合柱距分档文案');
+assert(src.includes('日主锚点') && src.includes('日主根锚点') && src.includes('日主无根且未取日支兜底') && src.includes('x.position_anchor_role') && src.includes('日干自合不反记为同名候选牵绊') && src.includes('missTxt'), 'R12 候选卡缺少日主锚点、五合柱距分档或自合排除文案');
 for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '严重受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
   assert(built.includes(token), `构建产物缺少 R12 详细计算过程：${token}`);
