@@ -231,13 +231,21 @@ function sampleSamples(section, group) {
 }
 
 const baseline = { dev: report.dev.features.final.auc_high_vs_t3, holdout: report.holdout.features.final.auc_high_vs_t3 };
-const qualified = FEATURES.map(([k, label]) => {
+const passesGate = (k) => {
   const d = report.dev.features[k], h = report.holdout.features[k];
-  const eligible = k !== 'final' && d.auc_high_vs_t3 > 0.5 && h.auc_high_vs_t3 > 0.5 &&
+  return k !== 'final' && d.auc_high_vs_t3 > 0.5 && h.auc_high_vs_t3 > 0.5 &&
     d.mean_diff_high_minus_t3 > 0 && h.mean_diff_high_minus_t3 > 0 &&
     d.auc_high_vs_t3 > baseline.dev && h.auc_high_vs_t3 > baseline.holdout;
-  return { k, label, eligible, dev: d.auc_high_vs_t3, holdout: h.auc_high_vs_t3 };
+};
+const qualified = FEATURES.map(([k, label]) => {
+  const d = report.dev.features[k], h = report.holdout.features[k];
+  return { k, label, eligible: passesGate(k), dev: d.auc_high_vs_t3, holdout: h.auc_high_vs_t3 };
 }).filter(x => x.eligible);
+// 结论文案按实际指标生成，避免硬编码措辞与数字漂移（开发/留出 AUC、是否过门槛都从 report 读取）
+const feat = (k, s) => report[s].features[k];
+const auc3 = (k, s) => feat(k, s).auc_high_vs_t3.toFixed(3);
+const gateText = (k, passNote, failNote) => passesGate(k) ? passNote : failNote;
+const mingjuPass = passesGate('r12_mingju');
 
 const md = `# R12 用神影子诊断离线试算报告
 
@@ -301,10 +309,10 @@ ${sampleSamples(report.holdout, 'false_high')}
 
 ## 三、验收结论
 
-1. **R12 双轨候选与影子总分暂不并入正式总分**：R12 双轨综合分开发集 AUC ${report.dev.features.r12_final.auc_high_vs_t3.toFixed(3)}（基线 ${baseline.dev.toFixed(3)}），留出集 AUC ${report.holdout.features.r12_final.auc_high_vs_t3.toFixed(3)}（基线 ${baseline.holdout.toFixed(3)}）；R12 影子总分开发集 AUC ${report.dev.features.shadow_score.auc_high_vs_t3.toFixed(3)}，留出集 AUC ${report.holdout.features.shadow_score.auc_high_vs_t3.toFixed(3)}。双集均未达到合并门槛。
-2. **R12 命局分不能单独提权**：开发集 AUC ${report.dev.features.r12_mingju.auc_high_vs_t3.toFixed(3)} 略高于基线，但留出集 AUC ${report.holdout.features.r12_mingju.auc_high_vs_t3.toFixed(3)} 低于 ${baseline.holdout.toFixed(3)}，泛化方向不一致。
+1. **R12 双轨候选与影子总分暂不并入正式总分**：R12 双轨综合分开发集 AUC ${auc3('r12_final', 'dev')}（基线 ${baseline.dev.toFixed(3)}），留出集 AUC ${auc3('r12_final', 'holdout')}（基线 ${baseline.holdout.toFixed(3)}），${gateText('r12_final', '单特征通过合并门槛（见结论 3），但仍只作候选诊断', '未同时高于现行基线')}；R12 命局分开发集 AUC ${auc3('r12_mingju', 'dev')}、留出集 AUC ${auc3('r12_mingju', 'holdout')}，${gateText('r12_mingju', '单特征通过合并门槛（见结论 3），但仍只作候选诊断', '未同时高于现行基线')}；R12 影子总分开发集 AUC ${auc3('shadow_score', 'dev')}（基线 ${baseline.dev.toFixed(3)}），留出集 AUC ${auc3('shadow_score', 'holdout')}（基线 ${baseline.holdout.toFixed(3)}），${gateText('shadow_score', '单特征通过合并门槛', '双集均未超过现行基线，未达合并门槛')}。正式总分链路仍由 final / mingju 基线给出，R12 保持 \`used_in_total=false\`。
+2. **R12 命局分（候选）**：开发集 AUC ${auc3('r12_mingju', 'dev')} 对基线 ${baseline.dev.toFixed(3)}（差 ${(feat('r12_mingju', 'dev').auc_high_vs_t3 - baseline.dev >= 0 ? '+' : '')}${(feat('r12_mingju', 'dev').auc_high_vs_t3 - baseline.dev).toFixed(3)}），留出集 AUC ${auc3('r12_mingju', 'holdout')} 对基线 ${baseline.holdout.toFixed(3)}（差 ${(feat('r12_mingju', 'holdout').auc_high_vs_t3 - baseline.holdout >= 0 ? '+' : '')}${(feat('r12_mingju', 'holdout').auc_high_vs_t3 - baseline.holdout).toFixed(3)}）；${mingjuPass ? '两套样本方向一致且均略高于现行基线，按门槛记为通过，但增益幅度有限，只作候选对照，不单独提权。' : '未能同时高于现行基线，泛化方向不一致，不能单独提权。'}
 3. **本轮通过正式合并门槛的特征**：${qualified.length ? qualified.map(x => `${x.label}（开发 ${x.dev.toFixed(3)} / 留出 ${x.holdout.toFixed(3)}）`).join('、') : '无'}。门槛为开发集与留出集 AUC 均 >0.5、高−T3 均差同向为正，且 AUC 均高于现行基线。
-4. **弱正向线索仅保留诊断**：调候质量在两套样本均为弱正向；扶抑质量与大运耦合在留出集较强，但开发集边际有限，不能单独提权。
+4. **弱正向线索仅保留诊断**：调候质量开发集 AUC ${auc3('best_tiaohou', 'dev')}、留出集 ${auc3('best_tiaohou', 'holdout')}，两套样本均为弱正向；扶抑质量开发集 ${auc3('best_fuyi', 'dev')}、留出集 ${auc3('best_fuyi', 'holdout')}，留出集较强但开发集边际有限；大运正向耦合比例开发 ${auc3('luck_positive_ratio', 'dev')}、留出 ${auc3('luck_positive_ratio', 'holdout')}（高−T3 均差开发 ${feat('luck_positive_ratio', 'dev').mean_diff_high_minus_t3.toFixed(1)} / 留出 ${feat('luck_positive_ratio', 'holdout').mean_diff_high_minus_t3.toFixed(1)}），接近随机，均不能单独提权。
 5. **假高未被 R12 压低**：开发集假高影子均值 ${report.dev.divergence.means.false_high.shadow_score.toFixed(1)}，高于 T3 对照 ${report.dev.divergence.means.t3_other.shadow_score.toFixed(1)}；留出集同样为 ${report.holdout.divergence.means.false_high.shadow_score.toFixed(1)} vs ${report.holdout.divergence.means.t3_other.shadow_score.toFixed(1)}。说明当前“透干/强根/方向支持”的正向信号偏表面，尚未把病药负载、纯杂程度、残余忌神等降档信号纳入足够权重。
 6. **下一步方向**：继续保留 R12 影子字段；离线试算优先转向假高鉴别器，复查成格质量/病药负载、忌神透藏根气、结构纯杂与合绊方向，避免再给用神侧叠加正向权重。
 `;

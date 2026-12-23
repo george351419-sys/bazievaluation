@@ -317,9 +317,43 @@ test('R12 通用克神排除日主：扶抑候选不把日干本人当作外部�
   assert.ok(x);
   assert.strictEqual(x.damage.controller, '木');
   assert.strictEqual(x.damage.controller_visible, false);
+  assert.strictEqual(x.damage.controller_stem, null);
   assert.strictEqual(x.damage.controller_threat, false);
   assert.strictEqual(x.damage.damage_level, 'none');
   assert.ok(!x.damage.flags.some(f => f.startsWith('忌神五行')));
+});
+test('R12 通用克神按柱位排除日主：可见克神取根气最高干且 controller_root 与 controller_stem 对应', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+  // 辛酉 庚子 丙寅 癸巳：甲候选忌神为金，年/月透辛、庚，取根气更高的辛，不能被日干丙干扰成 null
+  const r1 = ov('辛酉 庚子 丙寅 癸巳');
+  const x1 = r1.yonghen_diagnosis.fuyi.find(z => z.stem === '甲');
+  assert.strictEqual(x1.damage.controller, '金');
+  assert.strictEqual(x1.damage.controller_visible, true);
+  assert.strictEqual(x1.damage.controller_stem, '辛');
+  near(x1.damage.controller_root, 0.68);
+  assert.strictEqual(x1.damage.damage_level, 'strong');
+  assert.strictEqual(x1.quality_score, 6);
+  // 乙丑 己卯 乙亥 壬午：年干乙与日干乙同字，按柱位排除日柱后年干仍算外部克神
+  const r2 = ov('乙丑 己卯 乙亥 壬午');
+  const x2 = r2.yonghen_diagnosis.geju_xiang.find(z => z.stem === '己');
+  assert.strictEqual(x2.damage.controller, '木');
+  assert.strictEqual(x2.damage.controller_visible, true);
+  assert.strictEqual(x2.damage.controller_stem, '乙');
+  near(x2.damage.controller_root, 0.96);
+  assert.strictEqual(x2.damage.damage_level, 'strong');
+  // 甲午 乙亥 庚申 己卯：己候选忌神为木，透甲(0.84)与乙(0.888)，应取乙且根气与乙对应
+  const r3 = ov('甲午 乙亥 庚申 己卯');
+  const x3 = r3.yonghen_diagnosis.fuyi.find(z => z.stem === '己');
+  assert.strictEqual(x3.damage.controller_visible, true);
+  assert.strictEqual(x3.damage.controller_stem, '乙');
+  near(x3.damage.controller_root, 0.888);
+  // 无可见克神时 controller_stem 为 null，controller_root 仍保留藏支估计
+  const r4 = ov('己亥 丁卯 乙未 己卯');
+  const x4 = r4.yonghen_diagnosis.fuyi.find(z => z.stem === '己');
+  assert.strictEqual(x4.damage.controller_visible, false);
+  assert.strictEqual(x4.damage.controller_stem, null);
 });
 test('R12 真破格边界：状态分归零，格局核心按原始 P+F 拆分且与 raw_scores 一致', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
