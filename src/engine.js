@@ -1899,6 +1899,8 @@ function createEngine(DATA){
   const computeGeQualityShadowJS = CoreScore.computeGeQualityShadow;
   // ---------- 4.1 / 4.2 / 4.3 ----------
   const GE_SCORE = CoreScore.GE_SCORE;
+  // 状态细分档：仅成格无破为满档；成中有败与败中有救均为中间档1（4.1整体分仍以20/14/11/0区分），真破格0
+  const stateQualityScore = st => st === '成格无破' ? 2 : (st === '成中有败' || st === '败中有救') ? 1 : 0;
   function evaluateGejuJS(heu){
     const raw = heu.geju.ge_status;
     const map = {成格:'成格无破', 成格无破:'成格无破', 成中有败:'成中有败', 败中有救:'败中有救', 真破格:'真破格', 破格:'真破格'};
@@ -1940,7 +1942,7 @@ function createEngine(DATA){
     if(corePres.visible && corePres.root>=0.6) P=2;
     else if(corePres.visible || (corePres.hidden && corePres.root>=0.3) || (coreEl===dayEl && corePres.root>0)) P=1;
     let F=0;
-    if(P>0){ if(state==='成格无破' || state==='败中有救') F=2; else if(state==='成中有败') F=1; }
+    if(P>0) F=stateQualityScore(state);
     const A_raw=P+F;
     // B：顺势喜神（favored_els[1..]）取最高项
     const xiEls=(sp.favored_els||[]).slice(1);
@@ -1979,7 +1981,7 @@ function createEngine(DATA){
     const anyThreat=jiEval.some(e=>e.threat);
     const anyWeak=jiEval.some(e=>e.visible && !e.threat);
     const C_raw=anyThreat?0:(anyWeak?1:2);
-    const D_raw=(state==='成格无破' || state==='败中有救')?2:(state==='成中有败'?1:0);
+    const D_raw=stateQualityScore(state);
     const specialAltB10=R10_FLAGS.dual_track_shadow?round(B_raw/4*10,2):null;
     const specialAltTrack=R10_FLAGS.dual_track_shadow?{
       enabled:true, xiang_10:specialAltB10, geju_core_moved:null, ji_state_moved:null,
@@ -2015,7 +2017,7 @@ function createEngine(DATA){
       geVis = visibleStems.includes(geStem); geHid = hiddenStemsAll.includes(geStem); geRoot = rootOf(STEM_EL[geStem], geStem).root_level;
       // 「格神即月干」只适用于八格明/暗格；禄刃格的格神是日主，月干同日主只是比劫透干，仍按透干+根气口径判 P
       if(geStem===chart.month.gan && !gj.lu_ren) P=2; else if(geVis && geRoot>=0.6) P=2; else if(geVis || (geHid && geRoot>=0.3)) P=1; else P=0;
-      if(P===0) F=0; else if(state==='成格无破' || state==='败中有救') F=2; else if(state==='成中有败') F=1; else F=0;
+      F = P===0 ? 0 : stateQualityScore(state);
     }
     const A_raw = P+F;
     // ---- B 相神 ----
@@ -2023,7 +2025,7 @@ function createEngine(DATA){
     const xiangEval = [];
     for(const st of xiang){
       const rootInfo = rootOf(STEM_EL[st], st), vis = visibleStems.includes(st), hid = hiddenStemsAll.includes(st), r = rootInfo.root_level;
-      let val = vis && r>=0.6 ? 4 : vis && r>0 ? 3 : vis ? 2 : (hid && r>=0.6 ? 4 : hid ? 1 : 0);
+      let val = vis && r>=0.6 ? 4 : vis && r>0 ? 3 : vis ? 2 : (hid && r>=0.6 ? 3 : hid ? 1 : 0);
       if((gj.xiang_root_smashed||[]).includes(st)) val = Math.min(val, 2);
       xiangEval.push({stem:st, ten_god:tenGod(chart.day.gan, st), visible:vis, hidden:hid, root:round(r,4), root_evidence:(rootInfo.evidence||[]).map(x=>({pillar:x.pillar,branch:x.branch,hidden_stem:x.hidden_stem,hidden_level:x.hidden_level,clashed:x.clashed,target_stem:x.target_stem,same_polarity:x.same_polarity,polarity_factor:x.polarity_factor,weight:x.weight})), score:val, mode:'direct'});
       if(val>B_raw) B_raw=val;
@@ -2048,16 +2050,13 @@ function createEngine(DATA){
     }
     const anyThreat = jiEval.some(e=>e.threat);
     const anyWeak = jiEval.some(e=>e.visible && !e.threat);
-    const threatRescue = jiEval.filter(e=>e.threat).map(e=>e.rescue_state||'none');
-    // C 忌神 0–2：强忌透干有根、无有效救应=0；藏支部分救应=1；透干救应有效/仅虚透无根=2；未透=2
-    const noneThreat = threatRescue.includes('none');
-    const partialThreat = !noneThreat && threatRescue.includes('partial');
-    const C_raw = noneThreat ? 0 : (partialThreat ? 1 : (anyWeak ? 1 : 2));
+    // C 忌神 0–2：只要存在透干有根的忌神即取最低档0；救应只决定4.1不判真破格，不在本项回升
+    const C_raw = anyThreat ? 0 : (anyWeak ? 1 : 2);
     const C_na = anyThreat ? null : (anyWeak ? null : 'no_threat_two');
     const jiPolicy = jiRule.length || jiEval.length ? 'rule_table' : 'none_no_ji';
     // ---- D 完整度 ----
     let D_raw=0;
-    if(state==='成格无破' || state==='败中有救') D_raw=2; else if(state==='成中有败') D_raw=1;
+    D_raw=stateQualityScore(state);
     // R10 影子双轨：不替换正式分。B 相神 0–4 折到 0–10；C 忌神 0–2 折到 0–4 后并入格局成败；
     // 格局成败以 legacy 状态分为基准，叠加格局核心 A 与移入的忌神状态 C，按 20 分封顶。
     const altB10 = R10_FLAGS.dual_track_shadow ? round(B_raw/4*10, 2) : 0;

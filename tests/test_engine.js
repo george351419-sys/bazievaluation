@@ -42,15 +42,15 @@ test('4.1/4.2/4.4 抽样：丙午 癸巳 丙戌 壬辰', () => {
   const r = calc('2026-05-12T08:00');
   assert.strictEqual(r.four['4.1'].resolved_state, '成格无破');
   assert.strictEqual(r.four['4.1'].score, 20);
-  assert.strictEqual(r.four['4.2'].score, 10);
-  assert.deepStrictEqual([r.four['4.2'].A,r.four['4.2'].B,r.four['4.2'].C,r.four['4.2'].D], [4,3,1,2]);
+  assert.strictEqual(r.four['4.2'].score, 9);
+  assert.deepStrictEqual([r.four['4.2'].A,r.four['4.2'].B,r.four['4.2'].C,r.four['4.2'].D], [4,3,0,2]);
   assert.strictEqual(r.four['4.4'].score, 7);
   assert.strictEqual(r.four['4.4'].primary, '壬');
   assert.strictEqual(r.four['4.5'].flow_state, 'no_flow');
 });
 test('4.2 建禄/月劫：相神与忌神口径对齐，岁运相神冲突修正后快照更新', () => {
   let r = calc('2026-05-12T08:00');
-  assert.deepStrictEqual([r.four['4.2'].A,r.four['4.2'].B,r.four['4.2'].C,r.four['4.2'].D], [4,3,1,2]);
+  assert.deepStrictEqual([r.four['4.2'].A,r.four['4.2'].B,r.four['4.2'].C,r.four['4.2'].D], [4,3,0,2]);
   r = calc('2026-05-12T14:00');
   assert.deepStrictEqual([r.four['4.2'].A,r.four['4.2'].B,r.four['4.2'].C,r.four['4.2'].D], [4,2,2,2]);
   r = calc('2026-05-14T12:00');
@@ -593,10 +593,10 @@ test('1990-02-13 己酉男命：正官暗格真破格、忌神伤官庚、中和
   assert.strictEqual(r.geju_detail.ge_visible, false);
   assert.strictEqual(r.four['4.1'].resolved_state, '败中有救');
   assert.strictEqual(r.four['4.1'].score, 11);
-  assert.strictEqual(r.four['4.2'].score, 10);
+  assert.strictEqual(r.four['4.2'].score, 6);
   assert.strictEqual(r.geju_detail.ge_ten, '正官');
-  assert.deepStrictEqual(r.four['4.2'].detail.raw_scores, {A:3,B:4,C:1,D:2});
-  assert.strictEqual(r.four['4.2'].A_F, 2);
+  assert.deepStrictEqual(r.four['4.2'].detail.raw_scores, {A:2,B:3,C:0,D:1});
+  assert.strictEqual(r.four['4.2'].A_F, 1);
   assert.deepStrictEqual(r.geju_detail.ji_rule_ten_gods, ['伤官','七杀']);
   assert.deepStrictEqual(r.geju_detail.ji_shen_list, ['庚']);
   assert.strictEqual(r.four['4.3'].tag, '中和偏弱');
@@ -924,7 +924,7 @@ test('4.1/4.2 根气：同五行异阴阳偏根×0.80（乙见寅藏甲=0.576；
   assert.strictEqual(jia.root, 0.72);
   assert.deepStrictEqual(yi.root_evidence, [{pillar:'month',branch:'寅',hidden_stem:'甲',hidden_level:'本',clashed:false,target_stem:'乙',same_polarity:false,polarity_factor:0.8,weight:0.576}]);
   assert.strictEqual(yi.score, 3);
-  assert.strictEqual(jia.score, 4);
+  assert.strictEqual(jia.score, 3, '藏支强根相神封顶3分');
 });
 test('禄刃格相神规则与取用一致：建禄甲木月透丙食神，规则文字不再显示为“无”', () => {
   const r = calc('1994-02-17T12:00');
@@ -965,7 +965,7 @@ test('禄刃格多透非比劫：按根气取最强，不按年→月→时先�
   const wuJi = (r.geju_detail.ji_eval||[]).find(e=>e.ten_god==='偏印');
   assert.ok(wuJi && wuJi.visible && wuJi.root === 0.288 && wuJi.strong === true);
   assert.strictEqual(r.four['4.2'].B, 4);
-  assert.strictEqual(r.four['4.2'].C, 1);
+  assert.strictEqual(r.four['4.2'].C, 0);
   assert.strictEqual(r.four['4.3'].fit_stem, '壬');
   assert.strictEqual(r.four['4.3'].fit_root, 0.696);
   assert.strictEqual(r.four['4.3'].day_root, 0.8);
@@ -1926,6 +1926,20 @@ test('备选相神分层：主相神透干、备选仅藏支时不跨层判相�
   assert.ok(!r.four['4.1'].basis.includes('相战'));
   assert.ok(r.four['4.1'].basis.includes('仅得丁、丙藏支部分救应'));
   assert.ok(gd.xiang_cooperation_shadow.score > 2, '撤掉跨层相战惩罚后，相神配合影子分不应仍被压到2.00');
+  // 第二轮口径修正：4.2 状态/完整度不再把败中有救当满档；强忌任一命中忌神项即0；藏支强根相神封顶3分
+  const p42 = r.four['4.2'], d42 = p42.detail;
+  assert.strictEqual(d42.F, 1, '败中有救状态分应为1而非2');
+  assert.strictEqual(d42.raw_scores.D, 1, '败中有救完整度应为1而非2');
+  assert.strictEqual(d42.P, 1);
+  assert.strictEqual(p42.A, 2);
+  const xe = d42.xiang_eval;
+  assert.strictEqual(xe.find(e=>e.stem==='壬').score, 3);
+  assert.strictEqual(xe.find(e=>e.stem==='丙').score, 3, '藏支强根相神最高3分，不得与透干强根同为4');
+  assert.strictEqual(xe.find(e=>e.stem==='丁').score, 3);
+  assert.strictEqual(p42.B, 3);
+  assert.strictEqual(p42.C, 0, '存在透干有根忌神时忌神子项应直接取最低档0');
+  assert.strictEqual(p42.D, 1);
+  assert.strictEqual(p42.score, 6);
 });
 test('单路线次相神：伤官↔正官敌对对对称判定，中根≥0.40 降为成中有败', () => {
   // 丁未 辛亥 甲午 壬申，偏印格；主相神丁伤官，次相神辛正官（根气 0.48）
@@ -2195,10 +2209,11 @@ test('第 94 轮规则：建禄敌对降档 / 伤官用劫 / 伤官见官两印�
   assert.strictEqual(r.bazi_core.geju_status, '成中有败');
   assert.deepStrictEqual(r.geju_detail.xiang_root_smashed, ['甲']);
   assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 65.7);
-  // 同型 T1 高贵财格不被误伤（藏支强根相神可按强根档升格，成格；病药按解化后1.00计 → 77.0）
+  // 同型 T1 高贵财格不被误伤（成格；藏支强根相神封顶3分后病药按解化后1.00计 → 76.0）
   r = run('甲子 壬申 己亥 辛未');
   assert.strictEqual(r.bazi_core.geju_status, '成格');
-  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 77.0);
+  assert.strictEqual(r.four['4.2'].B, 3);
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 76.0);
 });
 
 test('第 95 轮规则：两气成象按干支本气补判（相生限日主为生方；相克单列；无支根反克不入）', () => {
