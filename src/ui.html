@@ -1247,8 +1247,8 @@ function scoreText(c){
 // R12：开发集 474 例重算后的综合分 / 命局分分布 P20 / P50 / P80 / P90（留出集仅作复核，不参与阈值标定）
 const LEGACY_BAND_THRESHOLDS = [34, 60, 70, 75];
 const R12_BAND_THRESHOLDS = {
-  comprehensive: [49.6, 59.0, 67.1, 70.1],
-  mingju: [51.4, 60.0, 66.6, 69.4]
+  comprehensive: [50.3, 59.6, 67.6, 71.1],
+  mingju: [51.9, 60.2, 66.9, 70.2]
 };
 const SCORE_BAND_DEFS = [
   {id:1, pct:'后20%'},
@@ -1843,6 +1843,7 @@ function r12LuckText(status){
     luck_root_supplied:'虚透无根，大运补根',
     natal_root_luck_absent:'藏支有根，岁运未补',
     luck_floating:'原局无根，岁运虚浮',
+    absent:'原局未见，不计岁运',
     no_luck_signal:'无岁运信号',
     unknown:'岁运未定'
   })[status] || status || '—';
@@ -1871,18 +1872,22 @@ function r12RootBaseScore(x){
   return 0;
 }
 function r12RecordBreakdown(x){
-  const dimCount=(x.direction_support||[]).length;
+  const luck = x.luck_coupling||{};
+  if(x.absent){
+    const score = x.quality_score!=null ? clamp(Number(x.quality_score),0,10) : 0;
+    return {score, base:0, dimCount:0, dirBonus:0, adjBonus:0, dmgPen:0, luckBonus:0, dmg:'none', parts:['原局未见，固定 0 分'], flags:[], luck};
+  }
+  const dimCount=(x.qualified_support||x.direction_support||[]).length;
   const base = r12RootBaseScore(x);
   const dirBonus = dimCount>=2?1:dimCount===1?0.5:0;
   const adjBonus = x.adjacent_to_anchor?1:0;
   const dmg = (x.damage && x.damage.damage_level) || 'none';
   const dmgPen = dmg==='strong'?1.5:dmg==='moderate'?1:dmg==='light'?0.5:0;
-  const luck = x.luck_coupling||{};
   const ageWeight = luck.age_weight ?? 1;
   const luckBonus = luck.positive?1*ageWeight:luck.status==='natal_root_luck_absent'?-0.5:0;
   const fallback = clamp(Math.round((base+dirBonus+adjBonus-dmgPen+luckBonus)*100)/100,0,10);
   const score = x.quality_score!=null ? clamp(Number(x.quality_score),0,10) : fallback;
-  const luckSign = luckBonus>0?'+':luckBonus<0?'−':'±';
+  const luckSign = luckBonus>0?'+':luckBonus<0?'−':'';
   const parts=[`基础 ${num1(base)}`,`方向 ${num1(dirBonus)}`,`贴邻 ${num1(adjBonus)}`,`受损 ${'−'+num1(dmgPen)}`,`岁运 ${luckSign}${num1(Math.abs(luckBonus))}`];
   return {score, base, dimCount, dirBonus, adjBonus, dmgPen, luckBonus, dmg, parts, flags:(x.damage&&x.damage.flags)||[], luck};
 }
@@ -1893,15 +1898,17 @@ const R12_PILLAR_POS={year:0,month:1,day:2,hour:3};
 function r12RecordHTML(x, anchor, anchorRole, anchorStem){
   const b=r12RecordBreakdown(x);
   const rootEv=r12RootEvLines(x.root_evidence||[]);
-  const visibleTxt=x.visible?'透干':(x.hidden?'藏支':'未见');
-  const supportTxt=b.dimCount?`${b.dimCount} 派支持`:'无三派同向支持';
+  const vps=x.visible_pillars||[];
+  const visibleTxt=x.visible?(vps.length>1?`透干（${vps.map(p=>ROLE_CN[p]||p).join('、')}）`:'透干'):(x.hidden?'藏支':'未见');
+  const supportTxt=x.absent?'原局未见，不计方向支持':(b.dimCount?`${b.dimCount} 派支持`:'无三派同向支持');
   const anchorLabel=ROLE_CN[anchor]||anchor||'—';
-  const candLabel=ROLE_CN[x.pillar]||x.pillar||'柱位未定';
-  const posDelta=x.pillar&&anchor!=null ? Math.abs(R12_PILLAR_POS[anchor]-R12_PILLAR_POS[x.pillar]) : null;
+  const candPillar=x.adjacent_pillar||x.pillar;
+  const candLabel=ROLE_CN[candPillar]||candPillar||'柱位未定';
+  const posDelta=candPillar&&anchor!=null&&R12_PILLAR_POS[anchor]!=null&&R12_PILLAR_POS[candPillar]!=null ? Math.abs(R12_PILLAR_POS[anchor]-R12_PILLAR_POS[candPillar]) : null;
   const distTxt=posDelta==null?'柱位未定':posDelta===0?'同柱锚点':posDelta===1?'相邻一柱':posDelta===2?'相隔两柱':'遥隔三柱';
   const locTxt=posDelta==null?'':(posDelta===0 ? `${anchorLabel}` : `${anchorLabel}–${candLabel}`);
   const distPart=posDelta==null?'柱位未定':distTxt;
-  const adjTxt=x.adjacent_to_anchor?`贴近格局锚点（${locTxt}${locTxt?'，':''}${distPart}）`:`离格局锚点较远（${locTxt}${locTxt?'，':''}${distPart}）`;
+  const adjTxt=anchor==null?'锚点未定，未计贴邻':(x.adjacent_to_anchor?`贴近格局锚点（${locTxt}${locTxt?'，':''}${distPart}）`:`离格局锚点较远（${locTxt}${locTxt?'，':''}${distPart}）`);
   const flags=(b.flags||[]).map(esc).join('、');
   const dmgTxt=`${r12DamageText(b.dmg)}${flags?`（${flags}）`:''}`;
   const luckAgeNote = b.luck.positive ? (b.luck.age_weight < 1 ? '（20–50岁外，加分×0.5）' : '（20–50岁内）') : '';
@@ -2029,11 +2036,11 @@ function expR12Synergy(r, src, role){
   const rules=[
     '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
     '偏印格相神表含七杀（杀印相生），与正财/偏财/正官/伤官同入正式相神候选与正式总分；R12 仅作影子诊断展示。',
-    '根气：强根 ≥0.60、中强根 0.40–0.59、有效根 0.30–0.39、微根 >0；同五行异阴阳按偏根折减。',
+    '根气：强根 ≥0.60、中强根 0.40–0.59、有效根 0.30–0.39、微根 >0；同五行异阴阳按偏根折减。藏支按五行判定（如丙见藏丁即属藏支有根），多个透干柱位按是否靠近锚点任一命中判定贴邻。',
     '方向一致：检查格局相神、调候、扶抑三派是否同向；支持派数越多加分越高，方向冲突时不给同向加分。',
     '贴邻锚点：先取格神天干所在柱位为锚（年/月/日/时；禄刃格锚为日柱，外格锚为外格核心柱；外格核心未定格柱时，若核心五行可由日干代表则锚为日柱，否则不强行按月份锚定）。透干候选按自身天干所在柱定位，不用藏干根位；藏支候选按首条根气所在柱定位。候选柱位与锚点同柱或相邻一柱记为贴近，相隔两柱/三柱记为离远；相神组中主相神沿用格局详情已判定的贴邻结论，其余相神候选按自身柱位与锚点计算；格神藏月令时仅月干相神算贴邻。',
     '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录；调候主用/次用的受克范围按调候自身判定（月令主用有豁免口径，地支克根也计入受损），未构成受克时不套用通用透干克扣分；构成受损的按强克 −1.5、中等受损 −1、轻微受损 −0.5 扣分，多重受损按最高档位扣分、不重复叠加；有有效救应可减轻，合去忌神或合化成功不再按合绊扣分（仍保留记录）。',
-    '岁运耦合：大运透出原局所用天干或地支补根为 +1；命中大运落在 20–50 岁区间按全额，区间外命中加分×0.5；藏支有根但全步大运均无该五行信号 −0.5；原局无根只靠大运天干虚浮不加分，大运地支补到根则按“虚透补根”计 +1。藏支待运透干单列，不直接等同原局已经透出。',
+    '岁运耦合：大运透出原局所用天干或地支补根为 +1；命中大运落在 20–50 岁区间按全额，区间外命中加分×0.5；藏支有根但全步大运均无该五行信号 −0.5；原局无根只靠大运天干虚浮不加分，大运地支补到根则按“虚透补根”计 +1。藏支待运透干单列，不直接等同原局已经透出；原局未见候选不计岁运加减，也不纳入岁运正向比例。',
     '诊断质量基础根气分：透干强根 7、透干中强根 5.5、透干有效根 4.5、透干微根 3.0、透干无根 1.5；藏支强根 5.0、藏支中强根 3.8、藏支有效根 2.8、藏支微根 1.5、藏支无根 0；只有透干且强根才拿满基础 7 分，再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];
   return expHead('当前得分', num1(score), ' / 10', formula) + expLogic(logic) + recordBlock + expRules(rules);

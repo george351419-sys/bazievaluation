@@ -25,11 +25,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[49.59,1],[49.6,2],[58.99,2],[59.0,3],[67.09,3],[67.1,4],[70.09,4],[70.1,5]];
+const r12Cases = [[50.29,1],[50.3,2],[59.59,2],[59.6,3],[67.59,3],[67.6,4],[71.09,4],[71.1,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[51.39,1],[51.4,2],[59.99,2],[60.0,3],[66.59,3],[66.6,4],[69.39,4],[69.4,5]];
+const r12MingjuCases = [[51.89,1],[51.9,2],[60.19,2],[60.2,3],[66.89,3],[66.9,4],[70.19,4],[70.2,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }
@@ -129,6 +129,8 @@ assert(src.includes('中强根（0.40–0.59）') && src.includes('有效根（0
 assert(src.includes('真破格边界：基线 4.1 固定 0 分') && src.includes('合去忌神或合化成功不再按合绊扣分'), 'R12 真破格边界或合绊例外说明缺失');
 assert(src.includes('fitGuardTxt') && src.includes('baseFitA') && src.includes('Number(baseFitA)>0') && src.includes('a_base=') && src.includes('禄刃格月令保护折减'), 'R12 格局适配缺少月令冲刑折减括号说明或零分护栏');
 assert(src.includes('藏支有根，大运补根') && src.includes('虚透无根，大运补根') && src.includes('全步大运均无该五行信号 −0.5'), 'R12 岁运耦合新状态或未补扣分口径说明缺失');
+assert(src.includes('if(x.absent){') && src.includes('原局未见，固定 0 分') && src.includes('原局未见，不计方向支持') && src.includes('藏支按五行判定'), 'R12 未见候选 UI 零分护栏或藏支五行口径说明缺失');
+assert(src.includes('vps.length>1') && src.includes('x.adjacent_pillar||x.pillar'), 'R12 多透干柱位展示或贴邻柱位回退缺失');
 assert(src.includes('调候自身判定') && src.includes('未构成受克时不套用通用透干克扣分') && src.includes('不强行按月份锚定'), 'R12 调候受克范围或外格无锚说明缺失');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
 for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '强克受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {

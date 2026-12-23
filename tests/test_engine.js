@@ -154,14 +154,16 @@ test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候
   assert.strictEqual(f3['戊'].damage.he_rescue_ji, true);
   assert.strictEqual(f3['戊'].damage.he_bound, false);
   assert.ok(f3['戊'].damage.flags.some(f=>f.indexOf('合去忌神不扣')>=0));
-  // 吴佩孚：调候主用甲有救应，次用丙不得继承主用救应
-  const r4 = ov('甲戌 戊辰 戊申 壬子');
+  // 郑正秋：调候主用丁有地支救应，次用庚无救应，不得继承主用救应
+  const r4 = ov('庚寅 甲申 甲申 甲戌');
   const th4 = r4.yonghen_diagnosis.tiaohou_records;
   const primary4 = th4.find(x=>x.legacy_ref && x.legacy_ref.row!=='secondary');
   const secondary4 = th4.find(x=>x.legacy_ref && x.legacy_ref.row==='secondary');
   assert.ok(primary4 && secondary4);
   assert.strictEqual(primary4.damage.rescue_effective, true);
+  assert.strictEqual(primary4.damage.rescue_scope, 'branch');
   assert.strictEqual(secondary4.damage.rescue_effective, false);
+  assert.strictEqual(secondary4.damage.rescue_scope, 'none');
 });
 test('R12 贴邻与根气档位：多相神各自按柱位判贴邻，根气区分中强根/有效根', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
@@ -223,6 +225,39 @@ test('R12 岁运耦合状态：藏支有根分类处理，原局无根只靠岁�
   assert.ok(f4['乙'].luck_coupling.luck_zhi_hits > 0);
   assert.strictEqual(f4['乙'].luck_coupling.status, 'luck_root_supplied');
   assert.strictEqual(f4['乙'].luck_coupling.positive, true);
+});
+test('R12 藏支同五行异阴阳、多透干柱位与原局未见候选护栏', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  // 吴佩孚：丙火虽未透，戌中藏丁火，同五行异阴阳为偏根 → 应记藏支有根，不得判未见
+  const r1 = ov('甲戌 戊辰 戊申 壬子');
+  const s1 = r1.yonghen_diagnosis.tiaohou_records.find(x=>x.legacy_ref && x.legacy_ref.row==='secondary');
+  assert.strictEqual(s1.stem, '丙');
+  assert.strictEqual(s1.visible, false);
+  assert.strictEqual(s1.hidden, true);
+  assert.strictEqual(s1.absent, false);
+  assert.ok(s1.root > 0 && s1.root < 0.10);
+  assert.ok(s1.root_evidence.some(e=>e.hidden_stem==='丁' && e.same_polarity===false));
+  assert.ok(s1.quality_score > 0);
+  // 董中堂：庚在年、月两处透出，锚在日柱，月干那次相邻 → 贴邻应取相邻的月柱而不是只看首个年柱
+  const r2 = ov('庚申 庚辰 戊辰 戊午');
+  const f2 = r2.yonghen_diagnosis.fuyi.find(x=>x.stem==='庚');
+  assert.deepStrictEqual(f2.visible_pillars, ['year','month']);
+  assert.strictEqual(f2.pillar, 'year');
+  assert.strictEqual(f2.adjacent_to_anchor, true);
+  assert.strictEqual(f2.adjacent_pillar, 'month');
+  // 章太炎：丙火原局既未透也未藏（无火之藏干）→ 真未见，固定 0 分，不计受损/岁运且不污染岁运正向比例
+  const r3 = ov('戊辰 乙丑 癸卯 庚申');
+  const p3 = r3.yonghen_diagnosis.tiaohou_records.find(x=>x.legacy_ref && x.legacy_ref.row!=='secondary');
+  assert.strictEqual(p3.stem, '丙');
+  assert.strictEqual(p3.absent, true);
+  assert.strictEqual(p3.quality_score, 0);
+  assert.strictEqual(p3.damage.damage_level, 'none');
+  assert.deepStrictEqual(p3.damage.flags, []);
+  assert.strictEqual(p3.luck_coupling.status, 'absent');
+  const absentSignal = [...r3.yonghen_diagnosis.geju_xiang,...r3.yonghen_diagnosis.tiaohou_records,...r3.yonghen_diagnosis.fuyi]
+    .filter(x=>x.absent).every(x=>x.luck_coupling.status==='absent' && !x.luck_coupling.positive);
+  assert.strictEqual(absentSignal, true);
 });
 test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，外格无锚不套月令且藏月仅限制相神', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
