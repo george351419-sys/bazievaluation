@@ -2200,10 +2200,16 @@ function createEngine(DATA){
     };
     const damageForRecord=(rec, role)=>{
       const el=rec.element, controller=CONTROLLED_BY[el];
-      const ctrlVisibleStems=visibleStems.filter(g=>STEM_EL[g]===controller);
-      const ctrlStem=ctrlVisibleStems.reduce((best,g)=>rootOf(controller,g).root_level>rootOf(controller,best).root_level?g:best, repStemForEl(controller,chart,dayGan));
+      // 日主本身不是外部忌神/克神：格局相神、扶抑候选的外部受克只查年、月、时干，日干不参与；
+      // 调候主用/次用的天干受克仍沿用正式 4.4 的 scope 证据，避免把正式调候判定误改成外部规则。
+      const formalTiaohou = role==='tiaohou' && (tiaohou.primary===rec.stem || (rec.legacy_ref && rec.legacy_ref.row==='secondary'));
+      const ctrlVisibleStems=PILLARS.filter(pillar=>formalTiaohou || pillar!=='day').map(pillar=>chart[pillar].gan).filter(g=>STEM_EL[g]===controller);
+      const ctrlRepRoot=repStemForEl(controller,chart,dayGan);
+      // 无外部透干克神时，诊断字段不再把日干回填为克神；根气估算仍保留原代表干，避免改动藏支根极性。
+      const ctrlRepSafe=formalTiaohou ? ctrlRepRoot : null;
+      const ctrlStem=ctrlVisibleStems.reduce((best,g)=>rootOf(controller,g).root_level>rootOf(controller,ctrlRepRoot).root_level?g:best, ctrlRepSafe);
       const ctrlVisible=ctrlVisibleStems.length>0;
-      const ctrlRoot=rootOf(controller,ctrlStem).root_level;
+      const ctrlRoot=rootOf(controller,ctrlRepRoot).root_level;
       if(rec.absent){
         return {controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
           controller_threat:false, he_partner:null, he_partner_pillar:null, he_source_pillar:null, he_role:null, he_bound:false, he_rescue_ji:false, he_hua:false, he_events:[],

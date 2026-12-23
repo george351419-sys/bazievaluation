@@ -3454,10 +3454,16 @@ function createEngine(DATA){
     };
     const damageForRecord=(rec, role)=>{
       const el=rec.element, controller=CONTROLLED_BY[el];
-      const ctrlVisibleStems=visibleStems.filter(g=>STEM_EL[g]===controller);
-      const ctrlStem=ctrlVisibleStems.reduce((best,g)=>rootOf(controller,g).root_level>rootOf(controller,best).root_level?g:best, repStemForEl(controller,chart,dayGan));
+      // 日主本身不是外部忌神/克神：格局相神、扶抑候选的外部受克只查年、月、时干，日干不参与；
+      // 调候主用/次用的天干受克仍沿用正式 4.4 的 scope 证据，避免把正式调候判定误改成外部规则。
+      const formalTiaohou = role==='tiaohou' && (tiaohou.primary===rec.stem || (rec.legacy_ref && rec.legacy_ref.row==='secondary'));
+      const ctrlVisibleStems=PILLARS.filter(pillar=>formalTiaohou || pillar!=='day').map(pillar=>chart[pillar].gan).filter(g=>STEM_EL[g]===controller);
+      const ctrlRepRoot=repStemForEl(controller,chart,dayGan);
+      // 无外部透干克神时，诊断字段不再把日干回填为克神；根气估算仍保留原代表干，避免改动藏支根极性。
+      const ctrlRepSafe=formalTiaohou ? ctrlRepRoot : null;
+      const ctrlStem=ctrlVisibleStems.reduce((best,g)=>rootOf(controller,g).root_level>rootOf(controller,ctrlRepRoot).root_level?g:best, ctrlRepSafe);
       const ctrlVisible=ctrlVisibleStems.length>0;
-      const ctrlRoot=rootOf(controller,ctrlStem).root_level;
+      const ctrlRoot=rootOf(controller,ctrlRepRoot).root_level;
       if(rec.absent){
         return {controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
           controller_threat:false, he_partner:null, he_partner_pillar:null, he_source_pillar:null, he_role:null, he_bound:false, he_rescue_ji:false, he_hua:false, he_events:[],
@@ -5503,8 +5509,8 @@ function scoreText(c){
 // R12：开发集 474 例重算后的综合分 / 命局分分布 P20 / P50 / P80 / P90（留出集仅作复核，不参与阈值标定）
 const LEGACY_BAND_THRESHOLDS = [34, 60, 70, 75];
 const R12_BAND_THRESHOLDS = {
-  comprehensive: [50.3, 59.6, 67.6, 71.1],
-  mingju: [51.9, 60.2, 66.9, 70.2]
+  comprehensive: [50.3, 59.6, 67.7, 71.2],
+  mingju: [52.1, 60.2, 67.0, 70.4]
 };
 const SCORE_BAND_DEFS = [
   {id:1, pct:'后20%'},
@@ -6295,7 +6301,7 @@ function expR12Synergy(r, src, role){
     '根气：强根 ≥0.60、中强根 0.40–0.59、有效根 0.30–0.39、微根 >0；同五行异阴阳按偏根折减。藏支按五行判定（如丙见藏丁即属藏支有根），多个透干柱位按是否靠近锚点任一命中判定贴邻。',
     '方向一致：检查格局相神、调候、扶抑三派是否同向；支持派数越多加分越高，方向冲突时不给同向加分。',
     '贴邻锚点：先取格神天干所在柱位为锚（年/月/日/时；禄刃格锚为日柱，外格锚为外格核心柱；外格核心未定格柱时，若核心五行可由日干代表则锚为日柱，否则不强行按月份锚定）。透干候选按全部透干柱位定位，其中任一柱位与锚点同柱或相邻一柱即记为贴近，不用藏干根位；藏支候选按首条根气所在柱定位。相隔两柱/三柱记为离远；相神组中主相神沿用格局详情已判定的贴邻结论，其余相神候选按自身柱位与锚点计算；格神藏月令时仅月干相神算贴邻。',
-    '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录；调候主用/次用的受克范围按调候自身判定（月令主用有豁免口径，地支克根也计入受损），未构成受克时不套用通用透干克扣分；构成受损的按强克 −1.5、中等受损 −1、轻微受损 −0.5 扣分，多重受损按最高档位扣分、不重复叠加；调候有有效救应可减轻，合去忌神或合化成功不再按合绊扣分（仍保留记录）；同一透干候选多柱各自成合时逐柱记录，主受损取最不利的合绊事件，被正式合组锁定挤掉的相邻配对不重复计合绊。',
+    '受损合绊：通用忌神克制只查年、月、时干，日干本身不作为外部克神；天干五合/地支合绊、根支逢冲均记录；调候主用/次用的受克范围按调候自身判定（月令主用有豁免口径，地支克根也计入受损），未构成受克时不套用通用透干克扣分；构成受损的按强克 −1.5、中等受损 −1、轻微受损 −0.5 扣分，多重受损按最高档位扣分、不重复叠加；调候有有效救应可减轻，合去忌神或合化成功不再按合绊扣分（仍保留记录）；同一透干候选多柱各自成合时逐柱记录，主受损取最不利的合绊事件，被正式合组锁定挤掉的相邻配对不重复计合绊。',
     '岁运耦合：大运透出原局所用天干或地支补根为 +1；命中大运落在 20–50 岁区间按全额，区间外命中加分×0.5；藏支有根但全步大运均无该五行信号 −0.5；原局无根只靠大运天干虚浮不加分，大运地支补到根则按“虚透补根”计 +1。藏支待运透干单列，不直接等同原局已经透出；原局未见候选不计岁运加减，也不纳入岁运正向比例。',
     '诊断质量基础根气分：透干强根 7、透干中强根 5.5、透干有效根 4.5、透干微根 3.0、透干无根 1.5；藏支强根 5.0、藏支中强根 3.8、藏支有效根 2.8、藏支微根 1.5、藏支无根 0；只有透干且强根才拿满基础 7 分，再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];

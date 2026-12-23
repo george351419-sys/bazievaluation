@@ -309,6 +309,18 @@ test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，
   assert.strictEqual(f4['癸'].pillar, 'day');
   assert.strictEqual(f4['癸'].adjacent_to_anchor, true);
 });
+test('R12 通用克神排除日主：扶抑候选不把日干本人当作外部忌神', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r = ov('己亥 丁卯 乙未 己卯');
+  const x = r.yonghen_diagnosis.fuyi.find(z => z.stem === '己');
+  assert.ok(x);
+  assert.strictEqual(x.damage.controller, '木');
+  assert.strictEqual(x.damage.controller_visible, false);
+  assert.strictEqual(x.damage.controller_threat, false);
+  assert.strictEqual(x.damage.damage_level, 'none');
+  assert.ok(!x.damage.flags.some(f => f.startsWith('忌神五行')));
+});
 test('R12 真破格边界：状态分归零，格局核心按原始 P+F 拆分且与 raw_scores 一致', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
