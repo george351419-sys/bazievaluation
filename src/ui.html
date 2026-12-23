@@ -133,15 +133,20 @@ input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,inp
 .bz-parts{display:flex; flex-wrap:wrap; gap:5px 6px; margin-top:2px}
 .bz-part{display:inline-flex; align-items:baseline; gap:3px; padding:3px 8px; border-radius:99px; background:rgba(20,42,35,.055); font-size:10.5px; color:var(--muted); white-space:nowrap}
 .bz-part b{font-family:"Noto Serif SC",serif; font-size:12px; color:var(--ink); font-weight:700}
-.bz-xy-card{display:flex; flex-direction:column; gap:10px; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.56); min-width:0}
-.bz-xy-row{display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap}
-.bz-xy-label{flex:none; min-width:54px; padding-top:5px; font-size:11px; color:var(--muted); font-weight:600}
-.bz-xy-pills{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
-.bz-el-pill{display:inline-flex; align-items:baseline; gap:4px; padding:3px 11px; border-radius:99px; border:1.5px solid var(--jade); background:rgba(255,255,255,.62); font-family:"Noto Serif SC",serif; font-size:17px; font-weight:700; line-height:1.45}
-.bz-el-pill small{font-family:"Noto Sans SC",sans-serif; font-size:9.5px; font-weight:500; color:var(--muted)}
-.bz-el-pill.bad{border-color:rgba(179,75,54,.65); background:var(--cinnabar-soft); color:#8b3423}
-.bz-el-pill.none{border-color:var(--line); color:var(--muted); font-size:12px; font-family:inherit; font-weight:500; padding:5px 11px}
-.bz-xy-note{font-size:11px; color:var(--muted); line-height:1.65}
+.bz-insight-card{display:flex; flex-direction:column; gap:10px; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.56); min-width:0}
+.bz-insight-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px; align-items:stretch}
+.bz-insight-panel{display:flex; flex-direction:column; min-width:0; padding:9px 10px 10px; border:1px solid rgba(30,90,74,.16); border-radius:11px; background:rgba(239,247,242,.72)}
+.bz-insight-panel.cons{border-color:rgba(179,75,54,.18); background:rgba(251,242,236,.72)}
+.bz-insight-head{display:flex; align-items:center; gap:6px; margin-bottom:7px; font-size:11px; font-weight:700; color:#1e5a4a; letter-spacing:.04em}
+.bz-insight-panel.cons .bz-insight-head{color:#9b432f}
+.bz-insight-head i{width:7px; height:7px; border-radius:50%; background:currentColor; flex:none}
+.bz-insight-head small{margin-left:auto; font-size:9.5px; font-weight:500; color:var(--muted); letter-spacing:0}
+.bz-insight-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.bz-insight-list li{display:flex; align-items:flex-start; gap:6px; min-width:0; font-size:10.5px; line-height:1.55; color:var(--muted)}
+.bz-insight-list li .bz-insight-dot{flex:none; width:15px; height:15px; margin-top:1px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#fff; background:#2d7a63}
+.bz-insight-panel.cons .bz-insight-dot{background:#b34b36}
+.bz-insight-list li b{display:block; margin-bottom:1px; font-size:11px; color:var(--ink); font-weight:700; line-height:1.45}
+.bz-insight-list li span{display:block}
 .bz-detail-btn{align-self:flex-start; margin-top:1px; border:1px solid rgba(30,90,74,.28); background:rgba(255,255,255,.6); border-radius:9px; padding:7px 13px; font-size:12px; color:var(--jade); font-weight:600; transition:.18s ease}
 .bz-detail-btn:hover{background:var(--jade); color:#fbf7ee; border-color:var(--jade)}
 .bz-section{margin-top:12px}
@@ -496,6 +501,7 @@ details.acc[open] .acc-hint{display:none}
   .bz-birth-row{grid-template-columns:1fr 1fr}
   .bz-tt-seg{grid-column:span 2}
   .bz-summary-grid{grid-template-columns:1fr}
+  .bz-insight-grid{grid-template-columns:1fr}
   .bz-score-line strong{font-size:42px}
   .bz-sec-card{padding:13px 11px 14px}
   .bz-rule-grid{grid-template-columns:1fr 1fr}
@@ -3569,6 +3575,172 @@ function runBaziCompute(){
     finally { if(seq === baziComputeSeq){ $('bzRunBtn').disabled = false; stateEl.classList.add('hidden'); } }
   }, 20);
 }
+function chartInsightList(r){
+  const pros = [], cons = [], seen = new Set();
+  const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const add = (arr, title, text) => {
+    if(!title || !text || seen.has(title)) return;
+    seen.add(title); arr.push({ title, text });
+  };
+  const f = r.four || {}, sc = r.scores || {}, st = r.strength_detail || {};
+  const g41 = f['4.1'] || {}, g43 = f['4.3'] || {}, g44 = f['4.4'] || {};
+  const by = r.bingyao_detail || {};
+  const geName = String(g41.primary_geju || '').trim() || '格局';
+  const state = String(g41.resolved_state || g41.raw_state || '').trim();
+  const isSpecial = !!g41.special_ge || !!g43.is_follow;
+  const hasBing = by.status === 'ok' && by.source === 'geju_ji' && !!by.bing_label;
+
+  // 格局成败与救应
+  if(state === '成格无破'){
+    add(pros, isSpecial ? '特殊格局成格' : '格局成格无破', isSpecial
+      ? `${geName}成格无破，外格取势清晰成立，不宜按常格破格论。`
+      : `${geName}格神与相神配合完整，原局未见有力破格因素，格局框架稳。`);
+  } else if(state.includes('败中有救')){
+    if(state.includes('部分') || String(g41.rescue_grade || '').includes('部分')){
+      const bingBit = hasBing && ['severe', 'mild'].includes(by.bing_state) ? `；${by.bing_label}尚未获有效化解` : '';
+      add(cons, '格局救应不足', `${geName}呈「${state}」，原局有救但力度有限${bingBit}，格局承压后的修复力偏弱。`);
+    } else {
+      add(pros, '格局败中有救', `${geName}呈「${state}」，虽受忌神攻格，但原局救应有效，格局仍立。`);
+    }
+  } else if(state.includes('成中有败')){
+    add(cons, '格局带破点', `${geName}呈「${state}」，格局主体仍成但存在破点，需岁运或外部条件补足。`);
+  } else if(state.includes('真破格')){
+    add(cons, '格局真破格', `${geName}真破格，原局格局核心受损明显，稳定性偏弱。`);
+  }
+
+  // 病药：格局败中有救已在上面合并说明，其余情况单列
+  if(hasBing && num(by.baseline) === 0 && !state.includes('败中有救')){
+    const bingRoot = by.bing_state === 'severe' ? '透干有根，病势较实' : (by.bing_state === 'mild' ? '虚透有根，属轻病' : '原局未解');
+    add(cons, '病神未解', `${by.bing_label}：病神${by.bing_desc || '已成病'}${bingRoot}，原局药神${by.bing_rescue_state === 'partial' ? '仅部分到位' : '力量不足'}。`);
+  } else if(hasBing && by.bing_rescue_state === 'effective' && num(by.baseline) >= 0.5){
+    add(pros, '病处有救', `原局${by.bing_label || '病处'}已见有效救应，病神受制，结构破损有修补。`);
+  }
+
+  // 日主旺衰
+  const tag = String(st.tag || '').trim();
+  const shareF = Number(st.share_f);
+  const shareTxt = Number.isFinite(shareF) ? `（F占比 ${num1(shareF * 100)}%）` : '';
+  if(isSpecial && tag && !state.includes('真破格')){
+    const specialFit = state === '成格无破' ? '是顺势成格所需' : '仍按顺势格局取用';
+    add(pros, '顺势格局可论', `${geName}属特殊格局，日主${tag}${shareTxt}${specialFit}，取用以格局气势为主，不按常格扶抑逆推。`);
+  } else if(tag === '身弱'){
+    add(cons, '日主偏弱', `日主身弱${shareTxt}，自身承载与抗泄能力有限，宜得印比生扶，不宜再受财官食伤重泄。`);
+  } else if(tag === '身旺' && Number.isFinite(shareF) && shareF >= 0.68){
+    add(cons, '印比偏旺', `日主身旺${shareTxt}，自身与印比力量偏重，需财官食伤疏导。`);
+  } else if(tag === '身旺'){
+    add(pros, '日主有气', `日主身旺${shareTxt}，自身承载与抗压能力较足。`);
+  } else if(tag === '中和偏旺'){
+    add(pros, '气势较均衡', `日主中和偏旺${shareTxt}，整体接近中和，承受与疏导空间较好。`);
+  } else if(tag === '中和偏弱'){
+    add(pros, '底子接近中和', `日主中和偏弱${shareTxt}，并非极弱，逢印比岁运更易得力。`);
+  }
+
+  // 调候：主用可用、次用透干、受制得救与不足
+  const thPrim = String(g44.primary || '').trim(), thState = String(g44.primary_state || '').trim();
+  const thSec = String(g44.secondary || '').trim(), thSecState = String(g44.secondary_state || '').trim();
+  const thScore = num(g44.score), thActive = !!thPrim && !!thState && thState !== '原局无';
+  const thRootBit = num(g44.primary_root) > 0 ? `（根气 ${num2(num(g44.primary_root))}）` : '';
+  if(thActive){
+    if(g44.rescue_state === 'effective' && g44.restriction && g44.restriction !== 'none'){
+      add(pros, '调候受制得救', `调候主用${thPrim}${thState}${thRootBit}，虽受${g44.controller || '忌神'}牵制，但原局救应有效，寒暖调节仍有可用之力。`);
+    } else if(thScore >= 7){
+      add(pros, '调候有抓手', `调候主用${thPrim}${thState}${thRootBit}${thSec && thSecState === '透干' ? `，次用${thSec}透干` : ''}，寒暖燥湿有可用之字。`);
+    } else if(thSec && thSecState === '透干'){
+      add(pros, '调候次用透干', `调候主用${thPrim}${thState}${thRootBit}，次用${thSec}透干，可辅助调候。`);
+    }
+  } else if(thSec && thSecState === '透干'){
+    add(pros, '调候次用可用', `主调候用神原局不见，但次用${thSec}透干，仍有一定调候之力。`);
+  }
+  if(thState === '原局无' && !thSec){
+    add(cons, '调候用神不见', `调候主用${thPrim || '—'}原局不见，次用亦缺，寒暖燥湿缺少原局抓手。`);
+  } else if(thState === '原局无' && thSec && thSecState !== '透干'){
+    add(cons, '调候用神偏弱', `调候主用不见，次用${thSec}${thSecState || '不透'}，寒暖平衡抓手不足。`);
+  } else if(thActive && thState === '仅藏' && thScore < 6 && !(thSec && thSecState === '透干')){
+    add(cons, '主调候藏而不透', `调候主用${thPrim}仅藏支中、原局不透，需待岁运透出才能充分发挥调候作用。`);
+  }
+  if(thActive && thScore <= 4 && !cons.some(x => x.title === '主调候藏而不透')){
+    add(cons, '调候力度不足', `调候评分仅 ${num1(thScore)}/10，${thPrim}${thState}，寒暖平衡力度偏弱。`);
+  }
+
+  // 结构补充（过旺、刑冲合害、特殊保护）
+  const supParts = sc.supplement_parts || {};
+  const supDefs = [['6.1', '格局外协调', 6], ['6.2', '关键干支结构', 8], ['6.3', '特殊结构保护', 4]];
+  const supp = num(sc.supplement_total);
+  const goodParts = supDefs.filter(d => num(supParts[d[0]]) >= d[2] * 0.75).map(d => d[1]);
+  const weakParts = supDefs.filter(d => num(supParts[d[0]]) < d[2] * 0.5).map(d => d[1]);
+  if(supp >= 14){
+    add(pros, '结构补充较稳', `结构补充 ${num1(supp)}/18${goodParts.length ? `，${goodParts.join('、')}表现较好` : '，失衡与结构扣分较少'}。`);
+  } else if(supp > 0 && supp < 9){
+    add(cons, '结构补充偏弱', `结构补充仅 ${num1(supp)}/18${weakParts.length ? `，${weakParts.join('、')}存在明显扣分` : '，刑冲过旺等结构扣分偏多'}。`);
+  }
+
+  // 神煞
+  const ss = r.shensha || {}, shen = num(sc.shensha_total);
+  const goodShen = (ss.bonuses || []).map(x => x.name).filter(Boolean);
+  const badShen = (ss.penalties || []).map(x => x.name).filter(Boolean);
+  if(shen >= 1.5){
+    add(pros, '吉神有所助力', `神煞净加分 +${num1(shen)}${goodShen.length ? `，得${goodShen.slice(0, 3).join('、')}${goodShen.length > 3 ? '等' : ''}吉神加持` : ''}。`);
+  } else if(shen <= -1.5){
+    add(cons, '凶煞略有牵制', `神煞净扣 ${num1(Math.abs(shen))}${badShen.length ? `，${badShen.slice(0, 3).join('、')}等凶煞带来额外压力` : ''}。`);
+  }
+
+  // R12 主相神诊断
+  const rank = (r.yonghen_diagnosis && r.yonghen_diagnosis.geju_quality_rank) || [];
+  const topR12 = rank[0];
+  if(topR12 && Number.isFinite(Number(topR12.quality_score))){
+    const qs = Number(topR12.quality_score);
+    const stems = (topR12.stems || []).filter(Boolean).join('、');
+    const who = `${topR12.wuxing || '—'}${stems ? `（${stems}）` : ''}`;
+    const label = activeAlgorithm() === 'r12' ? 'R12主相神' : '相神候选';
+    if(qs >= 7.5){
+      add(pros, '主相神有力', `${label}${who}诊断 ${num1(qs)}/10，根气与方向支持较完整，是命盘的重要支点。`);
+    } else if(qs < 5){
+      add(cons, '主相神偏弱', `${label}${who}诊断仅 ${num1(qs)}/10，作用到现实层面时助格力道有限。`);
+    }
+  }
+
+  // 岁运与流通
+  const luckT = Number(sc.luck_total);
+  if(Number.isFinite(luckT)){
+    if(luckT >= 15) add(pros, '岁运补益较足', `岁运综合 ${num1(luckT)}/25，大运对原局用神的补位较多。`);
+    else if(luckT <= 9) add(cons, '岁运助力偏弱', `岁运综合仅 ${num1(luckT)}/25，大运对原局的补益有限，更依赖原局与择时。`);
+  }
+  const flow = num(sc.flow_bonus);
+  if(flow > 0){
+    add(pros, '五行流通有加分', `五行形成连续相生，流通加成 +${num1(flow)}。`);
+  } else if(flow < 0){
+    add(cons, '五行流通受阻', `五行流通扣分 ${num1(flow)}，能量传导不够顺畅。`);
+  } else if(cons.length < 2 && !isSpecial){
+    add(cons, '五行流通一般', '五行未形成明显相生链，流通加成为 0，能量更多依赖原局静态分布承接。');
+  }
+
+  // 保底亮点，避免卡片过空
+  if(!isSpecial && pros.length < 2 && tag === '身弱' && num(st.day_root) > 0){
+    add(pros, '日主有根可扶', `日主虽身弱，但原局仍有${st.day_root_label || '根气'}（根气 ${num2(num(st.day_root))}），并非无根，逢印比岁运可扶。`);
+  }
+  if(!isSpecial && pros.length < 2 && num((f['4.2'] || {}).score) >= 6){
+    add(pros, '格局配合有基础', `格局配合 ${num1(num((f['4.2'] || {}).score))}/12，格局与日主并非全然失配。`);
+  }
+  if(!pros.length){
+    if(cons.length) add(pros, '暂无突出优势项', '原局主要优势项不明显，优先关注问题点与岁运补救。');
+    else add(pros, '整体未见硬伤', '原局主要分项未触发重破或否决，格局可按常格平稳论。');
+  }
+  if(!cons.length) add(cons, '暂未见突出短板', '主要分项未触发重破、病神或否决，保持用神与岁运配合即可。');
+
+  return { pros: pros.slice(0, 3), cons: cons.slice(0, 3) };
+}
+function chartInsightsHTML(r){
+  const { pros, cons } = chartInsightList(r);
+  const prosHtml = pros.map(x => `<li><span class="bz-insight-dot">✓</span><span><b>${esc(x.title)}</b>${esc(x.text)}</span></li>`).join('');
+  const consHtml = cons.map(x => `<li><span class="bz-insight-dot">!</span><span><b>${esc(x.title)}</b>${esc(x.text)}</span></li>`).join('');
+  return `<div class="bz-insight-card">
+    <div class="bz-insight-grid">
+      <div class="bz-insight-panel pros"><div class="bz-insight-head"><i></i>命盘亮点<small>原局优势</small></div><ul class="bz-insight-list">${prosHtml}</ul></div>
+      <div class="bz-insight-panel cons"><div class="bz-insight-head"><i></i>问题点<small>需要留意</small></div><ul class="bz-insight-list">${consHtml}</ul></div>
+    </div>
+    <button type="button" class="bz-detail-btn" id="bzDetailBtn">查看完整命盘、大运与评分细则 →</button>
+  </div>`;
+}
 function renderBaziResult(){
   const box = $('baziResult'); if(!box) return;
   const S = BAZI_STATE, r = S.result;
@@ -3578,9 +3750,6 @@ function renderBaziResult(){
     return;
   }
   const meta = S.meta || {};
-  const fd = r.favored_detail || {};
-  const favored = fd.benming || [];
-  const disliked = fd.luck_disliked || fd.disliked || [];
   const c = S.candidate;
   const src0 = scoreSource(r);
   const fallbackLow = (PREFS.scoreMode === 'mingju' && src0.mingjuLow != null) ? src0.mingjuLow : src0.low;
@@ -3591,20 +3760,10 @@ function renderBaziResult(){
   const band = scoreBand(Number.isFinite(low) ? low : 0), bandH = scoreBand(Number.isFinite(high) ? high : 0);
   const scoreTxt = complete ? num1(low) : `${num1(low)}–${num1(high)}`;
   const bandPct = complete ? band.pct : `${band.pct.split('–')[0]}–${bandH.pct.split('–').pop()}`;
-  const tierCN = ['第一','第二','第三'];
-  const favPills = favored.length
-    ? favored.map((el, i) => `<span class="bz-el-pill" style="color:var(--el-${el});border-color:var(--el-${el})">${esc(el)}<small>${tierCN[i] || `第${i+1}`}喜用</small></span>`).join('')
-    : `<span class="bz-el-pill none">—</span>`;
-  const badPills = disliked.length
-    ? disliked.map(el => `<span class="bz-el-pill bad">${esc(el)}</span>`).join('')
-    : `<span class="bz-el-pill none">—</span>`;
-  const g41 = r.four['4.1'] || {}, sd = r.strength_detail || {};
   const ls = (r.luck && r.luck.luck_start) || {};
   const dyMeta = ls.status === 'ok'
     ? `起运 ${num1(ls.start_age_exact)} 岁 · ${ls.direction === 'forward' ? '顺排' : '逆排'}`
     : '岁运未定';
-  const geTxt = `${g41.primary_geju || '—'}${g41.resolved_state ? ' · ' + g41.resolved_state : ''}`;
-  const xyNote = `格局 ${geTxt} · 旺衰 ${sd.tag || '—'}；喜用原局与岁运共用，按顺位计权 1.00 / 0.75 / 0.55。`;
   const core = src0.coreTotal ?? 0, coreMax = src0.alg === 'r12' ? 50 : 54, luckT = r.scores.luck_total, supp = r.scores.supplement_total ?? 0;
   const flow = r.scores.flow_bonus ?? 0, ztot = r.zeri.zeri_total ?? 0, shen = r.scores.shensha_total ?? 0;
   const signTxt = (v, digits) => v > 0 ? '+' + (digits === 1 ? num1(v) : String(Math.round(v*100)/100)) : (digits === 1 ? num1(v) : String(Math.round(v*100)/100));
@@ -3655,12 +3814,7 @@ function renderBaziResult(){
         <div class="bz-parts">${parts}</div>
         <span class="field-hint">色带阈值按${activeAlgorithm() === 'r12' ? '开发集 R12 分布' : '近 5 年全部时辰综合评分分布'}标定${activeAlgorithm() === 'r12' ? '；综合分与命局分分别取 R12 分位阈值' : '，与择时系统同一口径'}。</span>
       </div>
-      <div class="bz-xy-card">
-        <div class="bz-xy-row"><span class="bz-xy-label">喜用神</span><div class="bz-xy-pills">${favPills}</div></div>
-        <div class="bz-xy-row"><span class="bz-xy-label">忌神</span><div class="bz-xy-pills">${badPills}</div></div>
-        <div class="bz-xy-note">${esc(xyNote)}</div>
-        <button type="button" class="bz-detail-btn" id="bzDetailBtn">查看完整命盘、大运与评分细则 →</button>
-      </div>
+      ${chartInsightsHTML(r)}
     </div>
     <div class="bz-section bz-sec-card">
       <div class="bz-sec-title"><h2>命盘要点</h2><span>格局 · 旺衰 · 调候 · 喜用</span></div>

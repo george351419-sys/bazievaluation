@@ -217,4 +217,12 @@ assert(src.includes('− 硬负面 ${nv(hardSum)} − 有合减半硬负面 ${nv
 assert(src.includes('属五行同气间接助病，非地支直接作用于天干') && src.includes('不表示大运地支直接引动或作用于原局天干') && !src.includes('引动病神${bi.ten_god'), '病药事件须区分五行同气增势与地支直接作用于天干');
 assert(built.includes('属五行同气间接助病，非地支直接作用于天干') && !built.includes('引动病神${bi.ten_god'), '构建产物病药文案须同步澄清五行同气口径');
 
+// 第五十一轮：顶部右侧摘要卡改为命盘亮点/问题点，不得再复述喜用神/忌神
+assert(src.includes('function chartInsightList') && built.includes('function chartInsightList'), '构建产物须包含命盘亮点/问题点生成器');
+for (const t of ['命盘亮点', '问题点', '原局优势', '需要留意', 'bz-insight-card']) {
+  assert(src.includes(t) && built.includes(t), `亮点/问题点卡缺少内容或样式：${t}`);
+}
+assert(!src.includes('bz-xy-card') && !built.includes('bz-xy-card') && !src.includes('bz-xy-row'), '旧喜用神/忌神摘要卡样式与结构不得残留');
+assert(src.includes('id="bzDetailBtn"') && built.includes('id="bzDetailBtn"'), '亮点/问题点卡须保留查看完整命盘按钮');
+
 console.log('ui score bands tests passed');
