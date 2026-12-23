@@ -219,8 +219,9 @@ function fuseXiyongDirections(input){
       else if(wx===CONTROLLED_BY[dayEl]) fuyiPref=2;  // 官杀
       else if(wx===NEXT_EL[dayEl]) fuyiPref=1;         // 食伤
     }
-    const key=[structural,tier];
-    // 外格顺势顺序优先于调候/扶抑等叠加项：用神固定第一，喜神严格按 favored_els 次序
+    // 排序主键：先比各派交集层级（多派共同支持优先），同层再比格局结构位（主用2/次用1/其他0）；
+    // 外格仍按顺势顺序（用神固定第一，喜神严格按 favored_els 次序）。
+    const key = specialActive ? [structural, tier] : [tier, structural];
     if(specialActive) key.push(10 - specialFav.indexOf(wx));
     priority.forEach(d=>{ key.push(roles[d]||0); if(d==='fuyi') key.push(fuyiPref); });
     key.push(weight);

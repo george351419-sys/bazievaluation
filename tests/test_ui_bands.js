@@ -200,6 +200,12 @@ for (const text of ['有合时仍计冲、刑、害的负向影响，但相应�
   assert(src.includes(text), `源码缺少第四十轮岁运规则文案：${text}`);
   assert(built.includes(text), `构建产物缺少第四十轮岁运规则文案：${text}`);
 }
+// 第四十一轮：喜用排序先比各派交集层级，同层再看格局结构位
+for (const text of ['先看各派交集层级','同层再看格局结构位']) {
+  assert(src.includes(text), `源码缺少第四十一轮喜用排序文案：${text}`);
+  assert(built.includes(text), `构建产物缺少第四十一轮喜用排序文案：${text}`);
+}
+assert(!src.includes('排序规则</b>：先看格局结构位') && !built.includes('排序规则</b>：先看格局结构位'), '旧“先看格局结构位”排序文案不得残留');
 assert(src.includes('硬负面按扣分计入、最低不设 0 分，可为负') && src.includes('硬负面因参与方有合按 ×0.5 扣分，最低不设 0 分、可为负'), '病药/结构变化逐维负分与有合硬负面减半说明缺失');
 
 console.log('ui score bands tests passed');

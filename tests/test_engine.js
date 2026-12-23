@@ -694,7 +694,7 @@ test('5.2 岁运：三派方向融合喜用与相神/克格神冲突修正后快
   assert.ok(Math.abs(r.scores.luck_total - 9.18181590544869) < 1e-6);
   assert.ok(!r.favored_detail.luck_disliked.includes('火'));
 });
-test('5.2 病药：病神取格局忌神表、药神取救神表；火运（印药）可计有药，病药并见负面优先', () => {
+test('5.2 病药：病神取格局忌神表、药神取救神表；火运（印药）可计有药，病药并见按扣分计入', () => {
   // 1990-02-13 16:53 真太阳时男命：庚午 戊寅 己酉 壬申，正官格，伤官庚金透干有根 → 伤官见官，药为印（火）
   const r = calc('1990-02-13T16:53', {timeType:'trueSolar', longitude:121.42, sex:'male'});
   assert.strictEqual(r.chartText, '庚午 戊寅 己酉 壬申');
@@ -714,23 +714,23 @@ test('5.2 病药：病神取格局忌神表、药神取救神表；火运（印�
   assert.strictEqual(steps[1].gan_step.dims['病药'], -1);
   assert.ok(steps[1].gan_step.events['病药'].some(e => e[0] === 'negative' && e[1] === 'luck:1:bing:金'));
   assert.strictEqual(steps[1].zhi_step.dims['病药'], 0);
-  // 第3步辛巳：天干辛金引动病神（天干半段病药基线0−1=−1）；后5年地支巳火药神0.75（病药源为格局忌神伤官见官，寅巳申三刑只扣结构变化）
+  // 第3步辛巳：天干辛金引动病神（天干半段病药基线0−1=−1）；后5年地支巳火药神为第一喜用权重1.00（病药源为格局忌神伤官见官，寅巳申三刑只扣结构变化）
   assert.strictEqual(steps[2].gan + steps[2].zhi, '辛巳');
   assert.strictEqual(steps[2].gan_step.dims['病药'], -1);
   assert.ok(steps[2].gan_step.events['病药'].some(e => e[0] === 'negative' && e[1] === 'luck:2:bing:金'));
-  assert.strictEqual(steps[2].zhi_step.dims['病药'], 0.75);
+  assert.strictEqual(steps[2].zhi_step.dims['病药'], 1);
   const pos2 = steps[2].zhi_step.events['病药'].find(e => e[0] === 'positive');
-  assert.ok(pos2 && pos2[1] === 'luck:2:cure:火' && pos2[2] === 0.75);
+  assert.ok(pos2 && pos2[1] === 'luck:2:cure:火' && pos2[2] === 1);
   assert.ok(!steps[2].zhi_step.events['病药'].some(e => e[0] === 'negative'));
-  // 第4步壬午：天干壬水不涉病药（基线0），地支午火药神出现、无病神金 → 地支半段病药取 0.75
+  // 第4步壬午：天干壬水不涉病药（基线0），地支午火药神出现、无病神金 → 地支半段病药取第一喜用1.00
   assert.strictEqual(steps[3].gan + steps[3].zhi, '壬午');
   assert.strictEqual(steps[3].gan_step.dims['病药'], 0);
-  assert.strictEqual(steps[3].zhi_step.dims['病药'], 0.75);
+  assert.strictEqual(steps[3].zhi_step.dims['病药'], 1);
   assert.strictEqual(steps[3].zhi_step.events['病药'].length, 1);
   assert.strictEqual(steps[3].zhi_step.events['病药'][0][1], 'luck:3:cure:火');
-  // 第8步丙戌：天干丙火为药 → 天干半段病药取 0.75；地支戌土不涉病药
+  // 第8步丙戌：天干丙火为药 → 天干半段病药取第一喜用1.00；地支戌土不涉病药
   assert.strictEqual(steps[7].gan + steps[7].zhi, '丙戌');
-  assert.strictEqual(steps[7].gan_step.dims['病药'], 0.75);
+  assert.strictEqual(steps[7].gan_step.dims['病药'], 1);
   assert.strictEqual(steps[7].zhi_step.dims['病药'], 0);
   // 第1步己卯：天干己土、地支卯木均无病神金也无药火 → 两个半段均取基线 0
   assert.strictEqual(steps[0].gan_step.dims['病药'], 0);
@@ -808,19 +808,19 @@ test('5.2 结构变化：冲刑分级、有合解/减半与结构扣分可为负
   // 原局天干见比劫夺财（未化解中重度结构事件）→ 结构基线 0；冲日支小损扣 0.30 → -0.30
   assert.strictEqual(steps[0].zhi_step.dims['结构变化'], -0.3);
   assert.ok(steps[0].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1]==='luck:0:struct_clash:day:minor' && e[2]===0.3));
-  // 第3步辛巳：后5年巳与年支申六合、与日支酉半合金 → 有合仍计寅巳申三刑（涉月令）但硬负面×0.5扣0.5，命中第二喜用火0.75 → 0.75−0.5=0.25
+  // 第3步辛巳：后5年巳与年支申六合、与日支酉半合金 → 有合仍计寅巳申三刑（涉月令）但硬负面×0.5扣0.5，命中第一喜用火1.00 → 1.00−0.5=0.50
   assert.strictEqual(steps[2].gan+steps[2].zhi, '辛巳');
-  assert.strictEqual(steps[2].zhi_step.dims['结构变化'], 0.25);
+  assert.strictEqual(steps[2].zhi_step.dims['结构变化'], 0.5);
   const xh3 = steps[2].zhi_step.events['结构变化'].find(e => e[0]==='negative_half' && e[1]==='luck:2:xing3:寅巳申:巳');
   assert.ok(xh3 && xh3[2]===0.5 && xh3[3].includes('合减半'));
   assert.deepStrictEqual(steps[2].zhi_step.luck_he.suppressed, []);
-  assert.ok(steps[2].zhi_step.events['结构变化'].some(e => e[0]==='positive' && e[1]==='luck:2:struct_support:火' && e[2]===0.75));
-  // 第4步壬午：后5年午与月支寅半合火，午午自刑有合仍计但小损减半0.20→0.10；命中第二喜用火0.75 → 0.65
+  assert.ok(steps[2].zhi_step.events['结构变化'].some(e => e[0]==='positive' && e[1]==='luck:2:struct_support:火' && e[2]===1));
+  // 第4步壬午：后5年午与月支寅半合火，午午自刑有合仍计但小损减半0.20→0.10；命中第一喜用火1.00 → 0.90
   assert.strictEqual(steps[3].gan+steps[3].zhi, '壬午');
-  assert.strictEqual(steps[3].zhi_step.dims['结构变化'], 0.65);
+  assert.strictEqual(steps[3].zhi_step.dims['结构变化'], 0.9);
   const zm4 = steps[3].zhi_step.events['结构变化'].find(e => e[1].startsWith('luck:3:self:午:'));
   assert.ok(zm4 && zm4[0]==='penalty' && zm4[2]===0.1 && zm4[3].includes('合减半'));
-  // 第5步癸未：后5年地支未无冲刑，命中第二喜用土0.75 → 地支半段0.75
+  // 第5步癸未：后5年地支土命中第三喜用土0.55 → 地支半段0.55
   assert.strictEqual(steps[4].zhi_step.dims['结构变化'], 0.55);
   // 第6步甲申：申冲月令寅；运支申无合，但寅参与原局寅午半合火 → 冲月令硬负面减半 negative_half 扣0.50；结构基线0−0.50=−0.50
   assert.strictEqual(steps[5].gan+steps[5].zhi, '甲申');
@@ -830,10 +830,10 @@ test('5.2 结构变化：冲刑分级、有合解/减半与结构扣分可为负
   // 第7步乙酉：酉与日支酉自刑；原局存在未化解中重度结构事件，结构基线 0，自刑小损 0.20 不受 0 下限 → -0.20
   assert.strictEqual(steps[6].zhi_step.dims['结构变化'], -0.2);
   assert.ok(steps[6].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1].startsWith('luck:6:self:酉:')));
-  // 第8步丙戌：前5年天干丙火冲原局时干壬水（相神透干）且丙、壬均无五合配对 → 天干相冲硬负面扣1.00，结构变化不再0下限：正面火0.75−1.00=−0.25
-  assert.strictEqual(steps[7].gan_step.dims['结构变化'], -0.25);
+  // 第8步丙戌：前5年天干丙火冲原局时干壬水（相神透干）且丙、壬均无五合配对 → 天干相冲硬负面扣1.00：正面火1.00−1.00=0
+  assert.strictEqual(steps[7].gan_step.dims['结构变化'], 0);
   assert.ok(steps[7].gan_step.events['结构变化'].some(e => e[0]==='negative' && e[1]==='luck:7:stem_clash:hour:geju'));
-  assert.ok(steps[7].gan_step.events['结构变化'].some(e => e[0]==='positive' && e[1]==='luck:7:struct_support:火' && e[2]===0.75));
+  assert.ok(steps[7].gan_step.events['结构变化'].some(e => e[0]==='positive' && e[1]==='luck:7:struct_support:火' && e[2]===1));
 
   // 乙巳 乙酉 乙酉 戊寅（男）：第1步甲申拆半
   // 前5年天干甲木命中第一喜用木1.00 → 干半段结构1.00
@@ -1442,9 +1442,9 @@ test('5.2 天干相冲与有合先论合：运支参与合则解，仅原局参�
   assert.ok(xs3 && xs3[0]==='penalty' && xs3[2]===0.1);
   assert.strictEqual(r.luck.steps[2].zhi_step.dims['结构变化'], -0.1);
 
-  // 1990-02-13 16:53 男：第8步丙戌前5年丙冲时干壬（相神透干）且丙、壬均无五合配对 → 无合硬负面扣1.00，结构变化不设0下限：火0.75−1.00=−0.25
+  // 1990-02-13 16:53 男：第8步丙戌前5年丙冲时干壬（相神透干）且丙、壬均无五合配对 → 无合硬负面扣1.00：火1.00−1.00=0
   r = calc('1990-02-13T16:53', {timeType:'trueSolar', longitude:121.42, sex:'male'});
-  assert.strictEqual(r.luck.steps[7].gan_step.dims['结构变化'], -0.25);
+  assert.strictEqual(r.luck.steps[7].gan_step.dims['结构变化'], 0);
   assert.ok(r.luck.steps[7].gan_step.events['结构变化'].some(e=>e[0]==='negative' && e[1]==='luck:7:stem_clash:hour:geju'));
 });
 
@@ -1967,7 +1967,19 @@ test('备选相神分层：主相神透干、备选仅藏支时不跨层判相�
   assert.strictEqual(recs.find(x=>x.stem==='丁').role, 'structure_secondary');
   assert.strictEqual(recs.find(x=>x.stem==='丁').current_support, true);
   assert.ok(!recs.some(x=>x.role==='potential_yong_shen'), '有强根的藏支次相神不应再被降为待透潜在');
-  assert.deepStrictEqual(r.favored_detail.benming, ['水','火','土']);
+  assert.deepStrictEqual(r.favored_detail.benming, ['火','水','土']);
+  // 排序先比交集层级：火得格局次相神+调候首用+扶抑（层级3）压过水仅格局主用（层级1）；
+  // 结构位退为同层比较项：水结构位2、火结构位1，但仅作第二主键。
+  const cands = r.favored_detail.fusion.candidates;
+  const fireC = cands.find(x=>x.wuxing==='火'), waterC = cands.find(x=>x.wuxing==='水');
+  assert.strictEqual(fireC.tier, 3);
+  assert.strictEqual(waterC.tier, 1);
+  assert.strictEqual(fireC.structural, 1);
+  assert.strictEqual(waterC.structural, 2);
+  assert.strictEqual(fireC.policy_key[0], 3, '交集层级应为 policy_key 第一主键');
+  assert.strictEqual(waterC.policy_key[0], 1);
+  assert.strictEqual(fireC.policy_key[1], 1, '结构位应为同层第二主键');
+  assert.strictEqual(waterC.policy_key[1], 2);
   // 5.2 病药来源是格局忌神伤官见官，不能被次要天干结构「比劫夺财」误作 0 分原因；
   // 辰酉六合只能合住地支辰、酉，解不了无地支参与的月干戊→时干壬天干结构事件。
   assert.strictEqual(r.bingyao_detail.source, 'geju_ji');
@@ -2272,7 +2284,7 @@ test('第 94 轮规则：建禄敌对降档 / 伤官用劫 / 伤官见官两印�
   r = run('甲子 壬申 己亥 辛未');
   assert.strictEqual(r.bazi_core.geju_status, '成格');
   assert.strictEqual(r.four['4.2'].B, 3);
-  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 73.8);
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 73.9);
 });
 
 test('第 95 轮规则：两气成象按干支本气补判（相生限日主为生方；相克单列；无支根反克不入）', () => {
