@@ -3267,7 +3267,7 @@ function createEngine(DATA){
     return Math.round(base*10000)/10000;
   }
   function scoreStructX(eventsList, baseline){
-    // 结构变化专用：无合硬负面 → 0；有合减半硬负面按原正面分/基线×0.5；相刑/自刑及小损从正面分或结构基线中扣除
+    // 结构变化专用：无合硬负面 → 0；有合减半硬负面按原正面分/基线×0.5；相刑/自刑及小损从正面分或结构基线中扣除，不再设 0 下限
     if(eventsList.some(e=>e[0]==='negative')) return 0;
     if(eventsList.some(e=>e[0]==='unknown')) return 'unknown';
     const pos = eventsList.filter(e=>e[0]==='positive');
@@ -3279,7 +3279,7 @@ function createEngine(DATA){
       base *= (typeof e[2]==='number' ? e[2] : 0.5);
     }
     const penalty = eventsList.filter(e=>e[0]==='penalty').reduce((sum,e)=>sum+(typeof e[2]==='number'?e[2]:0),0);
-    return Math.max(0, Math.round((base-penalty)*10000)/10000);
+    return Math.round((base-penalty)*10000)/10000;
   }
   function evaluateLuckJS(chart, heu, geju, sex, comp, events, luckStart, bingyao){
     const favoredList = (heu.luckFavored || heu.favored || []).slice();
@@ -3306,7 +3306,31 @@ function createEngine(DATA){
     const STEM_CLASH_PAIRS=[['甲','庚'],['乙','辛'],['丙','壬'],['丁','癸']];
     const STEM_CLASH=new Set(); STEM_CLASH_PAIRS.forEach(([a,b])=>{STEM_CLASH.add(a+b);STEM_CLASH.add(b+a);});
     const HE_HALF_FACTOR=0.5;
-    // 有合先论合：检查某个参与冲/刑的字是否在原局+本步大运（同层天干/地支）里参与合（天干五合；地支六合/三合全组/三会全组；不论是否成化）
+    // 地支合组：六合、三合全组、半三合（生旺/旺墓两支，含中神）、三会全组；不含拱合（无中神的两端支）
+    function zhiHeGroupsFor(ch, pool){
+      const out=[];
+      const add=(type,label,branches)=>{ if(!out.some(g=>g.label===label)) out.push({type,label,branches:[...new Set(branches)]}); };
+      for(const k of Object.keys(LIUHE_REF)){
+        if(k[0]===ch || k[1]===ch){
+          const other = k[0]===ch ? k[1] : k[0];
+          if(pool.some(x=>x===other)) add('六合', `${k[0]}${k[1]}六合`, [ch,other]);
+        }
+      }
+      for(const sh of SANHE_REF){
+        if(!sh.members.includes(ch)) continue;
+        if(sh.members.every(m=>pool.includes(m))){ add('三合', `${sh.members.join('')}三合${sh.wx}`, sh.members); continue; }
+        const pairs=[[sh.members[0],sh.members[1]],[sh.members[1],sh.members[2]]];
+        for(const [a,b] of pairs){
+          if((ch===a||ch===b) && pool.includes(a) && pool.includes(b)) add('半三合', `${a}${b}半合${sh.wx}`, [a,b]);
+        }
+      }
+      for(const sh of SANHUI_REF){
+        if(sh.members.includes(ch) && sh.members.every(m=>pool.includes(m))) add('三会', `${sh.members.join('')}三会${sh.wx}`, sh.members);
+      }
+      return out;
+    }
+    // 有合先论合：检查某个参与冲/刑的字是否在原局+本步大运（同层天干/地支）里参与合
+    // 天干五合按影响×0.50；地支六合/三合全组/半三合/三会全组：运支自身参与合时本步按合解，未参与时仅作参与方减半
     function heForChar(ch, focus, pool){
       const out=[];
       if(focus==='gan'){
@@ -3317,18 +3341,7 @@ function createEngine(DATA){
           }
         }
       } else {
-        for(const k of Object.keys(LIUHE_REF)){
-          if(k[0]===ch || k[1]===ch){
-            const other = k[0]===ch ? k[1] : k[0];
-            if(pool.some(x=>x===other)) out.push(`${k[0]}${k[1]}六合`);
-          }
-        }
-        for(const sh of SANHE_REF){
-          if(sh.members.includes(ch) && sh.members.every(m=>pool.includes(m))) out.push(`${sh.members.join('')}三合${sh.wx}`);
-        }
-        for(const sh of SANHUI_REF){
-          if(sh.members.includes(ch) && sh.members.every(m=>pool.includes(m))) out.push(`${sh.members.join('')}三会${sh.wx}`);
-        }
+        zhiHeGroupsFor(ch,pool).forEach(g=>out.push(g.label));
       }
       return [...new Set(out)];
     }
@@ -3355,6 +3368,29 @@ function createEngine(DATA){
       const els=new Set(stepEls);
       const hePool = focus==='gan' ? [...natalGans, plan.gan] : [...natalZhis, plan.zhi];
       const gEvents=[], fEvents=[], bEvents=[], sEvents=[];
+      const evBrief=e=>{
+        const branches=[];
+        (e.evidence||[]).forEach(ev=>(ev.branches||[]).forEach(b=>{ if(!branches.includes(b)) branches.push(b); }));
+        return {id:e.event_id, relation_type:e.relation_type, branches};
+      };
+      const natalPending=events.filter(e=>['6.2','6.1'].includes(e.score_owner) && !e.resolved && ['moderate','severe'].includes(e.effective_severity));
+      let luckHe=null;
+      if(focus==='zhi'){
+        const groups=zhiHeGroupsFor(plan.zhi,hePool);
+        if(groups.length){
+          const bound=[...new Set(groups.flatMap(g=>g.branches))];
+          const resolved=natalPending.filter(e=>(e.evidence||[]).some(ev=>(ev.branches||[]).some(b=>bound.includes(b))));
+          const remaining=natalPending.filter(e=>!resolved.includes(e));
+          luckHe={groups,bound,resolved_events:resolved.map(evBrief),remaining_events:remaining.map(evBrief),suppressed:[]};
+        }
+      }
+      const luckHeActive=!!(luckHe && luckHe.groups.length);
+      const effBases={...bases};
+      if(luckHeActive && bingyao && bingyao.source==='secondary' && luckHe.remaining_events.length===0){
+        effBases.B_bing=0.5;
+        effBases.B_struct=comp['6.1']===6?0.5:0;
+      }
+      const addSuppressed=txt=>{ if(luckHe) luckHe.suppressed.push(txt); };
       if(geEl && els.has(geEl)) gEvents.push(['positive',`luck:${plan.index}:gj`]);
       // 若克格神的五行同时是相神候选（如偏印格用财、七杀格食神制杀、伤官配印、禄刃用官杀），按相神正面计，不判「克格神」
       const controlsGe = geEl && stepEls.some(e=>CONTROLS[e]===geEl && !xiangEls.has(e));
@@ -3381,6 +3417,7 @@ function createEngine(DATA){
       } else {
         if(focus==='zhi') ['day','month'].forEach(p=>{
           if(CLASH.has(chart[p].zhi+plan.zhi)){
+            if(luckHeActive){ addSuppressed(`${plan.zhi}冲${chart[p].zhi}（${p==='day'?'日支':'月支'}）`); return; }
             const mit=heMitigation([plan.zhi, chart[p].zhi], 'zhi', hePool);
             pushHard(bEvents, `luck:${plan.index}:clash:${p}`, mit);
           }
@@ -3416,6 +3453,7 @@ function createEngine(DATA){
         const clashNatal=[...new Set(natalZhis.filter(z=>CLASH.has(z+plan.zhi)))];
         clashNatal.forEach(z=>{
           if(inXingFullGroup(z)) return;
+          if(luckHeActive){ addSuppressed(`${plan.zhi}冲${z}`); return; }
           const isMonth=z===chart.month.zhi;
           const isGejuRoot=[...gejuRootEls].some(el=>HIDDEN[z].some(([g])=>STEM_EL[g]===el));
           const cp=isMonth ? 'month' : PILLARS.find(pp=>chart[pp].zhi===z);
@@ -3426,6 +3464,7 @@ function createEngine(DATA){
         });
         const xingFullHit=xingFullGroups.length>0;
         xingFullGroups.forEach(group=>{
+          if(luckHeActive){ addSuppressed(`${group.join('')}三刑`); return; }
           const natalHadAll=group.every(z=>natalZset.has(z));
           const gk=group.join('');
           const evCode=`luck:${plan.index}:${natalHadAll?'xing3_aggravate':'xing3'}:${gk}:${plan.zhi}`;
@@ -3438,26 +3477,32 @@ function createEngine(DATA){
             if(plan.zhi!==a && plan.zhi!==b) return;
             const other=plan.zhi===a?b:a;
             if(!natalZset.has(other)) return;
+            if(luckHeActive){ addSuppressed(`${plan.zhi}${other}相刑`); return; }
             const cp=PILLARS.find(pp=>chart[pp].zhi===other);
             const mit=heMitigation([plan.zhi, other], 'zhi', hePool);
             pushPenalty(sEvents, `luck:${plan.index}:xing2:${plan.zhi}${other}:${cp||''}`, STRUCT_MINOR_PENALTY, mit);
           });
         }
         if(SELF_XING.includes(plan.zhi) && natalZset.has(plan.zhi)){
-          const cnt=natalZhis.filter(z=>z===plan.zhi).length;
-          const mit=heMitigation([plan.zhi], 'zhi', hePool);
-          pushPenalty(sEvents, `luck:${plan.index}:self:${plan.zhi}:${cnt>=2?'1':'0'}`, STRUCT_MINOR_PENALTY, mit);
+          if(luckHeActive) addSuppressed(`${plan.zhi}${plan.zhi}自刑`);
+          else {
+            const cnt=natalZhis.filter(z=>z===plan.zhi).length;
+            const mit=heMitigation([plan.zhi], 'zhi', hePool);
+            pushPenalty(sEvents, `luck:${plan.index}:self:${plan.zhi}:${cnt>=2?'1':'0'}`, STRUCT_MINOR_PENALTY, mit);
+          }
         }
       }
       if(favEl) sEvents.push(['positive',`luck:${plan.index}:struct_support:${favEl}`,favW]);
-      const dims={ '格局维护':scoreLuckX(gEvents,bases.B_gj), '日主喜用':scoreLuckX(fEvents,bases.B_fit), '病药':scoreLuckX(bEvents,bases.B_bing), '结构变化':scoreStructX(sEvents,bases.B_struct) };
+      const dims={ '格局维护':scoreLuckX(gEvents,effBases.B_gj), '日主喜用':scoreLuckX(fEvents,effBases.B_fit), '病药':scoreLuckX(bEvents,effBases.B_bing), '结构变化':scoreStructX(sEvents,effBases.B_struct) };
       const known=Object.values(dims).every(v=>typeof v==='number');
-      const p=known ? Object.keys(DIM_WEIGHTS).reduce((s,k)=>s+DIM_WEIGHTS[k]*dims[k],0) : null;
+      const rawP=known ? Object.keys(DIM_WEIGHTS).reduce((s,k)=>s+DIM_WEIGHTS[k]*dims[k],0) : null;
+      const p=rawP==null?null:Math.max(0,rawP);
       return {index:plan.index, focus, focus_label: focus==='gan'?'前5年·天干':'后5年·地支', element:activeEl, step_els:stepEls,
         gan:plan.gan, zhi:plan.zhi,
         start_age: focus==='gan' ? plan.start_age : plan.start_age+5,
         end_age: focus==='gan' ? plan.start_age+5 : plan.end_age,
-        dims, p, events:{'格局维护':gEvents,'日主喜用':fEvents,'病药':bEvents,'结构变化':sEvents}};
+        dims, p, effective_baselines:effBases, luck_he:luckHe,
+        events:{'格局维护':gEvents,'日主喜用':fEvents,'病药':bEvents,'结构变化':sEvents}};
     }
     const steps=plans.map(plan=>{
       const gan_step=evalHalf(plan,'gan');

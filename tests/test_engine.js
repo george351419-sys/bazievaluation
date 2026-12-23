@@ -58,9 +58,9 @@ test('4.2 建禄/月劫：相神与忌神口径对齐，岁运相神冲突修正
   r = calc('2026-05-13T16:00');
   assert.deepStrictEqual([r.four['4.2'].A,r.four['4.2'].B,r.four['4.2'].C,r.four['4.2'].D], [4,3,2,2]);
   r = calc('2026-05-12T08:00');
-  assert.ok(Math.abs(r.scores.luck_total - 12.499198717948696) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 12.894631410256391) < 1e-6);
   r = calc('2026-05-14T12:00');
-  assert.ok(Math.abs(r.scores.luck_total - 10.122395833333382) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 10.23056891025646) < 1e-6);
 });
 test('4.1/4.2 禄刃格：月干同日主不套用「格神即月干」，格神状态与相神口径正确', () => {
   const r = calc('1958-01-05T12:00');
@@ -677,7 +677,7 @@ test('真太阳时精确到秒字段存在且与分钟字段一致', () => {
 });
 test('5.2 岁运：三派方向融合喜用与相神/克格神冲突修正后快照一致', () => {
   let r = calc('2026-05-13T18:00');
-  assert.ok(Math.abs(r.scores.luck_total - 11.759515224358944) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 12.218449519230797) < 1e-6);
   // 月劫格相神癸水：大运壬水克日主火但属相神候选，不再判「克格神」负面
   const st0 = r.luck.steps[0];
   assert.strictEqual(st0.gan_step.focus, 'gan');
@@ -687,9 +687,9 @@ test('5.2 岁运：三派方向融合喜用与相神/克格神冲突修正后快
   assert.strictEqual(st0.zhi_step.dims['格局维护'], 0.5);
   assert.deepStrictEqual(r.luck.favored_used, ['木','金','水']);
   r = calc('2026-05-13T16:00');
-  assert.ok(Math.abs(r.scores.luck_total - 15.543970352564221) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 15.81440304487192) < 1e-6);
   r = calc('2026-05-14T12:00');
-  assert.ok(Math.abs(r.scores.luck_total - 10.122395833333382) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 10.23056891025646) < 1e-6);
   assert.ok(!r.favored_detail.luck_disliked.includes('火'));
 });
 test('5.2 病药：病神取格局忌神表、药神取救神表；火运（印药）可计有药，病药并见负面优先', () => {
@@ -778,48 +778,50 @@ test('5.2 岁运喜用顺位权重：第一/第二/第三喜用分别按 1.00 / 
   assert.strictEqual(r.luck.steps[1].gan_step.events['结构变化'][0][2], 0.75);
   assert.strictEqual(r.luck.steps[1].zhi_step.dims['日主喜用'], 0);
   assert.ok(r.luck.steps[1].zhi_step.events['日主喜用'].some(e=>e[0]==='negative' && e[1]==='luck:1:avoid'));
-  // 第3步庚寅：前5年天干庚金命中第二喜用金 → 结构变化0.75；后5年寅与原局巳相刑 → 寅半段无喜用正面，基线0扣0.20仍为0（不拿天干金去抵地支刑）
+  // 第3步庚寅：前5年天干庚金命中第二喜用金 → 结构变化0.75；后5年寅与原局午戌成寅午戌三合火，有合先论合，寅巳相刑不计（结构仍取基线0，并非扣分）
   assert.strictEqual(r.luck.steps[2].gan_step.dims['结构变化'], 0.75);
   assert.strictEqual(r.luck.steps[2].zhi_step.dims['结构变化'], 0);
-  const xg = r.luck.steps[2].zhi_step.events['结构变化'].find(e => e[0]==='penalty' && e[1].startsWith('luck:2:xing2:寅巳:'));
-  assert.ok(xg && xg[2]===0.1 && xg[3].includes('寅参与寅午戌三合火'));
-  // 第4步己丑：前5年天干己土命中第三喜用土 → 结构0.55；后5年丑土命中第三喜用土且与原局日支戌相刑 → 0.55-0.20=0.35
+  assert.ok(!r.luck.steps[2].zhi_step.events['结构变化'].some(e => e[1].startsWith('luck:2:xing2:寅巳:')));
+  assert.ok(r.luck.steps[2].zhi_step.luck_he.suppressed.includes('寅巳相刑'));
+  // 第4步己丑：前5年天干己土命中第三喜用土 → 结构0.55；后5年丑土命中第三喜用土，丑戌相刑因戌参与原局午戌半合火减半0.10 → 0.55-0.10=0.45
   assert.strictEqual(r.luck.steps[3].gan_step.dims['结构变化'], 0.55);
-  assert.strictEqual(r.luck.steps[3].zhi_step.dims['结构变化'], 0.35);
-  assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1].startsWith('luck:3:xing2:丑戌:') && e[2]===0.2));
+  assert.strictEqual(r.luck.steps[3].zhi_step.dims['结构变化'], 0.45);
+  assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1].startsWith('luck:3:xing2:丑戌:') && e[2]===0.1));
   // 丙午 癸巳 丁亥 己酉：第4步己丑五行土不在岁运喜用（木金水）中 → 两个半段结构变化均无正面事件、取基线 0
   r = calc('2026-05-13T18:00');
   assert.strictEqual(r.luck.steps[3].gan_step.dims['结构变化'], 0);
   assert.strictEqual(r.luck.steps[3].zhi_step.dims['结构变化'], 0);
 });
-test('5.2 结构变化：仅冲月令/格局根气与涉月令三刑取0；其余六冲扣0.30、三刑扣0.40、相刑/自刑扣0.20', () => {
+test('5.2 结构变化：冲刑分级、有合解/减半与结构扣分可为负', () => {
   // 庚午 戊寅 己酉 壬申：正官格（格神甲木、相神壬癸水）
   const r = calc('1990-02-13T16:53', {timeType:'trueSolar', longitude:121.42, sex:'male'});
   assert.deepStrictEqual(r.luck.struct_penalties, {clash:0.3, xing3:0.4, xing2:0.2, self:0.2});
   const steps = r.luck.steps;
-  // 第1步己卯拆半：前5年天干己土命中第二喜用土0.75 → 干半段结构0.75；后5年卯冲日支酉（不含月令/格神甲木/相神水）→ 小损扣0.30，地支半段基线0 → 0
+  // 第1步己卯拆半：前5年天干己土命中第二喜用土0.75 → 干半段结构0.55；后5年卯冲日支酉（不含月令/格神甲木/相神水）→ 小损扣0.30，结构基线0 无下限，结果 -0.30
   assert.strictEqual(steps[0].gan_step.dims['结构变化'], 0.55);
-  // 原局天干见比劫夺财（未化解中重度结构事件）→ 结构基线 0；冲日支小损扣 0.30，基线 0 → 0
-  assert.strictEqual(steps[0].zhi_step.dims['结构变化'], 0);
+  // 原局天干见比劫夺财（未化解中重度结构事件）→ 结构基线 0；冲日支小损扣 0.30 → -0.30
+  assert.strictEqual(steps[0].zhi_step.dims['结构变化'], -0.3);
   assert.ok(steps[0].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1]==='luck:0:struct_clash:day:minor' && e[2]===0.3));
-  // 第3步辛巳：后5年地支巳补齐寅、申构成寅巳申三刑，全组含月令寅 → 本为硬负面；但三刑全组中巳申六合（双方均参与合）→ 有合先论合，影响减半：第一喜用火1.00 × 0.5 = 0.50
+  // 第3步辛巳：后5年巳与年支申六合、与日支酉半合金 → 运支参与合，有合先论合：原寅巳申三刑不计，命中第二喜用火0.75 → 0.75
   assert.strictEqual(steps[2].gan+steps[2].zhi, '辛巳');
-  assert.strictEqual(steps[2].zhi_step.dims['结构变化'], 0.375);
-  const x3 = steps[2].zhi_step.events['结构变化'].find(e => e[0]==='negative_half' && e[1]==='luck:2:xing3:寅巳申:巳');
-  assert.ok(x3 && x3[2]===0.5 && x3[3].includes('巳申六合'));
+  assert.strictEqual(steps[2].zhi_step.dims['结构变化'], 0.75);
+  assert.ok(!steps[2].zhi_step.events['结构变化'].some(e => e[0]==='negative_half' || e[0]==='negative'));
+  assert.ok(steps[2].zhi_step.luck_he.suppressed.includes('寅巳申三刑'));
   assert.ok(steps[2].zhi_step.events['结构变化'].some(e => e[0]==='positive' && e[1]==='luck:2:struct_support:火' && e[2]===0.75));
-  // 第4步壬午：后5年午与年支午自刑 → 小损扣0.20；第一喜用火1.00 → 0.80
+  // 第4步壬午：后5年午与月支寅半合火（运支参与合），午午自刑按有合不计；命中第二喜用火0.75 → 0.75
   assert.strictEqual(steps[3].gan+steps[3].zhi, '壬午');
-  assert.strictEqual(steps[3].zhi_step.dims['结构变化'], 0.55);
-  assert.ok(steps[3].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1].startsWith('luck:3:self:午:') && e[2]===0.2));
+  assert.strictEqual(steps[3].zhi_step.dims['结构变化'], 0.75);
+  assert.ok(!steps[3].zhi_step.events['结构变化'].some(e => e[1].startsWith('luck:3:self:午:')));
+  assert.ok(steps[3].zhi_step.luck_he.suppressed.includes('午午自刑'));
   // 第5步癸未：后5年地支未无冲刑，命中第二喜用土0.75 → 地支半段0.75
   assert.strictEqual(steps[4].zhi_step.dims['结构变化'], 0.55);
-  // 第6步甲申：申冲月令寅 → 后5年地支半段冲月令硬负面取0
+  // 第6步甲申：申冲月令寅；运支申无合，但寅参与原局寅午半合火（仅原局参与方有合）→ 冲月令硬负面减半为 negative_half；结构基线0×0.5=0
   assert.strictEqual(steps[5].gan+steps[5].zhi, '甲申');
   assert.strictEqual(steps[5].zhi_step.dims['结构变化'], 0);
-  assert.ok(steps[5].zhi_step.events['结构变化'].some(e => e[0]==='negative' && e[1]==='luck:5:struct_clash:month:month'));
-  // 第7步乙酉：酉与日支酉自刑；原局存在未化解中重度结构事件，结构基线 0，自刑小损 0.20 后仍为 0（记录 penalty 而非硬负面）
-  assert.strictEqual(steps[6].zhi_step.dims['结构变化'], 0);
+  const m5 = steps[5].zhi_step.events['结构变化'].find(e => e[0]==='negative_half' && e[1]==='luck:5:struct_clash:month:month');
+  assert.ok(m5 && m5[2]===0.5 && m5[3].includes('寅参与寅午半合火'));
+  // 第7步乙酉：酉与日支酉自刑；原局存在未化解中重度结构事件，结构基线 0，自刑小损 0.20 不受 0 下限 → -0.20
+  assert.strictEqual(steps[6].zhi_step.dims['结构变化'], -0.2);
   assert.ok(steps[6].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1].startsWith('luck:6:self:酉:')));
   // 第8步丙戌：前5年天干丙火冲原局时干壬水（相神透干）且丙、壬均无五合配对 → 天干相冲硬负面，干半段取0（优先于第一喜用火1.00）
   assert.strictEqual(steps[7].gan_step.dims['结构变化'], 0);
@@ -828,22 +830,24 @@ test('5.2 结构变化：仅冲月令/格局根气与涉月令三刑取0；其�
 
   // 乙巳 乙酉 乙酉 戊寅（男）：第1步甲申拆半
   // 前5年天干甲木命中第一喜用木1.00 → 干半段结构1.00
-  // 后5年地支申补齐寅巳申三刑，原局月支酉不在全组 → 三刑小损扣0.40；但全组含巳申六合 → 有合先论合，小损减半为0.20；组内寅申冲并入三刑一次、不重复扣六冲；地支半段无喜用正面基线0 → 仍为0
+  // 后5年地支申与年支巳六合（运支参与合）：寅巳申三刑按有合先论合不计；原局尚有酉自刑/比劫夺财未解化，结构基线仍0
   const r2 = calc('2025-09-13T04:00', {sex:'male'});
   assert.strictEqual(r2.chartText, '乙巳 乙酉 乙酉 戊寅');
   const st0 = r2.luck.steps[0];
   assert.strictEqual(st0.gan+st0.zhi, '甲申');
   assert.strictEqual(st0.gan_step.dims['结构变化'], 1);
   assert.strictEqual(st0.zhi_step.dims['结构变化'], 0);
-  const x3b = st0.zhi_step.events['结构变化'].find(e => e[0]==='penalty' && e[1]==='luck:0:xing3:寅巳申:申');
-  assert.ok(x3b && x3b[2]===0.2 && x3b[3].includes('巳申六合'));
+  assert.ok(!st0.zhi_step.events['结构变化'].some(e => e[1]==='luck:0:xing3:寅巳申:申'));
+  assert.ok(st0.zhi_step.luck_he.suppressed.includes('寅巳申三刑'));
   assert.ok(!st0.zhi_step.events['结构变化'].some(e => e[1].includes('struct_clash')));
 
-  // 丙午 癸巳 丙戌 壬辰（女）：第1步壬辰，后5年地支辰冲日支戌；戌藏丁火与格神丙火/相神同气，属冲格局根气 → 地支半段取0
+  // 丙午 癸巳 丙戌 壬辰（女）：第1步壬辰，后5年地支辰冲日支戌；运支辰无合，但戌参与原局午戌半合火 → 冲格局根气硬负面按有合减半；结构基线0×0.5=0
   const r3 = calc('2026-05-12T08:00');
   const st3 = r3.luck.steps[0];
-  assert.ok(st3.zhi_step.events['结构变化'].some(e => e[0]==='negative' && e[1]==='luck:0:struct_clash:day:geju'));
-  assert.strictEqual(st3.zhi_step.dims['结构变化'], 0);
+  const c3 = st3.zhi_step.events['结构变化'].find(e => e[0]==='negative_half' && e[1]==='luck:0:struct_clash:day:geju');
+  assert.ok(c3 && c3[2]===0.5 && c3[3].includes('戌参与午戌半合火'));
+  // 第三喜用土0.55 × 0.5 − 辰辰自刑小损0.20 = 0.075（结构变化不再受0下限）
+  assert.strictEqual(st3.zhi_step.dims['结构变化'], 0.075);
   // 前5年天干壬水冲年干丙（其余天干小损0.30，壬、丙均无五合配对）→ 第一喜用水1.00−0.30=0.70
   assert.strictEqual(st3.gan_step.dims['结构变化'], 0.7);
   assert.ok(st3.gan_step.events['结构变化'].some(e=>e[0]==='penalty' && e[1]==='luck:0:stem_clash:year:minor' && e[2]===0.3));
@@ -1323,7 +1327,7 @@ test('大运拆半：前5年只看天干五行、后5年只看地支五行，分
   assert.strictEqual(st.zhi_step.dims['病药'], 0.75);
 });
 
-test('5.2 天干相冲与有合先论合：五合/六合/三合任一参与方有合，冲刑影响减半', () => {
+test('5.2 天干相冲与有合先论合：运支参与合则解，仅原局参与方有合/天干五合减半', () => {
   // 丙午 癸巳 丁亥 戊申（16:00）：第6步丁亥（index 5）前5年天干丁冲月干癸 → 本为硬负面；但月干癸与时干戊五合（戊癸合）→ 有合先论合，硬负面减半
   let r = calc('2026-05-13T16:00');
   const st5 = r.luck.steps[5];
@@ -1332,13 +1336,16 @@ test('5.2 天干相冲与有合先论合：五合/六合/三合任一参与方�
   assert.ok(hs && hs[2]===0.5 && hs[3].includes('癸参与戊癸合'));
   // 本造该半段无喜用助结构正面、结构基线0 → 减半后仍为 0×0.5=0
   assert.strictEqual(st5.gan_step.dims['结构变化'], 0);
-  // 同运后5年地支亥冲月令巳（本为硬负面），但巳与时支申六合 → 有合减半为 negative_half
+  // 同运后5年地支亥冲月令巳（本为硬负面）；运支亥本身无合，但月支巳与时支申六合（仅原局参与方有合）→ 仍为 negative_half
   const hz = st5.zhi_step.events['结构变化'].find(e=>e[0]==='negative_half' && e[1]==='luck:5:struct_clash:month:month');
   assert.ok(hz && hz[2]===0.5 && hz[3].includes('巳参与巳申六合'));
-  // 第3步庚寅后5年寅巳申三刑（本为涉月龄硬负面），全组含巳申六合 → 减半；同时命中第一喜用木1.00 → 1.00×0.5=0.50
+  // 同半段亥与日支亥自刑小损0.20，结构基线0 → -0.20
+  assert.strictEqual(st5.zhi_step.dims['结构变化'], -0.2);
+  // 第3步庚寅后5年寅与日支亥六合、与年支午半合火（运支参与合）→ 寅巳申三刑按有合先论合不计；命中第一喜用木1.00 → 1.00
   const st2a = r.luck.steps[2];
-  assert.strictEqual(st2a.zhi_step.dims['结构变化'], 0.5);
-  assert.ok(st2a.zhi_step.events['结构变化'].some(e=>e[0]==='negative_half' && e[1]==='luck:2:xing3:寅巳申:寅'));
+  assert.strictEqual(st2a.zhi_step.dims['结构变化'], 1);
+  assert.ok(!st2a.zhi_step.events['结构变化'].some(e=>e[0]==='negative_half' || e[0]==='negative'));
+  assert.ok(st2a.zhi_step.luck_he.suppressed.includes('寅巳申三刑'));
 
   // 2026-05-13 18:00：第1步壬辰前5年壬冲年干丙（小损0.30），壬与日干丁五合 → 小损减半为0.15
   r = calc('2026-05-13T18:00');
@@ -1346,18 +1353,18 @@ test('5.2 天干相冲与有合先论合：五合/六合/三合任一参与方�
   assert.ok(sc && sc[2]===0.15 && sc[3].includes('壬参与丁壬合'));
   assert.strictEqual(r.luck.steps[0].gan_step.dims['结构变化'], 0.4);
 
-  // 2026-05-13 18:00 第3步庚寅后5年寅与原局巳相刑（原0.20），寅参与寅亥六合（原局日支亥）→ 减半为0.10；第一喜用木1.00−0.10=0.90
+  // 2026-05-13 18:00 第3步庚寅：运支寅与日支亥六合、与年支午半合火 → 寅巳相刑按有合先论合不计；第一喜用木1.00 → 1.00
   r = calc('2026-05-13T18:00');
   const st2 = r.luck.steps[2];
   assert.strictEqual(st2.gan+st2.zhi, '庚寅');
-  const x2 = st2.zhi_step.events['结构变化'].find(e=>e[0]==='penalty' && e[1].startsWith('luck:2:xing2:寅巳:'));
-  assert.ok(x2 && x2[2]===0.1 && x2[3].includes('寅参与寅亥六合'));
-  assert.strictEqual(st2.zhi_step.dims['结构变化'], 0.9);
+  assert.ok(!st2.zhi_step.events['结构变化'].some(e=>e[0]==='penalty' && e[1].startsWith('luck:2:xing2:寅巳:')));
+  assert.ok(st2.zhi_step.luck_he.suppressed.includes('寅巳相刑'));
+  assert.strictEqual(st2.zhi_step.dims['结构变化'], 1);
 
-  // 2026-05-12 08:00 第3步庚寅：原局午、戌+大运寅成寅午戌三合全组 → 寅巳相刑减半0.10（对照无合时原0.20）
+  // 2026-05-12 08:00 第3步庚寅：原局午戌+大运寅成寅午戌三合火 → 寅巳相刑按有合不计
   r = calc('2026-05-12T08:00');
-  const x2b = r.luck.steps[2].zhi_step.events['结构变化'].find(e=>e[0]==='penalty' && e[1].startsWith('luck:2:xing2:寅巳:'));
-  assert.ok(x2b && x2b[2]===0.1 && x2b[3].includes('寅午戌三合火'));
+  assert.ok(!r.luck.steps[2].zhi_step.events['结构变化'].some(e=>e[1].startsWith('luck:2:xing2:寅巳:')));
+  assert.ok(r.luck.steps[2].zhi_step.luck_he.suppressed.includes('寅巳相刑'));
 
   // 1990-02-13 16:53 男：第8步丙戌前5年丙冲时干壬（相神透干）且丙、壬均无五合配对 → 无合硬负面取0（不被第一喜用火1.00抵消）
   r = calc('1990-02-13T16:53', {timeType:'trueSolar', longitude:121.42, sex:'male'});
@@ -2098,15 +2105,15 @@ test('第 94 轮规则：建禄敌对降档 / 伤官用劫 / 伤官见官两印�
   assert.strictEqual(r.bazi_core.geju_status, '败中有救');
   assert.notStrictEqual(r.veto.overall, 'triggered');
   assert.strictEqual(r.scores.core_parts['4.1'], 11);
-  // 主相神根支≥2 且全部逢冲：相神配合由透干有根 4 降按透干无根 2，总分落 64 以下
+  // 主相神根支≥2 且全部逢冲：相神配合由透干有根 4 降按透干无根 2；大运合解原局结构事件后总分 64.8
   r = run('甲寅 壬申 癸巳 癸亥');
   assert.strictEqual(r.bazi_core.geju_status, '成中有败');
   assert.deepStrictEqual(r.geju_detail.xiang_root_smashed, ['甲']);
-  assert.ok((r.scores.final_low + r.scores.final_high) / 2 < 64);
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 64.8);
   // 同型 T1 高贵财格不被误伤（藏支强根相神可按强根档升格，成格 76.0）
   r = run('甲子 壬申 己亥 辛未');
   assert.strictEqual(r.bazi_core.geju_status, '成格');
-  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 76.0);
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 76.9);
 });
 
 test('第 95 轮规则：两气成象按干支本气补判（相生限日主为生方；相克单列；无支根反克不入）', () => {
@@ -2118,7 +2125,7 @@ test('第 95 轮规则：两气成象按干支本气补判（相生限日主为�
   assert.strictEqual(r.bazi_core.geju_status, '成格');
   assert.deepStrictEqual(r.favored_detail.benming, ['金','土']);
   assert.deepStrictEqual(r.favored_detail.disliked, ['火']);
-  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 58.3);
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 58.4);
   // 土水相克（日主为克方，财局身财均敌）：以日主为体、喜火印、忌木克身
   r = run('戊戌 癸亥 戊戌 癸亥');
   assert.strictEqual(r.bazi_core.main_ge_name, '两气成象格（土·水相克）');
@@ -2133,7 +2140,7 @@ test('第 95 轮规则：两气成象按干支本气补判（相生限日主为�
   assert.deepStrictEqual(r.favored_detail.benming, ['水','金']);
   assert.deepStrictEqual(r.favored_detail.disliked, ['土']);
   assert.strictEqual(r.scores.core_parts['4.1'], 20);
-  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 42.6);
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 42.5);
   // 水火交战：修复前正财格真破格 0.6 → 补判两气成象相克 41.6（仍低于 T2，但脱离 0.6 极端）
   r = run('壬子 丙午 壬子 丙午');
   assert.strictEqual(r.bazi_core.main_ge_name, '两气成象格（水·火相克）');
