@@ -29,11 +29,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[48.39,1],[48.4,2],[57.79,2],[57.8,3],[66.19,3],[66.2,4],[70.39,4],[70.4,5]];
+const r12Cases = [[48.39,1],[48.4,2],[57.89,2],[57.9,3],[66.39,3],[66.4,4],[70.29,4],[70.3,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[49.59,1],[49.6,2],[58.99,2],[59.0,3],[65.79,3],[65.8,4],[69.49,4],[69.5,5]];
+const r12MingjuCases = [[49.69,1],[49.7,2],[59.49,2],[59.5,3],[65.89,3],[65.9,4],[69.59,4],[69.6,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }
@@ -161,7 +161,7 @@ assert(src.includes('同阴阳本气 → 同阴阳中气 → 同阴阳余气 →
 assert(src.includes('正式 4.2 格局配合 B 项（相神）') && src.includes('正式 4.4 调候质量整项'), 'R12 基线参照须标明正式评分来源与量纲');
 assert(!src.includes("const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';"), '基线参照旧文案不得残留（须标明 4.2/4.4 来源）');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
-for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '强克受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
+for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '严重受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
   assert(built.includes(token), `构建产物缺少 R12 详细计算过程：${token}`);
 }

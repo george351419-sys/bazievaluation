@@ -218,7 +218,10 @@ test('R12 岁运耦合状态：藏支有根分类处理，原局无根只靠岁�
   assert.strictEqual(f1['辛'].luck_coupling.age_weight, 1);
   assert.strictEqual(f1['庚'].luck_coupling.status, 'no_luck_signal');
   assert.strictEqual(f1['庚'].luck_coupling.age_weight, 1);
-  assert.strictEqual(f1['辛'].quality_score, 5);
+  // 第44轮：藏支辛不受天干丙火直接克，受损归零后诊断分为 6.0（仅岁运全无金信号 −0.5）
+  assert.strictEqual(f1['辛'].damage.damage_level, 'none');
+  assert.strictEqual(f1['辛'].damage.controller_threat, false);
+  assert.strictEqual(f1['辛'].quality_score, 6);
   // 赴水亡·甲午：己藏支有根，岁运地支补根 → 正向 +1，而不是误判未补
   const r2 = ov('乙亥 戊寅 丙子 甲午');
   const x2 = Object.fromEntries(r2.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
@@ -343,16 +346,19 @@ test('R12 通用克神按柱位排除日主：可见克神取根气最高干且 
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
   const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
-  // 辛酉 庚子 丙寅 癸巳：甲候选忌神为金，年/月透辛、庚，取根气更高的辛，不能被日干丙干扰成 null
+  // 辛酉 庚子 丙寅 癸巳：甲候选忌神为金，年/月透辛、庚，取根气更高的辛，不能被日干丙干扰成 null；
+  // 第44轮：甲为藏支，记录克神证据但不得直接按天干克扣档，只按核心根寅遭巳害记轻微0.5 → 7.5
   const r1 = ov('辛酉 庚子 丙寅 癸巳');
   const x1 = r1.yonghen_diagnosis.fuyi.find(z => z.stem === '甲');
   assert.strictEqual(x1.damage.controller, '金');
   assert.strictEqual(x1.damage.controller_visible, true);
   assert.strictEqual(x1.damage.controller_stem, '辛');
   near(x1.damage.controller_root, 0.68);
-  assert.strictEqual(x1.damage.damage_level, 'strong');
-  // 藏支强根次相神甲（根气0.60）现计入格局派当前有效支持，方向支持增加一格 → 6.5
-  assert.strictEqual(x1.quality_score, 6.5);
+  assert.strictEqual(x1.damage.controller_threat, false, '藏支候选不按透干克神判威胁');
+  assert.strictEqual(x1.damage.damage_points, 0.5);
+  assert.strictEqual(x1.damage.damage_level, 'light');
+  // 藏支强根次相神甲（根气0.60）现计入格局派当前有效支持，方向支持增加一格 → 7.5
+  assert.strictEqual(x1.quality_score, 7.5);
   // 乙丑 己卯 乙亥 壬午：年干乙与日干乙同字，按柱位排除日柱后年干仍算外部克神
   const r2 = ov('乙丑 己卯 乙亥 壬午');
   const x2 = r2.yonghen_diagnosis.geju_xiang.find(z => z.stem === '己');
@@ -391,6 +397,10 @@ test('R12 受损归属：主相神根支俱冲只作用于相神组候选，不�
   const x2 = Object.fromEntries(r2.yonghen_diagnosis.geju_xiang.map(z=>[z.stem,z]));
   const f2 = Object.fromEntries(r2.yonghen_diagnosis.fuyi.map(z=>[z.stem,z]));
   assert.strictEqual(x2['壬'].damage.smashed, true);
+  // 根支俱冲专属固定1.0，不因同时见合而标“减半”（避免旗标与实扣分不一致）
+  assert.strictEqual(x2['壬'].damage.root_clash_mitigated, false);
+  assert.strictEqual(x2['壬'].damage.root_clash_mitigation, null);
+  assert.ok(!x2['壬'].damage.flags.some(z=>z.indexOf('减半')>=0));
   assert.strictEqual(f2['壬'].damage.smashed, false);
 });
 test('R12 方向支持：扶抑反向不撤销格局/调候合格支持分，记录保留 against_fuyi 与 qualified_support', () => {
@@ -1997,13 +2007,13 @@ test('备选相神分层：主相神透干、备选仅藏支时不跨层判相�
 });
 test('第42轮：R12相神独立排序、扶抑排除日干、天干结构不参与地支合解', () => {
   const r = eng.computeAll({dateTime:'1990-02-13T16:53',timeType:'trueSolar',longitude:121.42,sex:'male',parentBranches:[],errorMinutes:30});
-  // 1) R12 相神按诊断质量独立排序：丙/丁火 7.0 > 壬水 3.5，不被经典结构位主壬覆盖
+  // 1) R12 相神按诊断质量独立排序：丙/丁火 8.0 > 壬水 3.0（第44轮受损口径修正后），不被经典结构位主壬覆盖
   const rank = r.yonghen_diagnosis.geju_quality_rank;
   assert.strictEqual(rank[0].wuxing, '火');
   assert.ok(rank[0].stems.includes('丙') && rank[0].stems.includes('丁'));
-  assert.strictEqual(rank[0].quality_score, 7);
+  assert.strictEqual(rank[0].quality_score, 8);
   assert.strictEqual(rank[1].wuxing, '水');
-  assert.strictEqual(rank[1].quality_score, 3.5);
+  assert.strictEqual(rank[1].quality_score, 3);
   // 2) 扶抑协同不把日干己土当作透干候选
   const fuyi = r.yonghen_diagnosis.fuyi;
   const ji = fuyi.find(x=>x.stem==='己');
@@ -2011,8 +2021,8 @@ test('第42轮：R12相神独立排序、扶抑排除日干、天干结构不参
   assert.strictEqual(ji.visible, false, '日干己土不得记为透干扶抑候选');
   assert.strictEqual(ji.pillar, 'year');
   assert.ok(fuyi.every(x=>x.stem!=='己'||!x.visible), '扶抑候选不得以日干本身为透干记录');
-  assert.strictEqual(r.r12_track.best.fuyi_diagnosis, 7);
-  assert.strictEqual(r.r12_track.parts['4.3'], 6.4, '扶抑协同=0.7×7+0.3×(2/4×10)=6.4');
+  assert.strictEqual(r.r12_track.best.fuyi_diagnosis, 8);
+  assert.strictEqual(r.r12_track.parts['4.3'], 7.1, '扶抑协同=0.7×8+0.3×(2/4×10)=7.1');
   // 3) 天干比劫夺财不参与辰酉六合：单独留档 nonbranch，remaining_events 为空
   const st = r.luck.steps.find(s=>s.gan==='庚' && s.zhi==='辰');
   const he = st.zhi_step.luck_he;
@@ -2026,11 +2036,11 @@ test('第43轮：R12相神只排当前有效支持、外格不重排、扶抑排
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride:Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0],zhi:pillars.split(' ')[i][1]}]))});
   // 癸酉 庚申 戊午 甲寅：土曾以 quality 6 排到 R12 第一，但其 qualified_support 只有扶抑、没有格局；
-  // R12 相神只取当前有效支持，故主相神回到火（丁 7.0），且榜上不得出现土。
+  // R12 相神只取当前有效支持，故主相神回到火（丁 8.0），且榜上不得出现土。
   const r = ov('癸酉 庚申 戊午 甲寅');
   const rank = r.yonghen_diagnosis.geju_quality_rank;
   assert.strictEqual(rank[0].wuxing, '火');
-  assert.strictEqual(rank[0].quality_score, 7);
+  assert.strictEqual(rank[0].quality_score, 8);
   assert.ok(!rank.some(x=>x.wuxing === '土'), '当前无效格局支持（仅扶抑）的土不得进入 R12 相神榜');
   for (const g of rank) {
     const recs = r.yonghen_diagnosis.geju_xiang.filter(x=>x.element===g.wuxing);
@@ -2045,13 +2055,107 @@ test('第43轮：R12相神只排当前有效支持、外格不重排、扶抑排
   // 甲午 乙亥 庚申 己卯（宋子文）：庚金只从日干透出、日支申藏庚的自根取得，不能算外部扶抑候选
   const szw = ov('甲午 乙亥 庚申 己卯');
   assert.ok(!szw.yonghen_diagnosis.fuyi.some(x=>x.stem==='庚'), '日干与日支同字自根不得生成扶抑候选');
-  assert.strictEqual(szw.r12_track.best.fuyi_diagnosis, 5, '庚金自根退出后扶抑最佳为己土 5.0');
-  assert.strictEqual(szw.r12_track.parts['4.3'], 6.5, '扶抑协同=0.7×5+0.3×(4/4×10)=6.5');
+  assert.strictEqual(szw.r12_track.best.fuyi_diagnosis, 5.3, '庚金自根退出后，藏支戊土仅受申亥六害0.5，成为扶抑最佳 5.3');
+  assert.strictEqual(szw.r12_track.parts['4.3'], 6.71, '扶抑协同=0.7×5.3+0.3×(4/4×10)=6.71');
   // 乙酉 庚午 庚子 丙子（哈同）：年/月干庚为外部透干，日柱庚不得再列入 visible_pillars
   const ht = ov('乙酉 庚午 庚子 丙子');
   const fuyiG = ht.yonghen_diagnosis.fuyi.find(x=>x.stem==='庚');
   assert.ok(fuyiG && fuyiG.visible);
   assert.deepStrictEqual(fuyiG.visible_pillars, ['month'], '外透候选的 visible_pillars 不得包含日柱本人');
+});
+test('第44轮：R12受损按透藏分层、独立损伤叠加与有合减冲', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride:Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0],zhi:pillars.split(' ')[i][1]}]))});
+  // 庚午 戊寅 己酉 壬申：完整的透藏分层 / 叠加 / 半三合减冲案例
+  const r = ov('庚午 戊寅 己酉 壬申');
+  const gx = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
+  const fy = Object.fromEntries(r.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  const th = r.yonghen_diagnosis.tiaohou_records;
+  // 壬水透干：天干忌神戊土透干有根 1.0 + 申核心根逢寅冲 1.0；寅午半三合火缓解，冲损减半 0.5 ⇒ 合计1.5严重
+  const ren = gx['壬'];
+  assert.strictEqual(ren.visible, true);
+  assert.strictEqual(ren.damage.controller_threat, true);
+  assert.strictEqual(ren.damage.root_clashed, true);
+  assert.strictEqual(ren.damage.root_clash_mitigated, true);
+  assert.strictEqual(ren.damage.root_clash_mitigation, '寅午半三合火');
+  assert.strictEqual(ren.damage.damage_points, 1.5);
+  assert.strictEqual(ren.damage.damage_level, 'strong');
+  assert.ok(ren.damage.flags.includes('忌神五行土透干有根'));
+  assert.ok(ren.damage.flags.includes('根支逢冲（寅午半三合火，减半）'));
+  assert.strictEqual(ren.quality_score, 3);
+  // 丁火藏支：天干壬水虽透出且有根，但藏支候选不受天干克神影响；午根不冲 → 0 无受损
+  const ding = gx['丁'];
+  assert.strictEqual(ding.visible, false);
+  assert.strictEqual(ding.damage.controller_visible, true);
+  assert.strictEqual(ding.damage.controller_threat, false, '藏支候选不得计天干忌神克制');
+  assert.strictEqual(ding.damage.damage_level, 'none');
+  assert.strictEqual(ding.damage.damage_points, 0);
+  assert.deepStrictEqual(ding.damage.flags, []);
+  assert.strictEqual(ding.quality_score, 8);
+  assert.strictEqual(fy['丁'].damage.damage_level, 'none');
+  assert.strictEqual(fy['丁'].quality_score, 8);
+  // 丙火藏支：同样不受壬水天干克，仅寅根逢冲且寅午半合减半 → 轻微0.5
+  const bing = gx['丙'];
+  assert.strictEqual(bing.visible, false);
+  assert.strictEqual(bing.damage.controller_threat, false);
+  assert.strictEqual(bing.damage.root_clash_mitigated, true);
+  assert.strictEqual(bing.damage.damage_points, 0.5);
+  assert.strictEqual(bing.damage.damage_level, 'light');
+  assert.strictEqual(bing.quality_score, 7.5);
+  // 戊土透干扶抑：木克神不透、不构天干威胁；寅核心根逢申冲但有寅午半合减半 → 轻微0.5
+  const wu = fy['戊'];
+  assert.strictEqual(wu.visible, true);
+  assert.strictEqual(wu.damage.controller_threat, false);
+  assert.strictEqual(wu.damage.root_clash_mitigated, true);
+  assert.strictEqual(wu.damage.damage_points, 0.5);
+  assert.strictEqual(wu.damage.damage_level, 'light');
+  assert.strictEqual(wu.quality_score, 6.5);
+  // 己土：年支午藏己是外部比肩，不是日干本人；日干与日支自根已排除，但外部藏己保留
+  const ji = fy['己'];
+  assert.ok(ji);
+  assert.strictEqual(ji.visible, false);
+  assert.strictEqual(ji.pillar, 'year');
+  assert.deepStrictEqual(ji.visible_pillars, []);
+  assert.strictEqual(ji.damage.core_root.pillar, 'year');
+  assert.ok(ji.root_evidence.some(e=>e.pillar==='year'&&e.branch==='午'&&e.hidden_stem==='己'&&e.hidden_level==='中'));
+  assert.strictEqual(ji.damage.damage_level, 'none');
+  assert.strictEqual(ji.quality_score, 6.3);
+  // 调候主用丙藏支：正式4.4 scope=branch 的受克0.5（救应减0.5）与根冲减半0.5同属地支受克，取较重0.5不重复叠加
+  const thBing = th.find(x=>x.stem==='丙');
+  assert.ok(thBing);
+  assert.strictEqual(thBing.visible, false);
+  assert.strictEqual(thBing.damage.controller_threat, true);
+  assert.ok(!thBing.damage.flags.some(f=>f.indexOf('调候地支受克')>=0), '已有根支逢冲时不再重复挂调候地支受克');
+  assert.ok(!thBing.damage.flags.includes('有有效救应，受损减轻'), '未单计受克时不再挂救应减伤');
+  assert.ok(thBing.damage.flags.includes('根支逢冲（寅午半三合火，减半）'));
+  assert.strictEqual(thBing.damage.damage_points, 0.5);
+  assert.strictEqual(thBing.damage.damage_level, 'light');
+  assert.strictEqual(thBing.quality_score, 7.5);
+  // 汇总：4.2 取丁8，扶抑诊断取丁8 ⇒ 4.3=0.7×8+0.3×5=7.1；相神榜火8 > 水3
+  assert.strictEqual(r.r12_track.best.xiang, 8);
+  assert.strictEqual(r.r12_track.best.fuyi_diagnosis, 8);
+  assert.strictEqual(r.r12_track.parts['4.2'], 8);
+  assert.strictEqual(r.r12_track.parts['4.3'], 7.1);
+  assert.strictEqual(r.r12_track.parts['4.4'], 7.5);
+  assert.deepStrictEqual(r.yonghen_diagnosis.geju_quality_rank.map(g=>g.wuxing), ['火','水']);
+  assert.strictEqual(r.yonghen_diagnosis.geju_quality_rank[0].quality_score, 8);
+  assert.strictEqual(r.yonghen_diagnosis.geju_quality_rank[1].quality_score, 3);
+  // 对照：辛未 辛丑 庚戌 庚辰，癸核心根丑逢未冲且无合缓解 → 冲损不折半=1.0中等
+  const r2 = ov('辛未 辛丑 庚戌 庚辰');
+  const gui = r2.yonghen_diagnosis.fuyi.find(x=>x.stem==='癸');
+  assert.strictEqual(gui.damage.root_clashed, true);
+  assert.strictEqual(gui.damage.root_clash_mitigated, false);
+  assert.strictEqual(gui.damage.root_clash_mitigation, null);
+  assert.strictEqual(gui.damage.damage_points, 1);
+  assert.strictEqual(gui.damage.damage_level, 'moderate');
+  assert.ok(gui.damage.flags.includes('根支逢冲'));
+  // 全样本不变量：藏支非调候记录 damage_points 必须为0或仅来自地支；damage_points 限 {0,0.5,1,1.5}
+  for (const grp of ['geju_xiang','fuyi']) {
+    for (const x of r.yonghen_diagnosis[grp]) {
+      assert.ok([0,0.5,1,1.5].includes(x.damage.damage_points), `${x.stem} damage_points 非半档值`);
+      if (!x.visible) assert.strictEqual(x.damage.controller_threat, false, `藏支 ${x.stem} 不应有透干克神威胁`);
+    }
+  }
 });
 test('格局五档：败中有救·救应有效=13，仅部分救应=9，4.2 两档均维持状态/完整度1', () => {
   const mk = (s) => ({year:{gan:s.slice(0,1),zhi:s.slice(1,2)},month:{gan:s.slice(3,4),zhi:s.slice(4,5)},day:{gan:s.slice(6,7),zhi:s.slice(7,8)},hour:{gan:s.slice(9,10),zhi:s.slice(10,11)}});

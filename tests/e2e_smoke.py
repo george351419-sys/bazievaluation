@@ -203,8 +203,18 @@ def main():
             page.click("#bzRunBtn")
             page.wait_for_timeout(900)
             rank_text = page.locator("#baziResult").inner_text()
-            assert "主 火（丙/丁，诊断7.0·藏支）；次 水（壬，诊断3.5）" in rank_text, "目标盘 R12 应显示主火、次水且火标藏支"
+            assert "主 火（丁/丙，诊断8.0·藏支）；次 水（壬，诊断3.0）" in rank_text, "目标盘 R12 应显示主火、次水且火标藏支"
             assert "主 水（壬" not in rank_text, "非有效支持候选不得占 R12 主相神"
+            page.click("#bzDetailBtn")
+            page.wait_for_timeout(300)
+            page.locator('#detailModal details[data-acc="4.2"] summary').first.click()
+            page.wait_for_timeout(100)
+            target_modal = page.locator("#detailModal").inner_text()
+            assert "严重受损（−1.5；忌神五行土透干有根、根支逢冲（寅午半三合火，减半））" in target_modal, "壬水应显示严重受损−1.5、根支逢冲减半及叠加原因"
+            assert "外比肩·非日主" in target_modal, "年支午藏己应标为外部比肩、非日主"
+            assert "忌神五行水透干有根" not in target_modal, "藏支火候选不应被透干壬水挂忌神受克"
+            page.click(".modal-close")
+            page.wait_for_timeout(150)
             page.fill("#bzChartInput", "丁卯 乙巳 丁卯 乙巳")
             page.click("#bzRunBtn")
             page.wait_for_timeout(900)

@@ -93,6 +93,10 @@ export interface R12Damage {
   he_events: R12HeEvent[];
   smashed: boolean;
   root_clashed: boolean;
+  /** 核心根逢冲时，核心根自身或其冲方参与六合/三合/三会/半三合 → true（冲损减半为0.5） */
+  root_clash_mitigated: boolean;
+  /** 触发减半的合局标签，如「寅午半三合火」；未减半为 null */
+  root_clash_mitigation: string | null;
   branch_bound: boolean;
   branch_he_type: '六合' | '三合' | '三会' | null;
   branch_he_branches: string[];
@@ -103,6 +107,8 @@ export interface R12Damage {
   core_root: R12CoreRoot | null;
   rescue_effective: boolean;
   rescue_scope: 'none' | 'stem' | 'branch' | null;
+  /** 受损分项累加值（0/0.5/1/1.5，封顶1.5）：0 无、0.5 轻微、1.0 中等、1.5 严重 */
+  damage_points: number;
   damage_level: 'strong' | 'moderate' | 'light' | 'none';
   flags: string[];
 }

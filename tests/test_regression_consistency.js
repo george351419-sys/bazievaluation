@@ -64,6 +64,22 @@ rows.forEach(r => {
         assert((x.root_evidence || []).some(e => e.pillar !== 'day'), `${r.name}: 扶抑候选 ${x.stem} 不得只靠日支自根生成`);
       }
     });
+    // 第44轮：藏支非调候记录不得计天干克神威胁；受损分档须与 damage_points 半档累加值一致；有合减冲须有依据
+    [...(diag.geju_xiang || []), ...(diag.tiaohou_records || []), ...(diag.fuyi || [])].forEach(x => {
+      const d = x.damage || {};
+      assert.ok([0, 0.5, 1, 1.5].includes(d.damage_points), `${r.name}: ${x.stem} damage_points 非半档值 ${d.damage_points}`);
+      const expLvl = d.damage_points >= 1.5 ? 'strong' : d.damage_points >= 1 ? 'moderate' : d.damage_points >= 0.5 ? 'light' : 'none';
+      assert.strictEqual(d.damage_level, expLvl, `${r.name}: ${x.stem} damage_level 与 damage_points 不一致`);
+      if (!x.absent && !x.visible && x.role !== 'tiaohou') {
+        assert.strictEqual(d.controller_threat, false, `${r.name}: 藏支候选 ${x.stem} 不得计天干忌神克`);
+      }
+      if (d.root_clash_mitigated) {
+        assert.strictEqual(d.root_clashed, true, `${r.name}: 未逢冲却标记冲减半`);
+        assert.strictEqual(d.smashed, false, `${r.name}: 相神根支俱冲固定1.0，不应标记普通根冲减半`);
+        assert.ok(d.root_clash_mitigation && d.root_clash_mitigation.length, `${r.name}: 冲减半缺少合局说明`);
+      }
+      if (d.smashed) assert.ok(!(d.flags || []).some(z => z.indexOf('减半') >= 0), `${r.name}: 根支俱冲旗标不得混入减半`);
+    });
   }
   const comp = Math.round((res.scores.final_low + res.scores.final_high) / 2 * 10) / 10;
   assert.strictEqual(comp, r.final, `${r.name}: final 与引擎复算不一致（${r.final} vs ${comp}）`);

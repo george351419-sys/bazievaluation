@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://george351419-sys.github.io/bazievaluation/"><img src="https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f" alt="Live Demo"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
-  <img src="https://img.shields.io/badge/tests-101%20engine%20%2B%20regression%20%2B%20UI-brightgreen" alt="Tests">
+  <img src="https://img.shields.io/badge/tests-102%20engine%20%2B%20regression%20%2B%20UI-brightgreen" alt="Tests">
   <img src="https://img.shields.io/badge/cases-474%20dev%20%2B%20120%20holdout%20%2B%20164%20anchors-orange" alt="Cases">
 </p>
 
@@ -48,7 +48,7 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 | 🧩 | **格局状态机** | 成格无破 / 成中有败 / 败中有救·救应有效 / 败中有救·救应部分 / 真破格；正格八格 + 化气、从弱、从强、专旺五格、两气成象 |
 | 🔍 | **每一分都有证据** | 根气来源、藏干层次、合冲刑害、救应链、宫位加权、岁运前后半段事件，界面逐条展开 |
 | 📚 | **474 例古籍回归 + 164 例二次锚点池** | 5 部典籍 + 传世记载 / 故宫档案命例，T1/T2/T3 分档；锚点池按合绊方向、病药质量、正格路线、相神透藏分组，与开发集和留出集零重叠，不参与调参 |
-| 🧪 | **可验证的工程护栏** | `101` 项引擎测试 + 模块/类型契约 + 回归一致性 + 数据完整性 + 锚点池完整性 + UI 分档 + 780 时辰性能预算 + Playwright E2E |
+| 🧪 | **可验证的工程护栏** | `102` 项引擎测试 + 模块/类型契约 + 回归一致性 + 数据完整性 + 锚点池完整性 + UI 分档 + 780 时辰性能预算 + Playwright E2E |
 | 🔐 | **纯前端单文件 + PWA** | `index.html` 内联引擎、样式与数据；无后端、无数据库、无用户上传；支持离线缓存与安装到桌面/主屏 |
 | 📊 | **三轨口径与统计校准** | 命局质量分 / 择日分 / 综合分分账；120 例独立留出集；AUC / KS / Spearman / Bootstrap CI 仪表盘 |
 | ⚖️ | **影子分先试算、后上线** | R10 相神双轨、R11 路线/合绊/病药负载诊断、R12 综合协同候选（格局成败并入格局核心/忌神/完整度/格局适配，相神/扶抑/调候协同各 10 分）、成格质量与相神配合连续影子分；留出集未通过即只作诊断，不改正式总分 |
@@ -77,7 +77,7 @@ BaziEvaluation 想做的不是又一个“输入生日、输出吉凶”的黑�
 
 R12 候选原局（50，仅对照，不替换正式总分）：
 格局成败(20) = 状态 10 + 格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3
-相神协同(10) / 扶抑协同(10) / 调候协同(10)，分别看透藏、根气、方向一致、受损合绊与岁运耦合；三类候选的基础根气分按透干/藏支与根气档细分，仅透干且强根（根气 ≥0.60）可取基础满分 7
+相神协同(10) / 扶抑协同(10) / 调候协同(10)，分别看透藏、根气、方向一致、受损合绊与岁运耦合；三类候选的基础根气分按透干/藏支与根气档细分，仅透干且强根（根气 ≥0.60）可取基础满分 7。受损按透藏分层：藏支只计核心根地支冲/合绊/六害，透干才兼计透干忌神克；透干克神、根支逢冲、合绊/六害按独立损伤组累加，0 / 0.5 / 1.0 / 1.5 分对应无 / 轻微 / 中等 / 严重；根支逢冲遇六合/三合/三会/半三合则冲损减半（×0.5）；相神根支俱冲专属固定 1.0，不套用普通冲损减半
 ```
 
 每一层只回答自己的问题：
@@ -192,7 +192,7 @@ R12 候选原局（50，仅对照，不替换正式总分）：
 
 成格质量连续影子分 `scores.ge_quality_shadow`（成格无破 14–20 区间，根气 / 清纯度 / 结构病神 / 稳定性 / 未消解病药五分量）已实现并配有《成格质量影子评分与锚点报告.md》。它在留出集上单独 AUC 约 0.416，未通过泛化验收，因此继续标注 `used_in_total:false`，**只作诊断，不进入正式总分**。
 
-R10 双轨影子口径 `scores.alt_track` 只做离线试算：普通正格输出相神 0–10 影子分、格局核心 A 与忌神状态 C 的影子迁移，外格仅保留相神 0–10 影子分；`used_in_total:false`，正式 `final_low/final_high` 仍走 legacy 4.1/4.2。R11 背离诊断补充 `geju_detail.route_diagnosis`（身弱侧加取、透干/藏支相神、未激活路线）与 `geju_detail.he_direction`（合去忌神 / 合绊相神 / 格相逢合 / 中性逢合，含距离、根气、救神入局）。R12 双轨候选轨道 `scores.r12_track` 将格局核心、忌神、完整度、格局适配并入「格局成败 20」，相神协同、扶抑协同、调候协同各自独立成 10 分；扶抑协同 = 0.7×候选诊断质量 + 0.3×日主承载折算。R12 相神主次按 `geju_quality_rank` 诊断质量独立排序（不沿用经典结构位主用）；扶抑候选不以日干本人透出或日支同字自根充当比劫/印星；外格不套正格相神质量重排。默认 `used_in_total:false`，可离线对照并随时回退到正式链路。前端偏好中可在「现行基线（经典子平）」与「综合候选（R12 协同）」之间切换，但 R12 仍是候选轨道，不并入正式总分。`research/anchor_pool.json` 收录 164 例二次锚点候选，用于复核这些背离信号；本池 T1/T2 为 0、T3 31，高档正锚点仍主要依赖既有 120 例留出集。
+R10 双轨影子口径 `scores.alt_track` 只做离线试算：普通正格输出相神 0–10 影子分、格局核心 A 与忌神状态 C 的影子迁移，外格仅保留相神 0–10 影子分；`used_in_total:false`，正式 `final_low/final_high` 仍走 legacy 4.1/4.2。R11 背离诊断补充 `geju_detail.route_diagnosis`（身弱侧加取、透干/藏支相神、未激活路线）与 `geju_detail.he_direction`（合去忌神 / 合绊相神 / 格相逢合 / 中性逢合，含距离、根气、救神入局）。R12 双轨候选轨道 `scores.r12_track` 将格局核心、忌神、完整度、格局适配并入「格局成败 20」，相神协同、扶抑协同、调候协同各自独立成 10 分；扶抑协同 = 0.7×候选诊断质量 + 0.3×日主承载折算。R12 相神主次按 `geju_quality_rank` 诊断质量独立排序（不沿用经典结构位主用）；扶抑候选不以日干本人透出或日支同字自根充当比劫/印星（其他柱支与日干同字的藏干仍属外部比肩，前端标「外比肩·非日主」）；外格不套正格相神质量重排。R12 受损按透藏分层：藏支只受核心根地支冲/合绊/六害影响，透干才兼计天干忌神克（可与根损叠加至严重 −1.5），根支逢冲遇六合/三合/三会/半三合冲损减半（−0.5），相神根支俱冲固定 1.0 不套减半。默认 `used_in_total:false`，可离线对照并随时回退到正式链路。前端偏好中可在「现行基线（经典子平）」与「综合候选（R12 协同）」之间切换，但 R12 仍是候选轨道，不并入正式总分。`research/anchor_pool.json` 收录 164 例二次锚点候选，用于复核这些背离信号；本池 T1/T2 为 0、T3 31，高档正锚点仍主要依赖既有 120 例留出集。
 
 相神配合诊断字段 `geju_detail.pattern_name`、`geju_detail.xiang_adjacent_to_ge`、`geju_detail.xiang_cooperation_shadow` 记录成局名称（如官印相生、杀印相生、食神制杀）、相神与格神贴邻/隔位，以及 0–10 相神配合影子分。影子分本身未通过提权护栏，因此标注 `used_in_total:false`，**不并入正式总分**；正式口径只采纳离线试算通过的窄规则：藏支强根按强根档计分，不强求原局透干。
 
@@ -265,7 +265,7 @@ flowchart LR
 ├── manifest.webmanifest / sw.js / icon.svg / icon-192.png / icon-512.png  # PWA
 ├── site/                             # build.py 生成的 GitHub Pages 静态目录
 ├── tests/
-│   ├── test_engine.js                # 101 项引擎规则与边界测试
+│   ├── test_engine.js                # 102 项引擎规则与边界测试
 │   ├── test_core_modules.js          # 核心模块单测
 │   ├── test_regression_consistency.js# 474 例回归一致性与词典护栏
 │   ├── test_holdout_integrity.js     # 120 例留出集唯一性 / 与开发集零重叠 / 四柱合法 / 口径一致
@@ -323,7 +323,7 @@ python3 build.py
 需要 Node.js 18+（核心测试无 npm 依赖；`typecheck` 需要 TypeScript）：
 
 ```bash
-npm test                                # 引擎 101 + 核心模块 + 回归 + 留出集 + 锚点池完整性 + UI + 数据 + 无依赖类型契约
+npm test                                # 引擎 102 + 核心模块 + 回归 + 留出集 + 锚点池完整性 + UI + 数据 + 无依赖类型契约
 npm run typecheck                       # tsc --strict 检查 engine.d.ts 与 tests/typecheck.ts
 npm run test:perf                       # 60 天 × 13 时辰 = 780 次 computeAll，预算 25s
 npm run test:e2e                        # Playwright 端到端冒烟（需 playwright + chromium）
@@ -381,7 +381,7 @@ const tiaohou = engine.computeAll({ ...input, schoolPreference: 'tiaohou' });
 
 | 护栏 | 检查内容 | 当前结果 |
 |---|---|---|
-| `test_engine.js` | 排盘、真太阳时、旺衰、格局、喜用、岁运、神煞、择日、边界命例 | 101 tests passed |
+| `test_engine.js` | 排盘、真太阳时、旺衰、格局、喜用、岁运、神煞、择日、边界命例 | 102 tests passed |
 | `test_regression_consistency.js` | 474 例四柱合法、无重复、引擎复算一致、假高假低归因词典双向对应、干支规则白名单 | 474 例 / 假低 65 / 假高 54；466 合规 + 8 白名单 |
 | `test_data_integrity.js` | 节气 4848 / 农历月 2486（闰 74）/ 调候 121 / 城市 392 / 真太阳时往返 1680 次 | passed |
 | `test_holdout_integrity.js` | 120 例留出集数量与 meta、名称/四柱唯一、与 474 例开发集零重叠、四柱全合法、JS/JSON 判词摘要一致 | passed |

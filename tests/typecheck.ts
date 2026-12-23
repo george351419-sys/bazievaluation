@@ -88,11 +88,14 @@ if (yhRecords.length) {
   const luck: R12LuckCoupling = yhRecords[0].luck_coupling;
   const ctrlStem: string | null = dmg.controller_stem;
   const lvl: 'strong' | 'moderate' | 'light' | 'none' = dmg.damage_level;
+  const pts: number = dmg.damage_points;
+  const clashMit: boolean = dmg.root_clash_mitigated;
+  const clashLabel: string | null = dmg.root_clash_mitigation;
   const evtRole: 'day' | 'ge' | 'xiang' | 'ji' | 'other' | null = dmg.he_role;
   const core: R12CoreRoot | null = dmg.core_root;
   const harm: boolean = dmg.branch_harm;
   const partners: string[] = dmg.branch_harm_partners;
   const positive: boolean = luck.positive;
-  void [ctrlStem, lvl, evtRole, core, harm, partners, positive];
+  void [ctrlStem, lvl, pts, clashMit, clashLabel, evtRole, core, harm, partners, positive];
 }
 void [mingjuLow, zeri, found, direction2, direction3, direction4, favored, stem, engineDefaultCheck, defaultDirection, yhRecords];
