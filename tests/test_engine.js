@@ -677,7 +677,7 @@ test('真太阳时精确到秒字段存在且与分钟字段一致', () => {
 });
 test('5.2 岁运：三派方向融合喜用与相神/克格神冲突修正后快照一致', () => {
   let r = calc('2026-05-13T18:00');
-  assert.ok(Math.abs(r.scores.luck_total - 12.174278846153864) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 12.490785256410243) < 1e-6);
   // 月劫格相神癸水：大运壬水克日主火但属相神候选，不再判「克格神」负面
   const st0 = r.luck.steps[0];
   assert.strictEqual(st0.gan_step.focus, 'gan');
@@ -858,11 +858,21 @@ test('5.2 岁运：亥害申月令、原局根气分层、运干五合绊调候�
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
   const r = ov('乙巳 甲申 庚午 丁丑');
   assert.deepStrictEqual(r.luck.steps.slice(0,5).map(x=>x.gan+x.zhi), ['乙酉','丙戌','丁亥','戊子','己丑']);
-  // 酉运：巳酉丑三合金解化原局相刑·巳申、六害·午丑，病药/结构基线回补0.50
+  // 酉运：巳酉丑三合金解化原局相刑·巳申、六害·午丑；病药病去为愈取1.00，结构变化仅按无破中性基线0.50
   const u = r.luck.steps[0].zhi_step;
   assert.ok(u.luck_he.groups.some(g=>g.label==='巳酉丑三合金'));
-  assert.strictEqual(u.dims['病药'], 0.5);
+  assert.strictEqual(u.dims['病药'], 1);
   assert.strictEqual(u.dims['结构变化'], 0.5);
+  assert.deepStrictEqual(u.events['病药'], []);
+  // 子运：子丑六合 + 申子半合水解原局相刑·巳申、六害·午丑 → 病药1.00；结构变化只算本半段喜用助结构水0.55（不再被喜用解病0.55压低病药）
+  const zi = r.luck.steps[3].zhi_step;
+  assert.ok(zi.luck_he.groups.some(g=>g.label==='子丑六合'));
+  assert.ok(zi.luck_he.groups.some(g=>g.label==='申子半合水'));
+  assert.strictEqual(zi.luck_he.remaining_events.length, 0);
+  assert.strictEqual(zi.dims['病药'], 1);
+  assert.deepStrictEqual(zi.events['病药'], []);
+  assert.strictEqual(zi.dims['结构变化'], 0.55);
+  assert.ok(zi.events['结构变化'].some(e=>e[0]==='positive' && e[1]==='luck:3:struct_support:水' && e[2]===0.55));
   // 戌运：午戌半合火（含中神午）先解原局六害·丑午，并抑制戌丑相刑，结构不再扣分
   const x = r.luck.steps[1].zhi_step;
   assert.ok(x.luck_he.groups.some(g=>g.label==='午戌半合火'));
@@ -2149,15 +2159,15 @@ test('第 94 轮规则：建禄敌对降档 / 伤官用劫 / 伤官见官两印�
   assert.strictEqual(r.bazi_core.geju_status, '败中有救');
   assert.notStrictEqual(r.veto.overall, 'triggered');
   assert.strictEqual(r.scores.core_parts['4.1'], 11);
-  // 主相神根支≥2 且全部逢冲：相神配合由透干有根 4 降按透干无根 2；大运合解原局结构事件后总分 64.8
+  // 主相神根支≥2 且全部逢冲：相神配合由透干有根 4 降按透干无根 2；大运合解原局结构事件后（病药按1.00计）总分 65.5
   r = run('甲寅 壬申 癸巳 癸亥');
   assert.strictEqual(r.bazi_core.geju_status, '成中有败');
   assert.deepStrictEqual(r.geju_detail.xiang_root_smashed, ['甲']);
-  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 64.8);
-  // 同型 T1 高贵财格不被误伤（藏支强根相神可按强根档升格，成格 76.0）
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 65.5);
+  // 同型 T1 高贵财格不被误伤（藏支强根相神可按强根档升格，成格；病药按解化后1.00计 → 77.0）
   r = run('甲子 壬申 己亥 辛未');
   assert.strictEqual(r.bazi_core.geju_status, '成格');
-  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 76.4);
+  assert.strictEqual(Math.round((r.scores.final_low + r.scores.final_high) / 2 * 10) / 10, 77.0);
 });
 
 test('第 95 轮规则：两气成象按干支本气补判（相生限日主为生方；相克单列；无支根反克不入）', () => {

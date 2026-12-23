@@ -3433,10 +3433,12 @@ function createEngine(DATA){
       const luckHeActive=!!(luckHe && luckHe.groups.length);
       const effBases={...bases};
       if(luckHeActive && bingyao && bingyao.source==='secondary' && luckHe.remaining_events.length===0){
-        effBases.B_bing=0.5;
+        // 病去为愈：本半段运支合住原局病处参与支并解化全部未解中重度结构事件 → 病药记满分 1.00；
+        // 结构变化只记本半段增量（原局结构清空后给无破基线 0.50，若本半段又有喜用助结构再取正面权重）。
+        effBases.B_bing=1;
         effBases.B_struct=comp['6.1']===6?0.5:0;
       }
-      const addSuppressed=txt=>{ if(luckHe) luckHe.suppressed.push(txt); };
+      const addSuppressed=txt=>{ if(luckHe && !luckHe.suppressed.includes(txt)) luckHe.suppressed.push(txt); };
       if(geEl && els.has(geEl)) gEvents.push(['positive',`luck:${plan.index}:gj`]);
       // 若克格神的五行同时是相神候选（如偏印格用财、七杀格食神制杀、伤官配印、禄刃用官杀），按相神正面计，不判「克格神」
       const controlsGe = geEl && stepEls.some(e=>CONTROLS[e]===geEl && !xiangEls.has(e));
@@ -3468,7 +3470,7 @@ function createEngine(DATA){
             pushHard(bEvents, `luck:${plan.index}:clash:${p}`, mit);
           }
         });
-        if(favEl && !stepEls.some(e=>disliked.has(e)) && !bEvents.some(e=>e[0]==='negative')) bEvents.push(['positive',`luck:${plan.index}:cure:${favEl}`,favW]);
+        if(favEl && !stepEls.some(e=>disliked.has(e)) && !bEvents.some(e=>e[0]==='negative') && effBases.B_bing<1) bEvents.push(['positive',`luck:${plan.index}:cure:${favEl}`,favW]);
       }
       // 天干五合绊住原局用神：调候用神 / 相神 / 格神 / 喜用透干被运干合绊 → 结构小损；调候、相神被合绊同时记病药受损
       if(focus==='gan'){
