@@ -223,6 +223,10 @@ def main():
             page.click("#saveBaziBtn")
             page.wait_for_timeout(300)
             assert page.locator("#bzHistoryList .history-item").count() == 1, "保存后应出现 1 条八字历史记录"
+            card_box = page.locator("#bzHistoryCard").bounding_box()
+            form_box = page.locator("#viewBazi .form-card").bounding_box()
+            assert card_box and form_box and card_box["x"] > form_box["x"] + form_box["width"] - 1, "八字历史记录应位于主内容右侧栏，而不是中间或底部"
+            assert card_box["y"] < 180, f"八字历史记录应贴近右上角，实际 y={card_box['y']}"
             hist_bazi = page.evaluate("JSON.parse(localStorage.getItem('ct_v34_bazi_history'))")
             assert len(hist_bazi) == 1 and hist_bazi[0].get("name") == "历史测试命造", f"本地八字历史未正确保存：{hist_bazi}"
             page.locator("[data-bz-history-open]").first.click()
