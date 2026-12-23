@@ -2166,7 +2166,7 @@ function createEngine(DATA){
   function computeYonghenDiagnosisJS(input){
     const chart=input.chart, heu=input.heu, geju=input.geju, gejuDetail=input.gejuDetail||{}, peihe=input.peihe, dm=input.dm,
       tiaohou=input.tiaohou, xiyong=input.xiyong, luck=input.luck, rootOf=input.rootOf;
-    const dayGan=chart.day.gan;
+    const dayGan=chart.day.gan, dayEl=STEM_EL[dayGan];
     const visibleStems=PILLARS.map(p=>chart[p].gan);
     const hiddenStems=PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>g));
     const PILLAR_POS={year:0,month:1,day:2,hour:3};
@@ -2243,6 +2243,13 @@ function createEngine(DATA){
     const geRootAnchor=geCoreRoot?{
       pillar:geCoreRoot.pillar, branch:geCoreRoot.branch, hidden_stem:geCoreRoot.hidden_stem,
       hidden_level:geCoreRoot.hidden_level, same_polarity:true, weight:round(geCoreRoot.weight,4)
+    }:null;
+    // 日主自身核心根：扶抑/调候藏支候选的位置锚点。日主完全无根时下游回退到日支柱位兜底。
+    const dayRootEvs=(rootOf(dayEl,dayGan).evidence||[]);
+    const dayCoreRoot=coreRootEvidence(dayRootEvs);
+    const dayRootAnchor=dayCoreRoot?{
+      pillar:dayCoreRoot.pillar, branch:dayCoreRoot.branch, hidden_stem:dayCoreRoot.hidden_stem,
+      hidden_level:dayCoreRoot.hidden_level, same_polarity:!!dayCoreRoot.same_polarity, weight:round(dayCoreRoot.weight,4)
     }:null;
     // 调候方向支持精确到天干：调候用丁火时丙火不继承调候派，仅同字主/次用天干保留 tiaohou 支持。
     const tiaohouStems=(tiaohou&&Array.isArray(tiaohou.candidates)&&tiaohou.candidates.length)
@@ -2337,25 +2344,44 @@ function createEngine(DATA){
         : (heu.geju.ge_shen===partner?'ge'
         : ((heu.geju.xiang_shen_list||[]).includes(partner)?'xiang'
         : ((heu.geju.ji_shen_list||[]).includes(partner)?'ji':'other')));
-      // 以正式能量账的五合组为唯一活动配对：ganLock 会按[年-月]→[月-日]→[日-时]锁定，
-      // 被锁定挤掉的相邻合伴不算合绊；同一候选多柱各自成合时逐柱记录，主字段取最不利的合绊事件。
-      const heEvents=[];
+      // 天干五合牵绊按柱距分档（候选记录口径）：紧邻=中等受损 1.0；隔一位=轻微受损 0.5；隔两位=不影响。
+      // 紧邻仍沿用正式能量账五合组（保留 ganLock 争合锁定与合去忌神/合化成功不扣的例外）；
+      // 隔一位的非相邻配对正式能量账不列组，单独按合克/牵绊记轻微受损，若任一方已被正式五合锁定则不重复计。
+      const formalWenheByPair=new Map();
+      const lockedWenheIdx=new Set();
       for(const g of heGroups){
         if(g.type!=='五合' || !Array.isArray(g.idx) || g.idx.length!==2) continue;
-        let srcPos=null, partnerPos=null;
-        for(const [a,b] of [[g.idx[0],g.idx[1]],[g.idx[1],g.idx[0]]]){
-          const sp=PILLARS[a], pp=PILLARS[b];
-          if(sp && pp && chart[sp].gan===rec.stem && visiblePillars.includes(sp) && chart[pp].gan!==rec.stem){ srcPos=a; partnerPos=b; break; }
-        }
-        if(srcPos==null) continue;
-        const heSourcePillar=PILLARS[srcPos], hePartnerPillar=PILLARS[partnerPos], hePartner=chart[hePartnerPillar].gan;
-        const heInfo=(gejuDetail.he_direction||[]).find(h=>Array.isArray(h.pair)&&h.pair.includes(rec.stem)&&h.pair.includes(hePartner)
-          && Array.isArray(h.pillars)&&h.pillars.includes(heSourcePillar)&&h.pillars.includes(hePartnerPillar));
-        const heRescueJi=!!(heInfo&&heInfo.rescue_ji), heHua=!!g.hua_success;
-        heEvents.push({he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar,
-          he_role:heRoleFor(hePartner), he_bound:!heRescueJi&&!heHua&&!!g.ban, he_rescue_ji:heRescueJi, he_hua:heHua});
+        const key=g.idx.slice().sort((a,b)=>a-b).join('-');
+        formalWenheByPair.set(key,g);
+        g.idx.forEach(i=>lockedWenheIdx.add(i));
       }
-      const primaryHe=heEvents.find(e=>e.he_bound)||heEvents[0]||null;
+      const heEvents=[];
+      for(let i=0;i<PILLARS.length;i++){
+        for(let j=i+1;j<PILLARS.length;j++){
+          const gi=chart[PILLARS[i]].gan, gj=chart[PILLARS[j]].gan;
+          if(!(WUHE_REF[gi+gj]||WUHE_REF[gj+gi])) continue;
+          const dist=j-i;
+          if(dist>2) continue; // 隔两位：不影响
+          let srcPos=null, partnerPos=null;
+          if(gi===rec.stem && visiblePillars.includes(PILLARS[i]) && gj!==rec.stem){ srcPos=i; partnerPos=j; }
+          else if(gj===rec.stem && visiblePillars.includes(PILLARS[j]) && gi!==rec.stem){ srcPos=j; partnerPos=i; }
+          if(srcPos==null) continue;
+          const formal=formalWenheByPair.get(`${i}-${j}`);
+          if(dist===1 && !formal) continue; // 被 ganLock 挤掉的相邻争合配对不重复计
+          if(dist===2 && (lockedWenheIdx.has(i)||lockedWenheIdx.has(j))) continue;
+          const heSourcePillar=PILLARS[srcPos], hePartnerPillar=PILLARS[partnerPos], hePartner=chart[hePartnerPillar].gan;
+          const heInfo=(gejuDetail.he_direction||[]).find(h=>Array.isArray(h.pair)&&h.pair.includes(rec.stem)&&h.pair.includes(hePartner)
+            && Array.isArray(h.pillars)&&h.pillars.includes(heSourcePillar)&&h.pillars.includes(hePartnerPillar));
+          const heRescueJi=dist===1?!!(heInfo&&heInfo.rescue_ji):false;
+          const heHua=dist===1?!!(formal&&formal.hua_success):false;
+          const recordOnly=heRescueJi||heHua||(dist===1&&formal&&!formal.ban);
+          const hePoints=recordOnly?0:(dist===1?1.0:0.5);
+          heEvents.push({he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar,
+            he_role:heRoleFor(hePartner), he_bound:hePoints>0, he_rescue_ji:heRescueJi, he_hua:heHua,
+            he_distance:dist, he_spacing:dist===1?'紧邻':'隔一位', he_points:hePoints});
+        }
+      }
+      const primaryHe=heEvents.slice().sort((a,b)=>(b.he_points||0)-(a.he_points||0))[0]||null;
       const hePartner=primaryHe?primaryHe.he_partner:null, hePartnerPillar=primaryHe?primaryHe.he_partner_pillar:null,
         heSourcePillar=primaryHe?primaryHe.he_source_pillar:null, heRole=primaryHe?primaryHe.he_role:null;
       const heRescueJi=primaryHe?primaryHe.he_rescue_ji:false, heHua=primaryHe?primaryHe.he_hua:false, heBound=primaryHe?primaryHe.he_bound:false;
@@ -2410,8 +2436,9 @@ function createEngine(DATA){
       // 天干克制、核心根逢冲、根支合绊/六害按独立损伤组累加，0.5 轻微 / 1.0 中等 / ≥1.5 严重（封顶1.5）。
       const controller_threat=role==='tiaohou' && tiaohouAttacked!=null ? tiaohouAttacked : (rec.visible && ctrlVisible && ctrlRoot>0);
       const rootPoints=smashed?1.0:(rootClashed?(rootClashMitigated?0.5:1.0):0);
-      const lightRootPoints=(heBound||branchBound||branchHarm)?0.5:0;
-      const branchPoints=rootPoints+lightRootPoints;
+      const stemHePoints=heEvents.reduce((m,e)=>Math.max(m,Number(e.he_points)||0),0);
+      const lightBranchPoints=(branchBound||branchHarm)?0.5:0;
+      const branchPoints=rootPoints+lightBranchPoints;
       let controllerPoints=0;
       if(controller_threat){
         const ctrlBase=(ctrlVisible && ctrlRoot>=0.6)?1.5:1.0;
@@ -2420,7 +2447,7 @@ function createEngine(DATA){
         // 藏支调候的正式 scope=branch 仍属「地支受克」：只与根支冲合害取较重，不把同一份地支受克叠加两次。
         else if(role==='tiaohou') controllerPoints=Math.max(0,adjusted-branchPoints);
       }
-      const damage_points=round(Math.min(1.5,controllerPoints+branchPoints),2);
+      const damage_points=round(Math.min(1.5,controllerPoints+stemHePoints+branchPoints),2);
       const damage_level=damage_points>=1.5?'strong':damage_points>=1?'moderate':damage_points>=0.5?'light':'none';
       const controllerLevel=ctrlVisible?(ctrlRoot>=0.6?'透干强根':'透干有根'):'藏支成势';
       const controllerFlag=controller_threat && (rec.visible || controllerPoints>0)
@@ -2438,7 +2465,7 @@ function createEngine(DATA){
         flags:[
           ...(controllerFlag?[controllerFlag]:[]),
           ...(controllerPoints>0 && rescueEffective?['有有效救应，受损减轻']:[]),
-          ...heEvents.map(ev=>{const pl={year:'年',month:'月',day:'日',hour:'时'}[ev.he_source_pillar]||''; const roleCn={day:'日主',ge:'格神',xiang:'相神',ji:'忌神',other:'他干'}[ev.he_role]||'他干'; return `天干五合${rec.stem}${ev.he_partner}（${pl}干·${roleCn}${ev.he_rescue_ji?'·合去忌神不扣':ev.he_hua?'·合化不扣':ev.he_bound?'·合绊':''}）`;}),
+          ...heEvents.map(ev=>{const pl={year:'年',month:'月',day:'日',hour:'时'}[ev.he_source_pillar]||''; const roleCn={day:'日主',ge:'格神',xiang:'相神',ji:'忌神',other:'他干'}[ev.he_role]||'他干'; const effect=ev.he_rescue_ji?'·合去忌神不扣':ev.he_hua?'·合化不扣':ev.he_points>=1?'·紧邻合绊（中损1.0）':ev.he_points>0?'·隔一位合绊（轻损0.5）':''; return `天干五合${rec.stem}${ev.he_partner}（${pl}干·${roleCn}${effect}）`;}),
           ...(branchBound?[`地支${branchHeType}绊根（${branchHeBranches.join('、')}）`]:[]),
           ...(branchHarm?[`地支六害损根（${coreRoot.branch}·${branchHarmPartners.join('、')}）`]:[]),
           ...(smashed?['相神根支俱冲']:[]),
@@ -2471,49 +2498,74 @@ function createEngine(DATA){
       const positive=['natal_root_luck_transparent','natal_root_luck_root','natal_visible_luck_root','natal_visible_luck_transparent','luck_root_supplied'].includes(status);
       return {status, luck_gan_hits:ganHits, luck_zhi_hits:zhiHits, positive, age_weight:ageWeight, in_age_window:hitSteps.some(inAgeWindow)};
     };
-    // R12 位置关系分透干/藏支两套锚点：
-    // - 透干候选：看候选天干柱位与格神天干柱位是否同柱/相邻；
-    // - 藏支候选：不再统一锚日柱，改看候选自身「同阴阳核心根」所在支位与格神「同阴阳核心根」所在支位是否同柱/相邻；
-    //   异阴阳偏根不参与位置判定（如癸见申藏壬为异阴阳，不拿申位来算贴邻）。
+    // R12 位置关系按候选组分别锚定：
+    // - 相神组（geju_xiang）：仍锚格神——透干看格神天干柱位，藏支看格神同阴阳核心根柱位；
+    // - 扶抑组/调候组：一律锚日主——透干看离日干（日柱）远近距离；藏支看候选同阴阳核心根位
+    //   离日主核心根所在柱位远近；日主完全无根时以日支柱位兜底，不再借格神锚点。
     const positionForRecord=(rec,role)=>{
-      if(rec.absent) return {basis:null, pillar:null, anchor:null, adjacentPillar:null, adjacent:false, note:null};
+      const personalAnchor=(role==='fuyi'||role==='tiaohou');
+      if(rec.absent) return {basis:null, pillar:null, anchor:null, adjacentPillar:null, adjacent:false, note:null, anchor_kind:null, anchor_role:null, anchor_stem:null};
       if(rec.visible){
-        const anchor=anchorPillar&&PILLAR_POS[anchorPillar]!=null?anchorPillar:null;
         const vp=(rec.visible_pillars&&rec.visible_pillars.length)?rec.visible_pillars:(rec.pillar?[rec.pillar]:[]);
         const cand=vp.filter(p=>PILLAR_POS[p]!=null);
-        if(!anchor||!cand.length) return {basis:'visible', pillar:cand[0]||null, anchor, adjacentPillar:null, adjacent:false, note:null};
+        if(personalAnchor){
+          const anchor='day';
+          const anchor_role='日主干', anchor_stem=dayGan;
+          if(!cand.length) return {basis:'visible', pillar:null, anchor, adjacentPillar:null, adjacent:false, note:null, anchor_kind:'day_stem', anchor_role, anchor_stem};
+          const nearest=cand.slice().sort((a,b)=>Math.abs(PILLAR_POS[a]-PILLAR_POS[anchor])-Math.abs(PILLAR_POS[b]-PILLAR_POS[anchor]) || PILLAR_POS[a]-PILLAR_POS[b])[0];
+          const nearHits=cand.filter(p=>Math.abs(PILLAR_POS[p]-PILLAR_POS[anchor])<=1)
+            .sort((a,b)=>Math.abs(PILLAR_POS[a]-PILLAR_POS[anchor])-Math.abs(PILLAR_POS[b]-PILLAR_POS[anchor]) || PILLAR_POS[a]-PILLAR_POS[b]);
+          const hit=nearHits[0]||null;
+          return {basis:'visible', pillar:hit||nearest, anchor, adjacentPillar:hit, adjacent:!!hit, note:null, anchor_kind:'day_stem', anchor_role, anchor_stem};
+        }
+        const anchor=anchorPillar&&PILLAR_POS[anchorPillar]!=null?anchorPillar:null;
+        if(!anchor||!cand.length) return {basis:'visible', pillar:cand[0]||null, anchor, adjacentPillar:null, adjacent:false, note:null, anchor_kind:'ge_stem', anchor_role:null, anchor_stem:null};
         const nearest=cand.slice().sort((a,b)=>Math.abs(PILLAR_POS[a]-PILLAR_POS[anchor])-Math.abs(PILLAR_POS[b]-PILLAR_POS[anchor]) || PILLAR_POS[a]-PILLAR_POS[b])[0];
         if(role==='geju_xiang' && gejuDetail.main_xiang_stem && rec.stem===gejuDetail.main_xiang_stem && gejuDetail.xiang_adjacent_to_ge!=null){
           if(!gejuDetail.xiang_adjacent_to_ge){
             const firstP=cand[0]||nearest;
             const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[firstP]);
             return {basis:'visible', pillar:firstP, anchor, adjacentPillar:null, adjacent:false,
-              note:d<=1?'主相神沿用格局详情贴邻结论（未计贴近）':null};
+              note:d<=1?'主相神沿用格局详情贴邻结论（未计贴近）':null, anchor_kind:'ge_stem', anchor_role:null, anchor_stem:null};
           }
-          return {basis:'visible', pillar:nearest, anchor, adjacentPillar:nearest, adjacent:true, note:null};
+          return {basis:'visible', pillar:nearest, anchor, adjacentPillar:nearest, adjacent:true, note:null, anchor_kind:'ge_stem', anchor_role:null, anchor_stem:null};
         }
         if(role==='geju_xiang' && anchor==='month' && gejuDetail.ge_visible===false){
           const hit=cand.includes('month')?'month':null;
           const shown=hit||nearest;
           const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[shown]);
           return {basis:'visible', pillar:shown, anchor, adjacentPillar:hit, adjacent:!!hit,
-            note:!hit&&d<=1?'格神藏月令，仅月干相神算贴邻':null};
+            note:!hit&&d<=1?'格神藏月令，仅月干相神算贴邻':null, anchor_kind:'ge_stem', anchor_role:null, anchor_stem:null};
         }
         let best=null, bestDist=99;
         for(const p of cand){
           const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[p]);
           if(d<=1 && d<bestDist){ best=p; bestDist=d; }
         }
-        return {basis:'visible', pillar:best||nearest, anchor, adjacentPillar:best, adjacent:!!best, note:null};
+        return {basis:'visible', pillar:best||nearest, anchor, adjacentPillar:best, adjacent:!!best, note:null, anchor_kind:'ge_stem', anchor_role:null, anchor_stem:null};
       }
       const sameEvs=(rec.root_evidence||[]).filter(e=>e.same_polarity===true);
       const rootCore=coreRootEvidence(sameEvs);
       const candPillar=(rootCore&&PILLAR_POS[rootCore.pillar]!=null)?rootCore.pillar:null;
+      if(personalAnchor){
+        const hasDayRoot=!!(dayRootAnchor&&PILLAR_POS[dayRootAnchor.pillar]!=null);
+        const anchor=hasDayRoot?dayRootAnchor.pillar:'day';
+        const anchor_kind=hasDayRoot?'day_root':'day_branch_fallback';
+        const anchor_role=hasDayRoot?'日主核心根':'日主无根·日支兜底';
+        const anchor_stem=hasDayRoot?`${dayRootAnchor.hidden_stem}·${dayRootAnchor.branch}`:chart.day.zhi;
+        if(!candPillar) return {basis:'root', pillar:null, anchor, adjacentPillar:null, adjacent:false, note:null, anchor_kind, anchor_role, anchor_stem};
+        const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[candPillar]);
+        const adjacent=d<=1;
+        return {basis:'root', pillar:candPillar, anchor, adjacentPillar:adjacent?candPillar:null, adjacent,
+          note:hasDayRoot?null:'日主无根，以日支距离兜底', anchor_kind, anchor_role, anchor_stem};
+      }
       const anchor=geRootPillar;
-      if(!anchor||!candPillar) return {basis:'root', pillar:candPillar, anchor, adjacentPillar:null, adjacent:false, note:null};
+      const geAnchorRole=geRootAnchor?'格神同阴阳核心根':'格神根未定';
+      const geAnchorStem=geRootAnchor?`${geRootAnchor.hidden_stem}·${geRootAnchor.branch}`:null;
+      if(!anchor||!candPillar) return {basis:'root', pillar:candPillar, anchor, adjacentPillar:null, adjacent:false, note:null, anchor_kind:'ge_root', anchor_role:geAnchorRole, anchor_stem:geAnchorStem};
       const d=Math.abs(PILLAR_POS[anchor]-PILLAR_POS[candPillar]);
       const adjacent=d<=1;
-      return {basis:'root', pillar:candPillar, anchor, adjacentPillar:adjacent?candPillar:null, adjacent, note:null};
+      return {basis:'root', pillar:candPillar, anchor, adjacentPillar:adjacent?candPillar:null, adjacent, note:null, anchor_kind:'ge_root', anchor_role:geAnchorRole, anchor_stem:geAnchorStem};
     };
     const rootBaseScore=rec=>{
       const root=Number(rec.root)||0;
@@ -2550,6 +2602,7 @@ function createEngine(DATA){
       const adjacent=!!adjacentPillar;
       return Object.assign({}, rec, {
         role, position_basis:pos.basis, position_pillar:pos.pillar, position_anchor_pillar:pos.anchor, position_note:pos.note||null,
+        position_anchor_kind:pos.anchor_kind||null, position_anchor_role:pos.anchor_role||null, position_anchor_stem:pos.anchor_stem||null,
         adjacent_to_anchor:adjacent, adjacent_pillar:adjacentPillar,
         damage, luck_coupling:luckC, quality_score:qualityScore(rec,role,damage,luckC,adjacent)
       });
@@ -2629,6 +2682,7 @@ function createEngine(DATA){
       version:'yonghen-shadow-v1', used_in_total:false,
       anchor:{pillar:anchorPillar||null, role:gejuDetail.ge_pillar_role||null, stem:gejuDetail.ge_shen||null},
       ge_root_anchor:geRootAnchor,
+      day_root_anchor:dayRootAnchor,
       geju_quality_rank,
       consistency_score:round(consistency_score,3), aligned_elements, two_way,
       direction_conflicts:rows.filter(r=>r.against_fuyi).map(r=>({element:r.wuxing, support:r.support, roles:r.roles})),

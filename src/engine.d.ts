@@ -65,6 +65,11 @@ export interface R12HeEvent {
   he_bound: boolean;
   he_rescue_ji: boolean;
   he_hua: boolean;
+  /** 两干柱位差：1=紧邻（中等1.0），2=隔一位（轻微0.5）；隔两位不入事件 */
+  he_distance: 1 | 2;
+  he_spacing: '紧邻' | '隔一位';
+  /** 本项牵绊扣分：紧邻 1.0，隔一位 0.5，合去忌神/合化等例外 0 */
+  he_points: number;
 }
 
 export interface R12CoreRoot {
@@ -150,8 +155,12 @@ export interface YonghenRecord {
   position_pillar: 'year' | 'month' | 'day' | 'hour' | null;
   /** 本记录实际采用的锚点柱位（透干为格神天干柱；藏支为格神同阴阳核心根柱） */
   position_anchor_pillar: 'year' | 'month' | 'day' | 'hour' | null;
-  /** 位置显示补充说明（如主相神沿用格局详情贴邻结论、藏月仅月干相神算贴邻）；无则 null */
+  /** 位置显示补充说明（如主相神沿用格局详情贴邻结论、藏月仅月干相神算贴邻、日主无根以日支兜底）；无则 null */
   position_note: string | null;
+  /** 锚点类别：相神透干/格神天干、相神藏支/格神核心根；扶抑/调候透干锚日干，藏支锚日主核心根或日支兜底 */
+  position_anchor_kind: 'ge_stem' | 'ge_root' | 'day_stem' | 'day_root' | 'day_branch_fallback' | null;
+  position_anchor_role: string | null;
+  position_anchor_stem: string | null;
   adjacent_to_anchor: boolean;
   adjacent_pillar: 'year' | 'month' | 'day' | 'hour' | null;
   damage: R12Damage;
@@ -177,8 +186,10 @@ export interface YonghenDiagnosis {
   version: string;
   used_in_total: false;
   anchor: { pillar: string | null; role: string | null; stem: string | null };
-  /** 格神自身的同阴阳核心根（藏支位置锚点）；格神无同阴阳根时为 null */
+  /** 格神自身的同阴阳核心根（相神组藏支位置锚点）；格神无同阴阳根时为 null */
   ge_root_anchor: R12CoreRoot | null;
+  /** 日主自身核心根（扶抑/调候藏支位置锚点）；日主完全无根时为 null，下游以日支柱位兜底 */
+  day_root_anchor: R12CoreRoot | null;
   /** R12 有效格局相神按诊断质量分组排序；外格/无有效候选为空数组 */
   geju_quality_rank: R12QualityRankGroup[];
   consistency_score: number;

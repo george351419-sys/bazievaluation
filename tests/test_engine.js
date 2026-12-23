@@ -128,13 +128,16 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
 test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候次用救应分别判定', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
-  // 透干扶抑候选庚（非日干）与乙五合未化，仅因合绊记轻微受损
+  // 透干扶抑候选庚（非日干）与乙五合未化，紧邻合绊按中等受损1.0
   const r1 = ov('乙卯 庚辰 壬子 庚子');
   const f1 = Object.fromEntries(r1.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
   assert.strictEqual(f1['庚'].visible, true);
   assert.strictEqual(f1['庚'].damage.he_bound, true);
-  assert.strictEqual(f1['庚'].damage.damage_level, 'light');
-  assert.ok(f1['庚'].damage.flags.some(f=>f.indexOf('天干五合庚乙')>=0 && f.indexOf('合绊')>=0));
+  assert.strictEqual(f1['庚'].damage.damage_points, 1);
+  assert.strictEqual(f1['庚'].damage.damage_level, 'moderate');
+  assert.strictEqual(f1['庚'].damage.he_events[0].he_points, 1);
+  assert.strictEqual(f1['庚'].damage.he_events[0].he_spacing, '紧邻');
+  assert.ok(f1['庚'].damage.flags.some(f=>f.indexOf('天干五合庚乙')>=0 && f.indexOf('紧邻合绊（中损1.0）')>=0));
   // 癸未 辛酉 乙酉 丁亥：壬仅藏支，不得按天干五合与丁相绊
   const rh = ov('癸未 辛酉 乙酉 丁亥');
   const xh = Object.fromEntries(rh.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
@@ -167,7 +170,8 @@ test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候
   assert.ok(f5['壬'].damage.flags.every(f=>f.indexOf('日干')<0), '候选受损不得挂日干自合');
   // 壬水与调候候选癸水同五行异阴阳：调候支持精确到天干后，壬只计扶抑 1 派，方向分由 +1 降为 +0.5。
   assert.deepStrictEqual(f5['壬'].qualified_support, ['fuyi']);
-  assert.strictEqual(f5['壬'].quality_score, 7.5);
+  assert.strictEqual(f5['壬'].adjacent_to_anchor, false, '扶抑改锚日主后，年干壬离日干相隔两柱，不计贴近');
+  assert.strictEqual(f5['壬'].quality_score, 6.5);
   assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('年干·格神·合去忌神不扣')>=0));
   assert.ok(!f5['壬'].damage.flags.some(f=>f.indexOf('日干')>=0), '日主自身五合不得进入候选受损 flags');
   assert.ok(!f5['壬'].damage.flags.some(f=>/(·)(day|ge|xiang|ji|other)(·|）)/.test(f)), '五合受损说明不得暴露内部角色代码');
@@ -297,6 +301,7 @@ test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，
   assert.strictEqual(p1b.position_basis, 'root');
   assert.strictEqual(p1b.position_pillar, null);
   assert.strictEqual(p1b.position_anchor_pillar, 'month');
+  assert.strictEqual(p1b.position_anchor_kind, 'day_root', '调候藏支候选锚日主核心根（戊·辰），不再锚格神根');
   assert.strictEqual(p1b.adjacent_to_anchor, false);
   // 留出·官杀·032：调候 scope=none（主用受保护），即使忌神土透干有强根也不得判受克
   const r2 = ov('壬子 壬子 丙戌 戊戌');
@@ -318,13 +323,16 @@ test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，
   assert.strictEqual(x3['壬'].position_pillar, 'year');
   assert.strictEqual(x3['壬'].position_anchor_pillar, 'month');
   assert.strictEqual(x3['壬'].adjacent_to_anchor, true);
-  // 陆维屏：格神藏月令的“仅月干相神算贴邻”只限制相神，不限制扶抑候选按正常柱距判贴邻；
-  // 日干癸不再作为透干扶抑候选，癸改以藏支记录（月支申/时支辰之根），位置仍按正常柱距判定
+  // 陆维屏：格神藏月令的“仅月干相神算贴邻”只限制相神；扶抑候选一律锚日主：
+  // 藏支癸以自身核心根（辰）对照日主核心根（辰），同柱贴近，不再锚格神根月支申
   const r4 = ov('乙未 甲申 癸巳 丙辰');
   const f4 = Object.fromEntries(r4.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
   assert.strictEqual(f4['癸'].visible, false);
   assert.strictEqual(f4['癸'].pillar, 'month');
-  assert.strictEqual(f4['癸'].adjacent_to_anchor, false);
+  assert.strictEqual(f4['癸'].position_anchor_pillar, 'hour');
+  assert.strictEqual(f4['癸'].position_anchor_kind, 'day_root');
+  assert.strictEqual(f4['癸'].position_anchor_role, '日主核心根');
+  assert.strictEqual(f4['癸'].adjacent_to_anchor, true);
   const x4 = Object.fromEntries(r4.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
   assert.strictEqual(x4['乙'].position_note, '主相神沿用格局详情贴邻结论（未计贴近）');
   assert.strictEqual(x4['癸'].position_note, '格神藏月令，仅月干相神算贴邻');
@@ -2055,8 +2063,8 @@ test('第43轮：R12相神只排当前有效支持、外格不重排、扶抑排
   // 甲午 乙亥 庚申 己卯（宋子文）：庚金只从日干透出、日支申藏庚的自根取得，不能算外部扶抑候选
   const szw = ov('甲午 乙亥 庚申 己卯');
   assert.ok(!szw.yonghen_diagnosis.fuyi.some(x=>x.stem==='庚'), '日干与日支同字自根不得生成扶抑候选');
-  assert.strictEqual(szw.r12_track.best.fuyi_diagnosis, 5.3, '庚金自根退出后，藏支戊土仅受申亥六害0.5，成为扶抑最佳 5.3');
-  assert.strictEqual(szw.r12_track.parts['4.3'], 6.71, '扶抑协同=0.7×5.3+0.3×(4/4×10)=6.71');
+  assert.strictEqual(szw.r12_track.best.fuyi_diagnosis, 6, '扶抑锚日主后，时干己正印贴近日干得+1，成为扶抑最佳6.0（藏支戊5.3）');
+  assert.strictEqual(szw.r12_track.parts['4.3'], 7.2, '扶抑协同=0.7×6.0+0.3×(4/4×10)=7.2');
   // 乙酉 庚午 庚子 丙子（哈同）：年/月干庚为外部透干，日柱庚不得再列入 visible_pillars
   const ht = ov('乙酉 庚午 庚子 丙子');
   const fuyiG = ht.yonghen_diagnosis.fuyi.find(x=>x.stem==='庚');
@@ -2549,6 +2557,79 @@ test('第45轮：运干五合合住劫财，本半段解化原局天干结构事
   const jia = r.luck.steps.find(s=>s.gan==='甲' && s.zhi==='申');
   assert.strictEqual(jia.gan_step.stem_he, null);
   assert.strictEqual(jia.gan_step.effective_baselines.B_struct, 0);
+});
+
+test('第46轮：候选透干天干五合按柱距分档，扶抑与调候一律锚日主', () => {
+  const r = calc('2000-01-01T12:00', {sex:'female', chartOverride:{year:{gan:'甲',zhi:'戌'},month:{gan:'丙',zhi:'寅'},day:{gan:'壬',zhi:'午'},hour:{gan:'辛',zhi:'丑'}}});
+  const yd = r.yonghen_diagnosis;
+  // 日主壬原局仅有丑藏癸异阴阳根，改作扶抑/调候藏支候选的日主根锚点
+  assert.strictEqual(yd.day_root_anchor.pillar, 'hour');
+  assert.strictEqual(yd.day_root_anchor.hidden_stem, '癸');
+  assert.strictEqual(yd.day_root_anchor.same_polarity, false);
+  // 月干丙与时干辛相隔一位（柱位差2），双边候选均记隔一位五合轻损0.5
+  const gx = Object.fromEntries(yd.geju_xiang.map(x=>[x.stem,x]));
+  assert.strictEqual(gx['丙'].quality_score, 8.5, '相神丙：天干丙辛隔一位0.5 + 地支三合绊根寅0.5，中等受损→8.5');
+  assert.strictEqual(gx['丙'].damage.damage_points, 1);
+  assert.strictEqual(gx['丙'].damage.damage_level, 'moderate');
+  assert.strictEqual(gx['丙'].damage.he_events[0].he_distance, 2);
+  assert.strictEqual(gx['丙'].damage.he_events[0].he_points, 0.5);
+  assert.strictEqual(gx['丙'].damage.he_events[0].he_partner, '辛');
+  assert.strictEqual(gx['丙'].position_anchor_pillar, 'year', '相神组仍锚格神甲·年柱');
+  assert.ok(gx['丙'].damage.flags.includes('天干五合丙辛（月干·相神·隔一位合绊（轻损0.5））'));
+  assert.strictEqual(gx['辛'].quality_score, 6, '相神辛原已严重受损，叠加隔一位五合仍封顶1.5→6.0');
+  assert.strictEqual(gx['辛'].position_anchor_pillar, 'year', '相神组辛仍锚格神甲，不相邻');
+  // 扶抑组换锚日主：时干辛紧邻日干+1 → 6.0→7.0；藏支癸(丑)与日主核心根(丑)同柱+1 → 3.8→4.8
+  const fy = Object.fromEntries(yd.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(fy['辛'].quality_score, 7);
+  assert.strictEqual(fy['辛'].position_anchor_pillar, 'day');
+  assert.strictEqual(fy['辛'].position_anchor_kind, 'day_stem');
+  assert.strictEqual(fy['辛'].position_anchor_role, '日主干');
+  assert.strictEqual(fy['辛'].position_anchor_stem, '壬');
+  assert.strictEqual(fy['辛'].adjacent_to_anchor, true);
+  assert.strictEqual(fy['辛'].damage.he_events[0].he_distance, 2);
+  assert.strictEqual(fy['辛'].damage.he_events[0].he_points, 0.5);
+  assert.strictEqual(fy['癸'].quality_score, 4.8);
+  assert.strictEqual(fy['癸'].position_anchor_pillar, 'hour');
+  assert.strictEqual(fy['癸'].position_anchor_kind, 'day_root');
+  assert.strictEqual(fy['癸'].position_anchor_role, '日主核心根');
+  assert.strictEqual(fy['癸'].position_anchor_stem, '癸·丑');
+  assert.strictEqual(fy['癸'].adjacent_to_anchor, true);
+  // 调候组也锚日主：月干丙紧邻日干+1、隔一位合辛0.5后受损达1.5（严重）→ 8.0
+  const th = Object.fromEntries(yd.tiaohou_records.map(x=>[x.stem,x]));
+  assert.strictEqual(th['丙'].quality_score, 8);
+  assert.strictEqual(th['丙'].damage.damage_level, 'strong');
+  assert.strictEqual(th['丙'].damage.damage_points, 1.5);
+  assert.strictEqual(th['丙'].position_anchor_pillar, 'day');
+  assert.strictEqual(th['丙'].position_anchor_role, '日主干');
+  assert.strictEqual(th['丙'].adjacent_to_anchor, true);
+  assert.strictEqual(th['庚'].position_anchor_pillar, 'hour');
+  assert.strictEqual(th['庚'].position_anchor_role, '日主核心根');
+  assert.strictEqual(r.r12_track.parts['4.2'], 8.5);
+  assert.strictEqual(r.r12_track.parts['4.3'], 6.4);
+  assert.strictEqual(r.r12_track.parts['4.4'], 8);
+  assert.strictEqual(r.r12_track.best.fuyi_diagnosis, 7);
+  // 丙子 庚寅 壬午 辛丑：年干丙与时干辛遥隔两位（柱位差3）不影响，辛候选不记来自丙的五合受损
+  const far = calc('2000-01-01T12:00', {sex:'male', chartOverride:{year:{gan:'丙',zhi:'子'},month:{gan:'庚',zhi:'寅'},day:{gan:'壬',zhi:'午'},hour:{gan:'辛',zhi:'丑'}}});
+  const farGx = Object.fromEntries(far.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
+  const farFy = Object.fromEntries(far.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.ok(!farGx['辛'].damage.he_events.some(e=>e.he_partner==='丙'));
+  assert.ok(!farFy['辛'].damage.he_events.some(e=>e.he_partner==='丙'));
+  // 甲寅 丁卯 壬午 乙巳：日主壬全无根 → 兜底用日柱距离；藏支庚(巳·时柱)距日柱相邻计贴近，戊亦同
+  const noRoot = calc('2000-01-01T12:00', {sex:'male', chartOverride:{year:{gan:'甲',zhi:'寅'},month:{gan:'丁',zhi:'卯'},day:{gan:'壬',zhi:'午'},hour:{gan:'乙',zhi:'巳'}}});
+  assert.strictEqual(noRoot.yonghen_diagnosis.day_root_anchor, null);
+  const nrFy = Object.fromEntries(noRoot.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(nrFy['庚'].position_basis, 'root');
+  assert.strictEqual(nrFy['庚'].position_anchor_pillar, 'day');
+  assert.strictEqual(nrFy['庚'].position_anchor_kind, 'day_branch_fallback');
+  assert.strictEqual(nrFy['庚'].position_anchor_role, '日主无根·日支兜底');
+  assert.strictEqual(nrFy['庚'].position_anchor_stem, '午');
+  assert.strictEqual(nrFy['庚'].position_note, '日主无根，以日支距离兜底');
+  assert.strictEqual(nrFy['庚'].adjacent_to_anchor, true);
+  const nrTh = Object.fromEntries(noRoot.yonghen_diagnosis.tiaohou_records.map(x=>[x.stem,x]));
+  assert.strictEqual(nrTh['戊'].position_anchor_kind, 'day_branch_fallback');
+  assert.strictEqual(nrTh['戊'].adjacent_to_anchor, true);
+  // 日主自身五合不进入候选受损：丁壬紧邻只影响月干丁候选（其合伴是日主），不得反写成日主候选受损
+  assert.strictEqual(nrTh['戊'].damage.he_events.length, 0);
 });
 
 console.log(`\n${passed} tests passed`);

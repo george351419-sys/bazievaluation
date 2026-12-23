@@ -29,11 +29,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[48.39,1],[48.4,2],[57.89,2],[57.9,3],[66.39,3],[66.4,4],[70.29,4],[70.3,5]];
+const r12Cases = [[48.39,1],[48.4,2],[58.19,2],[58.2,3],[66.09,3],[66.1,4],[70.49,4],[70.5,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[49.69,1],[49.7,2],[59.49,2],[59.5,3],[65.89,3],[65.9,4],[69.59,4],[69.6,5]];
+const r12MingjuCases = [[49.79,1],[49.8,2],[58.99,2],[59.0,3],[65.89,3],[65.9,4],[69.59,4],[69.6,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }
@@ -138,12 +138,12 @@ assert(src.includes("id=\"prefAlgorithm\"") && src.includes("id=\"prefAlgorithmB
 assert(built.includes('prefAlgorithm') && built.includes('prefAlgorithmBazi') && built.includes('现行基线（经典子平）') && built.includes('综合候选（R12 协同）'), '构建产物缺少双算法选择器');
 assert(src.includes("相神协同(10) / 扶抑协同(10) / 调候协同(10)") && src.includes('格局核心 3 + 忌神防护 2 + 完整度 2 + 格局适配 3'), 'R12 候选分项公式与说明未落地');
 assert(src.includes('中强根（0.40–0.59）') && src.includes('有效根（0.30–0.39）'), 'R12 根气档位 badge 未区分中强根与有效根');
-assert(src.includes('真破格边界：基线 4.1 固定 0 分') && src.includes('合去忌神或合化成功不再按合绊扣分'), 'R12 真破格边界或合绊例外说明缺失');
+assert(src.includes('真破格边界：基线 4.1 固定 0 分') && src.includes('合去忌神或合化成功不扣仅留记录'), 'R12 真破格边界或合绊例外说明缺失');
 assert(src.includes('fitGuardTxt') && src.includes('baseFitA') && src.includes('Number(baseFitA)>0') && src.includes('a_base=') && src.includes('禄刃格月令保护折减'), 'R12 格局适配缺少月令冲刑折减括号说明或零分护栏');
 assert(src.includes('藏支有根，大运补根') && src.includes('虚透无根，大运补根') && src.includes('全步大运均无该五行信号 −0.5'), 'R12 岁运耦合新状态或未补扣分口径说明缺失');
 assert(src.includes('if(x.absent){') && src.includes('原局未见，固定 0 分') && src.includes('原局未见，不计方向支持') && src.includes('藏支按五行判定'), 'R12 未见候选 UI 零分护栏或藏支五行口径说明缺失');
 assert(src.includes('vps.length>1') && src.includes('x.adjacent_pillar||x.pillar'), 'R12 多透干柱位展示或贴邻柱位回退缺失');
-assert(src.includes('调候自身判定') && src.includes('未构成受克时不套用通用透干克扣分') && src.includes('不强行按月份锚定'), 'R12 调候受克范围或外格无锚说明缺失');
+assert(src.includes('调候自身判定') && src.includes('未构成受克时不套用通用透干克扣分') && src.includes('不强行锚月份') && src.includes('扶抑组与调候组一律锚日主') && src.includes('日主完全无根时以日支柱位距离兜底'), 'R12 调候受克范围、日主锚点或外格无锚说明缺失');
 // 第二十八轮：方向支持口径须与实现一致（合格支持派计分、扶抑反向只提示不撤销）；相神根支俱冲归属主相神；未见候选不显示贴邻远近
 assert(src.includes('命中 2 派及以上 +1、仅 1 派 +0.5') && src.includes('不撤销格局/调候已给的合格支持分') && !src.includes('方向冲突时不给同向加分'), 'R12 方向支持说明未按合格支持派口径修正');
 assert(src.includes('属纯扶抑忌神·扶抑反向') && src.includes('无合格支持派'), 'R12 候选记录缺少扶抑反向/无合格支持派提示');
@@ -153,7 +153,7 @@ assert(src.includes("if(x.absent) adjTxt='原局未见，不参与贴邻判定';
 assert(src.includes('<h2>大运排布</h2>') && src.includes('${luckChartHTML(r)}') && src.indexOf('<h2>四柱排盘</h2>') < src.indexOf('<h2>大运排布</h2>'), '八字评分主结果页须在四柱排盘下方显示大运排布');
 assert(src.includes('起运 ${num1(ls.start_age_exact)} 岁'), '主结果页大运排布缺少起运/顺逆摘要');
 assert(src.includes('调候派系精确到天干主/次用字') && src.includes('同五行异阴阳干（如丙火、乙木）不继承调候支持'), 'R12 方向支持说明缺少调候精确到天干口径');
-assert(src.includes('位置关系分透干与藏支两套锚点') && src.includes('不再统一锚日柱') && src.includes('同阴阳核心根') && src.includes('异阴阳偏根不参与') && src.includes('记未计贴邻'), 'R12 贴邻说明缺少透干/藏支分轨与新锚点口径');
+assert(src.includes('按候选组采用不同锚点') && src.includes('扶抑组与调候组一律锚日主') && src.includes('同阴阳核心根') && src.includes('不借异阴阳根或日柱兜底') && src.includes('未计贴近'), 'R12 贴邻说明缺少透干/藏支分轨与新锚点口径');
 assert(src.includes('position_basis') && src.includes('ge_root_anchor') && src.includes('格神根锚点'), 'R12 候选卡缺少藏支格神根锚点展示');
 assert(src.includes('const candPillar=useRoot?x.position_pillar:(x.position_pillar||x.adjacent_pillar||x.pillar);'), '藏支无同阴阳根时不得回退展示异阴阳根柱位');
 // 第二十九轮：核心根 + 六害口径、基线参照来源说明
@@ -162,6 +162,7 @@ assert(src.includes('同阴阳本气 → 同阴阳中气 → 同阴阳余气 →
 assert(src.includes('正式 4.2 格局配合 B 项（相神）') && src.includes('正式 4.4 调候质量整项'), 'R12 基线参照须标明正式评分来源与量纲');
 assert(!src.includes("const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';"), '基线参照旧文案不得残留（须标明 4.2/4.4 来源）');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
+assert(src.includes('日主锚点') && src.includes('日主根锚点') && src.includes('日主无根且未取日支兜底') && src.includes('x.position_anchor_role') && src.includes('紧邻（柱位差1）中等受损 1.0，隔一位（柱位差2）轻微受损 0.5'), 'R12 候选卡缺少日主锚点或五合柱距分档文案');
 for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '严重受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
   assert(built.includes(token), `构建产物缺少 R12 详细计算过程：${token}`);
