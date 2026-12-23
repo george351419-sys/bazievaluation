@@ -77,6 +77,12 @@ const stem: string = constants.STEMS[0];
 const engineDefaultCheck: Engine = engineDefault.createEngine(data);
 const defaultDirection: XiyongDirectionResult = engineDefault.findXiyong(result);
 const yhRecords: YonghenRecord[] = (result.yonghen_diagnosis && result.yonghen_diagnosis.fuyi) || [];
+const yhRank = (result.yonghen_diagnosis && result.yonghen_diagnosis.geju_quality_rank) || [];
+if (yhRank.length) {
+  const rankWx: string = yhRank[0].wuxing;
+  const rankVisible: boolean = yhRank[0].best_visible;
+  void [rankWx, rankVisible];
+}
 if (yhRecords.length) {
   const dmg: R12Damage = yhRecords[0].damage;
   const luck: R12LuckCoupling = yhRecords[0].luck_coupling;

@@ -1277,8 +1277,8 @@ function scoreText(c){
 // R12：开发集 474 例重算后的综合分 / 命局分分布 P20 / P50 / P80 / P90（留出集仅作复核，不参与阈值标定）
 const LEGACY_BAND_THRESHOLDS = [34, 60, 70, 75];
 const R12_BAND_THRESHOLDS = {
-  comprehensive: [50.0, 59.7, 67.5, 71.2],
-  mingju: [51.9, 60.2, 67.3, 70.2]
+  comprehensive: [48.4, 57.8, 66.2, 70.4],
+  mingju: [49.6, 59.0, 65.8, 69.5]
 };
 const SCORE_BAND_DEFS = [
   {id:1, pct:'后20%'},
@@ -1675,7 +1675,7 @@ function keyPointsHTML(r){
   const g41=r.four['4.1']||{}, g44=r.four['4.4']||{}, sd=r.strength_detail||{}, gd=r.geju_detail||{}, fd=r.favored_detail||{};
   const r12Mode=activeAlgorithm()==='r12' && !!r.yonghen_diagnosis;
   const r12Rank=(r12Mode && r.yonghen_diagnosis.geju_quality_rank)||[];
-  const r12RankLine=r12Rank.length?r12Rank.map((x,i)=>`${i===0?'主':'次'} ${x.wuxing}（${x.stems.join('/')}，诊断${num1(x.quality_score)}${x.visible_any?'':'·藏支'}）`).join('；'):'';
+  const r12RankLine=r12Rank.length?r12Rank.map((x,i)=>`${i===0?'主':i===1?'次':'备选'} ${x.wuxing}（${x.stems.join('/')}，诊断${num1(x.quality_score)}${(x.best_visible!=null?x.best_visible:x.visible_any)?'':'·藏支'}）`).join('；'):'';
   const geTitle = g41.primary_geju || '—';
   const geTen = gd.ge_ten || gd.month_ten || '';
   const spInfo = gd.special_ge_info || g41.special_ge_info || null;
@@ -1739,8 +1739,8 @@ function keyPointsHTML(r){
     else if(gd.xiang_adjacent_to_ge === false) base += ' · 隔位';
     xiangDisplay=base;
   }
-  if(r12Mode && !spInfo && r12Rank.length){
-    xiangDisplay=r12RankLine;
+  if(r12Mode && !spInfo){
+    xiangDisplay=r12Rank.length?r12RankLine:'无（R12无当前有效相神候选）';
   }
   const fuyiEls=(fus.fuyi_favored&&fus.fuyi_favored.length)?fus.fuyi_favored:(fd.fill||[]);
   const fuyiDisplay=fuyiEls.length
@@ -1752,8 +1752,10 @@ function keyPointsHTML(r){
   const gejuPot=gejuRecs.filter(x=>!x.current_support);
   const gjRoleOrder=['selected_remedy_candidate','special_primary_yong','special_secondary_xi','structure_primary','structure_secondary'];
   let gejuSupTxt;
-  if(r12Mode && r12Rank.length){
-    gejuSupTxt=`综合候选按诊断质量：${r12RankLine}（经典结构位主次仅留档，不在 R12 中作为排序依据）`;
+  if(r12Mode && !spInfo){
+    gejuSupTxt=r12Rank.length
+      ? `综合候选按当前有效相神的诊断质量：${r12RankLine}（仅列当前有效支持；经典结构位主次仅留档，不参与 R12 排序）`
+      : '无（R12 无当前有效相神候选）';
   } else if(!fus.version || !gejuRecs.length){
     const reason=(g41.resolved_state==='真破格')?`${g41.primary_geju||'格局'}真破格，不取格局候选`:'格局不可用或无合格相神候选';
     gejuSupTxt=`无（${reason}）`;
@@ -1777,19 +1779,20 @@ function keyPointsHTML(r){
   const fySupTxt=fuyiArr.length
     ? `${fuyiArr.map(el=>`${el}${relTenGod(dayEl,el)?`（${relTenGod(dayEl,el)}）`:''}`).join('、')}（日主${fd.tag||sd.tag||'—'}；按扶抑喜用次序）`
     : '无（扶抑未取到喜用）';
-  const r12RankOf=el=>r12Rank.find(x=>x.wuxing===el)||null;
+  const r12Active=r12Mode&&!spInfo;
   const rowLines=(fus.candidates||[]).map(x=>{
-    const rr=r12Mode?r12RankOf(x.wuxing):null;
-    const r12Struct=rr?(r12Rank[0]&&r12Rank[0].wuxing===x.wuxing?2:1):0;
+    const rrIdx=r12Active?r12Rank.findIndex(y=>y.wuxing===x.wuxing):-1;
+    const rr=rrIdx>=0?r12Rank[rrIdx]:null;
+    const r12Struct=rr?(rrIdx===0?2:rrIdx===1?1:0):0;
     const sup=(x.support||[]).map(d=>{
       if(d==='geju') return spInfo ? `外格（${x.primary_structure?'顺势用神':x.secondary_structure?'顺势喜神':'候选'}）`
-        : (r12Mode ? (rr?`格局（R12诊断${num1(rr.quality_score)}·${r12Rank[0].wuxing===x.wuxing?'主':'次'}）`:'格局（R12无有效候选）') : `格局（${x.primary_structure?'相神主用':x.secondary_structure?'相神次用':'候选'}）`);
+        : (r12Active ? (rr?`格局（R12诊断${num1(rr.quality_score)}·${rrIdx===0?'主':rrIdx===1?'次':'备选'}）`:'格局（R12无有效候选）') : `格局（${x.primary_structure?'相神主用':x.secondary_structure?'相神次用':'候选'}）`);
       if(d==='tiaohou') return `调候（${x.wuxing===fus.tiaohou_primary_el?'首用':'次用'}）`;
       if(d==='fuyi') return '扶抑';
       return d;
     }).join('＋');
     const sel=x.selected?` → 入选第${tierOrd[x.order-1]||'三'}顺位`:' → 未入选';
-    const structTxt=r12Mode ? (rr?`；R12结构位 ${r12Struct}`:'') : (x.structural?'；格局结构位 '+x.structural:'');
+    const structTxt=r12Active ? (rr?`；R12相神位 ${r12Struct}（不参与三派融合计分）`:'') : (x.structural?'；格局结构位 '+x.structural:'');
     return `<b>${esc(x.wuxing)}</b>：支持 ${esc(sup||'—')}${x.against_fuyi?'；扶抑反向':''}${structTxt} → 层级 ${x.tier!==undefined?x.tier:'—'}、权重 ${x.weight}${esc(sel)}`;
   });
   const xyCur=[
@@ -1804,20 +1807,22 @@ function keyPointsHTML(r){
   ].filter(Boolean);
   const xyBen=[];
   if(fus.version){
-    xyBen.push(`本造${fus.season==='冬'||fus.season==='夏'?'为冬/夏月，调候优先':'非冬夏月，格局优先'}；当前排序为 <b>${esc(priTxt)}</b>${fus.balanced?'，且日主处中和区，扶抑只作降权参考（×0.5）':''}。`);
-    if(r12Mode) xyBen.push(`R12 相神结构位按诊断质量重排：${esc(r12RankLine)}。`);
+    xyBen.push(`本造为${fus.season==='冬'||fus.season==='夏'?'冬/夏月':'非冬/夏月'}；当前排序为 <b>${esc(priTxt)}</b>${fus.balanced?'，且日主处中和区，扶抑只作降权参考（×0.5）':''}。`);
+    if(r12Active) xyBen.push(`R12 相神主次按当前有效候选的诊断质量重排：${esc(r12RankLine||'无有效候选')}；该排序只用于 R12 格局相神展示与 4.2 说明，不改变三派融合的取用结果。`);
     xyBen.push(`逐五行：${rowLines.join('；')}。`);
   }
   const xyRules=[];
   xyRules.push(
     '<b>候选来源</b>：三类独立列候选，互不覆盖——① 格局相神（主用/次用；有救应时把救应药神一并列入）；② 《穷通宝鉴》日干×月支调候候选（首用等级3、其余2）；③ 身强身弱扶抑喜用（强档食伤→财→官杀，弱档印→比劫）。',
-    '<b>季节主序</b>：冬夏月（亥子丑、巳午未）调候＞格局＞扶抑；春秋月（寅卯辰、申酉戌）格局＞扶抑＞调候。中和偏旺/中和偏弱时扶抑移到最后且计权×0.5。',
-    '<b>排序规则</b>：先看各派交集层级——格局+调候双派支持=3，单核心派+扶抑（非中和）=2，单核心派=1，仅扶抑=0；同层再看格局结构位（仅当格局为主序：相神主用>相神次用>其他）；再依次比较格局、调候、扶抑各派等级、扶抑内部次序（弱档印先于比劫）和累计权重；同分按五行固定顺序（木火土金水）并列，取前3名为第一至第三喜用。',
+    '<b>季节主序</b>：默认冬夏月（亥子丑、巳午未）调候＞格局＞扶抑；春秋月（寅卯辰、申酉戌）格局＞扶抑＞调候。中和偏旺/中和偏弱时扶抑移到最后且计权×0.5；启用流派偏好时以实际主序为准。',
+    '<b>排序规则</b>：先看各派交集层级——格局+调候双派支持=3，单核心派+扶抑（非中和）=2，单核心派=1，仅扶抑=0；同层再看格局结构位（仅当格局为主序：经典相神主用>相神次用>其他）；同层其余情况按本造主序（'+esc(priTxt&&priTxt!=='—'?priTxt:'季节主序')+'）依次比较各派等级、扶抑内部次序（弱档印先于比劫）和累计权重；同分按五行固定顺序（木火土金水）并列，取前3名为第一至第三喜用。',
     '<b>岁运使用</b>：原局喜用与岁运喜用现已合并为同一组三派融合结果、同一顺位，不再分列两套；原局侧用于判断「原局有喜用」，岁运侧用于大运评分。大运五行命中第一/第二/第三喜用分别按1.00/0.75/0.55计正面，同一半段只取一个五行、不叠加；命中岁运忌神则负面优先。',
     '<b>边界</b>：正格沿用本系统既定的取格与相神口径；外格（化气/从格/专旺/两气成象）改按顺势用神、喜神与逆势忌神列格局候选，不套八格相神表；真破格或格局不可评时不取格局候选；相神不以透干为必要条件，藏支强根（根气≥0.60）的次要相神同样计作当前有效支持，藏支弱根或原局无根的潜在候选列为待透、不作当前有效支持。'
   );
-  if(r12Mode){
-    xyRules.push('<b>综合候选（R12）相神排序</b>：本模式格局相神不再沿用经典「格局结构位主次」，而按 R12 候选诊断质量从高到低重排——取组内最高诊断质量，同分按五行固定顺序；本盘为 '+esc(r12RankLine||'—')+'。三派融合的岁运喜用仍沿用同一份结果（不因 R12 重排而改动）。');
+  if(r12Active){
+    xyRules.push('<b>综合候选（R12）相神排序</b>：本模式格局相神不再沿用经典「格局结构位主次」，只在当前有效支持（qualified_support 含格局）的候选里按 R12 诊断质量重排——同五行取组内最高质量，同分按五行固定顺序；第一为主相神、第二为次相神，其余仅列备选，同五行多条候选取最高质量。本盘为 '+esc(r12RankLine||'无有效候选')+'。三派融合的岁运喜用仍走同一套融合计算（不另建第二套），输入沿用经典取格主次与调候/扶抑候选，因此不随 R12 相神重排改写。');
+  } else if(r12Mode && spInfo){
+    xyRules.push('<b>综合候选（R12）外格口径</b>：外格沿用顺势用神/喜神顺序，不按正格相神质量重排，也不套用日主扶抑协同；三派融合仍按外格顺势顺序取值。');
   }
   return `<div class="key-grid">
     <div class="key-card"><span class="key-label">格局</span><span class="key-title">${esc(geTitle)}</span><span class="key-sub">${esc(geSub)}</span><span class="key-extra" title="格局所选${esc(xiangLabel)}：${esc(xiangDisplay)}"><em>${esc(xiangLabel)}</em><span>${esc(xiangDisplay)}</span></span></div>
@@ -2098,22 +2103,29 @@ function expR12Synergy(r, src, role){
     const rootEv=(sd.day_root_evidence||[]).map(e=>`${PILLAR_SHORT[e.pillar]||''}支${e.branch}${e.transformed?`合化为${e.hidden}`:`藏${e.hidden}`}（${e.level||'—'}${e.chong?'，逢冲':''}${e.is_changsheng?'，十干长生':''}）`);
     formula=`扶抑协同 = 0.7×诊断 ${num1(rt.best.fuyi_diagnosis)}/10 + 0.3×日主承载 ${num1(rt.synergy.daymaster_carry)}/4×10 = ${num1(score)}/10`;
     logic=[
-      `<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：在纯扶抑喜用候选中，日干本人不得因「透出」被计作外部比劫/印星候选；候选只能来自年/月/时干透出或四支藏干（含日支藏干，日支同时作为根气来源）。同一五行若原局出现阴阳两干（如甲/乙），分别列候选；再按透藏、根气、三派方向一致、贴邻锚点、受损合绊与岁运耦合取最佳记录。本盘日干${esc((r.chart&&r.chart.day&&r.chart.day.gan)||'—')}已被排除出候选。`,
+      `<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：在纯扶抑喜用候选中，日干本人以及日支中与日干同字的自根不得被计作外部比劫/印星候选；候选只来自年/月/时干透出，或其他柱支（含日支）中不同字的藏干。日支藏干仍可为其他五行候选或外部透干候选提供根气。同一五行若原局出现阴阳两干（如甲/乙），分别列候选；再按透藏、根气、三派方向一致、贴邻锚点、受损合绊与岁运耦合取最佳记录。本盘日干${esc((r.chart&&r.chart.day&&r.chart.day.gan)||'—')}已被排除出候选。`,
       `<b>日主承载 ${num1(rt.synergy.daymaster_carry)}/4</b>：日主有效根档 ${esc(sd.day_root_label||'—')}（折算根气 ${num2(g43.day_root||sd.day_root||0)}），藏干来源：${esc(rootEv.join('、')||'无')}；强根=4，中气/余气/微根=2，无根=0。`
     ];
   } else {
     formula=`${title} = 候选诊断质量 ${num1(score)}/10（透藏 / 根气 / 方向一致 / 贴邻 / 受损 / 岁运）`;
     const rk=diag.geju_quality_rank||[];
-    const rkTxt=rk.length?rk.map((x,i)=>`${i===0?'主':'次'} ${x.wuxing}（${x.stems.join('/')}，诊断${num1(x.quality_score)}）`).join('；'):'';
+    const rkTxt=rk.length?rk.map((x,i)=>`${i===0?'主':i===1?'次':'备选'} ${x.wuxing}（${x.stems.join('/')}，诊断${num1(x.quality_score)}${(x.best_visible!=null?x.best_visible:x.visible_any)?'':'·藏支'}）`).join('；'):'';
+    const spInfo=r.geju_detail&&r.geju_detail.special_ge_info;
     logic=[`<b>候选质量取最高项</b>：同一组内若有多条候选，逐条计算基础根气、方向支持、贴邻锚点、受损扣分与岁运加减，取诊断质量最高者作为本项得分。`];
-    if(role==='xiang') logic.push(`<b>综合候选相神主次（独立排序）</b>：按 R12 候选诊断质量从高到低——${esc(rkTxt||'—')}。本项得分取最高组 ${num1(score)}/10；经典「格局结构位主用」仅留在经典基线/取格口径中，不再作为 R12 第一相神。`);
+    if(role==='xiang'){
+      logic.push(spInfo
+        ? `<b>外格相神协同</b>：外格沿用顺势用神/喜神顺序，不按正格相神质量重排；本项得分取候选最高质量组 ${num1(score)}/10。`
+        : `<b>综合候选相神主次（独立排序）</b>：只在当前有效支持（qualified_support 含格局）的候选里按 R12 诊断质量从高到低——${esc(rkTxt||'无有效候选')}。第一为主相神、第二为次相神，其余仅列备选；本项得分取最高组 ${num1(score)}/10；经典「格局结构位主用」仅留在经典基线/取格口径中，不再作为 R12 第一相神。`);
+    }
   }
   const recordBlock=records.length
     ? `<div class="why-block"><div class="why-block-title">候选记录</div><div class="r12-record-list">${records.join('')}</div></div>`
     : expLogic(['本造未检出对应候选，记 0 分。']);
   const rules=[
-    '相神主次（R12独立）：按候选诊断质量排序，同五行取组内最高分，同分按木火土金水固定顺序；不沿用经典格局结构位主用。最高质量元素为 R12 第一相神，其余依次为次。',
-    '扶抑候选边界：日主自身（日干）不是外部扶抑候选，不能以日干透出充当比劫/印星；候选只按年/月/时干透出或四支藏干（含日支藏干）认定，日支同时可作为根气来源。',
+    (r.geju_detail&&r.geju_detail.special_ge_info)
+      ? '相神主次（外格）：外格沿用顺势用神/喜神顺序，不按正格 R12 相神质量重排。'
+      : '相神主次（R12独立）：只在当前有效支持（qualified_support 含格局）的候选中按诊断质量排序，同五行取组内最高分，同分按木火土金水固定顺序；不沿用经典格局结构位主用。最高质量元素为主相神，第二为次相神，第三及以后仅列备选。',
+    '扶抑候选边界：日主自身（日干）不是外部扶抑候选，不能以日干透出充当比劫/印星；日支中与日干同字的自根也不能单独列作比劫候选；候选只按年/月/时干透出或其他柱支（含日支）中不同字的藏干认定。日支藏干仍可给其他五行候选或外部透干候选提供根气。',
     '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
     '偏印格相神表含七杀（杀印相生），与正财/偏财/正官/伤官同入正式相神候选与正式总分；R12 仅作影子诊断展示。',
     '根气：强根 ≥0.60、中强根 0.40–0.59、有效根 0.30–0.39、微根 >0；同五行异阴阳按偏根折减。藏支按五行判定（如丙见藏丁即属藏支有根），多个透干柱位按是否靠近锚点任一命中判定贴邻。多根并存时全部根气仍累加计入根气总分（根多更能保根），但受损只判唯一「核心根」（记录中标注「·核心根」）：按同阴阳本气 → 同阴阳中气 → 同阴阳余气 → 异阴阳本气 → 异阴阳中气 → 异阴阳余气 的次序选取，同一档取计分权重更高者，再按年→月→日→时定序。',
@@ -2320,7 +2332,7 @@ function exp43(r){
     '旺衰能量账（bazixiyong V1.3.2 核心口径）：F = 印星 + 比劫能量，K = 食伤 + 财星 + 官杀能量。天干基量 60，按通根档折减（本气/实际藏干的长生=1.00，中气=0.80，余气/微根=0.60，无根=0.20）；地支按藏干序位取 100（单藏）/ 70+30（双藏）/ 60+30+10（三藏），再乘柱位系数（年 0.80、月 0.90、日 1.00、时 0.90）与冲折系数（被六冲且冲支未化×0.50）。全部再乘月令季节系数（寅月示例：木 1.30、火 1.15、水 1.00、金 0.85、土 0.70；辰戌丑未月取两季系数折中且土固定 1.30）。日主天干也按同法计入 F。',
     '旺衰分档：F ÷ (F+K) ≥60% → 身旺；≥50% → 中和偏旺；≥40% → 中和偏弱；<40% → 身弱（对应 bazixiyong fuyi_policy 的 60 / 50 / 40 分档）。',
     '日主根档：本气或十干长生且该支实际藏有同五行为强根（折算根气 0.80）；中气根 0.45；余气/微根 0.25；无根 0。只有强根（≥0.60）才算根气足够。',
-    '喜用参考（三派方向融合）：格局相神/药神、调候表候选、扶抑喜用三类分别列候选，再统一排序取前 3 个。季节主序：冬夏月（亥子丑/巳午未）为调候＞格局＞扶抑；春秋月为格局＞扶抑＞调候；中和偏旺/中和偏弱时扶抑降为最后且权重×0.5。排序先看「同时得到几派支持」的交集层级，同层再看格局结构位（格局主序时，相神主用＞相神次用＞其他），再依次比较各派等级与权重；同分按五行固定顺序并列。原局任一喜用五行在日主之外的透干、藏干或合化中出现，即算“有喜用”（只看有无，不看旺弱）。',
+    '喜用参考（三派方向融合）：格局相神/药神、调候表候选、扶抑喜用三类分别列候选，再统一排序取前 3 个。季节主序：默认冬夏月（亥子丑/巳午未）为调候＞格局＞扶抑；春秋月为格局＞扶抑＞调候；中和偏旺/中和偏弱时扶抑降为最后且权重×0.5，启用流派偏好时以实际主序为准。排序先看「同时得到几派支持」的交集层级，同层再看格局结构位（格局主序时，相神主用＞相神次用＞其他），再按本造主序 priority 依次比较各派等级与权重；同分按五行固定顺序并列。原局任一喜用五行在日主之外的透干、藏干或合化中出现，即算“有喜用”（只看有无，不看旺弱）。',
     '外格另论：化气/从格/专旺/两气成象成立时，格局候选只取外格顺势用神与喜神（顺序固定为用神第一、喜神按顺势次序），不混入调候/扶抑候选；岁运忌神取外格逆势忌神与已触发的条件忌。',
     '格局适配（0–8）：判断对象是「格局用字」的根气——八格取格神（格局核心），禄刃格因格神为日主，取所取相神（避免与日主承载重复）。「格局成败」真破格 = 0；格局用字有强根（根气≥0.60）且原局有喜用 = 8；格局用字有根（0<根气<0.60）或原局有喜用 = 4；无根且原局无喜用 = 0。',
     '禄刃格月令保护（仅禄刃格）：禄刃格还要求月令不被冲——其他地支若见直接六冲月令的字，且该冲支与月令均未被其他地支六合/三合/三会合住，则格局适配得分 ×0.50；若冲支被其他地支合住，或月令本身被其他地支合住，则 ×0.80；月令无冲或非禄刃格 ×1.00（不折减）。',
@@ -2647,11 +2659,13 @@ function stepDimLines(st, r){
   const he = st.luck_he || null;
   const heBits = [];
   let heUntouched = [];
+  let heRemaining = [];
   if(he && he.groups && he.groups.length){
     heBits.push(`运支${st.zhi}与原局成${he.groups.map(g=>g.label).join('、')}${he.bound&&he.bound.length?`（合住${he.bound.join('、')}）`:''}`);
     const evLabel = e => `${e.relation_type}${(e.branches&&e.branches.length)?'·'+e.branches.join(''):''}`;
     const resolved = (he.resolved_events || []).map(evLabel);
     const remaining = (he.remaining_events || []).map(evLabel);
+    heRemaining = remaining;
     heUntouched = (he.remaining_nonbranch_events || []).map(evLabel);
     if(resolved.length) heBits.push(`解化原局地支事件：${resolved.join('、')}`);
     if(remaining.length) heBits.push(`仍有未解化地支事件：${remaining.join('、')}`);
@@ -2674,8 +2688,15 @@ function stepDimLines(st, r){
     const bits=[];
     if(b===0.5) bits.push('原局「格局外协调」满分且本半段已无未解化中重度结构事件 → 结构基线0.50');
     else if(b===0){
-      if(heUntouched.length) bits.push(`原局仍有未化解天干关键结构事件（${heUntouched.join('、')}）→ 结构基线0.00；天干事件不受运支${st.zhi}之合影响`);
-      else bits.push('原局结构有破或仍有未解决的中重度结构事件 → 结构基线0.00');
+      if(heRemaining.length && heUntouched.length){
+        bits.push(`原局仍有未化解地支结构事件（${heRemaining.join('、')}）及天干关键结构事件（${heUntouched.join('、')}）→ 结构基线0.00；天干事件不受运支${st.zhi}之合影响`);
+      } else if(heRemaining.length){
+        bits.push(`原局仍有未化解地支结构事件（${heRemaining.join('、')}）→ 结构基线0.00`);
+      } else if(heUntouched.length){
+        bits.push(`原局仍有未化解天干关键结构事件（${heUntouched.join('、')}）→ 结构基线0.00；天干事件不受运支${st.zhi}之合影响`);
+      } else {
+        bits.push('原局结构有破或仍有未解决的中重度结构事件 → 结构基线0.00');
+      }
     } else bits.push(`结构基线${nv(b)}`);
     if(bingIsGuansha) bits.push('「伤官见官」属格局病（只在病药维度评估），不是6.2关键干支结构事件，不进入结构变化/合解清单');
     return bits.join('；');
@@ -2759,7 +2780,7 @@ function exp52(r){
     '格局维护：半段五行与格神同五行 → 正面（助格神）；与相神候选同五行 → 正面（助相神）；半段五行克格神且该五行不属于相神候选 → 负面（克格神）。若克格神的五行本身就是相神候选（如偏印格用财、七杀格食神制杀、伤官配印、禄刃用官杀），按助相神正面计，不再判克格神。同一维内正负并见时负面优先。',
     '喜用顺位权重：岁运喜用按第一 / 第二 / 第三顺位分别取 1.00 / 0.75 / 0.55（不足三个按实际顺位）；同一半段只取一个五行，因此当该五行命中喜用时直接取对应顺位权重，不重复累加。',
     '日主喜用：半段五行命中岁运喜用 → 正面，取该喜用的顺位权重；命中岁运忌神五行 → 负面（0）；同一维正负并见时负面优先。岁运喜用与原局喜用同源，均采用三派方向融合结果，不再另设冬夏补足近似；喜用与忌神互斥。',
-    '三派方向融合（移植 bazixiyong direction_v7）：格局候选取相神（主用/次用）与救应药神；调候候选取《穷通宝鉴》日干×月支候选五行（首用等级3、其余2）；扶抑候选取身强身弱喜用。季节主序：冬夏月调候＞格局＞扶抑，春秋月格局＞扶抑＞调候；中和偏旺/偏弱时扶抑移到最后且计权×0.5。每个五行按「同时支持的派数层级（格局+调候双派3；单派+扶抑且非中和2；单派1；仅扶抑0）→ 格局结构位（主用2/次用1）→ 各派等级 → 扶抑内部次序 → 派系权重」排序，前3名为第一至第三喜用；格局忌神与扶抑反向五行剔除已入喜用者后列为岁运忌神。',
+    '三派方向融合（移植 bazixiyong direction_v7）：格局候选取相神（主用/次用）与救应药神；调候候选取《穷通宝鉴》日干×月支候选五行（首用等级3、其余2）；扶抑候选取身强身弱喜用。季节主序：冬夏月调候＞格局＞扶抑，春秋月格局＞扶抑＞调候；中和偏旺/偏弱时扶抑移到最后且计权×0.5。每个五行按「同时支持的派数层级（格局+调候双派3；单派+扶抑且非中和2；单派1；仅扶抑0）→ 格局结构位（仅格局主序时比较经典主用2/次用1）→ 按本造主序（季节、中和降权与流派偏好后的 priority）依次比较各派等级、扶抑内部次序 → 派系权重」排序，前3名为第一至第三喜用；格局忌神与扶抑反向五行剔除已入喜用者后列为岁运忌神。',
     '病药（独立于日主喜用）：病神取「格局成败」「格局配合」忌神表中透干的忌神（如正官格的伤官、七杀）；透干有根为重病，虚透无根为轻病。药神优先取救神表（如正官格伤官见官取正印/偏印，即印克食伤），无救神条目时取克病神的五行；药在原局仅藏支未透只算潜在药、不算有效救应。半段五行引动病神五行 → 负面（病处加重）；半段见药神五行 → 正面（取药神权重，通常沿用该五行的喜用顺位权重）；同一半段病药并见时不再直接归 0：正面分/基线照记，再按引动病神的硬负面扣 1.00（有合减半扣 0.50），结果可为负；天干半段与地支半段分开判断，不互相压制。',
     '病药基线：格局重病（如伤官见官透干有根、未得有效救应）→ 0；仅轻病且原局已有透干有根救神 → 0.50；无透干格局忌神时，若存在未化解的「格局外协调/关键干支结构」中重度事件 → 0，否则 → 0.50。后5年运支参与合且把原局全部未解化中重度结构事件解化时，本半段病药达到“病去为愈”→ 基线直接取 1.00（不再用喜用0.55压低）；仍有未解化事件则维持 0。前5年/后5年分别按所在半段判断，互不挪用。',
     '次要结构病口径：若格局忌神表未取到透干忌神（无格局病），但原局存在未化解的「格局外协调/关键干支结构」中重度事件，则按该事件记病。后5年地支半段计「大运地支冲原局日支/月支」或「大运地支害月令/格神正根、相神正根」→ 负面（病药受损，且半段不再计喜用解病）；前5年天干半段运干五合绊住调候用神/相神 → 负面（药神/用神被合绊）。未全部解化时，其余半段命中岁运喜用且未命中岁运忌神、且本半段无未减半的病药硬负面事件 → 正面（喜用解病，按喜用顺位 1.00 / 0.75 / 0.55），否则取基线。',

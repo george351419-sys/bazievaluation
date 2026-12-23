@@ -198,6 +198,20 @@ def main():
             assert "8.0×0.90=7.20" in r12_modal, "R12 详情应展示基础分×系数=折减后适配分"
             page.click(".modal-close")
 
+            # 6a-3) R12 相神榜只列当前有效候选（主/次/备选）；外格不套正格重排
+            page.fill("#bzChartInput", "庚午 戊寅 己酉 壬申")
+            page.click("#bzRunBtn")
+            page.wait_for_timeout(900)
+            rank_text = page.locator("#baziResult").inner_text()
+            assert "主 火（丙/丁，诊断7.0·藏支）；次 水（壬，诊断3.5）" in rank_text, "目标盘 R12 应显示主火、次水且火标藏支"
+            assert "主 水（壬" not in rank_text, "非有效支持候选不得占 R12 主相神"
+            page.fill("#bzChartInput", "丁卯 乙巳 丁卯 乙巳")
+            page.click("#bzRunBtn")
+            page.wait_for_timeout(900)
+            sp_text = page.locator("#baziResult").inner_text()
+            assert "炎上格（火专旺）" in sp_text and "顺势用神 火、喜神 土、木" in sp_text, "外格应沿用顺势用神/喜神"
+            assert "无当前有效相神" not in sp_text, "外格不得落入正格 R12 空榜提示"
+
             page.click("#tabTiming")
             page.wait_for_timeout(300)
             page.select_option("#prefAlgorithm", "legacy")

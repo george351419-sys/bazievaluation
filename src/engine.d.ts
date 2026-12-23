@@ -153,12 +153,28 @@ export interface YonghenRecord {
   quality_score: number;
 }
 
+/** R12 相神按五行分组后的诊断质量排序；仅正格当前有效支持，外格为空数组 */
+export interface R12QualityRankGroup {
+  wuxing: string;
+  quality_score: number;
+  stems: HeavenlyStem[];
+  records: YonghenRecord[];
+  best_stem: HeavenlyStem;
+  best_ten_god: string;
+  /** 组内最高分记录是否透干（用于标注「藏支」） */
+  best_visible: boolean;
+  visible_any: boolean;
+  hidden_any: boolean;
+}
+
 export interface YonghenDiagnosis {
   version: string;
   used_in_total: false;
   anchor: { pillar: string | null; role: string | null; stem: string | null };
   /** 格神自身的同阴阳核心根（藏支位置锚点）；格神无同阴阳根时为 null */
   ge_root_anchor: R12CoreRoot | null;
+  /** R12 有效格局相神按诊断质量分组排序；外格/无有效候选为空数组 */
+  geju_quality_rank: R12QualityRankGroup[];
   consistency_score: number;
   aligned_elements: string[];
   two_way: Record<string, string[]>;

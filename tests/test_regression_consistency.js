@@ -49,6 +49,22 @@ rows.forEach(r => {
     dateTime: '2000-01-01T12:00', timeType: 'civil', longitude: 120,
     sex: r.sex, chartOverride: parsePillars(r.pillars), parentBranches: [], errorMinutes: 30,
   });
+  // R12 相神榜只收当前有效支持，外格为空；扶抑候选不得把日干/日支同字自根或日柱透干混入
+  const diag = res.yonghen_diagnosis;
+  if (diag) {
+    const rank = diag.geju_quality_rank || [];
+    if (res.geju_detail && res.geju_detail.special_ge_info) {
+      assert.strictEqual(rank.length, 0, `${r.name}: 外格不应有正格 R12 相神质量榜`);
+    } else {
+      rank.forEach(g => assert((g.records || []).some(x => (x.qualified_support || []).includes('geju')), `${r.name}: ${g.wuxing} 无当前格局有效支持却进入 R12 榜`));
+    }
+    (diag.fuyi || []).forEach(x => {
+      assert(!(x.visible_pillars || []).includes('day'), `${r.name}: 扶抑候选 ${x.stem} 透干柱位不得包含日柱`);
+      if (x.stem === res.chart.day.gan && !x.visible) {
+        assert((x.root_evidence || []).some(e => e.pillar !== 'day'), `${r.name}: 扶抑候选 ${x.stem} 不得只靠日支自根生成`);
+      }
+    });
+  }
   const comp = Math.round((res.scores.final_low + res.scores.final_high) / 2 * 10) / 10;
   assert.strictEqual(comp, r.final, `${r.name}: final 与引擎复算不一致（${r.final} vs ${comp}）`);
   assert.strictEqual(res.veto.overall, r.veto, `${r.name}: veto 与引擎复算不一致`);

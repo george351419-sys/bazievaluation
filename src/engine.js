@@ -2210,11 +2210,10 @@ function createEngine(DATA){
     const presence=(stem,opts={})=>{
       const el=STEM_EL[stem];
       const skipDay=!!opts.skip_day_pillar;
-      // 扶抑协同：日干是日主自身，不能把透出的日干当作外部比劫候选（年/月/时干同字仍算透干）；
-      // 日支藏干仍可作该五行的根气/候选来源（属于日主坐支原有根，不在此次排除范围）。
+      // 扶抑协同：日干是日主自身，不能把透出的日干当作外部比劫候选；年/月/时干同字仍是外部透干。
+      // 日支藏干仍参与 rootOf 计根（供其他五行或外部透干候选使用），但不能把日主自根单独列成比劫候选。
       const allVisiblePillars=PILLARS.filter(p=>chart[p].gan===stem);
-      const hasExternalVisible=allVisiblePillars.some(p=>p!=='day');
-      const visiblePillars=(skipDay && !hasExternalVisible)?[]:allVisiblePillars;
+      const visiblePillars=skipDay?allVisiblePillars.filter(p=>p!=='day'):allVisiblePillars;
       const visible=visiblePillars.length>0;
       // 藏支按五行判定：丙见藏干丁（异阴阳偏根）仍属藏支有根，不能误判为未见
       const hidden=hiddenStems.some(g=>STEM_EL[g]===el);
@@ -2227,7 +2226,9 @@ function createEngine(DATA){
     const recordForStem=(el, stem, opts={})=>{
       const pres=presence(stem,opts);
       const row=rowForEl(el);
-      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const visibleForEl=opts.skip_day_pillar
+        ? (pres.visible_pillars||[]).map(p=>chart[p].gan)
+        : visibleStems.filter(g=>STEM_EL[g]===el);
       const keepTiaohou=tiaohouStems.includes(stem);
       const filterDims=arr=>(arr||[]).filter(d=>d!=='tiaohou'||keepTiaohou);
       const qualified=filterDims(row&&row.qualified_support);
@@ -2254,8 +2255,10 @@ function createEngine(DATA){
       const skipDay=!!opts.skip_day_pillar;
       const scope=PILLARS.filter(p=>!(skipDay&&p==='day'));
       const visibleForEl=scope.map(p=>chart[p].gan).filter(g=>STEM_EL[g]===el);
-      // 藏支仍取全盘（含日支）：日支藏干是该五行的根，不因日主同日干而丢弃；只排除「日干透出」这一项。
-      const hiddenForEl=hiddenStems.filter(g=>STEM_EL[g]===el);
+      // 扶抑候选来源：不含日干本身，也不含日支中与日干同字的自根（如庚日坐申、乙日坐卯）；
+      // 日支中其他天干的藏干仍可作候选（如己日午藏丁火印星），且全盘藏支仍参与 rootOf 计根。
+      const hiddenForEl=uniq(PILLARS.flatMap(p=>HIDDEN[chart[p].zhi].map(([g])=>({p,g})))
+        .filter(({p,g})=>STEM_EL[g]===el && !(skipDay&&p==='day'&&g===dayGan)).map(({g})=>g));
       const rep=repStemForEl(el,chart,dayGan);
       const stems=uniq([...visibleForEl,...hiddenForEl,...(skipDay?[]:[rep])]);
       if(!stems.length) return skipDay?[]:[elementRecord(el,opts)];
@@ -2544,16 +2547,19 @@ function createEngine(DATA){
       '4.4':'调候独立：首用/次用的透藏、根气、救应及与格局方向的冲突。',
       '5.2':'岁运引动：判断大运是否透干、扶根、引动病药；大运虚浮不替代原局力量。'
     };
-    // R12 相神主次排序：按候选诊断质量（quality_score）对格局相神分组排序，同五行取组内最高质量，
-    // 同分按五行固定顺序；与经典「格局结构位主壬」解耦，专供综合候选模式（R12）展示与说明使用。
+    // R12 相神主次排序：仅取当前有效支持（qualified_support 含 geju）的格局相神候选，按诊断质量分组排序；
+    // 同五行取组内最高质量，同分按五行固定顺序；外格沿用顺势用神/喜神顺序，不参与正格相神质量重排。
+    // 第一为主相神，第二为次相神，其余仅列备选；与经典「格局结构位主壬」解耦，专供 R12 展示与说明使用。
     const geju_quality_rank=(()=>{
+      if(gejuDetail.special_ge) return [];
+      const eligible=geju_xiang.filter(x=>((x.qualified_support||x.direction_support||[]).includes('geju')));
       const byEl={};
-      geju_xiang.forEach(x=>{ (byEl[x.element]=byEl[x.element]||[]).push(x); });
+      eligible.forEach(x=>{ (byEl[x.element]=byEl[x.element]||[]).push(x); });
       return Object.keys(byEl).map(el=>{
         const arr=byEl[el].slice().sort((a,b)=>(b.quality_score-a.quality_score)||(ELEMENTS.indexOf(a.element)-ELEMENTS.indexOf(b.element)));
         return {wuxing:el, quality_score:round(Math.max(...arr.map(x=>x.quality_score||0)),2),
           stems:arr.map(x=>x.stem), records:arr, best_stem:arr[0].stem, best_ten_god:arr[0].ten_god,
-          visible_any:arr.some(x=>x.visible), hidden_any:arr.some(x=>x.hidden)};
+          best_visible:!!arr[0].visible, visible_any:arr.some(x=>x.visible), hidden_any:arr.some(x=>x.hidden)};
       }).sort((a,b)=>(b.quality_score-a.quality_score)||(ELEMENTS.indexOf(a.wuxing)-ELEMENTS.indexOf(b.wuxing)));
     })();
     return {

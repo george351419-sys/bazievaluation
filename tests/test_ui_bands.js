@@ -7,6 +7,10 @@ const built = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const buildPy = fs.readFileSync(path.join(root, 'build.py'), 'utf8');
 
 // 提取并执行 UI 中的分段函数，验证边界值
+const trial = JSON.parse(fs.readFileSync(path.join(root, 'research/r12_trial.json'), 'utf8'));
+const fmtBand = x => Number(x).toFixed(1);
+const expectBands = `comprehensive: [${fmtBand(trial.bandThresholds.r12_final.p20)}, ${fmtBand(trial.bandThresholds.r12_final.p50)}, ${fmtBand(trial.bandThresholds.r12_final.p80)}, ${fmtBand(trial.bandThresholds.r12_final.p90)}],\n  mingju: [${fmtBand(trial.bandThresholds.r12_mingju.p20)}, ${fmtBand(trial.bandThresholds.r12_mingju.p50)}, ${fmtBand(trial.bandThresholds.r12_mingju.p80)}, ${fmtBand(trial.bandThresholds.r12_mingju.p90)}]`;
+assert(src.includes(expectBands), 'UI R12 色带阈值须与 research/r12_trial.json 同步');
 const blockMatch = src.match(/const LEGACY_BAND_THRESHOLDS = [\s\S]*?\nfunction scoreLegendHTML/);
 assert(blockMatch, '未找到分段阈值 / scoreBand');
 const block = blockMatch[0].replace(/\nfunction scoreLegendHTML$/, '');
@@ -25,11 +29,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[49.99,1],[50.0,2],[59.69,2],[59.7,3],[67.49,3],[67.5,4],[71.19,4],[71.2,5]];
+const r12Cases = [[48.39,1],[48.4,2],[57.79,2],[57.8,3],[66.19,3],[66.2,4],[70.39,4],[70.4,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[51.89,1],[51.9,2],[60.19,2],[60.2,3],[67.29,3],[67.3,4],[70.19,4],[70.2,5]];
+const r12MingjuCases = [[49.59,1],[49.6,2],[58.99,2],[59.0,3],[65.79,3],[65.8,4],[69.49,4],[69.5,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }

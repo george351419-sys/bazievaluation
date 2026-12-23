@@ -154,21 +154,22 @@ test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候
   assert.strictEqual(f3['戊'].damage.he_rescue_ji, true);
   assert.strictEqual(f3['戊'].damage.he_bound, false);
   assert.ok(f3['戊'].damage.flags.some(f=>f.indexOf('合去忌神不扣')>=0));
-  // 壬寅 丁未 壬子 丁未：年干壬与月干丁属正式合组救应，日干壬与时干丁另成合组且为合绊；
-  // 同一候选多柱逐柱检查，主受损取最不利的合绊事件，不能被年柱救应覆盖
+  // 壬寅 丁未 壬子 丁未：年干壬与月干丁属正式合组救应（合去忌神不扣）；
+  // 日干壬是日主自身，不得作为扶抑候选壬的第二透干柱位，也不能把日干壬—时干丁五合算作候选受损
   const r5 = ov('壬寅 丁未 壬子 丁未');
   const f5 = Object.fromEntries(r5.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
-  assert.strictEqual(f5['壬'].damage.he_events.length, 2);
-  assert.deepStrictEqual(f5['壬'].damage.he_events.map(e=>e.he_source_pillar), ['year','day']);
-  assert.strictEqual(f5['壬'].damage.he_bound, true);
-  assert.strictEqual(f5['壬'].damage.he_source_pillar, 'day');
-  assert.strictEqual(f5['壬'].damage.he_partner_pillar, 'hour');
-  assert.strictEqual(f5['壬'].damage.damage_level, 'light');
+  assert.deepStrictEqual(f5['壬'].visible_pillars, ['year'], '扶抑候选透干柱位不得包含日柱');
+  assert.strictEqual(f5['壬'].damage.he_events.length, 1);
+  assert.strictEqual(f5['壬'].damage.he_events[0].he_source_pillar, 'year');
+  assert.strictEqual(f5['壬'].damage.he_bound, false, '日干自合不得算作外部候选合绊');
+  assert.strictEqual(f5['壬'].damage.he_partner_pillar, 'month');
+  assert.strictEqual(f5['壬'].damage.damage_level, 'light', '轻微受损来自原局子未六害，不是日干自合');
+  assert.ok(f5['壬'].damage.flags.every(f=>f.indexOf('日干')<0), '候选受损不得挂日干自合');
   // 壬水与调候候选癸水同五行异阴阳：调候支持精确到天干后，壬只计扶抑 1 派，方向分由 +1 降为 +0.5。
   assert.deepStrictEqual(f5['壬'].qualified_support, ['fuyi']);
   assert.strictEqual(f5['壬'].quality_score, 7.5);
   assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('年干·格神·合去忌神不扣')>=0));
-  assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('日干·格神·合绊')>=0));
+  assert.ok(!f5['壬'].damage.flags.some(f=>f.indexOf('日干')>=0), '日主自身五合不得进入候选受损 flags');
   assert.ok(!f5['壬'].damage.flags.some(f=>/(·)(day|ge|xiang|ji|other)(·|）)/.test(f)), '五合受损说明不得暴露内部角色代码');
   // 郑正秋：调候主用丁有地支救应，次用庚无救应，不得继承主用救应
   const r4 = ov('庚寅 甲申 甲申 甲戌');
@@ -2020,6 +2021,37 @@ test('第42轮：R12相神独立排序、扶抑排除日干、天干结构不参
   assert.ok(he.remaining_nonbranch_events.some(e=>e.id==='stemstr:比劫夺财:month:hour'));
   // 结构基线仍为0（由未解天干事件导致），不因此被误抹平
   assert.strictEqual(st.zhi_step.effective_baselines.B_struct, 0);
+});
+test('第43轮：R12相神只排当前有效支持、外格不重排、扶抑排除日主自根与日柱自合', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride:Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0],zhi:pillars.split(' ')[i][1]}]))});
+  // 癸酉 庚申 戊午 甲寅：土曾以 quality 6 排到 R12 第一，但其 qualified_support 只有扶抑、没有格局；
+  // R12 相神只取当前有效支持，故主相神回到火（丁 7.0），且榜上不得出现土。
+  const r = ov('癸酉 庚申 戊午 甲寅');
+  const rank = r.yonghen_diagnosis.geju_quality_rank;
+  assert.strictEqual(rank[0].wuxing, '火');
+  assert.strictEqual(rank[0].quality_score, 7);
+  assert.ok(!rank.some(x=>x.wuxing === '土'), '当前无效格局支持（仅扶抑）的土不得进入 R12 相神榜');
+  for (const g of rank) {
+    const recs = r.yonghen_diagnosis.geju_xiang.filter(x=>x.element===g.wuxing);
+    assert.ok(recs.some(x=>(x.qualified_support||[]).includes('geju')), `${g.wuxing} 必须至少有一条记录具备当前格局有效支持`);
+  }
+  assert.ok(r.favored_detail.fusion.candidates.find(x=>x.wuxing==='土').qualified_support.indexOf('geju') < 0);
+  // 外格（火专旺）：不参与正格 R12 相神质量重排，rank 为空，喜用仍按顺势火→木→土
+  const sp = ov('丁卯 乙巳 丁卯 乙巳');
+  assert.ok(sp.geju_detail.special_ge_info, '丁卯 乙巳 1900 应为火专旺外格');
+  assert.deepStrictEqual(sp.yonghen_diagnosis.geju_quality_rank, [], '外格不按正格相神质量重排');
+  assert.deepStrictEqual(sp.favored_detail.fusion.favored, ['火','木','土']);
+  // 甲午 乙亥 庚申 己卯（宋子文）：庚金只从日干透出、日支申藏庚的自根取得，不能算外部扶抑候选
+  const szw = ov('甲午 乙亥 庚申 己卯');
+  assert.ok(!szw.yonghen_diagnosis.fuyi.some(x=>x.stem==='庚'), '日干与日支同字自根不得生成扶抑候选');
+  assert.strictEqual(szw.r12_track.best.fuyi_diagnosis, 5, '庚金自根退出后扶抑最佳为己土 5.0');
+  assert.strictEqual(szw.r12_track.parts['4.3'], 6.5, '扶抑协同=0.7×5+0.3×(4/4×10)=6.5');
+  // 乙酉 庚午 庚子 丙子（哈同）：年/月干庚为外部透干，日柱庚不得再列入 visible_pillars
+  const ht = ov('乙酉 庚午 庚子 丙子');
+  const fuyiG = ht.yonghen_diagnosis.fuyi.find(x=>x.stem==='庚');
+  assert.ok(fuyiG && fuyiG.visible);
+  assert.deepStrictEqual(fuyiG.visible_pillars, ['month'], '外透候选的 visible_pillars 不得包含日柱本人');
 });
 test('格局五档：败中有救·救应有效=13，仅部分救应=9，4.2 两档均维持状态/完整度1', () => {
   const mk = (s) => ({year:{gan:s.slice(0,1),zhi:s.slice(1,2)},month:{gan:s.slice(3,4),zhi:s.slice(4,5)},day:{gan:s.slice(6,7),zhi:s.slice(7,8)},hour:{gan:s.slice(9,10),zhi:s.slice(10,11)}});
