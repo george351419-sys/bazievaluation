@@ -198,6 +198,9 @@ test('R12 岁运耦合状态：藏支有根分类处理，原局无根只靠岁�
   assert.ok(f1['辛'].root >= 0.60);
   assert.strictEqual(f1['辛'].luck_coupling.status, 'natal_root_luck_absent');
   assert.strictEqual(f1['辛'].luck_coupling.positive, false);
+  assert.strictEqual(f1['辛'].luck_coupling.age_weight, 1);
+  assert.strictEqual(f1['庚'].luck_coupling.status, 'no_luck_signal');
+  assert.strictEqual(f1['庚'].luck_coupling.age_weight, 1);
   assert.strictEqual(f1['辛'].quality_score, 5);
   // 赴水亡·甲午：己藏支有根，岁运地支补根 → 正向 +1，而不是误判未补
   const r2 = ov('乙亥 戊寅 丙子 甲午');

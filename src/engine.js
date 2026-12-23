@@ -2284,7 +2284,7 @@ function createEngine(DATA){
       const total=ganHits+zhiHits;
       const inAgeWindow=s=>s.start_age<50 && s.end_age>20;
       const hitSteps=luck.steps.filter(s=>(s.gan_step&&s.gan_step.element===rec.element)||(s.zhi_step&&s.zhi_step.element===rec.element));
-      const ageWeight=hitSteps.some(inAgeWindow)?1:0.5;
+      const ageWeight=hitSteps.length ? (hitSteps.some(inAgeWindow)?1:0.5) : 1;
       let status;
       if(total===0) status=(!rec.visible && rec.root>0) ? 'natal_root_luck_absent' : 'no_luck_signal';
       else if(!rec.visible){

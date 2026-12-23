@@ -64,6 +64,7 @@ export interface YonghenRecord {
   root: number;
   root_tier: 'strong' | 'mid_high' | 'mid' | 'weak' | 'none';
   pillar: 'year' | 'month' | 'day' | 'hour' | null;
+  visible_pillars: Array<'year' | 'month' | 'day' | 'hour'>;
   root_evidence: Array<Record<string, unknown>>;
   direction_support: string[];
   qualified_support: string[];
@@ -73,6 +74,7 @@ export interface YonghenRecord {
   legacy_ref: Record<string, unknown> | null;
   role: 'geju_xiang' | 'tiaohou' | 'fuyi';
   adjacent_to_anchor: boolean;
+  adjacent_pillar: 'year' | 'month' | 'day' | 'hour' | null;
   damage: Record<string, unknown>;
   luck_coupling: Record<string, unknown>;
   quality_score: number;
