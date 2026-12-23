@@ -42,7 +42,7 @@ export interface ComputeInput {
 }
 
 export interface GeQualityShadow {
-  /** 连续影子分：成格无破 14–20 / 成中有败 10–14 / 败中有救 7–11 / 真破格 0 */
+  /** 连续影子分：成格无破 14–20 / 成中有败 10–14 / 败中有救·救应有效 10–13 / 败中有救·救应部分 6–9 / 真破格 0 */
   score: number;
   state_base: number;
   state_span: number;

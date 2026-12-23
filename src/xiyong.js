@@ -133,7 +133,7 @@ function fuseXiyongDirections(input){
   if(specialActive){ priority=priority.filter(d=>d!=='geju'); priority.unshift('geju'); }
   const nonDay=[chart.year.gan,chart.month.gan,chart.hour.gan];
   const gejuRecords=[]; let primaryStems=[], secondaryStems=[], remedyStems=[];
-  const usableGeju=!gj.special_ge && ['成格无破','成中有败','败中有救'].includes(gj.resolved_state);
+  const usableGeju=!gj.special_ge && ['成格无破','成中有败','败中有救·救应有效','败中有救·救应部分'].includes(gj.resolved_state);
   if(usableGeju){
     // 优先复用主引擎 xiang_rank 的主次判定（档位→透干→根气降序），避免两套打分口径漂移
     const rank=(gj.xiang_rank||[]).filter(x=>x && x.stem);

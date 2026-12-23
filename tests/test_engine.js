@@ -591,8 +591,9 @@ test('1990-02-13 己酉男命：正官暗格真破格、忌神伤官庚、中和
   assert.strictEqual(r.four['4.1'].primary_geju, '正官格');
   assert.strictEqual(r.geju_detail.ge_variant, '暗格');
   assert.strictEqual(r.geju_detail.ge_visible, false);
-  assert.strictEqual(r.four['4.1'].resolved_state, '败中有救');
-  assert.strictEqual(r.four['4.1'].score, 11);
+  assert.strictEqual(r.four['4.1'].resolved_state, '败中有救·救应部分');
+  assert.strictEqual(r.four['4.1'].score, 9);
+  assert.strictEqual(r.four['4.1'].rescue_grade, 'partial');
   assert.strictEqual(r.four['4.2'].score, 6);
   assert.strictEqual(r.geju_detail.ge_ten, '正官');
   assert.deepStrictEqual(r.four['4.2'].detail.raw_scores, {A:2,B:3,C:0,D:1});
@@ -1900,7 +1901,8 @@ test('多路线备选相神：默认豁免主路线忌神；中根（≥0.40）�
   assert.strictEqual(a.geju_detail.route_label, '伤官制杀');
   assert.deepStrictEqual(a.geju_detail.ji_effective_ten_gods, ['正官','正财']);
   assert.deepStrictEqual(a.geju_detail.ji_shen_list, ['丁']);
-  assert.strictEqual(a.four['4.1'].resolved_state, '败中有救');
+  assert.strictEqual(a.four['4.1'].resolved_state, '败中有救·救应部分');
+  assert.strictEqual(a.four['4.1'].score, 9);
   assert.strictEqual(a.veto.statuses.V3.status, 'not_triggered');
 });
 
@@ -1922,7 +1924,10 @@ test('备选相神分层：主相神透干、备选仅藏支时不跨层判相�
   assert.strictEqual(ding.same_layer, false);
   assert.strictEqual(ding.xiang_war, false);
   assert.strictEqual(gd.xiang_war, false);
-  assert.strictEqual(r.four['4.1'].resolved_state, '败中有救');
+  assert.strictEqual(r.four['4.1'].resolved_state, '败中有救·救应部分');
+  assert.strictEqual(r.four['4.1'].score, 9);
+  assert.strictEqual(r.geju_detail.rescue_grade, 'partial');
+  assert.ok(r.four['4.1'].basis.includes('救应部分'));
   assert.ok(!r.four['4.1'].basis.includes('相战'));
   assert.ok(r.four['4.1'].basis.includes('仅得丁、丙藏支部分救应'));
   assert.ok(gd.xiang_cooperation_shadow.score > 2, '撤掉跨层相战惩罚后，相神配合影子分不应仍被压到2.00');
@@ -1940,6 +1945,28 @@ test('备选相神分层：主相神透干、备选仅藏支时不跨层判相�
   assert.strictEqual(p42.C, 0, '存在透干有根忌神时忌神子项应直接取最低档0');
   assert.strictEqual(p42.D, 1);
   assert.strictEqual(p42.score, 6);
+});
+test('格局五档：败中有救·救应有效=13，仅部分救应=9，4.2 两档均维持状态/完整度1', () => {
+  const mk = (s) => ({year:{gan:s.slice(0,1),zhi:s.slice(1,2)},month:{gan:s.slice(3,4),zhi:s.slice(4,5)},day:{gan:s.slice(6,7),zhi:s.slice(7,8)},hour:{gan:s.slice(9,10),zhi:s.slice(10,11)}});
+  const run = (s) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30, chartOverride:mk(s)});
+  // 丁卯 丙午 庚午 己卯：七杀丙透干通根，己正印透干有根化杀 → 救应有效
+  const eff = run('丁卯 丙午 庚午 己卯');
+  assert.strictEqual(eff.four['4.1'].resolved_state, '败中有救·救应有效');
+  assert.strictEqual(eff.four['4.1'].score, 13);
+  assert.strictEqual(eff.four['4.1'].rescue_grade, 'effective');
+  assert.strictEqual(eff.bazi_core.geju_status, '败中有救·救应有效');
+  assert.deepStrictEqual(eff.geju_detail.rescue_summary.rescued_strong, ['丙']);
+  assert.deepStrictEqual(eff.geju_detail.rescue_summary.partial_strong, []);
+  assert.deepStrictEqual(eff.geju_detail.ji_eval.find(e=>e.stem==='丙').savior_stems, ['己']);
+  const p42 = eff.four['4.2'];
+  assert.strictEqual(p42.detail.F, 1, '救应有效在 4.2 粗档仍为状态1');
+  assert.strictEqual(p42.detail.raw_scores.D, 1, '救应有效完整度仍为1');
+  assert.strictEqual(p42.score, 8);
+  // 同为败中有救，仅藏支部分救应的价值应严格低于救应有效
+  const part = run('庚午 戊寅 己酉 壬申');
+  assert.strictEqual(part.four['4.1'].resolved_state, '败中有救·救应部分');
+  assert.strictEqual(part.four['4.1'].score, 9);
+  assert.ok(eff.four['4.1'].score > part.four['4.1'].score);
 });
 test('单路线次相神：伤官↔正官敌对对对称判定，中根≥0.40 降为成中有败', () => {
   // 丁未 辛亥 甲午 壬申，偏印格；主相神丁伤官，次相神辛正官（根气 0.48）
@@ -2181,14 +2208,14 @@ test('女命夫星受刑克：三刑宫且夫星根弱触发，宫位非刑/夫�
 test('第 94 轮规则：建禄敌对降档 / 伤官用劫 / 伤官见官两印虚透 / 相神根支俱冲降 B 档', () => {
   const mk = (s) => ({year:{gan:s.slice(0,1),zhi:s.slice(1,2)},month:{gan:s.slice(3,4),zhi:s.slice(4,5)},day:{gan:s.slice(6,7),zhi:s.slice(7,8)},hour:{gan:s.slice(9,10),zhi:s.slice(10,11)}});
   const run = (s) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30, chartOverride:mk(s)});
-  // 建禄格：相神食伤被偏印紧克（仅藏支部分救应）→ 成中有败 / 败中有救，不再按成格满配
+  // 建禄格：相神食伤被偏印紧克（仅藏支部分救应）→ 败中有救·救应部分，不再按成格满配
   let r = run('甲寅 丁卯 乙亥 癸未');
-  assert.strictEqual(r.bazi_core.geju_status, '败中有救');
+  assert.strictEqual(r.bazi_core.geju_status, '败中有救·救应部分');
   assert.strictEqual(r.bazi_core.main_ge_name, '建禄格');
-  assert.strictEqual(r.scores.core_parts['4.1'], 11);
-  // 建禄格：相神七杀被财党杀且根弱 → 败中有救
+  assert.strictEqual(r.scores.core_parts['4.1'], 9);
+  // 建禄格：相神七杀被财党杀且根弱 → 败中有救·救应部分
   r = run('辛未 辛卯 乙未 戊寅');
-  assert.strictEqual(r.bazi_core.geju_status, '败中有救');
+  assert.strictEqual(r.bazi_core.geju_status, '败中有救·救应部分');
   // 建禄格：相神食神不透且三透偏印夺克 → 真破格
   r = run('壬寅 壬寅 甲寅 壬申');
   assert.strictEqual(r.bazi_core.geju_status, '真破格');
@@ -2199,11 +2226,11 @@ test('第 94 轮规则：建禄敌对降档 / 伤官用劫 / 伤官见官两印�
   assert.strictEqual(r.geju_detail.route_label, '伤官用劫');
   assert.strictEqual(r.bazi_core.geju_status, '成中有败');
   assert.strictEqual(r.scores.core_parts['4.2'], 9);
-  // 伤官见官：印星两透但虚浮无根，仅记败中有救，不判 V3 真破格
+  // 伤官见官：印星两透但虚浮无根，仅记败中有救·救应部分，不判 V3 真破格
   r = run('庚辰 己卯 壬辰 庚子');
-  assert.strictEqual(r.bazi_core.geju_status, '败中有救');
+  assert.strictEqual(r.bazi_core.geju_status, '败中有救·救应部分');
   assert.notStrictEqual(r.veto.overall, 'triggered');
-  assert.strictEqual(r.scores.core_parts['4.1'], 11);
+  assert.strictEqual(r.scores.core_parts['4.1'], 9);
   // 主相神根支≥2 且全部逢冲：相神配合由透干有根 4 降按透干无根 2；大运合解原局结构事件后（病药按1.00计）总分 65.5
   r = run('甲寅 壬申 癸巳 癸亥');
   assert.strictEqual(r.bazi_core.geju_status, '成中有败');

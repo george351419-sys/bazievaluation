@@ -45,7 +45,7 @@ rows.forEach(r => { if (!geMap.has(r.ge)) geMap.set(r.ge, []); geMap.get(r.ge).p
 const geGroups = [...geMap.entries()].sort((a, b) => b[1].length - a[1].length)
   .map(([k, v]) => [v.length >= 3 ? k : `${k} *`, v]);
 
-const statusOrder = ['成格', '成中有败', '败中有救', '真破格'];
+const statusOrder = ['成格', '成中有败', '败中有救·救应有效', '败中有救·救应部分', '真破格'];
 const wangOrder = ['身旺', '中和偏旺', '中和偏弱', '身弱'];
 const sourceOrder = ['滴天髓', '子平真诠', '神峰通考', '千里命稿', '三命通会', '传世记载', '故宫档案'];
 const tierLabel = { 1: 'T1 顶级（权臣/帝王/封疆/泰斗/巨富）', 2: 'T2 高位（要员/名宿/名家/富商）', 3: 'T3 低位（专业成名/中下小官/失意/贫夭）' };
@@ -87,7 +87,7 @@ md += table('新增批次按档位', [1, 2, 3].map(t => [tierLabel[t], newRows.f
 md += '## 七、关键发现\n\n';
 const topGe = geGroups.filter(([, v]) => v.length >= 5).map(([k, v]) => [k, pack(v).avg]).sort((a, b) => b[1] - a[1]);
 md += `1. **档位区分整体偏弱**：T1 ${fmt(tierP[0].avg)}、T2 ${fmt(tierP[1].avg)}，T1/T2 差 ${fmt(tierP[1].avg - tierP[0].avg)}；T3 ${fmt(tierP[2].avg)} 仅低约 ${fmt(Math.min(tierP[0].avg, tierP[1].avg) - tierP[2].avg)} 分。高位正格藏透/印护/官印相生路线仍被真破格或配合分项压低（假低 ${nLow}），低位破败/合绊造被成格路线抬到 70–85（假高 ${nHigh}）。\n`;
-md += `2. **成败状态是最干净的区分轴**：成格 ${fmt(statusP['成格'].avg)} > 成中有败 ${fmt(statusP['成中有败'].avg)} > 败中有救 ${fmt(statusP['败中有救'].avg)} > 真破格 ${fmt(statusP['真破格'].avg)}，四档单调且落差约 ${fmt(statusP['成格'].avg - statusP['真破格'].avg)} 分；问题主要在「成格」内部把贫夭/破败造也判成格。\n`;
+md += `2. **成败状态是最干净的区分轴**：成格 ${fmt(statusP['成格'].avg)} > 成中有败 ${fmt(statusP['成中有败'].avg)} > 败中有救·救应有效 ${fmt(statusP['败中有救·救应有效'].avg)} > 败中有救·救应部分 ${fmt(statusP['败中有救·救应部分'].avg)} > 真破格 ${fmt(statusP['真破格'].avg)}，五档单调且落差约 ${fmt(statusP['成格'].avg - statusP['真破格'].avg)} 分；问题主要在「成格」内部把贫夭/破败造也判成格。\n`;
 md += `3. **特殊格局均分与识别覆盖**：专旺 ${fmt(F['专旺格（曲直/炎上/润下/从革等）'].avg)}、从格 ${fmt(F['从格（从财/从杀/从儿/从弱/从强）'].avg)}、化气 ${fmt(F['化气格'].avg)} 高于正格八格 ${fmt(F['正格八格（官杀财印食伤）'].avg)}；两气成象 ${fmt(F['两气成象格'].avg)}（第 95 轮补入相克低分锚点后均值回落），其中相克两气与日主受克路线仍偏紧。\n`;
 md += `4. **格局均分（例数≥5）最高/最低**：最高 ${topGe.slice(0, 3).map(([k, v]) => `${k} ${fmt(v)}`).join('、')}；最低 ${topGe.slice(-3).map(([k, v]) => `${k} ${fmt(v)}`).join('、')}。\n`;
 md += `5. **旺衰维度几乎无区分度**：${wangOrder.map(w => `${w} ${fmt(wangP[w].avg)}`).join('、')}，极差 ${fmt(Math.max(...wangOrder.map(w => wangP[w].avg)) - Math.min(...wangOrder.map(w => wangP[w].avg)))}；单靠身强身弱无法解释分数高低，需回到格局成败与救应。\n`;

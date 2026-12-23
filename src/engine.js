@@ -11,6 +11,10 @@
   else root.CTEngine = factory();
 })(typeof self !== 'undefined' ? self : this, function(){
 'use strict';
+  // 格局成败五档：败中有救拆为救应有效（透干有根/合去忌神）与救应部分（仅藏支部分或虚透护伤）
+  const GE_RESCUE_EFFECTIVE = '败中有救·救应有效';
+  const GE_RESCUE_PARTIAL = '败中有救·救应部分';
+  const isRescueStatus = st => st === GE_RESCUE_EFFECTIVE || st === GE_RESCUE_PARTIAL || st === '败中有救';
   // R94 规则开关（第 94 轮落地；可通过 globalThis.__R94_FLAGS 关闭单条规则做对照试算）
   const R94_FLAGS = Object.assign({ P01:true, P11A:true, P11B:true, P12A:true }, (typeof globalThis!=='undefined' && globalThis.__R94_FLAGS) || {});
   // R95 规则开关（第 95 轮落地：两气成象干支本气补判；可通过 globalThis.__R95_FLAGS 关闭对照）
@@ -1369,7 +1373,7 @@ function createEngine(DATA){
           rescueState = (saviorStems.length>0 || !!heRescue) ? 'effective' : (hiddenSavior.length ? 'partial' : 'none');
           rescued = rescueState !== 'none';
         }
-        const rescueNote = rescueState==='effective' ? '透干有根，已得救应' : rescueState==='partial' ? '藏支有根，部分救应（败中有救）' : '透干且有根，无有效救应';
+        const rescueNote = rescueState==='effective' ? '透干有根，已得救应' : rescueState==='partial' ? '藏支有根，部分救应' : '透干且有根，无有效救应';
         jiEval.push({ten_god:tg, stem:st, visible:true, root:round(r,4), strong, weak, threat:true, rescued, rescue_state:rescueState,
           savior: rescueTen.length ? rescueTen.join('/') : null, savior_stems:saviorStems, hidden_savior_stems:hiddenSavior, he_rescue:heRescue,
           note: strong ? rescueNote : '透干无根，威胁有限'});
@@ -1452,8 +1456,8 @@ function createEngine(DATA){
               geStatus='真破格';
               statusNote=`禄刃格相神${mainStem0}（${mainTen0}）受${fmtJi(hostile0)}${hostile0.length>=2?'多透夺克':'紧克/党杀'}且相神不透、救应不足 → 真破格`;
             } else {
-              geStatus='败中有救';
-              statusNote=`禄刃格相神${mainStem0}（${mainTen0}）受${fmtJi(hostile0)}紧克/党杀（相神根气${round(mainRoot0,2)}，忌神仅藏支部分救应） → 败中有救`;
+              geStatus=GE_RESCUE_PARTIAL;
+              statusNote=`禄刃格相神${mainStem0}（${mainTen0}）受${fmtJi(hostile0)}紧克/党杀（相神根气${round(mainRoot0,2)}，忌神仅藏支部分救应） → ${GE_RESCUE_PARTIAL}`;
             }
           }
         }
@@ -1464,8 +1468,8 @@ function createEngine(DATA){
         if(R94_FLAGS.P11B && geName==='伤官格' && unresolvedStrong.some(e=>e.ten_god==='正官')){
           const yinAll = nonDayStems.filter(g=>['正印','偏印'].includes(tenGod(dayGan,g)));
           if(yinAll.length>=2 && yinAll.every(g=>rootOf(STEM_EL[g], g).root_level===0)){
-            geStatus='败中有救';
-            statusNote=`伤官见官，官星${fmtJi(unresolvedStrong)}有力；印星${yinAll.join('、')}两透虚浮（无根）护伤，不判真破格 → 败中有救`;
+            geStatus=GE_RESCUE_PARTIAL;
+            statusNote=`伤官见官，官星${fmtJi(unresolvedStrong)}有力；印星${yinAll.join('、')}两透虚浮（无根）护伤，不判真破格 → ${GE_RESCUE_PARTIAL}`;
             p11bSaved = true;
           }
         }
@@ -1476,13 +1480,16 @@ function createEngine(DATA){
           statusNote = `忌神${fmtJi(unresolvedStrong)}透干且有根，${noSav.length?'无有力救神':'救神未透或无力'} → 真破格${partNote}`;
         }
       } else {
-        geStatus='败中有救';
+        // 全部强忌均有救且至少一项为透干有根/合去忌神的有效救应 → 救应有效；只要有一项仅部分救应 → 救应部分
+        const rescueGrade = (rescuedStrong.length>0 && partialStrong.length===0) ? 'effective' : 'partial';
+        geStatus = rescueGrade==='effective' ? GE_RESCUE_EFFECTIVE : GE_RESCUE_PARTIAL;
         const effSav = uniq(rescuedStrong.flatMap(e=>e.savior_stems));
+        const effHe = uniq(rescuedStrong.map(e=>e.he_rescue).filter(Boolean));
         const partSav = uniq(partialStrong.flatMap(e=>e.hidden_savior_stems||[]));
         const savParts=[];
-        if(rescuedStrong.length) savParts.push(`得${effSav.join('、')}透干救应`);
+        if(rescuedStrong.length) savParts.push(effSav.length ? `得${effSav.join('、')}透干救应` : (effHe.length ? `得${effHe.join('、')}合绊救应` : '得有效救应'));
         if(partialStrong.length) savParts.push(`${rescuedStrong.length?'并得':'仅得'}${partSav.join('、')}藏支部分救应`);
-        statusNote = `忌神${fmtJi(strongJi)}虽有力，但${savParts.join('，') || '救应不足'} → 败中有救`;
+        statusNote = `忌神${fmtJi(strongJi)}虽有力，但${savParts.join('，') || '救应不足'} → ${geStatus}`;
       }
     } else if(weakJi.length){
       geStatus='成中有败'; statusNote=`忌神${fmtJi(weakJi)}透干无根，成中有败`;
@@ -1493,7 +1500,11 @@ function createEngine(DATA){
     if(!luRen && geStatus==='成格'){
       if(geVariant==='暗格'){ geStatus='成中有败'; statusNote='格神未透干（暗格），不能判「成格无破」→ 成中有败'; }
       else if(geRoot < 0.3){
-        if(rescuePresent){ geStatus='败中有救'; statusNote=`格神根气不足（${round(geRoot,2)}），有救应 → 败中有救`; }
+        if(rescuePresent){
+          const weakEff = xiangStrongStems.length>0 || saviorStrongStems.length>0;
+          geStatus = weakEff ? GE_RESCUE_EFFECTIVE : GE_RESCUE_PARTIAL;
+          statusNote=`格神根气不足（${round(geRoot,2)}），${weakEff?'有透干有根救应':'仅有藏支救应'} → ${geStatus}`;
+        }
         else { geStatus='成中有败'; statusNote=`格神根气不足（${round(geRoot,2)}），且无救应 → 成中有败`; }
       } else if(monthClashed){
         geStatus='成中有败'; statusNote='格神虽透且有根，但月支逢冲 → 成中有败';
@@ -1518,7 +1529,7 @@ function createEngine(DATA){
       if(geStatus==='成格'){
         geStatus='成中有败';
         statusNote=`备选相神${warTxt}，有中根（≥0.40）且与主相神相克/敌对相战（非年时遥隔） → 成中有败`;
-      } else if(geStatus==='成中有败' || geStatus==='败中有救'){
+      } else if(geStatus==='成中有败' || isRescueStatus(geStatus)){
         statusNote=`${statusNote}；另备选相神${warTxt}与主相神相战（不判真破格）`;
       } else if(geStatus==='真破格'){
         statusNote=`${statusNote}；备选相神${warTxt}与主相神相战（已有他项真破格，维持真破格）`;
@@ -1654,6 +1665,7 @@ function createEngine(DATA){
     const geju = {
       main_ge_name: special ? special.name : geName,
       ge_status: special ? '成格' : geStatus,
+      rescue_grade: (!special && geStatus===GE_RESCUE_EFFECTIVE) ? 'effective' : ((!special && geStatus===GE_RESCUE_PARTIAL) ? 'partial' : null),
       special_ge: specialGe,
       special_ge_type: special ? special.type : null,
       special_ge_info: special || null,
@@ -1899,14 +1911,14 @@ function createEngine(DATA){
   const computeGeQualityShadowJS = CoreScore.computeGeQualityShadow;
   // ---------- 4.1 / 4.2 / 4.3 ----------
   const GE_SCORE = CoreScore.GE_SCORE;
-  // 状态细分档：仅成格无破为满档；成中有败与败中有救均为中间档1（4.1整体分仍以20/14/11/0区分），真破格0
-  const stateQualityScore = st => st === '成格无破' ? 2 : (st === '成中有败' || st === '败中有救') ? 1 : 0;
+  // 4.2 状态/完整度细分档：成格无破=2；成中有败与败中有救两子档=1；真破格=0（4.1 按 20/14/13/9/0 区分五档）
+  const stateQualityScore = st => st === '成格无破' ? 2 : (st === '成中有败' || isRescueStatus(st)) ? 1 : 0;
   function evaluateGejuJS(heu){
     const raw = heu.geju.ge_status;
-    const map = {成格:'成格无破', 成格无破:'成格无破', 成中有败:'成中有败', 败中有救:'败中有救', 真破格:'真破格', 破格:'真破格'};
+    const map = {成格:'成格无破', 成格无破:'成格无破', 成中有败:'成中有败', 败中有救:GE_RESCUE_PARTIAL, 败中有救_有效:GE_RESCUE_EFFECTIVE, 败中有救_部分:GE_RESCUE_PARTIAL, [GE_RESCUE_EFFECTIVE]:GE_RESCUE_EFFECTIVE, [GE_RESCUE_PARTIAL]:GE_RESCUE_PARTIAL, 真破格:'真破格', 破格:'真破格'};
     const resolved = map[raw];
     if(!resolved) return {primary_geju:heu.geju.main_ge_name, raw_state:raw, resolved_state:'格局待定', geju_unknown_type:'rule_missing', score:null, geju_evaluable:false, geju_rankable:false, geju_requires_school_branch:false, basis:heu.geju.basis};
-    return {primary_geju:heu.geju.main_ge_name, raw_state:raw, resolved_state:resolved, geju_unknown_type:'none', score:GE_SCORE[resolved], geju_evaluable:true, geju_rankable:true, geju_requires_school_branch:false, special_ge:!!heu.geju.special_ge, special_ge_type:heu.geju.special_ge_type||null, special_ge_info:heu.geju.special_ge_info||null, basis:heu.geju.basis};
+    return {primary_geju:heu.geju.main_ge_name, raw_state:raw, resolved_state:resolved, rescue_grade:heu.geju.rescue_grade||(resolved===GE_RESCUE_EFFECTIVE?'effective':resolved===GE_RESCUE_PARTIAL?'partial':null), geju_unknown_type:'none', score:GE_SCORE[resolved], geju_evaluable:true, geju_rankable:true, geju_requires_school_branch:false, special_ge:!!heu.geju.special_ge, special_ge_type:heu.geju.special_ge_type||null, special_ge_info:heu.geju.special_ge_info||null, basis:heu.geju.basis};
   }
   // 外格「格局配合」：A 核心五行气势 + B 顺势喜神 + C 逆势忌神 + D 完整度（同 0–4/0–4/0–2/0–2 量纲）
   function evaluateSpecialPeiheJS(chart, geju, gj, rootOf){
@@ -2517,7 +2529,7 @@ function createEngine(DATA){
       ]
     };
     const ownership={
-      '4.1':'结构门槛：只判定成格/成中有败/败中有救/真破格与否决，不做连续质量加分。',
+      '4.1':'结构门槛：判定成格无破/成中有败/败中有救·救应有效/败中有救·救应部分/真破格与否决，不做连续质量加分。',
       '4.2':'结构配合：评格神、相神、忌神的透藏、根气、位置、受损；不再用状态衍生 F/D 重复加分。',
       '4.3':'日主平衡：只评日主根气与纯扶抑喜用支持，不再重复评价格神根气。',
       '4.4':'调候独立：首用/次用的透藏、根气、救应及与格局方向的冲突。',
@@ -3089,7 +3101,7 @@ function createEngine(DATA){
     const v3={veto_id:'V3', rule_version:'v3.1', status:'not_triggered'};
     const rs=geju.resolved_state;
     if(rs==='真破格'){ v3.status='triggered'; v3.rule_id='V3-TRUE-BREAK'; }
-    else if(['成格无破','成中有败','败中有救'].includes(rs)) v3.status='not_triggered';
+    else if(['成格无破','成中有败',GE_RESCUE_EFFECTIVE,GE_RESCUE_PARTIAL].includes(rs)) v3.status='not_triggered';
     else v3.status='unknown';
     const statuses=[v1.status,v2.status,v3.status];
     let overall = statuses.includes('unknown') ? 'unknown' : (statuses.includes('triggered') ? 'triggered' : 'not_triggered');
@@ -3249,7 +3261,7 @@ function createEngine(DATA){
   }
   function neutralBaselines(comp, events, geju, zeri, bingyao){
     let bGj; const rs=geju.resolved_state;
-    if(rs==='成格无破') bGj=.5; else if(rs==='败中有救') bGj=.5; else if(['成中有败','真破格'].includes(rs)) bGj=0; else bGj=null;
+    if(rs==='成格无破' || isRescueStatus(rs)) bGj=.5; else if(['成中有败','真破格'].includes(rs)) bGj=0; else bGj=null;
     const dm=comp['4.3'];
     const bFit = dm && dm.a!=null && dm.b!=null ? ((dm.a>=4&&dm.b>=2)?.5:0) : null;
     const eventInfoKnown = comp['6.1']!=null && comp['6.2']!=null;
@@ -3839,7 +3851,7 @@ function createEngine(DATA){
     let expGeju;
     if(geStateText==='成格无破') expGeju='传统子平规则下，该时间对应命盘的格局结构成立且未见明显破格条件。';
     else if(geStateText==='成中有败') expGeju='传统子平规则下，该时间对应命盘的格局结构基本成立，但存在需要留意的破格因素。';
-    else if(geStateText==='败中有救') expGeju='传统子平规则下，该时间对应命盘的格局结构有受损迹象，但原局存在救应条件。';
+    else if(isRescueStatus(geStateText)) expGeju='传统子平规则下，该时间对应命盘的格局结构有受损迹象，但原局存在救应条件。';
     else if(geStateText==='真破格') expGeju='传统子平规则下，该时间对应命盘存在格局破格条件；这只属于传统民俗解释，不是医学结论。';
     else expGeju='该时间对应命盘的格局状态在现有传统规则下尚未完全确定。';
     const tState = tiaohou.primary_state==='透干' ? '透干' : tiaohou.primary_state==='仅藏' ? '藏于地支' : '原局不见';

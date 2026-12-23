@@ -149,7 +149,7 @@ function zeriStats(rows) {
 }
 
 const result = {
-  generatedAt: '2026-12-19',
+  generatedAt: '2026-12-23',
   tracks: ['mingju', 'final'],
   trackLabels: { mingju: '命局质量分（原局+岁运+结构+流通，不含神煞与择日）', final: '综合分（命局+神煞+择日）' },
   dev: { n: devRows.length, mingju: evaluate(devRows, 'mingju'), comprehensive: evaluate(devRows, 'final'), zeri: zeriStats(devRows) },
@@ -176,10 +176,11 @@ function block(title, m, z) {
     `| Bottom 10% 中 T3 占比 | ${fmt(m.mingju.bottom10_t3_rate)}% | ${fmt(m.comprehensive.bottom10_t3_rate)}% |\n` +
     `| 择日分均值 / 负分占比 | ${fmt(z.mean)} / ${fmt(z.negative_rate)}%（${z.negative_count} 例） | — |\n`;
 }
-const md = `# 评分校准仪表盘（第 98 轮）\n\n` +
+const md = `# 评分校准仪表盘（第 98 轮 · 第 38 轮五档锚点校准）\n\n` +
 `> 生成脚本：\`node gen_calibration.js\`；数据明细：\`research/calibration_report.json\`。\n>\n` +
 `> **三轨口径**：命局质量分 = 原局 + 岁运 + 结构补充 + 整体流通（否决后，不含神煞与择日）；择日分 = B1–B7 独立记账；综合分 = 命局 + 神煞 + 择日（即现行最终分）。本报告只做口径拆分与校准展示，不改正式总分公式。\n>\n` +
 `> **留出集说明**：120 例取自《滴天髓阐微》未进入 474 例开发集的合法候选，四柱通过阴阳/五虎遁/五鼠遁校验且与开发集无重复；T1/T2/T3 为原文关键词加权粗标（详见 \`holdout_cases.json\`），仅用于泛化验收，不参与后续规则调参。Bootstrap 为重抽样 800 次、固定随机种子。\n\n` +
+`> **五档锚点校准（第 38 轮）**：4.1 将败中有救拆为「救应有效 / 救应部分」。初始锚点 20/14/12/9/0 在 474 例开发集 AUC 0.592、ρ -0.117、T1+T2−T3 均差 4.5；只在开发集网格扫描后取 20/14/13/9/0（AUC 0.593、ρ -0.120、均差 4.6），120 例留出集仅验收、未参与挑参：AUC 0.576→0.582、ρ -0.210→-0.220、均差 3.2→3.4，方向一致。\n\n` +
 `## 一、开发集 474 例\n\n${block('474 例基线', result.dev, result.dev.zeri)}\n` +
 `## 二、留出集 120 例（首次评估，未参与调规则）\n\n${block('120 例留出集', result.holdout, result.holdout.zeri)}\n` +
 `## 三、口径对照解读\n\n` +
