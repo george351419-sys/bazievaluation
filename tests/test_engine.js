@@ -393,6 +393,51 @@ test('R12 方向支持：扶抑反向不撤销格局/调候合格支持分，记
   const expected = Math.round(Math.max(0,Math.min(10, base+dirBonus+adjBonus-pen+luckBonus))*100)/100;
   assert.strictEqual(x['甲'].quality_score, expected, '扶抑反向时仍按合格支持派数计方向加分');
 });
+test('R12 根受损只看核心根：同阴阳本气→中气→余气→异阴阳本气择一，六害（丑午相害）计损', () => {
+  const ov = (pillars, sex='male') => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex, parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  // 乙巳 甲申 庚午 丁丑：丁有巳（异阴阳本气）与午（同阴阳本气）两根，核心根取午；
+  // 根受损只看午，判丑午六害（轻微受损），不再把年支巳的巳申六合算到丁头上。
+  const r = ov('乙巳 甲申 庚午 丁丑', 'female');
+  const x = r.yonghen_diagnosis.geju_xiang.find(z=>z.stem==='丁');
+  assert.strictEqual(x.damage.core_root.pillar, 'day');
+  assert.strictEqual(x.damage.core_root.branch, '午');
+  assert.strictEqual(x.damage.core_root.hidden_stem, '丁');
+  assert.strictEqual(x.damage.core_root.hidden_level, '本');
+  assert.strictEqual(x.damage.core_root.same_polarity, true);
+  assert.strictEqual(x.damage.branch_bound, false);
+  assert.strictEqual(x.damage.branch_harm, true);
+  assert.deepStrictEqual(x.damage.branch_harm_partners, ['丑']);
+  assert.strictEqual(x.damage.damage_level, 'light');
+  assert.ok(x.damage.flags.includes('地支六害损根（午·丑）'));
+  assert.ok(!x.damage.flags.some(f=>f.indexOf('地支六合绊根（巳）')>=0));
+  assert.ok(x.damage.flags.every(f=>f.indexOf('巳')<0));
+  // 乙未 甲申 癸巳 丙辰：癸同阴阳余气辰（0.10）优先于异阴阳中气申（0.288）成为核心根；
+  // 申参与的巳申六合不再扣癸，核心根辰无冲合害 → 未见受损。
+  const r2 = ov('乙未 甲申 癸巳 丙辰');
+  const x2 = r2.yonghen_diagnosis.geju_xiang.find(z=>z.stem==='癸');
+  assert.strictEqual(x2.damage.core_root.branch, '辰');
+  assert.strictEqual(x2.damage.core_root.hidden_level, '余');
+  assert.strictEqual(x2.damage.branch_bound, false);
+  assert.strictEqual(x2.damage.damage_level, 'none');
+  // 戊子 庚申 乙丑 壬午：戊同阴阳余气申（0.12）优先于异阴阳本气丑（0.48）与午；
+  // 非核心根被合/被害/被冲均不扣；己同阴阳本气丑为核心根，丑子六合绊根且丑午六害，只记轻微受损。
+  const r3 = ov('戊子 庚申 乙丑 壬午');
+  const wu = r3.yonghen_diagnosis.geju_xiang.find(z=>z.stem==='戊');
+  const ji = r3.yonghen_diagnosis.geju_xiang.find(z=>z.stem==='己');
+  assert.strictEqual(wu.damage.core_root.branch, '申');
+  assert.strictEqual(wu.damage.damage_level, 'none');
+  assert.strictEqual(ji.damage.core_root.branch, '丑');
+  assert.strictEqual(ji.damage.damage_level, 'light');
+  assert.ok(ji.damage.flags.includes('地支六合绊根（丑）'));
+  assert.ok(ji.damage.flags.includes('地支六害损根（丑·午）'));
+  // 辛未 辛丑 庚戌 庚辰：癸同阴阳中气丑（被未冲）优先于同阴阳余气辰（被戌冲），核心根逢冲仍记中等受损
+  const r4 = ov('辛未 辛丑 庚戌 庚辰');
+  const g4 = r4.yonghen_diagnosis.fuyi.find(z=>z.stem==='癸');
+  assert.strictEqual(g4.damage.core_root.branch, '丑');
+  assert.strictEqual(g4.damage.root_clashed, true);
+  assert.ok(g4.damage.flags.includes('根支逢冲'));
+});
 test('R12 真破格边界：状态分归零，格局核心按原始 P+F 拆分且与 raw_scores 一致', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});

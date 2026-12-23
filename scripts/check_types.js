@@ -12,7 +12,7 @@ for (const name of ['createEngine', 'xiyong', 'findXiyong', 'constants']) {
   assert(name in eng, `engine.js 缺导出 ${name}`);
   assert(new RegExp(`export (function|const) ${name}\\b`).test(dts), `engine.d.ts 缺声明 ${name}`);
 }
-for (const iface of ['ComputeInput', 'ComputeResult', 'Engine', 'Scores', 'ScoreTracks', 'GeQualityShadow', 'FindTimeResult', 'ChartFourPillars', 'FindTimeOptions', 'XiyongDirectionResult', 'YonghenRecord', 'YonghenDiagnosis', 'R12Damage', 'R12LuckCoupling', 'R12HeEvent']) {
+for (const iface of ['ComputeInput', 'ComputeResult', 'Engine', 'Scores', 'ScoreTracks', 'GeQualityShadow', 'FindTimeResult', 'ChartFourPillars', 'FindTimeOptions', 'XiyongDirectionResult', 'YonghenRecord', 'YonghenDiagnosis', 'R12Damage', 'R12LuckCoupling', 'R12HeEvent', 'R12CoreRoot']) {
   assert(new RegExp(`export interface ${iface}\\b`).test(dts), `engine.d.ts 缺 interface ${iface}`);
 }
 assert(dts.includes('findTimeForChart(targetChart: ChartFourPillars, options?: FindTimeOptions): FindTimeResult'), 'findTimeForChart 声明须与实际双参签名一致');
@@ -37,7 +37,7 @@ assert.strictEqual(typeof sample.scores.zeri, 'object', 'scores.zeri 实际应�
 // R12 候选记录受损/岁运字段契约：damage 与 luck_coupling 已细化为 R12Damage / R12LuckCoupling
 const yhSample = sample.yonghen_diagnosis;
 assert(yhSample && Array.isArray(yhSample.geju_xiang) && yhSample.geju_xiang.length > 0, '样例应有 R12 相神候选记录');
-for (const k of ['controller', 'controller_stem', 'controller_visible', 'controller_root', 'controller_threat', 'he_partner_pillar', 'he_role', 'he_bound', 'he_events', 'smashed', 'root_clashed', 'branch_bound', 'branch_he_type', 'rescue_effective', 'rescue_scope', 'damage_level', 'flags']) {
+for (const k of ['controller', 'controller_stem', 'controller_visible', 'controller_root', 'controller_threat', 'he_partner_pillar', 'he_role', 'he_bound', 'he_events', 'smashed', 'root_clashed', 'branch_bound', 'branch_he_type', 'branch_harm', 'branch_harm_partners', 'core_root', 'rescue_effective', 'rescue_scope', 'damage_level', 'flags']) {
   assert(k in yhSample.geju_xiang[0].damage, `R12Damage 缺字段 ${k}`);
 }
 for (const k of ['status', 'luck_gan_hits', 'luck_zhi_hits', 'positive', 'age_weight']) {

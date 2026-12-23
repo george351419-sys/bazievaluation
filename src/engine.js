@@ -2158,6 +2158,23 @@ function createEngine(DATA){
     const dims=(xiyong&&xiyong.dims)||{geju:[],tiaohou:[],fuyi:[]};
     const rowForEl=el=>rows.find(r=>r.wuxing===el);
     const rootTier=root=>{ root=Number(root)||0; return root>=0.6?'strong':root>=0.4?'mid_high':root>=0.3?'mid':root>0?'weak':'none'; };
+    // 多根候选的「核心根」：根受损只判这一条，不因多条根中任意一条被冲/合/害就扣分。
+    // 优先级：同阴阳本气 → 同阴阳中气 → 同阴阳余气 → 异阴阳本气 → 异阴阳中气 → 异阴阳余气；
+    // 同一档内取计分权重更高者（月支×1.2、未被冲×1），再按年→月→日→时定序。
+    const ROOT_LEVEL_RANK={本:0,中:1,余:2};
+    const coreRootEvidence=evs=>{
+      if(!Array.isArray(evs)||!evs.length) return null;
+      const ordered=evs.map((e,i)=>({e,i})).sort((a,b)=>{
+        const pa=a.e.same_polarity?0:1, pb=b.e.same_polarity?0:1;
+        if(pa!==pb) return pa-pb;
+        const la=ROOT_LEVEL_RANK[a.e.hidden_level]??9, lb=ROOT_LEVEL_RANK[b.e.hidden_level]??9;
+        if(la!==lb) return la-lb;
+        const wa=Number(a.e.weight)||0, wb=Number(b.e.weight)||0;
+        if(wb!==wa) return wb-wa;
+        return (PILLAR_POS[a.e.pillar]??9)-(PILLAR_POS[b.e.pillar]??9);
+      });
+      return ordered[0].e;
+    };
     const presence=stem=>{
       const el=STEM_EL[stem];
       const visiblePillars=PILLARS.filter(p=>chart[p].gan===stem);
@@ -2218,6 +2235,7 @@ function createEngine(DATA){
         return {controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
           controller_threat:false, he_partner:null, he_partner_pillar:null, he_source_pillar:null, he_role:null, he_bound:false, he_rescue_ji:false, he_hua:false, he_events:[],
           smashed:false, root_clashed:false, branch_bound:false, branch_he_type:null, branch_he_branches:[],
+          branch_harm:false, branch_harm_partners:[], core_root:null,
           rescue_effective:false, rescue_scope:null, damage_level:'none', flags:[]};
       }
       let tiaohouAttacked=null;
@@ -2253,16 +2271,31 @@ function createEngine(DATA){
       // 不向同字的扶抑/调候候选扩散，避免给非相神候选误贴“相神根支俱冲”并重复扣档。
       const smashed=role==='geju_xiang' && (heu.geju.xiang_root_smashed||[]).includes(rec.stem);
       const rootEvs=rec.root_evidence||[];
-      const rootClashed=rootEvs.some(e=>e.clashed);
+      const coreRoot=coreRootEvidence(rootEvs);
+      const rootClashed=!!(coreRoot&&coreRoot.clashed);
       const branchBanGroups=heGroups.filter(g=>g.ban && ['六合','三合','三会'].includes(g.type));
+      // 地支合绊/六害/逢冲等根受损，只看核心根所在支；非核心的其余根不参与受损判定（多根并存本身已计入根气总分）。
       let branchHeType=null; const branchHeBranches=[];
-      for(const e of rootEvs){
-        const pi=PILLAR_POS[e.pillar];
-        if(pi==null) continue;
-        const hitGroup=branchBanGroups.find(g=>Array.isArray(g.idx) && g.idx.includes(pi));
-        if(hitGroup){ if(!branchHeType) branchHeType=hitGroup.type; if(e.branch && !branchHeBranches.includes(e.branch)) branchHeBranches.push(e.branch); }
+      if(coreRoot){
+        const pi=PILLAR_POS[coreRoot.pillar];
+        if(pi!=null){
+          const hitGroup=branchBanGroups.find(g=>Array.isArray(g.idx) && g.idx.includes(pi));
+          if(hitGroup){ branchHeType=hitGroup.type; if(coreRoot.branch) branchHeBranches.push(coreRoot.branch); }
+        }
       }
       const branchBound=branchHeBranches.length>0;
+      const branchHarmPartners=[];
+      if(coreRoot && coreRoot.branch){
+        for(const hp of PILLARS){
+          if(hp===coreRoot.pillar) continue;
+          const hz=chart[hp].zhi;
+          if(!hz) continue;
+          const isHai=LIU_HAI.some(([a,b])=>(a===coreRoot.branch&&b===hz)||(b===coreRoot.branch&&a===hz));
+          if(isHai && !branchHarmPartners.includes(hz)) branchHarmPartners.push(hz);
+        }
+      }
+      const branchHarm=branchHarmPartners.length>0;
+      const coreRootInfo=coreRoot?{pillar:coreRoot.pillar, branch:coreRoot.branch, hidden_stem:coreRoot.hidden_stem, hidden_level:coreRoot.hidden_level, same_polarity:coreRoot.same_polarity, weight:coreRoot.weight}:null;
       let rescueEffective=false, rescueScope=null;
       if(role==='tiaohou'){
         const isSecondary=rec.legacy_ref && rec.legacy_ref.row==='secondary';
@@ -2282,17 +2315,19 @@ function createEngine(DATA){
       if(smashed||rootClashed) damage_level='moderate';
       if(controller_threat && !rescueEffective) damage_level=(ctrlVisible && ctrlRoot>=0.6)?'strong':'moderate';
       else if(controller_threat && rescueEffective && damage_level==='none') damage_level='light';
-      if((heBound||branchBound) && damage_level==='none') damage_level='light';
+      if((heBound||branchBound||branchHarm) && damage_level==='none') damage_level='light';
       return {
         controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
         controller_threat, he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar, he_role:heRole, he_bound:heBound, he_rescue_ji:heRescueJi, he_hua:heHua, he_events:heEvents,
         smashed, root_clashed:rootClashed, branch_bound:branchBound, branch_he_type:branchHeType, branch_he_branches:branchHeBranches,
+        branch_harm:branchHarm, branch_harm_partners:branchHarmPartners, core_root:coreRootInfo,
         rescue_effective:rescueEffective, rescue_scope:rescueScope, damage_level,
         flags:[
           ...(controller_threat?[`忌神五行${controller}${ctrlVisible?(ctrlRoot>=0.6?'透干强根':'透干有根'):'藏支成势'}`]:[]),
           ...(rescueEffective?['有有效救应，受损减轻']:[]),
           ...heEvents.map(ev=>{const pl={year:'年',month:'月',day:'日',hour:'时'}[ev.he_source_pillar]||''; const roleCn={day:'日主',ge:'格神',xiang:'相神',ji:'忌神',other:'他干'}[ev.he_role]||'他干'; return `天干五合${rec.stem}${ev.he_partner}（${pl}干·${roleCn}${ev.he_rescue_ji?'·合去忌神不扣':ev.he_hua?'·合化不扣':ev.he_bound?'·合绊':''}）`;}),
           ...(branchBound?[`地支${branchHeType}绊根（${branchHeBranches.join('、')}）`]:[]),
+          ...(branchHarm?[`地支六害损根（${coreRoot.branch}·${branchHarmPartners.join('、')}）`]:[]),
           ...(smashed?['相神根支俱冲']:[]),
           ...(rootClashed?['根支逢冲']:[])
         ]

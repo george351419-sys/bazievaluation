@@ -23,6 +23,7 @@ import engineDefault, {
   type YonghenRecord,
   type R12Damage,
   type R12LuckCoupling,
+  type R12CoreRoot,
 } from '../src/engine';
 
 const school: SchoolPreference = 'tiaohou';
@@ -82,7 +83,10 @@ if (yhRecords.length) {
   const ctrlStem: string | null = dmg.controller_stem;
   const lvl: 'strong' | 'moderate' | 'light' | 'none' = dmg.damage_level;
   const evtRole: 'day' | 'ge' | 'xiang' | 'ji' | 'other' | null = dmg.he_role;
+  const core: R12CoreRoot | null = dmg.core_root;
+  const harm: boolean = dmg.branch_harm;
+  const partners: string[] = dmg.branch_harm_partners;
   const positive: boolean = luck.positive;
-  void [ctrlStem, lvl, evtRole, positive];
+  void [ctrlStem, lvl, evtRole, core, harm, partners, positive];
 }
 void [mingjuLow, zeri, found, direction2, direction3, direction4, favored, stem, engineDefaultCheck, defaultDirection, yhRecords];

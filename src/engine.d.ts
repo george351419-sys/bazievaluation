@@ -67,6 +67,15 @@ export interface R12HeEvent {
   he_hua: boolean;
 }
 
+export interface R12CoreRoot {
+  pillar: R12PillarKey;
+  branch: string;
+  hidden_stem: HeavenlyStem;
+  hidden_level: '本' | '中' | '余';
+  same_polarity: boolean;
+  weight: number;
+}
+
 export interface R12Damage {
   controller: string | null;
   /** 可见克神取根气最高干；非调候候选无可见克神时为 null；调候无可见克神时回填代表干 */
@@ -87,6 +96,11 @@ export interface R12Damage {
   branch_bound: boolean;
   branch_he_type: '六合' | '三合' | '三会' | null;
   branch_he_branches: string[];
+  /** 核心根所在支与其他柱支成六害（如丑午相害） */
+  branch_harm: boolean;
+  branch_harm_partners: string[];
+  /** 多根时的核心根：受损判定只看这一条；无根或原局未见为 null */
+  core_root: R12CoreRoot | null;
   rescue_effective: boolean;
   rescue_scope: 'none' | 'stem' | 'branch' | null;
   damage_level: 'strong' | 'moderate' | 'light' | 'none';

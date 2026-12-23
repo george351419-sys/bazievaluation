@@ -1247,8 +1247,8 @@ function scoreText(c){
 // R12：开发集 474 例重算后的综合分 / 命局分分布 P20 / P50 / P80 / P90（留出集仅作复核，不参与阈值标定）
 const LEGACY_BAND_THRESHOLDS = [34, 60, 70, 75];
 const R12_BAND_THRESHOLDS = {
-  comprehensive: [50.3, 59.6, 67.7, 71.2],
-  mingju: [52.1, 60.2, 67.0, 70.4]
+  comprehensive: [50.3, 59.7, 67.7, 71.2],
+  mingju: [52.1, 60.2, 67.4, 70.4]
 };
 const SCORE_BAND_DEFS = [
   {id:1, pct:'后20%'},
@@ -1851,9 +1851,12 @@ function r12LuckText(status){
 function r12TierText(tier){
   return ({strong:'强根（≥0.60）', mid_high:'中强根（0.40–0.59）', mid:'有效根（0.30–0.39）', weak:'微根（>0）', none:'无根'}[tier]) || tier || '—';
 }
-function r12RootEvLines(evs){
+function r12RootEvLines(evs, core){
   if(!evs || !evs.length) return ['未见同五行藏干'];
-  return evs.map(e=>`${PILLAR_SHORT[e.pillar]||e.pillar}支${e.branch}藏${e.hidden_stem||e.hidden}（${e.hidden_level||e.level||'—'}${e.same_polarity===false?'·异阴阳×0.80':''}，计${num2(e.weight||e.root||0)}）`);
+  return evs.map(e=>{
+    const isCore=!!(core && core.pillar===e.pillar && core.hidden_stem===(e.hidden_stem||e.hidden) && core.hidden_level===(e.hidden_level||e.level));
+    return `${PILLAR_SHORT[e.pillar]||e.pillar}支${e.branch}藏${e.hidden_stem||e.hidden}（${e.hidden_level||e.level||'—'}${e.same_polarity===false?'·异阴阳×0.80':''}${isCore?'·核心根':''}，计${num2(e.weight||e.root||0)}）`;
+  });
 }
 function r12RootEvText(evs){ return r12RootEvLines(evs).join('、'); }
 function r12RootBaseScore(x){
@@ -1897,7 +1900,7 @@ function r12DamageText(level){
 const R12_PILLAR_POS={year:0,month:1,day:2,hour:3};
 function r12RecordHTML(x, anchor, anchorRole, anchorStem){
   const b=r12RecordBreakdown(x);
-  const rootEv=r12RootEvLines(x.root_evidence||[]);
+  const rootEv=r12RootEvLines(x.root_evidence||[], x.damage&&x.damage.core_root);
   const vps=x.visible_pillars||[];
   const visibleTxt=x.visible?(vps.length>1?`透干（${vps.map(p=>ROLE_CN[p]||p).join('、')}）`:'透干'):(x.hidden?'藏支':'未见');
   const supportTxt=x.absent?'原局未见，不计方向支持':(b.dimCount?`${b.dimCount} 派支持${x.against_fuyi?'（属纯扶抑忌神·扶抑反向）':''}`:'无合格支持派');
@@ -1915,7 +1918,11 @@ function r12RecordHTML(x, anchor, anchorRole, anchorStem){
   const luckTxt=x.luck_coupling?r12LuckText(x.luck_coupling.status)+luckAgeNote:'—';
   const legacy=x.legacy_ref||{};
   const rankBadge=legacy.fuyi_rank?`<span class="r12-badge">扶抑次序第 ${legacy.fuyi_rank}</span>`:'';
-  const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';
+  const legacyLine=legacy.legacy_score!=null
+    ? (x.role==='geju_xiang'?`；基线参照：正式 4.2 格局配合 B 项（相神）${legacy.legacy_score}/4 分`
+      : x.role==='tiaohou'?`；基线参照：正式 4.4 调候质量整项 ${legacy.legacy_score}/10 分`
+      : `；基线参照 ${legacy.legacy_score} 分`)
+    : '';
   return `<article class="r12-record">
     <div class="r12-record-head">
       <span class="r12-record-name">${esc(x.stem)}（${esc(x.ten_god||'—')} · ${esc(x.element||'—')}）</span>
@@ -2036,10 +2043,10 @@ function expR12Synergy(r, src, role){
   const rules=[
     '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
     '偏印格相神表含七杀（杀印相生），与正财/偏财/正官/伤官同入正式相神候选与正式总分；R12 仅作影子诊断展示。',
-    '根气：强根 ≥0.60、中强根 0.40–0.59、有效根 0.30–0.39、微根 >0；同五行异阴阳按偏根折减。藏支按五行判定（如丙见藏丁即属藏支有根），多个透干柱位按是否靠近锚点任一命中判定贴邻。',
+    '根气：强根 ≥0.60、中强根 0.40–0.59、有效根 0.30–0.39、微根 >0；同五行异阴阳按偏根折减。藏支按五行判定（如丙见藏丁即属藏支有根），多个透干柱位按是否靠近锚点任一命中判定贴邻。多根并存时全部根气仍累加计入根气总分（根多更能保根），但受损只判唯一「核心根」（记录中标注「·核心根」）：按同阴阳本气 → 同阴阳中气 → 同阴阳余气 → 异阴阳本气 → 异阴阳中气 → 异阴阳余气 的次序选取，同一档取计分权重更高者，再按年→月→日→时定序。',
     '方向一致：按合格支持派数（qualified_support：格局须为当前格局合格支持，调候/扶抑按各自候选）计分——命中 2 派及以上 +1、仅 1 派 +0.5；未取得当前格局支持的格局方向只留档（raw_support）不加分；某五行属纯扶抑忌神时仅在记录中标注「扶抑反向」，不撤销格局/调候已给的合格支持分。',
     '贴邻锚点：先取格神天干所在柱位为锚（年/月/日/时；禄刃格锚为日柱，外格锚为外格核心柱；外格核心未定格柱时，若核心五行可由日干代表则锚为日柱，否则不强行按月份锚定）。透干候选按全部透干柱位定位，其中任一柱位与锚点同柱或相邻一柱即记为贴近，不用藏干根位；藏支候选按首条根气所在柱定位。相隔两柱/三柱记为离远；相神组中主相神沿用格局详情已判定的贴邻结论，其余相神候选按自身柱位与锚点计算；格神藏月令时仅月干相神算贴邻。',
-    '受损合绊：通用忌神克制只查年、月、时干，日干本身不作为外部克神；天干五合/地支合绊、根支逢冲均记录；调候主用/次用的受克范围按调候自身判定（月令主用有豁免口径，地支克根也计入受损），未构成受克时不套用通用透干克扣分；构成受损的按强克 −1.5、中等受损 −1、轻微受损 −0.5 扣分，多重受损按最高档位扣分、不重复叠加；调候有有效救应可减轻，合去忌神或合化成功不再按合绊扣分（仍保留记录）；同一透干候选多柱各自成合时逐柱记录，主受损取最不利的合绊事件，被正式合组锁定挤掉的相邻配对不重复计合绊；主相神「根支俱冲」只记在相神组的主相神候选上，不向同字的扶抑/调候候选扩散。',
+    '受损合绊：通用忌神克制只查年、月、时干，日干本身不作为外部克神；天干五合、以及核心根的地支六合/三合/三会绊根、地支六害损根（核心根所在支与其他柱支成六害，如丑午相害）与根支逢冲均记录；非核心根即使被合、被害、被冲也不扣分。调候主用/次用的受克范围按调候自身判定（月令主用有豁免口径，地支克根也计入受损），未构成受克时不套用通用透干克扣分；构成受损的按强克 −1.5、中等受损 −1、轻微受损 −0.5 扣分，多重受损按最高档位扣分、不重复叠加；调候有有效救应可减轻，合去忌神或合化成功不再按合绊扣分（仍保留记录）；同一透干候选多柱各自成合时逐柱记录，主受损取最不利的合绊事件，被正式合组锁定挤掉的相邻配对不重复计合绊；主相神「根支俱冲」只记在相神组的主相神候选上，不向同字的扶抑/调候候选扩散。',
     '岁运耦合：大运透出原局所用天干或地支补根为 +1；命中大运落在 20–50 岁区间按全额，区间外命中加分×0.5；藏支有根但全步大运均无该五行信号 −0.5；原局无根只靠大运天干虚浮不加分，大运地支补到根则按“虚透补根”计 +1。藏支待运透干单列，不直接等同原局已经透出；原局未见候选不计岁运加减，也不纳入岁运正向比例。',
     '诊断质量基础根气分：透干强根 7、透干中强根 5.5、透干有效根 4.5、透干微根 3.0、透干无根 1.5；藏支强根 5.0、藏支中强根 3.8、藏支有效根 2.8、藏支微根 1.5、藏支无根 0；只有透干且强根才拿满基础 7 分，再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];

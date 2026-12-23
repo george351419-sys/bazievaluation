@@ -25,11 +25,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[50.29,1],[50.3,2],[59.59,2],[59.6,3],[67.69,3],[67.7,4],[71.19,4],[71.2,5]];
+const r12Cases = [[50.29,1],[50.3,2],[59.69,2],[59.7,3],[67.69,3],[67.7,4],[71.19,4],[71.2,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[52.09,1],[52.1,2],[60.19,2],[60.2,3],[66.99,3],[67.0,4],[70.39,4],[70.4,5]];
+const r12MingjuCases = [[52.09,1],[52.1,2],[60.19,2],[60.2,3],[67.39,3],[67.4,4],[70.39,4],[70.4,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }
@@ -137,6 +137,11 @@ assert(src.includes('命中 2 派及以上 +1、仅 1 派 +0.5') && src.includes
 assert(src.includes('属纯扶抑忌神·扶抑反向') && src.includes('无合格支持派'), 'R12 候选记录缺少扶抑反向/无合格支持派提示');
 assert(src.includes('主相神「根支俱冲」只记在相神组的主相神候选上'), 'R12 受损说明缺少相神根支俱冲归属边界');
 assert(src.includes("x.absent?'原局未见，不参与贴邻判定'"), 'R12 未见候选不应显示贴邻距离');
+// 第二十九轮：核心根 + 六害口径、基线参照来源说明
+assert(src.includes('·核心根') && src.includes('核心根所在支与其他柱支成六害') && src.includes('地支六害损根'), 'R12 说明缺少核心根与六害口径');
+assert(src.includes('同阴阳本气 → 同阴阳中气 → 同阴阳余气 → 异阴阳本气 → 异阴阳中气 → 异阴阳余气'), 'R12 说明缺少核心根优先级');
+assert(src.includes('正式 4.2 格局配合 B 项（相神）') && src.includes('正式 4.4 调候质量整项'), 'R12 基线参照须标明正式评分来源与量纲');
+assert(!src.includes("const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';"), '基线参照旧文案不得残留（须标明 4.2/4.4 来源）');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
 for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '强克受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
