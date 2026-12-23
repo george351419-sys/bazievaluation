@@ -1279,8 +1279,8 @@ function scoreText(c){
 // R12：开发集 474 例重算后的综合分 / 命局分分布 P20 / P50 / P80 / P90（留出集仅作复核，不参与阈值标定）
 const LEGACY_BAND_THRESHOLDS = [34, 60, 70, 75];
 const R12_BAND_THRESHOLDS = {
-  comprehensive: [48.0, 57.6, 65.4, 70.1],
-  mingju: [49.5, 58.9, 65.6, 69.2]
+  comprehensive: [48.7, 58.5, 66.7, 71.3],
+  mingju: [50.6, 59.5, 66.4, 70.0]
 };
 const SCORE_BAND_DEFS = [
   {id:1, pct:'后20%'},
@@ -1915,30 +1915,30 @@ function r12RootEvLines(evs, core){
   });
 }
 function r12RootEvText(evs){ return r12RootEvLines(evs).join('、'); }
-function r12RootPolarityFactor(x){
-  if(x.root_polarity_factor!=null) return Number(x.root_polarity_factor);
-  const evs=x.root_evidence||[]; let same=0, opp=0;
-  evs.forEach(e=>{ const w=Number(e.weight)||0; if(e.same_polarity===false) opp+=w; else same+=w; });
-  const total=same+opp;
-  return total>0 ? (same+opp*0.9)/total : 1;
-}
-function r12RootBandScore(x){
+function r12RootBandInfo(x){
   const root=Number(x.root)||0;
   if(x.visible){
-    if(root>=0.60) return 7;
-    if(root>=0.40) return 5.5;
-    if(root>=0.30) return 4.5;
-    if(root>0) return 3.0;
-    return 1.5;
+    if(root>=0.60) return {base:7,threshold:0.60};
+    if(root>=0.40) return {base:5.5,threshold:0.40};
+    if(root>=0.30) return {base:4.5,threshold:0.30};
+    if(root>0) return {base:3.0,threshold:0};
+    return {base:1.5,threshold:null};
   }
-  if(root>=0.60) return 5.0;
-  if(root>=0.40) return 3.8;
-  if(root>=0.30) return 2.8;
-  if(root>0) return 1.5;
-  return 0;
+  if(root>=0.60) return {base:5.0,threshold:0.60};
+  if(root>=0.40) return {base:3.8,threshold:0.40};
+  if(root>=0.30) return {base:2.8,threshold:0.30};
+  if(root>0) return {base:1.5,threshold:0};
+  return {base:0,threshold:null};
+}
+function r12RootBandScore(x){ return r12RootBandInfo(x).base; }
+function r12RootStrengthBonus(x){
+  const info=r12RootBandInfo(x);
+  if(info.threshold==null) return 0;
+  const root=Math.min(1,Math.max(0,Number(x.root)||0));
+  return Math.max(0,root-info.threshold);
 }
 function r12RootBaseScore(x){
-  return Math.round(r12RootBandScore(x)*r12RootPolarityFactor(x)*100)/100;
+  return Math.round((r12RootBandScore(x)+r12RootStrengthBonus(x))*100)/100;
 }
 function r12RecordBreakdown(x){
   const luck = x.luck_coupling||{};
@@ -1948,7 +1948,7 @@ function r12RecordBreakdown(x){
   }
   const dimCount=(x.qualified_support||x.direction_support||[]).length;
   const base = r12RootBaseScore(x);
-  const rp = r12RootPolarityFactor(x);
+  const rsb = r12RootStrengthBonus(x);
   const dirBonus = dimCount>=2?1:dimCount===1?0.5:0;
   const adjBonus = x.adjacent_to_anchor?1:0;
   const dmg = (x.damage && x.damage.damage_level) || 'none';
@@ -1958,9 +1958,9 @@ function r12RecordBreakdown(x){
   const fallback = clamp(Math.round((base+dirBonus+adjBonus-dmgPen+luckBonus)*100)/100,0,10);
   const score = x.quality_score!=null ? clamp(Number(x.quality_score),0,10) : fallback;
   const luckSign = luckBonus>0?'+':luckBonus<0?'−':'';
-  const baseTxt = rp<0.9995 ? `基础 ${num1(base)}（根质×${num2(rp)}）` : `基础 ${num1(base)}`;
+  const baseTxt = rsb>0.004 ? `基础 ${num1(base)}（根气加成+${num2(rsb)}）` : `基础 ${num1(base)}`;
   const parts=[baseTxt,`方向 ${num1(dirBonus)}`,`贴邻 ${num1(adjBonus)}`,`受损 ${'−'+num1(dmgPen)}`,`岁运 ${luckSign}${num1(Math.abs(luckBonus))}`];
-  return {score, base, rootPolarityFactor:rp, dimCount, dirBonus, adjBonus, dmgPen, luckBonus, dmg, parts, flags:(x.damage&&x.damage.flags)||[], luck};
+  return {score, base, rootStrengthBonus:rsb, dimCount, dirBonus, adjBonus, dmgPen, luckBonus, dmg, parts, flags:(x.damage&&x.damage.flags)||[], luck};
 }
 function r12DamageText(level){
   return ({strong:'严重受损', moderate:'中等受损', light:'轻微受损', none:'未见受损'}[level]) || level || '未见受损';
@@ -2153,7 +2153,7 @@ function expR12Synergy(r, src, role){
     '贴邻锚点：按候选组采用不同锚点。相神组仍锚格神：透干候选看候选天干柱位与格神天干柱位是否同柱或相邻一柱（禄刃格为日干柱；外格无格柱时按核心五行或日干，不强行锚月份）；格神藏月令时仅月干相神算贴邻；藏支候选看候选自身同阴阳核心根位与格神同阴阳核心根位是否同柱或相邻一柱，主相神沿用格局详情贴邻结论；格神或候选无同阴阳根时不借异阴阳根或日柱兜底。扶抑组与调候组一律锚日主：透干候选看与日干（日柱）距离，同柱或相邻一柱记贴近；藏支候选看候选同阴阳核心根位与日主核心根位距离，同柱或相邻一柱记贴近；日主完全无根时以日支柱位距离兜底，不再借格神锚点。相隔两柱或遥隔三柱均记离远。',
     '受损合绊：通用忌神克制只查年、月、时干，日干本身不作为外部克神；目标候选藏支时，透干忌神不直接克它，只算核心根的地支冲/合绊/六害；目标候选透干时，才同时计算天干忌神克与地支根损。天干五合牵绊按柱距分档：与候选透干相合的另一柱天干，紧邻（柱位差1）中等受损 1.0，隔一位（柱位差2）轻微受损 0.5，隔两位（年时距离3）不影响；多个五合取最重一项作为牵绊损伤组；候选透干来源不含日干自身，日干自合不反记为同名候选牵绊；紧邻沿用正式能量账五合组（ganLock 锁定挤掉的争合不重复计，合去忌神或合化成功不扣仅留记录），隔一位若任一方已被正式五合锁定也不重复计。地支方面：核心根的地支六合/三合/三会绊根、核心根所在支与其他柱支成六害（地支六害损根，如丑午相害）与根支逢冲均记录，非核心根被合/害/冲不扣分。受损按独立损伤组累加：透干忌神克（克神有根 1.0，克神强根≥0.60 为 1.5，有效救应减 0.5）、天干五合牵绊（最重一项 1.0/0.5）、核心根逢冲（1.0；核心根或冲方参与六合/三合/三会/半三合则冲损减半为 0.5）、地支合绊/六害（合并取一次 0.5），合计封顶 1.5；相神根支俱冲按 1.0 记，不另加根支逢冲。分级与扣分：无受损 0、轻微 −0.5、中等 −1.0、严重 −1.5（合计≥1.5 即严重，例如透干被有根忌神克 + 核心根逢冲，或紧邻五合 + 地支绊根叠加）。调候主用/次用的受克范围按调候自身判定（月令主用有豁免口径，地支克根也计入受损），未构成受克时不套用通用透干克扣分；藏支调候的正式地支受克与根支冲合害同属地支一组，取较重者、不重复叠加；调候有有效救应可减轻；主相神「根支俱冲」只记在相神组的主相神候选上，不向同字的扶抑/调候候选扩散。',
     '岁运耦合：大运透出原局所用天干或地支补根为 +1；命中大运落在 20–50 岁区间按全额，区间外命中加分×0.5；藏支有根但全步大运均无该五行信号 −0.5；原局无根只靠大运天干虚浮不加分，大运地支补到根则按“虚透补根”计 +1。藏支待运透干单列，不直接等同原局已经透出；原局未见候选不计岁运加减，也不纳入岁运正向比例。',
-    '诊断质量基础根气分：透干强根 7、透干中强根 5.5、透干有效根 4.5、透干微根 3.0、透干无根 1.5；藏支强根 5.0、藏支中强根 3.8、藏支有效根 2.8、藏支微根 1.5、藏支无根 0；只有透干且强根才拿满基础 7 分。候选基础分再乘根质系数：同阴阳根按 1.0、异阴阳根按 0.9 加权（根质系数 =（同阴阳根气 + 异阴阳根气×0.9）÷ 总根气）；根气证据里异阴阳已有 ×0.80 折减，此项是候选诊断阶段对异阴阳根再乘 ×0.90，避免丙丁同据午寅强根档时基础分完全相同（如丙火异根占比较高，基础分 5.0→4.7；丁火同根为主，5.0→4.9）。再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
+    '诊断质量基础根气分：透干强根 7、透干中强根 5.5、透干有效根 4.5、透干微根 3.0、透干无根 1.5；藏支强根 5.0、藏支中强根 3.8、藏支有效根 2.8、藏支微根 1.5、藏支无根 0；只有透干且强根才拿满基础 7 分。异阴阳偏根的 ×0.80 折减只计一次，已包含在根气证据与根气值里，候选基础分不再另乘阴阳系数；同一档内用已折减的根气值做微调：基础分 = 档位基础分 +（根气值 − 当前档门槛），门槛为该档下限（强根 0.60、中强根 0.40、有效根 0.30、微根 0；无根档不调）。因此同处藏支强根档时，丙火根气 0.732 → 基础 5.0+0.132=5.13，丁火根气 0.8016 → 基础 5.0+0.2016=5.20，不再同分，也没有对异阴阳根二次打折。再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];
   return expHead('当前得分', num1(score), ' / 10', formula) + expLogic(logic) + recordBlock + expRules(rules);
 }

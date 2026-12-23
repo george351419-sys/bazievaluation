@@ -66,12 +66,18 @@ rows.forEach(r => {
     });
     // 第44轮：藏支非调候记录不得计天干克神威胁；受损分档须与 damage_points 半档累加值一致；有合减冲须有依据
     [...(diag.geju_xiang || []), ...(diag.tiaohou_records || []), ...(diag.fuyi || [])].forEach(x => {
-      const rf = Number(x.root_polarity_factor);
-      assert.ok(rf >= 0.9 - 1e-9 && rf <= 1 + 1e-9, `${r.name}: ${x.stem} root_polarity_factor 应落在0.90–1.00（实际${rf}）`);
-      let same=0, opp=0;
-      (x.root_evidence || []).forEach(e => { const w=Number(e.weight)||0; if(e.same_polarity===false) opp+=w; else same+=w; });
-      const expRf = (same+opp)>0 ? (same+opp*0.9)/(same+opp) : 1;
-      assert.ok(Math.abs(rf - expRf) < 1e-3, `${r.name}: ${x.stem} root_polarity_factor 与根气证据不一致（${rf} vs ${expRf}）`);
+      // 第50轮：只保留根气证据里的异阴阳×0.80，不再另设×0.90；同档微调直接读取已折减根气值
+      const root = Number(x.root) || 0;
+      let threshold = null;
+      if (root >= 0.60) threshold = 0.60;
+      else if (root >= 0.40) threshold = 0.40;
+      else if (root >= 0.30) threshold = 0.30;
+      else if (root > 0) threshold = 0;
+      const expBonus = threshold === null ? 0 : Math.max(0, Math.min(1, root) - threshold);
+      const rsb = Number(x.root_strength_bonus);
+      assert.ok(rsb >= 0 && rsb <= 0.4001, `${r.name}: ${x.stem} root_strength_bonus 应落在0–0.40（实际${rsb}）`);
+      assert.ok(Math.abs(rsb - expBonus) < 1e-3, `${r.name}: ${x.stem} root_strength_bonus 与已折减根气值不一致（${rsb} vs ${expBonus}）`);
+      assert.strictEqual(x.root_polarity_factor, undefined, `${r.name}: ${x.stem} 不应再带额外×0.90的 root_polarity_factor`);
       const d = x.damage || {};
       assert.ok([0, 0.5, 1, 1.5].includes(d.damage_points), `${r.name}: ${x.stem} damage_points 非半档值 ${d.damage_points}`);
       const expLvl = d.damage_points >= 1.5 ? 'strong' : d.damage_points >= 1 ? 'moderate' : d.damage_points >= 0.5 ? 'light' : 'none';

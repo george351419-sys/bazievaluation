@@ -165,8 +165,8 @@ export interface YonghenRecord {
   adjacent_pillar: 'year' | 'month' | 'day' | 'hour' | null;
   damage: R12Damage;
   luck_coupling: R12LuckCoupling;
-  /** 根质系数：同阴阳根1.0、异阴阳根0.9（根气证据异阴阳已×0.80后再折）×按根气占比 */
-  root_polarity_factor: number;
+  /** 同档根气加成：使用已含异阴阳×0.80折减的根气值，超出当前档门槛的部分（不再另乘阴阳系数） */
+  root_strength_bonus: number;
   quality_score: number;
 }
 

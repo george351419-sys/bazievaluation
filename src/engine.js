@@ -2569,34 +2569,31 @@ function createEngine(DATA){
       const adjacent=d<=1;
       return {basis:'root', pillar:candPillar, anchor, adjacentPillar:adjacent?candPillar:null, adjacent, note:null, anchor_kind:'ge_root', anchor_role:geAnchorRole, anchor_stem:geAnchorStem};
     };
-    // 根质系数：根气证据里异阴阳偏根已按×0.80计；候选基础分再按同阴阳1.0、异阴阳0.9加权，
-    // 避免同阴阳根与异阴阳根落在同一强根档时基础分完全一样（如丙丁同见午寅）。
-    const rootPolarityFactor=rec=>{
-      const evs=rec.root_evidence||[];
-      let same=0, opp=0;
-      evs.forEach(e=>{
-        const w=Number(e.weight)||0;
-        if(e.same_polarity===false) opp+=w; else same+=w;
-      });
-      const total=same+opp;
-      return total>0 ? (same+opp*0.9)/total : 1;
-    };
-    const rootBandScore=rec=>{
+    // 基础根气档位与同档微调：异阴阳偏根已在根气证据里×0.80，不再另乘阴阳系数（避免重复折减）；
+    // 同一档内直接使用已折减的根气值做微调，避免同档强根被抹成同一基础分（如丙丁同见午寅）。
+    const rootBandInfo=rec=>{
       const root=Number(rec.root)||0;
       if(rec.visible){
-        if(root>=0.60) return 7;
-        if(root>=0.40) return 5.5;
-        if(root>=0.30) return 4.5;
-        if(root>0) return 3.0;
-        return 1.5;
+        if(root>=0.60) return {base:7,threshold:0.60};
+        if(root>=0.40) return {base:5.5,threshold:0.40};
+        if(root>=0.30) return {base:4.5,threshold:0.30};
+        if(root>0) return {base:3.0,threshold:0};
+        return {base:1.5,threshold:null};
       }
-      if(root>=0.60) return 5.0;
-      if(root>=0.40) return 3.8;
-      if(root>=0.30) return 2.8;
-      if(root>0) return 1.5;
-      return 0;
+      if(root>=0.60) return {base:5.0,threshold:0.60};
+      if(root>=0.40) return {base:3.8,threshold:0.40};
+      if(root>=0.30) return {base:2.8,threshold:0.30};
+      if(root>0) return {base:1.5,threshold:0};
+      return {base:0,threshold:null};
     };
-    const rootBaseScore=rec=>round(rootBandScore(rec)*rootPolarityFactor(rec),2);
+    const rootBandScore=rec=>rootBandInfo(rec).base;
+    const rootStrengthBonus=rec=>{
+      const info=rootBandInfo(rec);
+      if(info.threshold==null) return 0;
+      const root=Math.min(1,Math.max(0,Number(rec.root)||0));
+      return Math.max(0,root-info.threshold);
+    };
+    const rootBaseScore=rec=>round(rootBandScore(rec)+rootStrengthBonus(rec),2);
     const qualityScore=(rec, role, damage, luckC, adjacent)=>{
       if(rec.absent) return 0;
       const dimCount=(rec.qualified_support||rec.direction_support||[]).length;
@@ -2619,7 +2616,7 @@ function createEngine(DATA){
         role, position_basis:pos.basis, position_pillar:pos.pillar, position_anchor_pillar:pos.anchor, position_note:pos.note||null,
         position_anchor_kind:pos.anchor_kind||null, position_anchor_role:pos.anchor_role||null, position_anchor_stem:pos.anchor_stem||null,
         adjacent_to_anchor:adjacent, adjacent_pillar:adjacentPillar,
-        root_polarity_factor:round(rootPolarityFactor(rec),4),
+        root_strength_bonus:round(rootStrengthBonus(rec),4),
         damage, luck_coupling:luckC, quality_score:qualityScore(rec,role,damage,luckC,adjacent)
       });
     };

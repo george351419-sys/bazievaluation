@@ -29,11 +29,11 @@ for (const [v, id] of cases) {
   assert.strictEqual(legacyBand(v).id, id, `基线分数 ${v} 应落入第 ${id} 段`);
 }
 assert.strictEqual(legacyBand(NaN).id, 0);
-const r12Cases = [[47.99,1],[48.0,2],[57.59,2],[57.6,3],[65.39,3],[65.4,4],[70.09,4],[70.1,5]];
+const r12Cases = [[48.69,1],[48.7,2],[58.49,2],[58.5,3],[66.69,3],[66.7,4],[71.29,4],[71.3,5]];
 for (const [v,id] of r12Cases) {
   assert.strictEqual(r12Band(v).id, id, `R12 综合分 ${v} 应落入第 ${id} 段`);
 }
-const r12MingjuCases = [[49.49,1],[49.5,2],[58.89,2],[58.9,3],[65.59,3],[65.6,4],[69.19,4],[69.2,5]];
+const r12MingjuCases = [[50.59,1],[50.6,2],[59.49,2],[59.5,3],[66.39,3],[66.4,4],[69.99,4],[70.0,5]];
 for (const [v,id] of r12MingjuCases) {
   assert.strictEqual(r12MingjuBand(v).id, id, `R12 命局分 ${v} 应落入第 ${id} 段`);
 }
@@ -162,7 +162,7 @@ assert(src.includes('同阴阳本气 → 同阴阳中气 → 同阴阳余气 →
 assert(src.includes('正式 4.2 格局配合 B 项（相神）') && src.includes('正式 4.4 调候质量整项'), 'R12 基线参照须标明正式评分来源与量纲');
 assert(!src.includes("const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';"), '基线参照旧文案不得残留（须标明 4.2/4.4 来源）');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
-assert(src.includes('日主锚点') && src.includes('日主根锚点') && src.includes('日主无根且未取日支兜底') && src.includes('x.position_anchor_role') && src.includes('日干自合不反记为同名候选牵绊') && src.includes('missTxt') && src.includes('根质系数') && src.includes('异阴阳根再乘 ×0.90') && src.includes('（根质×${num2(rp)}）'), 'R12 候选卡缺少日主锚点、五合柱距分档、自合排除或根质系数文案');
+assert(src.includes('日主锚点') && src.includes('日主根锚点') && src.includes('日主无根且未取日支兜底') && src.includes('x.position_anchor_role') && src.includes('日干自合不反记为同名候选牵绊') && src.includes('missTxt') && src.includes('r12RootStrengthBonus') && src.includes('根气加成+${num2(rsb)}') && src.includes('异阴阳偏根的 ×0.80 折减只计一次') && !src.includes('根质系数') && !src.includes('root_polarity_factor'), 'R12 候选卡缺少日主锚点、五合柱距分档、自合排除或同档根气微调文案');
 for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '严重受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
   assert(built.includes(token), `构建产物缺少 R12 详细计算过程：${token}`);
