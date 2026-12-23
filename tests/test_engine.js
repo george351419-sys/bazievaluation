@@ -348,7 +348,8 @@ test('R12 通用克神按柱位排除日主：可见克神取根气最高干且 
   assert.strictEqual(x1.damage.controller_stem, '辛');
   near(x1.damage.controller_root, 0.68);
   assert.strictEqual(x1.damage.damage_level, 'strong');
-  assert.strictEqual(x1.quality_score, 6);
+  // 藏支强根次相神甲（根气0.60）现计入格局派当前有效支持，方向支持增加一格 → 6.5
+  assert.strictEqual(x1.quality_score, 6.5);
   // 乙丑 己卯 乙亥 壬午：年干乙与日干乙同字，按柱位排除日柱后年干仍算外部克神
   const r2 = ov('乙丑 己卯 乙亥 壬午');
   const x2 = r2.yonghen_diagnosis.geju_xiang.find(z => z.stem === '己');
@@ -1945,6 +1946,25 @@ test('备选相神分层：主相神透干、备选仅藏支时不跨层判相�
   assert.strictEqual(p42.C, 0, '存在透干有根忌神时忌神子项应直接取最低档0');
   assert.strictEqual(p42.D, 1);
   assert.strictEqual(p42.score, 6);
+  // 喜用融合：相神不以透干为必要条件，藏支强根的次相神丙、丁同样计作当前有效支持
+  const recs = r.favored_detail.fusion.geju_records;
+  assert.strictEqual(recs.find(x=>x.stem==='壬').role, 'structure_primary');
+  assert.strictEqual(recs.find(x=>x.stem==='壬').current_support, true);
+  assert.strictEqual(recs.find(x=>x.stem==='丙').role, 'structure_secondary');
+  assert.strictEqual(recs.find(x=>x.stem==='丙').current_support, true);
+  assert.strictEqual(recs.find(x=>x.stem==='丁').role, 'structure_secondary');
+  assert.strictEqual(recs.find(x=>x.stem==='丁').current_support, true);
+  assert.ok(!recs.some(x=>x.role==='potential_yong_shen'), '有强根的藏支次相神不应再被降为待透潜在');
+  assert.deepStrictEqual(r.favored_detail.benming, ['水','火','土']);
+  // 5.2 病药来源是格局忌神伤官见官，不能被次要天干结构「比劫夺财」误作 0 分原因；
+  // 辰酉六合只能合住地支辰、酉，解不了无地支参与的月干戊→时干壬天干结构事件。
+  assert.strictEqual(r.bingyao_detail.source, 'geju_ji');
+  const st = r.luck.steps.find(s=>s.gan==='庚' && s.zhi==='辰');
+  assert.ok(st && st.zhi_step && st.zhi_step.luck_he);
+  assert.strictEqual(st.zhi_step.luck_he.groups[0].label, '辰酉六合');
+  const rem = st.zhi_step.luck_he.remaining_events.find(e=>e.id==='stemstr:比劫夺财:month:hour');
+  assert.ok(rem, '无地支参与的天干比劫夺财不应被辰酉六合解化');
+  assert.deepStrictEqual(rem.branches, []);
 });
 test('格局五档：败中有救·救应有效=13，仅部分救应=9，4.2 两档均维持状态/完整度1', () => {
   const mk = (s) => ({year:{gan:s.slice(0,1),zhi:s.slice(1,2)},month:{gan:s.slice(3,4),zhi:s.slice(4,5)},day:{gan:s.slice(6,7),zhi:s.slice(7,8)},hour:{gan:s.slice(9,10),zhi:s.slice(10,11)}});

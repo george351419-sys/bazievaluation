@@ -1795,7 +1795,7 @@ function keyPointsHTML(r){
     '<b>季节主序</b>：冬夏月（亥子丑、巳午未）调候＞格局＞扶抑；春秋月（寅卯辰、申酉戌）格局＞扶抑＞调候。中和偏旺/中和偏弱时扶抑移到最后且计权×0.5。',
     '<b>排序规则</b>：先看格局结构位（仅当格局为主序：相神主用>相神次用>其他）；再看各派交集层级——格局+调候双派支持=3，单核心派+扶抑（非中和）=2，单核心派=1，仅扶抑=0；再依次比较格局、调候、扶抑各派等级、扶抑内部次序（弱档印先于比劫）和累计权重；同分按五行固定顺序（木火土金水）并列，取前3名为第一至第三喜用。',
     '<b>岁运使用</b>：原局喜用与岁运喜用现已合并为同一组三派融合结果、同一顺位，不再分列两套；原局侧用于判断「原局有喜用」，岁运侧用于大运评分。大运五行命中第一/第二/第三喜用分别按1.00/0.75/0.55计正面，同一半段只取一个五行、不叠加；命中岁运忌神则负面优先。',
-    '<b>边界</b>：正格沿用本系统既定的取格与相神口径；外格（化气/从格/专旺/两气成象）改按顺势用神、喜神与逆势忌神列格局候选，不套八格相神表；真破格或格局不可评时不取格局候选；未透的次要相神只列为待透潜在，不作为当前有效支持。'
+    '<b>边界</b>：正格沿用本系统既定的取格与相神口径；外格（化气/从格/专旺/两气成象）改按顺势用神、喜神与逆势忌神列格局候选，不套八格相神表；真破格或格局不可评时不取格局候选；相神不以透干为必要条件，藏支强根（根气≥0.60）的次要相神同样计作当前有效支持，藏支弱根或原局无根的潜在候选列为待透、不作当前有效支持。'
   );
   return `<div class="key-grid">
     <div class="key-card"><span class="key-label">格局</span><span class="key-title">${esc(geTitle)}</span><span class="key-sub">${esc(geSub)}</span><span class="key-extra" title="格局所选${esc(xiangLabel)}：${esc(xiangDisplay)}"><em>${esc(xiangLabel)}</em><span>${esc(xiangDisplay)}</span></span></div>
@@ -2675,13 +2675,17 @@ function stepDimLines(st, r){
       } else if(evs.length>1){
         desc += '（同维多条正面事件取最高权重，不重复累加）';
       }
-      if(heNote && (dim==='病药'||dim==='结构变化')){
-        desc += `（本半段：${heNote}）`;
+      const bingUsesHe = !!(r.bingyao_detail && r.bingyao_detail.source==='secondary');
+      if(heNote && ((dim==='病药' && bingUsesHe) || dim==='结构变化')){
+        desc += (dim==='结构变化' && posEvs.length)
+          ? `（本半段：${heNote}；未解化项仅说明原局结构基线未清零，本半段仍按喜用助结构正面计分）`
+          : `（本半段：${heNote}）`;
         usedHeNote = true;
       }
     } else {
       const b = bases[baseMap[dim]];
-      if(dim==='病药' && heNote && b!=null){
+      const bingUsesHe = !!(r.bingyao_detail && r.bingyao_detail.source==='secondary');
+      if(dim==='病药' && heNote && b!=null && bingUsesHe){
         const origB = r.luck && r.luck.baselines ? r.luck.baselines.B_bing : null;
         const tail = b===1 ? '病去为愈，本半段病药基线恢复 1.00' : (origB===0 && b===0.5 ? '本半段病药基线恢复 0.50' : (b===0 ? '本半段病药基线仍为 0' : `本半段病药基线 ${num2(b)}`));
         desc = `无新触发事件，取本半段病药基线 ${num2(b)}（${heNote} → ${tail}）`;

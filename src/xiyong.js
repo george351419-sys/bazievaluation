@@ -154,7 +154,11 @@ function fuseXiyongDirections(input){
     primaryStems.forEach(st=>pushRec(st,'structure_primary',3,true));
     secondaryStems.forEach(st=>{
       const vis=nonDay.includes(st);
-      if(vis) pushRec(st,'structure_secondary',2,true);
+      const rk=rank.find(x=>x.stem===st);
+      const hasStrongRoot=rk ? (rk.root||0)>=0.60 : rootLevel(st)>=0.60;
+      // 相神不以透干为必要条件：藏支强根（根气≥0.60）的次相神同样属于当前有效支持；
+      // 藏支弱根或原局无根的潜在候选仍列为待透，不扩大浅根支持面。
+      if(vis || hasStrongRoot) pushRec(st,'structure_secondary',2,true);
       else pushRec(st,'potential_yong_shen',1,false);
     });
   }
