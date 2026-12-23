@@ -3497,12 +3497,13 @@ function createEngine(DATA){
           seenStems.add(g);
           const ps=PILLARS.filter(p=>chart[p].gan===g);
           const isMonth=ps.includes('month');
-          // 禄刃格的格神就是日主本身，不把「冲日主」当作冲格神（如建禄丙日用壬杀相神，壬冲丙不应判破格）；仍检查相神是否透干被冲
+          // 月干身份本身不等于格局：天干层面只有冲「透出的格神（非禄刃格）」或「透出的相神」才升级为格局受冲；
+          // 禄刃格的格神就是日主本身，不把「冲日主」当作冲格神；冲普通月干/其余天干均按普通天干相冲小损。
           const isGeju=!!((geShen && geShen!==chart.day.gan && g===geShen) || xiangStems.has(g));
           const cp=isMonth ? 'month' : ps[0];
-          const code=`luck:${plan.index}:stem_clash:${cp}:${isMonth?'month':(isGeju?'geju':'minor')}`;
+          const code=`luck:${plan.index}:stem_clash:${cp}:${isGeju?'geju':'minor'}`;
           const mit=heMitigation([plan.gan, g], 'gan', hePool);
-          if(isMonth || isGeju) pushHard(sEvents, code, mit);
+          if(isGeju) pushHard(sEvents, code, mit);
           else pushPenalty(sEvents, code, STRUCT_CLASH_MINOR_PENALTY, mit);
         });
       }
