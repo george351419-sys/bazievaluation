@@ -4352,6 +4352,9 @@ function createEngine(DATA){
   const STRUCT_MINOR_PENALTY = 0.20; // 相刑/自刑为小损扣分项，不直接清零结构变化
   const STRUCT_CLASH_MINOR_PENALTY = 0.30; // 六冲未涉月令/格局根气时的扣分
   const STRUCT_XING3_MINOR_PENALTY = 0.40; // 三刑全组不涉月令时的扣分
+  const STRUCT_ROOT_SAME_PENALTY = 0.40; // 冲格神同阴阳中/余气根（非月令正根）的小损
+  const STRUCT_ROOT_OPP_PENALTY = 0.30; // 冲格神异阴阳本/中/余气根（旁根）的小损
+  const STRUCT_XIANG_ROOT_PENALTY = 0.30; // 冲相神同阴阳根的小损；相神异阴阳旁根不按格局根气计
   function ageWeight(age){ for(const [lo,hi,w] of AGE_BANDS) if(age>=lo && age<hi) return w; return 0; }
   function computeLuckStartJS(physicalEpoch, yearGan, sex){
     if(!['male','female'].includes(sex)) return {status:'unknown', reason:'sex_unknown', direction:null, solar_terms_source:'lunar_python 1.4.4 十二节表（前端内嵌）', calculation_version:'js_luck_start_v1'};
@@ -4607,6 +4610,49 @@ function createEngine(DATA){
       });
       return {mitigated:details.length>0, detail:details.join('；')};
     }
+    // 原局地支受冲/害时的格局根气层级：
+    // 1) 月令（格神正根）→ 硬负面；2) 格神同阴阳本/中/余气根（非月令）→ 中损；3) 格神异阴阳本/中/余气根（旁根）；
+    // 相神仅认同阴阳正根；相神异阴阳旁根不再升格为格局根气。无根则按普通六冲小损。
+    const ROOT_LV_CODE = {本:'ben',中:'zhong',余:'yu'};
+    const ROOT_LV_CN = {本:'本气',中:'中气',余:'余气'};
+    function structureBranchImpact(z){
+      if(z===chart.month.zhi) return {hard:true,tier:1,code:'month',label:'月令（格神正根）'};
+      let best=null;
+      if(geShen && geEl){
+        for(const [g,lv] of HIDDEN[z]){
+          if(STEM_EL[g]!==geEl) continue;
+          const same=yinYang(g)===yinYang(geShen);
+          const tier=same?2:3;
+          const penalty=same?STRUCT_ROOT_SAME_PENALTY:STRUCT_ROOT_OPP_PENALTY;
+          const code=`${same?'ge_same':'ge_opp'}_${ROOT_LV_CODE[lv]||'yu'}`;
+          const label=`格神${geShen}${same?'同':'异'}阴阳${ROOT_LV_CN[lv]||lv}根${same?'':'（旁根）'}`;
+          if(!best || tier<best.tier) best={hard:false,tier,penalty,code,label};
+        }
+      }
+      if(!best){
+        for(const xs of xiangStems){
+          if(!xs) continue;
+          for(const [g,lv] of HIDDEN[z]){
+            if(STEM_EL[g]!==STEM_EL[xs] || yinYang(g)!==yinYang(xs)) continue;
+            const tier=2.5, penalty=STRUCT_XIANG_ROOT_PENALTY;
+            const code=`xiang_same_${ROOT_LV_CODE[lv]||'yu'}`;
+            const label=`相神${xs}同阴阳${ROOT_LV_CN[lv]||lv}根`;
+            if(!best || tier<best.tier) best={hard:false,tier,penalty,code,label};
+          }
+        }
+      }
+      if(best) return best;
+      return {hard:false,tier:9,penalty:STRUCT_CLASH_MINOR_PENALTY,code:'minor',label:'未涉月令及格神/相神正根'};
+    }
+    const tiaohouGans=new Set((heu.xiyong_fusion && heu.xiyong_fusion.tiaohou_gans) || []);
+    function protectedStemRole(g, pillar){
+      if(pillar==='day') return null;
+      if(tiaohouGans.has(g)) return {code:'tiaohou',label:`调候用神${g}`};
+      if(xiangStems.has(g)) return {code:'xiang',label:`相神${g}`};
+      if(geShen && geShen!==chart.day.gan && g===geShen) return {code:'ge',label:`格神${g}`};
+      if(favored.has(STEM_EL[g])) return {code:'favored',label:`喜用${STEM_EL[g]}透干${g}`};
+      return null;
+    }
     function pushHard(events, code, mit){
       if(mit && mit.mitigated) events.push(['negative_half', code, HE_HALF_FACTOR, `合减半：${mit.detail}`]);
       else events.push(['negative', code]);
@@ -4676,9 +4722,25 @@ function createEngine(DATA){
             pushHard(bEvents, `luck:${plan.index}:clash:${p}`, mit);
           }
         });
-        if(favEl && !stepEls.some(e=>disliked.has(e))) bEvents.push(['positive',`luck:${plan.index}:cure:${favEl}`,favW]);
+        if(favEl && !stepEls.some(e=>disliked.has(e)) && !bEvents.some(e=>e[0]==='negative')) bEvents.push(['positive',`luck:${plan.index}:cure:${favEl}`,favW]);
       }
-      // 结构变化：前5年天干半段计天干相冲，后5年地支半段计地支六冲、三刑/相刑、自刑；六害不在此重复；不重新取格
+      // 天干五合绊住原局用神：调候用神 / 相神 / 格神 / 喜用透干被运干合绊 → 结构小损；调候、相神被合绊同时记病药受损
+      if(focus==='gan'){
+        const seenBind=new Set();
+        natalGans.forEach((g,gi)=>{
+          if(seenBind.has(g) || !STEM_HE_PAIR.has(plan.gan+g)) return;
+          seenBind.add(g);
+          const p=PILLARS[gi];
+          const role=protectedStemRole(g,p);
+          if(!role) return;
+          sEvents.push(['penalty',`luck:${plan.index}:stem_he_bind:${p}:${role.code}`,STRUCT_MINOR_PENALTY,`${plan.gan}${g}五合：${role.label}被合绊`]);
+          if(role.code==='tiaohou' || role.code==='xiang'){
+            bEvents.push(['negative',`luck:${plan.index}:yao_he_bind:${p}`,`${plan.gan}${g}五合：${role.label}被合绊`]);
+            for(let bi=bEvents.length-1;bi>=0;bi--){ if(bEvents[bi][0]==='positive' && String(bEvents[bi][1]).includes(':cure:')) bEvents.splice(bi,1); }
+          }
+        });
+      }
+      // 结构变化：前5年天干半段计天干相冲/五合绊用神；后5年地支半段计地支六冲/六害、三刑/相刑、自刑；不重新取格
       if(focus==='gan'){
         const seenStems=new Set();
         natalGans.forEach(g=>{
@@ -4704,17 +4766,34 @@ function createEngine(DATA){
           if(withLuckAll) xingFullGroups.push(group);
         });
         const inXingFullGroup=z=>xingFullGroups.some(g=>g.includes(z));
+        // 六害优先检查：运支与原局某支成六害（如亥害申）。害月令/格神正根为硬负面且同时记病药受损；
+        // 不因被害的原局支另有六合而减半；运支自身参与合时按「有合先论合」不计。
+        const isXingPair=(a,b)=>XING_PAIR.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+        const haiNatal=[...new Set(natalZhis.filter(z=>LIU_HAI.some(([a,b])=>(a===plan.zhi&&b===z)||(b===plan.zhi&&a===z))))];
+        haiNatal.forEach(z=>{
+          // 寅巳同属相刑兼六害：已有相刑/三刑计分时只计一次，不重复按六害扣分（申亥仅六害，正常计）
+          if(inXingFullGroup(z) || inXingFullGroup(plan.zhi) || isXingPair(plan.zhi,z)) return;
+          if(luckHeActive){ addSuppressed(`${plan.zhi}害${z}`); return; }
+          const imp=structureBranchImpact(z);
+          const cp=PILLARS.find(pp=>chart[pp].zhi===z);
+          const code=`luck:${plan.index}:struct_hai:${cp}:${imp.hard?'month':imp.code}`;
+          if(imp.hard) pushHard(sEvents, code, null);
+          else pushPenalty(sEvents, code, imp.tier===9?STRUCT_MINOR_PENALTY:imp.penalty, null);
+          if(imp.tier<=2.5){
+            bEvents.push(['negative',`luck:${plan.index}:hai_disease:${cp}`]);
+            for(let bi=bEvents.length-1;bi>=0;bi--){ if(bEvents[bi][0]==='positive' && String(bEvents[bi][1]).includes(':cure:')) bEvents.splice(bi,1); }
+          }
+        });
         const clashNatal=[...new Set(natalZhis.filter(z=>CLASH.has(z+plan.zhi)))];
         clashNatal.forEach(z=>{
           if(inXingFullGroup(z)) return;
           if(luckHeActive){ addSuppressed(`${plan.zhi}冲${z}`); return; }
-          const isMonth=z===chart.month.zhi;
-          const isGejuRoot=[...gejuRootEls].some(el=>HIDDEN[z].some(([g])=>STEM_EL[g]===el));
-          const cp=isMonth ? 'month' : PILLARS.find(pp=>chart[pp].zhi===z);
-          const code=`luck:${plan.index}:struct_clash:${cp}:${isMonth?'month':(isGejuRoot?'geju':'minor')}`;
+          const imp=structureBranchImpact(z);
+          const cp=imp.hard ? 'month' : PILLARS.find(pp=>chart[pp].zhi===z);
+          const code=`luck:${plan.index}:struct_clash:${cp}:${imp.hard?'month':imp.code}`;
           const mit=heMitigation([plan.zhi, z], 'zhi', hePool);
-          if(isMonth || isGejuRoot) pushHard(sEvents, code, mit);
-          else pushPenalty(sEvents, code, STRUCT_CLASH_MINOR_PENALTY, mit);
+          if(imp.hard) pushHard(sEvents, code, mit);
+          else pushPenalty(sEvents, code, imp.penalty, mit);
         });
         const xingFullHit=xingFullGroups.length>0;
         xingFullGroups.forEach(group=>{
@@ -6915,12 +6994,42 @@ function stepEventText(sign, code, st, r, ev){
     if(reason==='geju') return `大运天干${st.gan}冲${ptxt}（格神/相神透干）→ 冲格局用神，结构受冲`;
     return `大运天干${st.gan}冲${ptxt}（未涉月干及格神/相神透干）→ 天干相冲小损`;
   }
+  const ROOT_REASON_CN={
+    ge_same_ben:'格神同阴阳本气根（非月令）', ge_same_zhong:'格神同阴阳中气根', ge_same_yu:'格神同阴阳余气根',
+    ge_opp_ben:'格神异阴阳本气根（旁根）', ge_opp_zhong:'格神异阴阳中气根（旁根）', ge_opp_yu:'格神异阴阳余气根（旁根）',
+    xiang_same_ben:'相神同阴阳本气根（正根）', xiang_same_zhong:'相神同阴阳中气根（正根）', xiang_same_yu:'相神同阴阳余气根（正根）'
+  };
   if(tag==='struct_clash'){
     const p=parts[3], reason=parts[4]||'', pz=(r.chart[p]&&r.chart[p].zhi)||'';
     const ptxt=`原局${PILLAR_SHORT[p]||''}支${pz}`;
-    if(reason==='month') return `大运地支${st.zhi}冲${ptxt}（月令）→ 冲月令，结构受冲`;
-    if(reason==='geju') return `大运地支${st.zhi}冲${ptxt}（藏格神/相神同五行之气，属格局根气）→ 冲格局根气，结构受冲`;
-    return `大运地支${st.zhi}冲${ptxt}（未涉月令及格神/相神之根）→ 六冲小损`;
+    if(reason==='month') return `大运地支${st.zhi}冲${ptxt}（月令/格神正根）→ 冲月令，结构受冲`;
+    if(ROOT_REASON_CN[reason]) return `大运地支${st.zhi}冲${ptxt}（藏${ROOT_REASON_CN[reason]}，非月令正根）→ 冲格局根气，小损扣分`;
+    return `大运地支${st.zhi}冲${ptxt}（未涉月令及格神/相神正根）→ 六冲小损`;
+  }
+  if(tag==='struct_hai'){
+    const p=parts[3], reason=parts[4]||'', pz=(r.chart[p]&&r.chart[p].zhi)||'';
+    const ptxt=`原局${PILLAR_SHORT[p]||''}支${pz}`;
+    const bx='子丑寅卯辰巳午未申酉戌亥', pair=bx.indexOf(st.zhi)<=bx.indexOf(pz)?st.zhi+pz:pz+st.zhi;
+    if(reason==='month') return `大运地支${st.zhi}害${ptxt}（月令/格神正根，${pair}相害）→ 六害破格神正根，结构受冲`;
+    if(ROOT_REASON_CN[reason]) return `大运地支${st.zhi}害${ptxt}（藏${ROOT_REASON_CN[reason]}，${pair}相害）→ 六害损格局根气，小损扣分`;
+    return `大运地支${st.zhi}害${ptxt}（${pair}相害，未涉月令及格神/相神正根）→ 六害小损`;
+  }
+  if(tag==='hai_disease'){
+    const p=parts[3], pz=(r.chart[p]&&r.chart[p].zhi)||'';
+    const ptxt=`原局${PILLAR_SHORT[p]||''}支${pz}`;
+    const bx='子丑寅卯辰巳午未申酉戌亥', pair=bx.indexOf(st.zhi)<=bx.indexOf(pz)?st.zhi+pz:pz+st.zhi;
+    return `大运地支${st.zhi}害${ptxt}（${p==='month'?'月令/格神正根':'格局根气'}，${pair}相害）→ 病处加重，病药受损`;
+  }
+  if(tag==='stem_he_bind' || tag==='yao_he_bind'){
+    const p=parts[3], role=parts[4]||'', pg=(r.chart[p]&&r.chart[p].gan)||'';
+    const ptxt=`${PILLAR_SHORT[p]||''}干`;
+    const th=r.four&&r.four['4.4'];
+    const isTh=th&&(th.primary===pg||th.secondary===pg);
+    const isXiang=(gd.xiang_shen_list||[]).includes(pg);
+    const roleTxt=role==='tiaohou'?'调候用神':(role==='xiang'?'相神':(role==='ge'?'格神':'喜用透干'));
+    const roleTxt2=isTh?'调候用神':(isXiang?'相神':roleTxt);
+    if(tag==='stem_he_bind') return `大运天干${st.gan}与原局${ptxt}${pg}五合（${st.gan}${pg}合）→ 合绊${roleTxt2}，结构小损`;
+    return `大运天干${st.gan}与原局${ptxt}${pg}五合（${st.gan}${pg}合）→ 合绊${roleTxt2}，药神/用神被绊，病药受损`;
   }
   if(tag==='xing3' || tag==='xing3_aggravate'){
     const g=parts[3]||'', z=parts[4]||st.zhi;
@@ -7041,15 +7150,15 @@ function exp52(r){
     '三派方向融合（移植 bazixiyong direction_v7）：格局候选取相神（主用/次用）与救应药神；调候候选取《穷通宝鉴》日干×月支候选五行（首用等级3、其余2）；扶抑候选取身强身弱喜用。季节主序：冬夏月调候＞格局＞扶抑，春秋月格局＞扶抑＞调候；中和偏旺/偏弱时扶抑移到最后且计权×0.5。每个五行按「格局结构位（主用2/次用1）→ 同时支持的派数层级（格局+调候双派3；单派+扶抑且非中和2；单派1；仅扶抑0）→ 各派等级 → 扶抑内部次序 → 派系权重」排序，前3名为第一至第三喜用；格局忌神与扶抑反向五行剔除已入喜用者后列为岁运忌神。',
     '病药（独立于日主喜用）：病神取「格局成败」「格局配合」忌神表中透干的忌神（如正官格的伤官、七杀）；透干有根为重病，虚透无根为轻病。药神优先取救神表（如正官格伤官见官取正印/偏印，即印克食伤），无救神条目时取克病神的五行；药在原局仅藏支未透只算潜在药、不算有效救应。半段五行引动病神五行 → 负面（病处加重）；半段见药神五行 → 正面（取药神权重，通常沿用该五行的喜用顺位权重）；同一半段病药并见仍按负面优先（天干半段与地支半段分开判断，不互相压制）。',
     '病药基线：格局重病（如伤官见官透干有根、未得有效救应）→ 0；仅轻病且原局已有透干有根救神 → 0.50；无透干格局忌神时，若存在未化解的「格局外协调/关键干支结构」中重度事件 → 0，否则 → 0.50。后5年运支参与合且把原局全部未解化中重度结构事件解化时，本半段病药基线回补至 0.50；仍有未解化事件则维持 0。',
-    '次要结构病口径：若格局忌神表未取到透干忌神（无格局病），但原局存在未化解的「格局外协调/关键干支结构」中重度事件，则按该事件记病；仅后5年地支半段计「大运地支冲原局日支或月支 → 负面（病药受损）」；任一半段命中岁运喜用且未命中岁运忌神 → 正面（喜用解病），否则取基线。',
-    '结构变化（前5年天干半段计天干相冲；后5年地支半段计地支六冲、三刑/相刑、自刑；两半段都含喜用助结构正面）：先取本半段结构基线（原局结构无破且本半段无未解化中重度事件时 0.50，否则 0）或喜用助结构正面分（命中第一 / 第二 / 第三喜用取 1.00 / 0.75 / 0.55），再做扣分 / 清零判定；结构小损可继续扣成负值。',
-    '天干相冲（前5年）：只论四组甲庚、乙辛、丙壬、丁癸；大运天干冲原局月干、或冲非禄刃格的格神透干、或冲相神透干 → 硬负面；冲其余原局天干（含禄刃格冲日主而不涉相神透干）→ 天干相冲小损，每项扣 0.30。',
-    '地支六冲与刑（后5年）：硬负面——① 大运地支冲原局月令（月支）；② 大运地支冲其他地支，但该支藏有格神或相神候选同五行之气（即格神/相神之根，冲伤格局根气）；③ 大运地支补齐原局三刑全组（寅巳申 / 丑戌未），或原局已有三刑全组、大运再见其中一支（三刑加剧），且三刑全组涉及月令（原局月支在全组内）。小损扣分（不直接清零）——④ 六冲未涉月令、也未冲格神/相神之根，每项扣 0.30；⑤ 三刑全组不涉及月令，每项扣 0.40；⑥ 大运地支与原局支构成相刑（子卯、寅巳、巳申、丑戌、戌未；已计入三刑全组时不重复），每项扣 0.20；⑦ 大运地支与原局同属自刑支（辰、午、酉、亥）构成自刑，每项扣 0.20。三刑全组内的寅申 / 丑未冲并入三刑一次，不重复扣六冲。',
-    '有合先论合：后5年运支与年、月、日、时支同现时，若形成六合、三合全组、半三合（生旺两支或旺墓两支，如寅午、午戌、巳酉、酉丑；不含无中神的拱合如寅戌、巳丑）或三会全组，则运支“有合”，被合住的地支本半段不再参与冲刑；原局未解化中重度结构事件只要有参与支被合住，本半段视为已解，剩余未解事件清空时病药/结构基线按 0.50 回补，仍有未解事件则维持 0；运支本身应计的六冲、相刑、自刑、三刑全组也一并按有合不计。天干五合，以及仅原局参与方有合而运支本身无合的情况，仍按冲刑影响×0.50 减半（六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10；硬负面×0.5 计分）。',
+    '次要结构病口径：若格局忌神表未取到透干忌神（无格局病），但原局存在未化解的「格局外协调/关键干支结构」中重度事件，则按该事件记病。后5年地支半段计「大运地支冲原局日支/月支」或「大运地支害月令/格神正根、相神正根」→ 负面（病药受损，且半段不再计喜用解病）；前5年天干半段运干五合绊住调候用神/相神 → 负面（药神/用神被合绊）。其余半段命中岁运喜用且未命中岁运忌神、且本半段无病药受损事件 → 正面（喜用解病），否则取基线。',
+    '结构变化（前5年天干半段计天干相冲、运干五合绊用神；后5年地支半段计地支六冲、六害、三刑/相刑、自刑；两半段都含喜用助结构正面）：先取本半段结构基线（原局结构无破且本半段无未解化中重度事件时 0.50，否则 0）或喜用助结构正面分（命中第一 / 第二 / 第三喜用取 1.00 / 0.75 / 0.55），再做扣分 / 清零判定；结构小损可继续扣成负值。',
+    '天干相冲与五合绊用神（前5年）：① 相冲只论甲庚、乙辛、丙壬、丁癸；运干冲原局月干、或冲非禄刃格格神透干、或冲相神透干 → 硬负面；冲其余原局天干（含禄刃格冲日主而不涉相神透干）→ 天干相冲小损，每项扣 0.30。② 运干与原局非日干天干成五合（甲己、乙庚、丙辛、丁壬、戊癸）且被合支为调候用神（主/次用天干）、相神透干、格神透干或喜用透干 → 合绊用神，结构小损每项扣 0.20；其中合绊调候用神或相神，同时在病药维记「药神/用神被合绊」负面。',
+    '地支六冲、六害与刑（后5年）：硬负面——① 大运地支冲原局月令（月支/格神正根）；② 大运地支害原局月令（月支/格神正根，如申亥相害）；③ 大运地支补齐原局三刑全组（寅巳申 / 丑戌未），或原局已有三刑全组、大运再见其中一支（三刑加剧），且三刑全组涉及月令（原局月支在全组内）。小损扣分（不直接清零）——④ 大运地支冲其他地支，按所伤格局根气分级：格神同阴阳本气/中气/余气根（非月令）每项扣 0.40；格神异阴阳本气/中气/余气根（旁根）每项扣 0.30；相神同阴阳根（本/中/余）每项扣 0.30；相神异阴阳旁根不升格为格局根气；未涉以上根气每项扣 0.30；⑤ 大运地支害其他地支：害格神同阴阳根/相神正根按上项根气扣分，普通六害每项扣 0.20；⑥ 三刑全组不涉及月令，每项扣 0.40；⑦ 大运地支与原局支构成相刑（子卯、寅巳、巳申、丑戌、戌未；已计入三刑全组时不重复），每项扣 0.20；⑧ 大运地支与原局同属自刑支（辰、午、酉、亥）构成自刑，每项扣 0.20。三刑全组内的寅申 / 丑未冲并入三刑一次，不重复扣六冲。',
+    '有合先论合：后5年运支与年、月、日、时支同现时，若形成六合、三合全组、半三合（生旺两支或旺墓两支，如寅午、午戌、巳酉、酉丑；不含无中神的拱合如寅戌、巳丑）或三会全组，则运支“有合”，被合住的地支本半段不再参与冲刑、六害；原局未解化中重度结构事件只要有参与支被合住，本半段视为已解，剩余未解事件清空时病药/结构基线按 0.50 回补，仍有未解事件则维持 0；运支本身应计的六冲、六害、相刑、自刑、三刑全组也一并按有合不计。天干五合，以及仅原局参与方有合而运支本身无合的情况，仍按冲刑影响×0.50 减半（六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10；硬负面×0.5 计分）；六害不因被害原局支另有合而减半。',
     '结构计分：无合硬负面存在时直接为 0，不再扣小损；没有无合硬负面时，以正面分或结构基线为底，先乘有合硬负面的 0.5，再减小损扣分合计；扣分可以超过基线，结构变化可为负值，不再设最低 0 分限制（单步质量 p 仍截断在 0–1）。完全无喜用正面时从结构基线起扣。',
-    '单维取值：同维先看无合硬负面——只要出现无合硬负面事件（格局维护被克、日主喜用命中忌神、病药引动病神、结构变化冲月令/格神相神根气或涉月令三刑且无合），该维=0；有合硬负面与正面/基线按×0.5 计；没有硬负面时，正面事件取其中最高权重（格局维护=1.00；喜用相关=命中的喜用顺位权重 1.00 / 0.75 / 0.55），结构变化再以正面分或结构基线减去小损扣分；完全无正面/硬负面/小损事件才取基线（0 / 0.5 / 1）。同一维命中多条正面事件只取最高权重，不重复累加。',
-    '结构变化的边界：本项前5年计大运天干与原局四干的四组天干相冲，后5年计大运地支与原局四支的六冲及三刑/相刑/自刑增量；六害不在岁运结构变化重复计分（留在「关键干支结构」评分，但可被运支参与合在本半段解化）；不重新取格，不模拟从格/化气格/专旺因大运改格，也不模拟合化改五行；合会解冲刑按上一条有合先论合处理（运支参与合则解，未参与仅作参与方减半）；外格成立后按外格顺势喜忌参与格局维护、日主喜用与病药评分；大运天干在所属前5年仍通过上述各维影响评分；大运地支在所属后5年同理，并另计上述六冲、三刑/相刑、自刑。',
-    '负面优先的设计原理（短板 / 一票否决）：三个核心维度对应不可替代条件——格局维护看「格神是否被克」、日主喜用看「是否直中岁运忌神」、病药看「是否引动病神/加重病处，或药是否到位」；硬负面表示核心条件被破坏，正面事件不能抵消，所以同一维正负并见时直接取 0，避免十年大运中“一边得助、一边受损”被平均分掩盖风险。结构变化中只有「冲月令、冲格神/相神之根、涉及月令的三刑全组」属硬负面；其余六冲（每项 0.30）、不涉月令的三刑（每项 0.40）、相刑/自刑（每项 0.20）只是小损扣分，从正面分或基线中扣除，不触发一票否决。',
+    '单维取值：同维先看无合硬负面——只要出现无合硬负面事件（格局维护被克、日主喜用命中忌神、病药引动病神/药神被合绊、结构变化冲月令/害月令或涉月令三刑且无合），该维=0；有合硬负面与正面/基线按×0.5 计；没有硬负面时，正面事件取其中最高权重（格局维护=1.00；喜用相关=命中的喜用顺位权重 1.00 / 0.75 / 0.55），结构变化再以正面分或结构基线减去小损扣分；完全无正面/硬负面/小损事件才取基线（0 / 0.5 / 1）。同一维命中多条正面事件只取最高权重，不重复累加。',
+    '结构变化的边界：本项前5年计大运天干与原局四干的天干相冲及五合绊用神，后5年计大运地支与原局四支的六冲、六害及三刑/相刑/自刑；六害按月令/格神根气分层计分，不再完全留在静态「关键干支结构」；不重新取格，不模拟从格/化气格/专旺因大运改格，也不模拟合化改五行；合会解冲刑害按上一条有合先论合处理（运支参与合则解，未参与仅作参与方减半，六害不减半）；外格成立后按外格顺势喜忌参与格局维护、日主喜用与病药评分；大运天干在所属前5年仍通过上述各维影响评分；大运地支在所属后5年同理，并另计上述六冲、六害、三刑/相刑、自刑。',
+    '负面优先的设计原理（短板 / 一票否决）：三个核心维度对应不可替代条件——格局维护看「格神是否被克」、日主喜用看「是否直中岁运忌神」、病药看「是否引动病神/加重病处，或药是否到位」；硬负面表示核心条件被破坏，正面事件不能抵消，所以同一维正负并见时直接取 0，避免十年大运中“一边得助、一边受损”被平均分掩盖风险。结构变化中只有「冲月令、害月令、涉及月令的三刑全组」属硬负面；其余六冲小损（0.30）、格神同阴阳非月令根受损（0.40）、格神异阴阳旁根或相神同阴阳根受损（0.30）、普通六害（0.20）、不涉月令的三刑（0.40）、相刑/自刑（0.20）、运干五合绊用神（0.20）只是小损扣分，从正面分或基线中扣除，不触发一票否决。',
     '无事件基线：格局维护 — 成格无破/败中有救=0.5，成中有败/真破格=0；日主喜用 — 格局适配≥4 且日主承载≥2=0.5，否则 0；病药 — 无明确病处或轻病已有有效救应=0.5，重病/未解或无格局忌神但存在未化解的「格局外协调/关键干支结构」中重度事件=0；结构变化 — 「格局外协调」满分且无上述事件=0.5，否则 0。',
     '年龄权重：0–6 岁 0.2；6–18 岁 0.4；18–20 岁 0.5；20–23 岁 0.8；23–39 岁 1.2；39–50 岁 1.0；50–55 岁 0.4。按 0–55 岁共 660 个年龄月累计，权重合计 499.2；55 岁后不再计权。',
     '总分公式：Σ(年龄月权重 × 该月所在大运半段 p（前5年 p_干 / 后5年 p_支）或起运前基线 p_pre) ÷ 499.2 × 25，结果区间 0–25。'

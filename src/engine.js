@@ -3098,6 +3098,9 @@ function createEngine(DATA){
   const STRUCT_MINOR_PENALTY = 0.20; // 相刑/自刑为小损扣分项，不直接清零结构变化
   const STRUCT_CLASH_MINOR_PENALTY = 0.30; // 六冲未涉月令/格局根气时的扣分
   const STRUCT_XING3_MINOR_PENALTY = 0.40; // 三刑全组不涉月令时的扣分
+  const STRUCT_ROOT_SAME_PENALTY = 0.40; // 冲格神同阴阳中/余气根（非月令正根）的小损
+  const STRUCT_ROOT_OPP_PENALTY = 0.30; // 冲格神异阴阳本/中/余气根（旁根）的小损
+  const STRUCT_XIANG_ROOT_PENALTY = 0.30; // 冲相神同阴阳根的小损；相神异阴阳旁根不按格局根气计
   function ageWeight(age){ for(const [lo,hi,w] of AGE_BANDS) if(age>=lo && age<hi) return w; return 0; }
   function computeLuckStartJS(physicalEpoch, yearGan, sex){
     if(!['male','female'].includes(sex)) return {status:'unknown', reason:'sex_unknown', direction:null, solar_terms_source:'lunar_python 1.4.4 十二节表（前端内嵌）', calculation_version:'js_luck_start_v1'};
@@ -3353,6 +3356,49 @@ function createEngine(DATA){
       });
       return {mitigated:details.length>0, detail:details.join('；')};
     }
+    // 原局地支受冲/害时的格局根气层级：
+    // 1) 月令（格神正根）→ 硬负面；2) 格神同阴阳本/中/余气根（非月令）→ 中损；3) 格神异阴阳本/中/余气根（旁根）；
+    // 相神仅认同阴阳正根；相神异阴阳旁根不再升格为格局根气。无根则按普通六冲小损。
+    const ROOT_LV_CODE = {本:'ben',中:'zhong',余:'yu'};
+    const ROOT_LV_CN = {本:'本气',中:'中气',余:'余气'};
+    function structureBranchImpact(z){
+      if(z===chart.month.zhi) return {hard:true,tier:1,code:'month',label:'月令（格神正根）'};
+      let best=null;
+      if(geShen && geEl){
+        for(const [g,lv] of HIDDEN[z]){
+          if(STEM_EL[g]!==geEl) continue;
+          const same=yinYang(g)===yinYang(geShen);
+          const tier=same?2:3;
+          const penalty=same?STRUCT_ROOT_SAME_PENALTY:STRUCT_ROOT_OPP_PENALTY;
+          const code=`${same?'ge_same':'ge_opp'}_${ROOT_LV_CODE[lv]||'yu'}`;
+          const label=`格神${geShen}${same?'同':'异'}阴阳${ROOT_LV_CN[lv]||lv}根${same?'':'（旁根）'}`;
+          if(!best || tier<best.tier) best={hard:false,tier,penalty,code,label};
+        }
+      }
+      if(!best){
+        for(const xs of xiangStems){
+          if(!xs) continue;
+          for(const [g,lv] of HIDDEN[z]){
+            if(STEM_EL[g]!==STEM_EL[xs] || yinYang(g)!==yinYang(xs)) continue;
+            const tier=2.5, penalty=STRUCT_XIANG_ROOT_PENALTY;
+            const code=`xiang_same_${ROOT_LV_CODE[lv]||'yu'}`;
+            const label=`相神${xs}同阴阳${ROOT_LV_CN[lv]||lv}根`;
+            if(!best || tier<best.tier) best={hard:false,tier,penalty,code,label};
+          }
+        }
+      }
+      if(best) return best;
+      return {hard:false,tier:9,penalty:STRUCT_CLASH_MINOR_PENALTY,code:'minor',label:'未涉月令及格神/相神正根'};
+    }
+    const tiaohouGans=new Set((heu.xiyong_fusion && heu.xiyong_fusion.tiaohou_gans) || []);
+    function protectedStemRole(g, pillar){
+      if(pillar==='day') return null;
+      if(tiaohouGans.has(g)) return {code:'tiaohou',label:`调候用神${g}`};
+      if(xiangStems.has(g)) return {code:'xiang',label:`相神${g}`};
+      if(geShen && geShen!==chart.day.gan && g===geShen) return {code:'ge',label:`格神${g}`};
+      if(favored.has(STEM_EL[g])) return {code:'favored',label:`喜用${STEM_EL[g]}透干${g}`};
+      return null;
+    }
     function pushHard(events, code, mit){
       if(mit && mit.mitigated) events.push(['negative_half', code, HE_HALF_FACTOR, `合减半：${mit.detail}`]);
       else events.push(['negative', code]);
@@ -3422,9 +3468,25 @@ function createEngine(DATA){
             pushHard(bEvents, `luck:${plan.index}:clash:${p}`, mit);
           }
         });
-        if(favEl && !stepEls.some(e=>disliked.has(e))) bEvents.push(['positive',`luck:${plan.index}:cure:${favEl}`,favW]);
+        if(favEl && !stepEls.some(e=>disliked.has(e)) && !bEvents.some(e=>e[0]==='negative')) bEvents.push(['positive',`luck:${plan.index}:cure:${favEl}`,favW]);
       }
-      // 结构变化：前5年天干半段计天干相冲，后5年地支半段计地支六冲、三刑/相刑、自刑；六害不在此重复；不重新取格
+      // 天干五合绊住原局用神：调候用神 / 相神 / 格神 / 喜用透干被运干合绊 → 结构小损；调候、相神被合绊同时记病药受损
+      if(focus==='gan'){
+        const seenBind=new Set();
+        natalGans.forEach((g,gi)=>{
+          if(seenBind.has(g) || !STEM_HE_PAIR.has(plan.gan+g)) return;
+          seenBind.add(g);
+          const p=PILLARS[gi];
+          const role=protectedStemRole(g,p);
+          if(!role) return;
+          sEvents.push(['penalty',`luck:${plan.index}:stem_he_bind:${p}:${role.code}`,STRUCT_MINOR_PENALTY,`${plan.gan}${g}五合：${role.label}被合绊`]);
+          if(role.code==='tiaohou' || role.code==='xiang'){
+            bEvents.push(['negative',`luck:${plan.index}:yao_he_bind:${p}`,`${plan.gan}${g}五合：${role.label}被合绊`]);
+            for(let bi=bEvents.length-1;bi>=0;bi--){ if(bEvents[bi][0]==='positive' && String(bEvents[bi][1]).includes(':cure:')) bEvents.splice(bi,1); }
+          }
+        });
+      }
+      // 结构变化：前5年天干半段计天干相冲/五合绊用神；后5年地支半段计地支六冲/六害、三刑/相刑、自刑；不重新取格
       if(focus==='gan'){
         const seenStems=new Set();
         natalGans.forEach(g=>{
@@ -3450,17 +3512,34 @@ function createEngine(DATA){
           if(withLuckAll) xingFullGroups.push(group);
         });
         const inXingFullGroup=z=>xingFullGroups.some(g=>g.includes(z));
+        // 六害优先检查：运支与原局某支成六害（如亥害申）。害月令/格神正根为硬负面且同时记病药受损；
+        // 不因被害的原局支另有六合而减半；运支自身参与合时按「有合先论合」不计。
+        const isXingPair=(a,b)=>XING_PAIR.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+        const haiNatal=[...new Set(natalZhis.filter(z=>LIU_HAI.some(([a,b])=>(a===plan.zhi&&b===z)||(b===plan.zhi&&a===z))))];
+        haiNatal.forEach(z=>{
+          // 寅巳同属相刑兼六害：已有相刑/三刑计分时只计一次，不重复按六害扣分（申亥仅六害，正常计）
+          if(inXingFullGroup(z) || inXingFullGroup(plan.zhi) || isXingPair(plan.zhi,z)) return;
+          if(luckHeActive){ addSuppressed(`${plan.zhi}害${z}`); return; }
+          const imp=structureBranchImpact(z);
+          const cp=PILLARS.find(pp=>chart[pp].zhi===z);
+          const code=`luck:${plan.index}:struct_hai:${cp}:${imp.hard?'month':imp.code}`;
+          if(imp.hard) pushHard(sEvents, code, null);
+          else pushPenalty(sEvents, code, imp.tier===9?STRUCT_MINOR_PENALTY:imp.penalty, null);
+          if(imp.tier<=2.5){
+            bEvents.push(['negative',`luck:${plan.index}:hai_disease:${cp}`]);
+            for(let bi=bEvents.length-1;bi>=0;bi--){ if(bEvents[bi][0]==='positive' && String(bEvents[bi][1]).includes(':cure:')) bEvents.splice(bi,1); }
+          }
+        });
         const clashNatal=[...new Set(natalZhis.filter(z=>CLASH.has(z+plan.zhi)))];
         clashNatal.forEach(z=>{
           if(inXingFullGroup(z)) return;
           if(luckHeActive){ addSuppressed(`${plan.zhi}冲${z}`); return; }
-          const isMonth=z===chart.month.zhi;
-          const isGejuRoot=[...gejuRootEls].some(el=>HIDDEN[z].some(([g])=>STEM_EL[g]===el));
-          const cp=isMonth ? 'month' : PILLARS.find(pp=>chart[pp].zhi===z);
-          const code=`luck:${plan.index}:struct_clash:${cp}:${isMonth?'month':(isGejuRoot?'geju':'minor')}`;
+          const imp=structureBranchImpact(z);
+          const cp=imp.hard ? 'month' : PILLARS.find(pp=>chart[pp].zhi===z);
+          const code=`luck:${plan.index}:struct_clash:${cp}:${imp.hard?'month':imp.code}`;
           const mit=heMitigation([plan.zhi, z], 'zhi', hePool);
-          if(isMonth || isGejuRoot) pushHard(sEvents, code, mit);
-          else pushPenalty(sEvents, code, STRUCT_CLASH_MINOR_PENALTY, mit);
+          if(imp.hard) pushHard(sEvents, code, mit);
+          else pushPenalty(sEvents, code, imp.penalty, mit);
         });
         const xingFullHit=xingFullGroups.length>0;
         xingFullGroups.forEach(group=>{
