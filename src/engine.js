@@ -2207,9 +2207,14 @@ function createEngine(DATA){
     const tiaohouStems=(tiaohou&&Array.isArray(tiaohou.candidates)&&tiaohou.candidates.length)
       ? tiaohou.candidates.filter(s=>s&&s!=='—')
       : [tiaohou&&tiaohou.primary,tiaohou&&tiaohou.secondary].filter(s=>s&&s!=='—');
-    const presence=stem=>{
+    const presence=(stem,opts={})=>{
       const el=STEM_EL[stem];
-      const visiblePillars=PILLARS.filter(p=>chart[p].gan===stem);
+      const skipDay=!!opts.skip_day_pillar;
+      // 扶抑协同：日干是日主自身，不能把透出的日干当作外部比劫候选（年/月/时干同字仍算透干）；
+      // 日支藏干仍可作该五行的根气/候选来源（属于日主坐支原有根，不在此次排除范围）。
+      const allVisiblePillars=PILLARS.filter(p=>chart[p].gan===stem);
+      const hasExternalVisible=allVisiblePillars.some(p=>p!=='day');
+      const visiblePillars=(skipDay && !hasExternalVisible)?[]:allVisiblePillars;
       const visible=visiblePillars.length>0;
       // 藏支按五行判定：丙见藏干丁（异阴阳偏根）仍属藏支有根，不能误判为未见
       const hidden=hiddenStems.some(g=>STEM_EL[g]===el);
@@ -2220,7 +2225,7 @@ function createEngine(DATA){
       return {visible, hidden, absent:false, root:round(root,4), root_tier:rootTier(root), pillar, visible_pillars:visiblePillars, root_evidence:rootInfo.evidence||[]};
     };
     const recordForStem=(el, stem, opts={})=>{
-      const pres=presence(stem);
+      const pres=presence(stem,opts);
       const row=rowForEl(el);
       const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
       const keepTiaohou=tiaohouStems.includes(stem);
@@ -2246,12 +2251,16 @@ function createEngine(DATA){
       return recordForStem(el,stem,opts);
     };
     const elementRecords=(el, opts={})=>{
-      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const skipDay=!!opts.skip_day_pillar;
+      const scope=PILLARS.filter(p=>!(skipDay&&p==='day'));
+      const visibleForEl=scope.map(p=>chart[p].gan).filter(g=>STEM_EL[g]===el);
+      // 藏支仍取全盘（含日支）：日支藏干是该五行的根，不因日主同日干而丢弃；只排除「日干透出」这一项。
       const hiddenForEl=hiddenStems.filter(g=>STEM_EL[g]===el);
       const rep=repStemForEl(el,chart,dayGan);
-      const stems=uniq([...visibleForEl,...hiddenForEl,rep]);
-      if(!stems.length) return [elementRecord(el,opts)];
-      return stems.map(st=>recordForStem(el,st,opts));
+      const stems=uniq([...visibleForEl,...hiddenForEl,...(skipDay?[]:[rep])]);
+      if(!stems.length) return skipDay?[]:[elementRecord(el,opts)];
+      const recs=stems.map(st=>recordForStem(el,st,opts));
+      return skipDay?recs.filter(x=>!x.absent):recs;
     };
     const damageForRecord=(rec, role)=>{
       const el=rec.element, controller=CONTROLLED_BY[el];
@@ -2494,7 +2503,7 @@ function createEngine(DATA){
     }
 
     const fuyi_els=heu.fuyi_favored||(dims.fuyi||[]);
-    const fuyi=fuyi_els.flatMap((el,i)=>elementRecords(el,{legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}).map(rec=>enrich(rec,'fuyi')));
+    const fuyi=fuyi_els.flatMap((el,i)=>elementRecords(el,{skip_day_pillar:true,legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}).map(rec=>enrich(rec,'fuyi')));
 
     const intersect=(...arr)=>[...new Set(arr.flat())].filter(x=>arr.every(a=>a.includes(x)));
     const aligned_elements=intersect(dims.geju,dims.tiaohou,dims.fuyi);
@@ -2535,10 +2544,23 @@ function createEngine(DATA){
       '4.4':'调候独立：首用/次用的透藏、根气、救应及与格局方向的冲突。',
       '5.2':'岁运引动：判断大运是否透干、扶根、引动病药；大运虚浮不替代原局力量。'
     };
+    // R12 相神主次排序：按候选诊断质量（quality_score）对格局相神分组排序，同五行取组内最高质量，
+    // 同分按五行固定顺序；与经典「格局结构位主壬」解耦，专供综合候选模式（R12）展示与说明使用。
+    const geju_quality_rank=(()=>{
+      const byEl={};
+      geju_xiang.forEach(x=>{ (byEl[x.element]=byEl[x.element]||[]).push(x); });
+      return Object.keys(byEl).map(el=>{
+        const arr=byEl[el].slice().sort((a,b)=>(b.quality_score-a.quality_score)||(ELEMENTS.indexOf(a.element)-ELEMENTS.indexOf(b.element)));
+        return {wuxing:el, quality_score:round(Math.max(...arr.map(x=>x.quality_score||0)),2),
+          stems:arr.map(x=>x.stem), records:arr, best_stem:arr[0].stem, best_ten_god:arr[0].ten_god,
+          visible_any:arr.some(x=>x.visible), hidden_any:arr.some(x=>x.hidden)};
+      }).sort((a,b)=>(b.quality_score-a.quality_score)||(ELEMENTS.indexOf(a.wuxing)-ELEMENTS.indexOf(b.wuxing)));
+    })();
     return {
       version:'yonghen-shadow-v1', used_in_total:false,
       anchor:{pillar:anchorPillar||null, role:gejuDetail.ge_pillar_role||null, stem:gejuDetail.ge_shen||null},
       ge_root_anchor:geRootAnchor,
+      geju_quality_rank,
       consistency_score:round(consistency_score,3), aligned_elements, two_way,
       direction_conflicts:rows.filter(r=>r.against_fuyi).map(r=>({element:r.wuxing, support:r.support, roles:r.roles})),
       geju_xiang, tiaohou_records, fuyi,
@@ -3439,19 +3461,25 @@ function createEngine(DATA){
         return {id:e.event_id, relation_type:e.relation_type, branches};
       };
       const natalPending=events.filter(e=>['6.2','6.1'].includes(e.score_owner) && !e.resolved && ['moderate','severe'].includes(e.effective_severity));
+      const evHasBranch=e=>(e.evidence||[]).some(ev=>(ev.branches||[]).length>0);
+      const natalPendingBranch=natalPending.filter(evHasBranch);
+      const natalPendingNonbranch=natalPending.filter(e=>!evHasBranch(e));
       let luckHe=null;
       if(focus==='zhi'){
         const groups=zhiHeGroupsFor(plan.zhi,hePool);
         if(groups.length){
           const bound=[...new Set(groups.flatMap(g=>g.branches))];
-          const resolved=natalPending.filter(e=>(e.evidence||[]).some(ev=>(ev.branches||[]).some(b=>bound.includes(b))));
-          const remaining=natalPending.filter(e=>!resolved.includes(e));
-          luckHe={groups,bound,resolved_events:resolved.map(evBrief),remaining_events:remaining.map(evBrief),suppressed:[]};
+          // 运支之合只能合住地支参与的事件；无地支参与的天干结构（如比劫夺财）不参与合解，
+          // 既不能算「已解化」，也不应挂进「仍有未解化」的合解清单；它们仍按原样计入原局结构基线。
+          const resolved=natalPendingBranch.filter(e=>(e.evidence||[]).some(ev=>(ev.branches||[]).some(b=>bound.includes(b))));
+          const remaining=natalPendingBranch.filter(e=>!resolved.includes(e));
+          luckHe={groups,bound,resolved_events:resolved.map(evBrief),remaining_events:remaining.map(evBrief),
+            remaining_nonbranch_events:natalPendingNonbranch.map(evBrief),suppressed:[]};
         }
       }
       const luckHeActive=!!(luckHe && luckHe.groups.length);
       const effBases={...bases};
-      if(luckHeActive && bingyao && bingyao.source==='secondary' && luckHe.remaining_events.length===0){
+      if(luckHeActive && bingyao && bingyao.source==='secondary' && luckHe.remaining_events.length===0 && (luckHe.remaining_nonbranch_events||[]).length===0){
         // 病去为愈：本半段运支合住原局病处参与支并解化全部未解中重度结构事件 → 病药记满分 1.00；
         // 结构变化只记本半段增量（原局结构清空后给无破基线 0.50，若本半段又有喜用助结构再取正面权重）。
         effBases.B_bing=1;

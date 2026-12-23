@@ -53,7 +53,7 @@ assert(src.includes('当前排序口径：命局质量分') && src.includes('slo
 // 相神透藏与病药合解文案：藏支强根次相神计入当前支持；格局忌神病药不得拼接结构合解残留说明
 assert(src.includes('藏支强根（根气≥0.60）的次要相神同样计作当前有效支持'), '相神次用边界文案未说明藏支强根同样有效');
 assert(src.includes("const bingUsesHe = !!(r.bingyao_detail && r.bingyao_detail.source==='secondary');"), '病药维度须区分格局忌神病与次要结构病，避免误接合解残留');
-assert(src.includes('未解化项仅说明原局结构基线未清零，本半段仍按喜用助结构正面计分'), '结构变化正面事件须说明未解化残留不冲抵正面分');
+assert(src.includes('本半段有喜用助结构，仍按正面底分计') && src.includes('另有天干结构事件'), '结构变化正面事件须说明未解化残留不冲抵正面分，且天干事件不混入地支合解');
 // 择时页核心链路：日期范围、快捷区间、Top5 与逐日逐时辰评分不得被后续重构误删
 for (const token of ['id="startDate"', 'id="endDate"', 'data-quick="7"', 'data-quick="15"', 'data-quick="30"', 'data-quick="60"', 'class="slot-grid"', 'class="top-card"']) {
   assert(src.includes(token), `择时源码缺少时间段/候选结果结构：${token}`);
@@ -206,6 +206,6 @@ for (const text of ['先看各派交集层级','同层再看格局结构位']) {
   assert(built.includes(text), `构建产物缺少第四十一轮喜用排序文案：${text}`);
 }
 assert(!src.includes('排序规则</b>：先看格局结构位') && !built.includes('排序规则</b>：先看格局结构位'), '旧“先看格局结构位”排序文案不得残留');
-assert(src.includes('硬负面按扣分计入、最低不设 0 分，可为负') && src.includes('硬负面因参与方有合按 ×0.5 扣分，最低不设 0 分、可为负'), '病药/结构变化逐维负分与有合硬负面减半说明缺失');
+assert(src.includes('− 硬负面 ${nv(hardSum)} − 有合减半硬负面 ${nv(halfSum)} − 小损 ${nv(penSum)}') && src.includes('原硬负面1.00×0.5') && src.includes('每项按1.00全额扣'), '病药/结构变化逐维公式与有合硬负面减半说明缺失');
 
 console.log('ui score bands tests passed');

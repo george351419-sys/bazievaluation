@@ -454,6 +454,9 @@ details.acc[open] .acc-hint{display:none}
 .r12-record-evidence{margin-top:6px; font-size:10.8px; color:var(--muted); line-height:1.65}
 .r12-evidence-list{margin:3px 0 0; padding-left:16px; display:flex; flex-direction:column; gap:3px}
 .r12-record-score{margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); font-size:11px; line-height:1.65; color:var(--ink-2)}
+.step-calc{margin-top:4px; display:flex; flex-direction:column; gap:3px; font-size:11.5px; line-height:1.65}
+.step-formula{color:var(--ink)}
+.step-src{margin:0; padding-left:17px; color:var(--muted); display:flex; flex-direction:column; gap:2px}
 .why-half{padding-top:4px; margin-top:4px; border-top:1px dashed var(--line)}
 .why-half:first-of-type{border-top:none; padding-top:0; margin-top:0}
 .why-half-head{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:2px}
@@ -3493,9 +3496,14 @@ function createEngine(DATA){
     const tiaohouStems=(tiaohou&&Array.isArray(tiaohou.candidates)&&tiaohou.candidates.length)
       ? tiaohou.candidates.filter(s=>s&&s!=='—')
       : [tiaohou&&tiaohou.primary,tiaohou&&tiaohou.secondary].filter(s=>s&&s!=='—');
-    const presence=stem=>{
+    const presence=(stem,opts={})=>{
       const el=STEM_EL[stem];
-      const visiblePillars=PILLARS.filter(p=>chart[p].gan===stem);
+      const skipDay=!!opts.skip_day_pillar;
+      // 扶抑协同：日干是日主自身，不能把透出的日干当作外部比劫候选（年/月/时干同字仍算透干）；
+      // 日支藏干仍可作该五行的根气/候选来源（属于日主坐支原有根，不在此次排除范围）。
+      const allVisiblePillars=PILLARS.filter(p=>chart[p].gan===stem);
+      const hasExternalVisible=allVisiblePillars.some(p=>p!=='day');
+      const visiblePillars=(skipDay && !hasExternalVisible)?[]:allVisiblePillars;
       const visible=visiblePillars.length>0;
       // 藏支按五行判定：丙见藏干丁（异阴阳偏根）仍属藏支有根，不能误判为未见
       const hidden=hiddenStems.some(g=>STEM_EL[g]===el);
@@ -3506,7 +3514,7 @@ function createEngine(DATA){
       return {visible, hidden, absent:false, root:round(root,4), root_tier:rootTier(root), pillar, visible_pillars:visiblePillars, root_evidence:rootInfo.evidence||[]};
     };
     const recordForStem=(el, stem, opts={})=>{
-      const pres=presence(stem);
+      const pres=presence(stem,opts);
       const row=rowForEl(el);
       const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
       const keepTiaohou=tiaohouStems.includes(stem);
@@ -3532,12 +3540,16 @@ function createEngine(DATA){
       return recordForStem(el,stem,opts);
     };
     const elementRecords=(el, opts={})=>{
-      const visibleForEl=visibleStems.filter(g=>STEM_EL[g]===el);
+      const skipDay=!!opts.skip_day_pillar;
+      const scope=PILLARS.filter(p=>!(skipDay&&p==='day'));
+      const visibleForEl=scope.map(p=>chart[p].gan).filter(g=>STEM_EL[g]===el);
+      // 藏支仍取全盘（含日支）：日支藏干是该五行的根，不因日主同日干而丢弃；只排除「日干透出」这一项。
       const hiddenForEl=hiddenStems.filter(g=>STEM_EL[g]===el);
       const rep=repStemForEl(el,chart,dayGan);
-      const stems=uniq([...visibleForEl,...hiddenForEl,rep]);
-      if(!stems.length) return [elementRecord(el,opts)];
-      return stems.map(st=>recordForStem(el,st,opts));
+      const stems=uniq([...visibleForEl,...hiddenForEl,...(skipDay?[]:[rep])]);
+      if(!stems.length) return skipDay?[]:[elementRecord(el,opts)];
+      const recs=stems.map(st=>recordForStem(el,st,opts));
+      return skipDay?recs.filter(x=>!x.absent):recs;
     };
     const damageForRecord=(rec, role)=>{
       const el=rec.element, controller=CONTROLLED_BY[el];
@@ -3780,7 +3792,7 @@ function createEngine(DATA){
     }
 
     const fuyi_els=heu.fuyi_favored||(dims.fuyi||[]);
-    const fuyi=fuyi_els.flatMap((el,i)=>elementRecords(el,{legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}).map(rec=>enrich(rec,'fuyi')));
+    const fuyi=fuyi_els.flatMap((el,i)=>elementRecords(el,{skip_day_pillar:true,legacy_ref:{fuyi_rank:i+1,selected_in_fusion:(dm.support_els||[]).includes(el)}}).map(rec=>enrich(rec,'fuyi')));
 
     const intersect=(...arr)=>[...new Set(arr.flat())].filter(x=>arr.every(a=>a.includes(x)));
     const aligned_elements=intersect(dims.geju,dims.tiaohou,dims.fuyi);
@@ -3821,10 +3833,23 @@ function createEngine(DATA){
       '4.4':'调候独立：首用/次用的透藏、根气、救应及与格局方向的冲突。',
       '5.2':'岁运引动：判断大运是否透干、扶根、引动病药；大运虚浮不替代原局力量。'
     };
+    // R12 相神主次排序：按候选诊断质量（quality_score）对格局相神分组排序，同五行取组内最高质量，
+    // 同分按五行固定顺序；与经典「格局结构位主壬」解耦，专供综合候选模式（R12）展示与说明使用。
+    const geju_quality_rank=(()=>{
+      const byEl={};
+      geju_xiang.forEach(x=>{ (byEl[x.element]=byEl[x.element]||[]).push(x); });
+      return Object.keys(byEl).map(el=>{
+        const arr=byEl[el].slice().sort((a,b)=>(b.quality_score-a.quality_score)||(ELEMENTS.indexOf(a.element)-ELEMENTS.indexOf(b.element)));
+        return {wuxing:el, quality_score:round(Math.max(...arr.map(x=>x.quality_score||0)),2),
+          stems:arr.map(x=>x.stem), records:arr, best_stem:arr[0].stem, best_ten_god:arr[0].ten_god,
+          visible_any:arr.some(x=>x.visible), hidden_any:arr.some(x=>x.hidden)};
+      }).sort((a,b)=>(b.quality_score-a.quality_score)||(ELEMENTS.indexOf(a.wuxing)-ELEMENTS.indexOf(b.wuxing)));
+    })();
     return {
       version:'yonghen-shadow-v1', used_in_total:false,
       anchor:{pillar:anchorPillar||null, role:gejuDetail.ge_pillar_role||null, stem:gejuDetail.ge_shen||null},
       ge_root_anchor:geRootAnchor,
+      geju_quality_rank,
       consistency_score:round(consistency_score,3), aligned_elements, two_way,
       direction_conflicts:rows.filter(r=>r.against_fuyi).map(r=>({element:r.wuxing, support:r.support, roles:r.roles})),
       geju_xiang, tiaohou_records, fuyi,
@@ -4725,19 +4750,25 @@ function createEngine(DATA){
         return {id:e.event_id, relation_type:e.relation_type, branches};
       };
       const natalPending=events.filter(e=>['6.2','6.1'].includes(e.score_owner) && !e.resolved && ['moderate','severe'].includes(e.effective_severity));
+      const evHasBranch=e=>(e.evidence||[]).some(ev=>(ev.branches||[]).length>0);
+      const natalPendingBranch=natalPending.filter(evHasBranch);
+      const natalPendingNonbranch=natalPending.filter(e=>!evHasBranch(e));
       let luckHe=null;
       if(focus==='zhi'){
         const groups=zhiHeGroupsFor(plan.zhi,hePool);
         if(groups.length){
           const bound=[...new Set(groups.flatMap(g=>g.branches))];
-          const resolved=natalPending.filter(e=>(e.evidence||[]).some(ev=>(ev.branches||[]).some(b=>bound.includes(b))));
-          const remaining=natalPending.filter(e=>!resolved.includes(e));
-          luckHe={groups,bound,resolved_events:resolved.map(evBrief),remaining_events:remaining.map(evBrief),suppressed:[]};
+          // 运支之合只能合住地支参与的事件；无地支参与的天干结构（如比劫夺财）不参与合解，
+          // 既不能算「已解化」，也不应挂进「仍有未解化」的合解清单；它们仍按原样计入原局结构基线。
+          const resolved=natalPendingBranch.filter(e=>(e.evidence||[]).some(ev=>(ev.branches||[]).some(b=>bound.includes(b))));
+          const remaining=natalPendingBranch.filter(e=>!resolved.includes(e));
+          luckHe={groups,bound,resolved_events:resolved.map(evBrief),remaining_events:remaining.map(evBrief),
+            remaining_nonbranch_events:natalPendingNonbranch.map(evBrief),suppressed:[]};
         }
       }
       const luckHeActive=!!(luckHe && luckHe.groups.length);
       const effBases={...bases};
-      if(luckHeActive && bingyao && bingyao.source==='secondary' && luckHe.remaining_events.length===0){
+      if(luckHeActive && bingyao && bingyao.source==='secondary' && luckHe.remaining_events.length===0 && (luckHe.remaining_nonbranch_events||[]).length===0){
         // 病去为愈：本半段运支合住原局病处参与支并解化全部未解中重度结构事件 → 病药记满分 1.00；
         // 结构变化只记本半段增量（原局结构清空后给无破基线 0.50，若本半段又有喜用助结构再取正面权重）。
         effBases.B_bing=1;
@@ -6161,6 +6192,9 @@ function chartTableHTML(r){
 
 function keyPointsHTML(r){
   const g41=r.four['4.1']||{}, g44=r.four['4.4']||{}, sd=r.strength_detail||{}, gd=r.geju_detail||{}, fd=r.favored_detail||{};
+  const r12Mode=activeAlgorithm()==='r12' && !!r.yonghen_diagnosis;
+  const r12Rank=(r12Mode && r.yonghen_diagnosis.geju_quality_rank)||[];
+  const r12RankLine=r12Rank.length?r12Rank.map((x,i)=>`${i===0?'主':'次'} ${x.wuxing}（${x.stems.join('/')}，诊断${num1(x.quality_score)}${x.visible_any?'':'·藏支'}）`).join('；'):'';
   const geTitle = g41.primary_geju || '—';
   const geTen = gd.ge_ten || gd.month_ten || '';
   const spInfo = gd.special_ge_info || g41.special_ge_info || null;
@@ -6193,7 +6227,7 @@ function keyPointsHTML(r){
   const xiangList=gd.xiang_shen_list||[];
   const backupList=gd.backup_xiang_shen||[];
   let xiangDisplay;
-  const xiangLabel = spInfo ? '顺势喜用' : '相神';
+  const xiangLabel = spInfo ? '顺势喜用' : (r12Mode ? 'R12主相神' : '相神');
   if(spInfo){
     const favEls=spInfo.favored_els||[], jiEls=spInfo.ji_els||[];
     xiangDisplay=`顺势用神 ${favEls[0]||'—'}${favEls.length>1?`、喜神 ${favEls.slice(1).join('、')}`:''}${jiEls.length?`；逆势忌神 ${jiEls.join('、')}`:''}`;
@@ -6224,6 +6258,9 @@ function keyPointsHTML(r){
     else if(gd.xiang_adjacent_to_ge === false) base += ' · 隔位';
     xiangDisplay=base;
   }
+  if(r12Mode && !spInfo && r12Rank.length){
+    xiangDisplay=r12RankLine;
+  }
   const fuyiEls=(fus.fuyi_favored&&fus.fuyi_favored.length)?fus.fuyi_favored:(fd.fill||[]);
   const fuyiDisplay=fuyiEls.length
     ? fuyiEls.map(el=>`${el}${relTenGod(dayEl,el)?`（${relTenGod(dayEl,el)}）`:''}`).join('、')
@@ -6234,7 +6271,9 @@ function keyPointsHTML(r){
   const gejuPot=gejuRecs.filter(x=>!x.current_support);
   const gjRoleOrder=['selected_remedy_candidate','special_primary_yong','special_secondary_xi','structure_primary','structure_secondary'];
   let gejuSupTxt;
-  if(!fus.version || !gejuRecs.length){
+  if(r12Mode && r12Rank.length){
+    gejuSupTxt=`综合候选按诊断质量：${r12RankLine}（经典结构位主次仅留档，不在 R12 中作为排序依据）`;
+  } else if(!fus.version || !gejuRecs.length){
     const reason=(g41.resolved_state==='真破格')?`${g41.primary_geju||'格局'}真破格，不取格局候选`:'格局不可用或无合格相神候选';
     gejuSupTxt=`无（${reason}）`;
   } else {
@@ -6257,18 +6296,25 @@ function keyPointsHTML(r){
   const fySupTxt=fuyiArr.length
     ? `${fuyiArr.map(el=>`${el}${relTenGod(dayEl,el)?`（${relTenGod(dayEl,el)}）`:''}`).join('、')}（日主${fd.tag||sd.tag||'—'}；按扶抑喜用次序）`
     : '无（扶抑未取到喜用）';
+  const r12RankOf=el=>r12Rank.find(x=>x.wuxing===el)||null;
   const rowLines=(fus.candidates||[]).map(x=>{
+    const rr=r12Mode?r12RankOf(x.wuxing):null;
+    const r12Struct=rr?(r12Rank[0]&&r12Rank[0].wuxing===x.wuxing?2:1):0;
     const sup=(x.support||[]).map(d=>{
-      if(d==='geju') return spInfo ? `外格（${x.primary_structure?'顺势用神':x.secondary_structure?'顺势喜神':'候选'}）` : `格局（${x.primary_structure?'相神主用':x.secondary_structure?'相神次用':'候选'}）`;
+      if(d==='geju') return spInfo ? `外格（${x.primary_structure?'顺势用神':x.secondary_structure?'顺势喜神':'候选'}）`
+        : (r12Mode ? (rr?`格局（R12诊断${num1(rr.quality_score)}·${r12Rank[0].wuxing===x.wuxing?'主':'次'}）`:'格局（R12无有效候选）') : `格局（${x.primary_structure?'相神主用':x.secondary_structure?'相神次用':'候选'}）`);
       if(d==='tiaohou') return `调候（${x.wuxing===fus.tiaohou_primary_el?'首用':'次用'}）`;
       if(d==='fuyi') return '扶抑';
       return d;
     }).join('＋');
     const sel=x.selected?` → 入选第${tierOrd[x.order-1]||'三'}顺位`:' → 未入选';
-    return `<b>${esc(x.wuxing)}</b>：支持 ${esc(sup||'—')}${x.against_fuyi?'；扶抑反向':''}${x.structural?'；格局结构位 '+x.structural:''} → 层级 ${x.tier!==undefined?x.tier:'—'}、权重 ${x.weight}${esc(sel)}`;
+    const structTxt=r12Mode ? (rr?`；R12结构位 ${r12Struct}`:'') : (x.structural?'；格局结构位 '+x.structural:'');
+    return `<b>${esc(x.wuxing)}</b>：支持 ${esc(sup||'—')}${x.against_fuyi?'；扶抑反向':''}${structTxt} → 层级 ${x.tier!==undefined?x.tier:'—'}、权重 ${x.weight}${esc(sel)}`;
   });
   const xyCur=[
-    `<b>喜用（原局与岁运共用）</b>：${esc(tieredTxt(fd.benming))}`,
+    r12Mode
+      ? `<b>喜用（三派融合，岁运沿用）</b>：${esc(tieredTxt(fd.benming))}`
+      : `<b>喜用（原局与岁运共用）</b>：${esc(tieredTxt(fd.benming))}`,
     `<b>岁运忌神</b>：${esc(listCN(fd.luck_disliked||fd.disliked))}（${spInfo?'由外格逆势核心忌神与已触发条件忌剔除已入喜用者':'由扶抑反向五行与格局透干忌神剔除已入喜用者'}；喜用与忌神互斥）`,
     fus.version?`<b>格局派当前支持</b>：${esc(gejuSupTxt)}`:'',
     fus.version?`<b>调候派当前支持</b>：${esc(thSupTxt)}`:'',
@@ -6278,6 +6324,7 @@ function keyPointsHTML(r){
   const xyBen=[];
   if(fus.version){
     xyBen.push(`本造${fus.season==='冬'||fus.season==='夏'?'为冬/夏月，调候优先':'非冬夏月，格局优先'}；当前排序为 <b>${esc(priTxt)}</b>${fus.balanced?'，且日主处中和区，扶抑只作降权参考（×0.5）':''}。`);
+    if(r12Mode) xyBen.push(`R12 相神结构位按诊断质量重排：${esc(r12RankLine)}。`);
     xyBen.push(`逐五行：${rowLines.join('；')}。`);
   }
   const xyRules=[];
@@ -6288,6 +6335,9 @@ function keyPointsHTML(r){
     '<b>岁运使用</b>：原局喜用与岁运喜用现已合并为同一组三派融合结果、同一顺位，不再分列两套；原局侧用于判断「原局有喜用」，岁运侧用于大运评分。大运五行命中第一/第二/第三喜用分别按1.00/0.75/0.55计正面，同一半段只取一个五行、不叠加；命中岁运忌神则负面优先。',
     '<b>边界</b>：正格沿用本系统既定的取格与相神口径；外格（化气/从格/专旺/两气成象）改按顺势用神、喜神与逆势忌神列格局候选，不套八格相神表；真破格或格局不可评时不取格局候选；相神不以透干为必要条件，藏支强根（根气≥0.60）的次要相神同样计作当前有效支持，藏支弱根或原局无根的潜在候选列为待透、不作当前有效支持。'
   );
+  if(r12Mode){
+    xyRules.push('<b>综合候选（R12）相神排序</b>：本模式格局相神不再沿用经典「格局结构位主次」，而按 R12 候选诊断质量从高到低重排——取组内最高诊断质量，同分按五行固定顺序；本盘为 '+esc(r12RankLine||'—')+'。三派融合的岁运喜用仍沿用同一份结果（不因 R12 重排而改动）。');
+  }
   return `<div class="key-grid">
     <div class="key-card"><span class="key-label">格局</span><span class="key-title">${esc(geTitle)}</span><span class="key-sub">${esc(geSub)}</span><span class="key-extra" title="格局所选${esc(xiangLabel)}：${esc(xiangDisplay)}"><em>${esc(xiangLabel)}</em><span>${esc(xiangDisplay)}</span></span></div>
     <div class="key-card"><span class="key-label">身强身弱</span><span class="key-title">${esc(wxTitle)}</span><span class="key-sub">${esc(wxSub)}</span><span class="key-extra" title="身强身弱格局下的扶抑所需五行：${esc(fuyiDisplay)}"><em>扶抑所需</em><span>${esc(fuyiDisplay)}</span></span></div>
@@ -6567,17 +6617,22 @@ function expR12Synergy(r, src, role){
     const rootEv=(sd.day_root_evidence||[]).map(e=>`${PILLAR_SHORT[e.pillar]||''}支${e.branch}${e.transformed?`合化为${e.hidden}`:`藏${e.hidden}`}（${e.level||'—'}${e.chong?'，逢冲':''}${e.is_changsheng?'，十干长生':''}）`);
     formula=`扶抑协同 = 0.7×诊断 ${num1(rt.best.fuyi_diagnosis)}/10 + 0.3×日主承载 ${num1(rt.synergy.daymaster_carry)}/4×10 = ${num1(score)}/10`;
     logic=[
-      `<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：在纯扶抑喜用候选中，同一五行若原局出现阴阳两干（如甲/乙），分别列候选；再按透藏、根气、三派方向一致、贴邻锚点、受损合绊与岁运耦合取最佳记录。`,
+      `<b>扶抑候选诊断 ${num1(rt.best.fuyi_diagnosis)}/10</b>：在纯扶抑喜用候选中，日干本人不得因「透出」被计作外部比劫/印星候选；候选只能来自年/月/时干透出或四支藏干（含日支藏干，日支同时作为根气来源）。同一五行若原局出现阴阳两干（如甲/乙），分别列候选；再按透藏、根气、三派方向一致、贴邻锚点、受损合绊与岁运耦合取最佳记录。本盘日干${esc((r.chart&&r.chart.day&&r.chart.day.gan)||'—')}已被排除出候选。`,
       `<b>日主承载 ${num1(rt.synergy.daymaster_carry)}/4</b>：日主有效根档 ${esc(sd.day_root_label||'—')}（折算根气 ${num2(g43.day_root||sd.day_root||0)}），藏干来源：${esc(rootEv.join('、')||'无')}；强根=4，中气/余气/微根=2，无根=0。`
     ];
   } else {
     formula=`${title} = 候选诊断质量 ${num1(score)}/10（透藏 / 根气 / 方向一致 / 贴邻 / 受损 / 岁运）`;
+    const rk=diag.geju_quality_rank||[];
+    const rkTxt=rk.length?rk.map((x,i)=>`${i===0?'主':'次'} ${x.wuxing}（${x.stems.join('/')}，诊断${num1(x.quality_score)}）`).join('；'):'';
     logic=[`<b>候选质量取最高项</b>：同一组内若有多条候选，逐条计算基础根气、方向支持、贴邻锚点、受损扣分与岁运加减，取诊断质量最高者作为本项得分。`];
+    if(role==='xiang') logic.push(`<b>综合候选相神主次（独立排序）</b>：按 R12 候选诊断质量从高到低——${esc(rkTxt||'—')}。本项得分取最高组 ${num1(score)}/10；经典「格局结构位主用」仅留在经典基线/取格口径中，不再作为 R12 第一相神。`);
   }
   const recordBlock=records.length
     ? `<div class="why-block"><div class="why-block-title">候选记录</div><div class="r12-record-list">${records.join('')}</div></div>`
     : expLogic(['本造未检出对应候选，记 0 分。']);
   const rules=[
+    '相神主次（R12独立）：按候选诊断质量排序，同五行取组内最高分，同分按木火土金水固定顺序；不沿用经典格局结构位主用。最高质量元素为 R12 第一相神，其余依次为次。',
+    '扶抑候选边界：日主自身（日干）不是外部扶抑候选，不能以日干透出充当比劫/印星；候选只按年/月/时干透出或四支藏干（含日支藏干）认定，日支同时可作为根气来源。',
     '透藏：透干优先；藏支强根仍记有力，不强制要求必须透出；原局无根不能靠大运虚浮替代。',
     '偏印格相神表含七杀（杀印相生），与正财/偏财/正官/伤官同入正式相神候选与正式总分；R12 仅作影子诊断展示。',
     '根气：强根 ≥0.60、中强根 0.40–0.59、有效根 0.30–0.39、微根 >0；同五行异阴阳按偏根折减。藏支按五行判定（如丙见藏丁即属藏支有根），多个透干柱位按是否靠近锚点任一命中判定贴邻。多根并存时全部根气仍累加计入根气总分（根多更能保根），但受损只判唯一「核心根」（记录中标注「·核心根」）：按同阴阳本气 → 同阴阳中气 → 同阴阳余气 → 异阴阳本气 → 异阴阳中气 → 异阴阳余气 的次序选取，同一档取计分权重更高者，再按年→月→日→时定序。',
@@ -7110,107 +7165,109 @@ function stepDimLines(st, r){
   const bases = st.effective_baselines || (r.luck && r.luck.baselines) || {};
   const he = st.luck_he || null;
   const heBits = [];
+  let heUntouched = [];
   if(he && he.groups && he.groups.length){
     heBits.push(`运支${st.zhi}与原局成${he.groups.map(g=>g.label).join('、')}${he.bound&&he.bound.length?`（合住${he.bound.join('、')}）`:''}`);
     const evLabel = e => `${e.relation_type}${(e.branches&&e.branches.length)?'·'+e.branches.join(''):''}`;
     const resolved = (he.resolved_events || []).map(evLabel);
     const remaining = (he.remaining_events || []).map(evLabel);
-    if(resolved.length) heBits.push(`解原局${resolved.join('、')}`);
-    if(remaining.length) heBits.push(`仍有未解化${remaining.join('、')}`);
-    else if(resolved.length) heBits.push('原局结构事件已全部解化');
+    heUntouched = (he.remaining_nonbranch_events || []).map(evLabel);
+    if(resolved.length) heBits.push(`解化原局地支事件：${resolved.join('、')}`);
+    if(remaining.length) heBits.push(`仍有未解化地支事件：${remaining.join('、')}`);
+    else if(resolved.length) heBits.push('原局参与合的地支事件已全部解化');
+    if(heUntouched.length) heBits.push(`另有天干结构事件${heUntouched.join('、')}不参与地支合解（不受影响）`);
   }
   const heNote = heBits.join('；');
   const baseMap = {'格局维护':'B_gj','日主喜用':'B_fit','病药':'B_bing','结构变化':'B_struct'};
+  const nv = x => (typeof x==='number' ? num2(x) : '—');
+  const fmtEv = ev => {
+    let extra='';
+    if(ev[0]==='penalty') extra=`（扣 ${num2(typeof ev[2]==='number'?ev[2]:0.2)}${ev[3]?`，${ev[3]}`:''}）`;
+    else if(ev[0]==='negative_half') extra=`（硬负面×0.5${ev[3]?`，${ev[3]}`:''}）`;
+    else if(ev[3]) extra=`（${ev[3]}）`;
+    return `${stepEventText(ev[0], ev[1], st, r, ev)}${extra}`;
+  };
+  const bingLabel = (r.bingyao_detail && r.bingyao_detail.bing_label) || '';
+  const bingIsGuansha = /伤官见官/.test(bingLabel);
+  const structureBaseWhy = (b) => {
+    const bits=[];
+    if(b===0.5) bits.push('原局「格局外协调」满分且本半段已无未解化中重度结构事件 → 结构基线0.50');
+    else if(b===0){
+      if(heUntouched.length) bits.push(`原局仍有未化解天干关键结构事件（${heUntouched.join('、')}）→ 结构基线0.00；天干事件不受运支${st.zhi}之合影响`);
+      else bits.push('原局结构有破或仍有未解决的中重度结构事件 → 结构基线0.00');
+    } else bits.push(`结构基线${nv(b)}`);
+    if(bingIsGuansha) bits.push('「伤官见官」属格局病（只在病药维度评估），不是6.2关键干支结构事件，不进入结构变化/合解清单');
+    return bits.join('；');
+  };
+  const bingBaseWhy = () => {
+    const bd=r.bingyao_detail||{};
+    return bd.baseline_reason || (bd.source==='none'?'格局忌神表未取到透干忌神，也无未化解中重度结构事件 → 病药基线0.50':'');
+  };
   return ['格局维护','日主喜用','病药','结构变化'].map(dim=>{
     const evs = (st.events && st.events[dim]) || [];
     const v = dims[dim];
     const valTxt = typeof v==='number' ? num2(v) : '—';
-    let desc;
-    let usedHeNote = false;
-    if(evs.length){
-      const hardNegEvs = evs.filter(ev=>ev[0]==='negative');
-      const halfNegEvs = evs.filter(ev=>ev[0]==='negative_half');
-      const penEvs = evs.filter(ev=>ev[0]==='penalty');
-      const posEvs = evs.filter(ev=>ev[0]==='positive');
-      desc = evs.map(ev=>{
-        const pref = ev[0]==='positive' ? '＋' : '−';
-        const extra = ev[0]==='penalty' ? `（小损扣 ${num2(typeof ev[2]==='number'?ev[2]:0.2)}）` : (ev[0]==='negative_half' ? '（硬负面·有合减半）' : '');
-        const heSuffix = ev[3] ? `〔${ev[3]}〕` : '';
-        return `${pref} ${stepEventText(ev[0], ev[1], st, r, ev)}${extra}${heSuffix}`;
-      }).join('；');
-      const posW = posEvs.length ? Math.max(...posEvs.map(ev=>typeof ev[2]==='number'?ev[2]:1)) : null;
-      const bBase = bases[baseMap[dim]];
-      const baseVal = posW!=null ? posW : bBase;
-      const deductionDim = (dim==='病药' || dim==='结构变化');
-      if(hardNegEvs.length){
-        const causes = hardNegEvs.map(ev=>stepEventText(ev[0], ev[1], st, r, ev)).join('；');
-        if(deductionDim){
-          const halfSum = halfNegEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.5),0);
-          const penSum = penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.2),0);
-          const baseTxt = posW!=null ? `正面分 ${num2(posW)}` : (typeof bBase==='number' ? `${dim==='结构变化'?'结构基线':'病药基线'} ${num2(bBase)}` : '原值');
-          const calcTxt = `${baseTxt} − 硬负面扣分 ${num2(hardNegEvs.length)}${halfSum?` − 硬负面减半扣分 ${num2(halfSum)}`:''}${penSum?` − 小损扣分 ${num2(penSum)}`:''} = ${typeof v==='number'?num2(v):'—'}`;
-          desc += `（硬负面按扣分计入、最低不设 0 分，可为负；${causes}；计分：${calcTxt}）`;
-        } else {
-          desc += posEvs.length
-            ? `（本维取 0 的直接原因：${causes}；硬负面优先，正面事件不抵消${penEvs.length||halfNegEvs.length?'；其余项仅列触发，不重复扣':''}）`
-            : `（负面事件触发，本维取 0；原因：${causes}${penEvs.length||halfNegEvs.length?'；其余项仅列触发，不重复扣':''}）`;
-        }
-      } else if(halfNegEvs.length){
-        const causes = halfNegEvs.map(ev=>stepEventText(ev[0], ev[1], st, r, ev)).join('；');
-        let calcTxt='';
-        if(typeof v==='number'){
-          const baseName = dim==='结构变化' ? '结构基线' : (dim==='病药' ? '病药基线' : '基线');
-          const baseTxt = posW!=null ? `正面分 ${num2(posW)}` : (typeof bBase==='number' ? `${baseName} ${num2(bBase)}` : '原值');
-          if(deductionDim){
-            const halfSum = halfNegEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.5),0);
-            const penSum = penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.2),0);
-            calcTxt = `计分：${baseTxt} − 硬负面减半扣分 ${num2(halfSum)}${penSum?` − 小损扣分 ${num2(penSum)}`:''} = ${num2(v)}`;
-          } else {
-            calcTxt = `计分：${baseTxt} × 0.5${penEvs.length?` − 小损扣分 ${num2(penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0),0))}`:''} = ${num2(v)}`;
-          }
-        }
-        desc += deductionDim
-          ? `（硬负面因参与方有合按 ×0.5 扣分，最低不设 0 分、可为负；${causes}${calcTxt?`；${calcTxt}`:''}）`
-          : `（硬负面因参与方有合而影响减半，不直接取 0；${causes}${calcTxt?`；${calcTxt}`:''}）`;
-      } else if(penEvs.length){
-        const penSum = penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.2),0);
-        let calcTxt = '';
-        if(typeof v==='number' && typeof baseVal==='number'){
-          calcTxt = `${posW!=null?`正面分 ${num2(posW)}`:(dim==='结构变化'?`结构基线 ${num2(bBase)}`:`基线 ${num2(bBase)}`)} − 小损扣分 ${num2(penSum)} = ${num2(v)}`;
-        }
-        desc += `（小损为扣分项、不触发一票否决${calcTxt?`；计分：${calcTxt}`:''}${v<0?'（可为负）':''}）`;
-      } else if(evs.length>1){
-        desc += '（同维多条正面事件取最高权重，不重复累加）';
+    const hardNeg = evs.filter(ev=>ev[0]==='negative');
+    const halfNeg = evs.filter(ev=>ev[0]==='negative_half');
+    const pen = evs.filter(ev=>ev[0]==='penalty');
+    const pos = evs.filter(ev=>ev[0]==='positive');
+    const posW = pos.length ? Math.max(...pos.map(ev=>typeof ev[2]==='number'?ev[2]:1)) : null;
+    const bBase = bases[baseMap[dim]];
+    const baseVal = posW!=null ? posW : bBase;
+    const hardSum = hardNeg.length; // 每项硬负面全额 1.00
+    const halfSum = halfNeg.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.5),0);
+    const penSum = pen.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.2),0);
+    const deductionDim = (dim==='病药' || dim==='结构变化');
+    const bingUsesHe = !!(r.bingyao_detail && r.bingyao_detail.source==='secondary');
+    const baseName = dim==='结构变化' ? '结构基线' : (dim==='病药' ? '病药基线' : '基线');
+    const htmlParts=[];
+    let formula='';
+    const sources=[];
+    if(deductionDim && typeof v==='number'){
+      const baseLabel = posW!=null ? `正面底分 ${nv(posW)}` : `${baseName} ${nv(bBase)}`;
+      formula = `${baseLabel} − 硬负面 ${nv(hardSum)} − 有合减半硬负面 ${nv(halfSum)} − 小损 ${nv(penSum)} = ${nv(v)}`;
+      if(posW!=null){
+        sources.push(`底分 ${nv(posW)}：${pos.map(fmtEv).join('；')}（同维多条正面取最高权重，不叠加）`);
+        if(dim==='结构变化' && bBase===0) sources.push(`结构基线为0：${structureBaseWhy(0)}；本半段有喜用助结构，仍按正面底分计`);
+      } else {
+        let baseLine=`底分 ${nv(bBase)}：无正面事件，取${baseName}`;
+        if(dim==='结构变化') baseLine+=`（${structureBaseWhy(bBase)}）`;
+        else if(dim==='病药') baseLine+=`（${bingBaseWhy()||'—'}）`;
+        sources.push(baseLine);
       }
-      const bingUsesHe = !!(r.bingyao_detail && r.bingyao_detail.source==='secondary');
-      if(heNote && ((dim==='病药' && bingUsesHe) || dim==='结构变化')){
-        desc += (dim==='结构变化' && posEvs.length)
-          ? `（本半段：${heNote}；未解化项仅说明原局结构基线未清零，本半段仍按喜用助结构正面计分）`
-          : `（本半段：${heNote}）`;
-        usedHeNote = true;
+      if(hardNeg.length) sources.push(`硬负面 −${nv(hardSum)}：${hardNeg.map(fmtEv).join('；')}（每项按1.00全额扣）`);
+      if(halfNeg.length) sources.push(`有合减半硬负面 −${nv(halfSum)}：${halfNeg.map(fmtEv).join('；')}（原硬负面1.00×0.5）`);
+      if(pen.length) sources.push(`小损 −${nv(penSum)}：${pen.map(fmtEv).join('；')}`);
+      if(!hardNeg.length && !halfNeg.length && !pen.length) sources.push('硬负面 0：本半段无硬负面、无有合减半、无小损扣分');
+      if(heNote && ((dim==='病药' && bingUsesHe) || dim==='结构变化')) sources.push(`本半段合解说明：${heNote}`);
+    } else if(evs.length){
+      if(hardNeg.length){
+        formula = `底分 ${nv(baseVal)} × 0 = 0（硬负面优先，正面不抵消）`;
+        sources.push(`硬负面：${hardNeg.map(fmtEv).join('；')}`);
+        if(pos.length) sources.push(`其余正面仅列触发、不抵消：${pos.map(fmtEv).join('；')}`);
+      } else if(halfNeg.length){
+        formula = `底分 ${nv(baseVal)} × 0.5${pen.length?` − 小损 ${nv(penSum)}`:''} = ${nv(v)}`;
+        sources.push(`底分 ${nv(baseVal)}：${posW!=null?`正面 ${nv(posW)}`:`${baseName} ${nv(bBase)}`}`);
+        sources.push(`有合减半：${halfNeg.map(fmtEv).join('；')}（本维硬负面不直接归0，按原底分×0.5）`);
+        if(pen.length) sources.push(`小损 −${nv(penSum)}：${pen.map(fmtEv).join('；')}`);
+      } else if(pen.length){
+        formula = `底分 ${nv(baseVal)} − 小损 ${nv(penSum)} = ${nv(v)}`;
+        sources.push(`底分 ${nv(baseVal)}：${posW!=null?pos.map(fmtEv).join('；'):`取${baseName} ${nv(bBase)}`}`);
+        sources.push(`小损 −${nv(penSum)}：${pen.map(fmtEv).join('；')}`);
+      } else {
+        formula = `底分 ${nv(baseVal)} = ${nv(v)}`;
+        sources.push(`正面事件：${pos.map(fmtEv).join('；')}（同维多条正面取最高权重，不叠加）`);
+        if(bBase!=null) sources.push(`本半段${baseName} ${nv(bBase)} 仅作无正面时的底分，本半段已有正面事件不取基线`);
       }
     } else {
-      const b = bases[baseMap[dim]];
-      const bingUsesHe = !!(r.bingyao_detail && r.bingyao_detail.source==='secondary');
-      if(dim==='病药' && heNote && b!=null && bingUsesHe){
-        const origB = r.luck && r.luck.baselines ? r.luck.baselines.B_bing : null;
-        const tail = b===1 ? '病去为愈，本半段病药基线恢复 1.00' : (origB===0 && b===0.5 ? '本半段病药基线恢复 0.50' : (b===0 ? '本半段病药基线仍为 0' : `本半段病药基线 ${num2(b)}`));
-        desc = `无新触发事件，取本半段病药基线 ${num2(b)}（${heNote} → ${tail}）`;
-        usedHeNote = true;
-      } else if(dim==='结构变化' && heNote && typeof b==='number'){
-        desc = `无触发事件，取本半段结构基线 ${num2(b)}（${heNote}${b===0.5?'；原局「格局外协调」满分且本半段已无未解化中重度事件':'；原局结构有破或本半段仍有未解化中重度事件'}）`;
-        usedHeNote = true;
-      } else if(dim==='病药' && r.bingyao_detail && r.bingyao_detail.baseline_reason && b!=null){
-        desc = `无新触发事件，取原局病药基线 ${num2(b)}（${r.bingyao_detail.baseline_reason}）`;
-      } else if(dim==='结构变化' && typeof b==='number' && b===0.5){
-        desc = `无触发事件，取结构基线 0.50（原局「格局外协调」满分且无未化解中重度「格局外协调/关键干支结构」事件）`;
-      } else if(dim==='结构变化' && b===0){
-        desc = `无触发事件，取结构基线 0.00（原局结构有破或有未化解中重度「格局外协调/关键干支结构」事件）`;
-      } else {
-        desc = `无触发事件，取基线 ${b==null?'—':num2(b)}`;
-      }
+      formula = `无触发事件 → 取本半段${baseName} ${nv(bBase)} = ${nv(v)}`;
+      if(dim==='病药') sources.push(`病药基线来源：${bingBaseWhy()||'—'}`);
+      else if(dim==='结构变化') sources.push(`结构基线来源：${structureBaseWhy(bBase)}`);
+      if(heNote && ((dim==='病药' && bingUsesHe) || dim==='结构变化')) sources.push(`本半段合解说明：${heNote}`);
     }
-    return `<li><b>${dim} ${valTxt}</b>：${esc(desc)}</li>`;
+    htmlParts.push(`<div class="step-formula"><b>公式</b>：${esc(formula)}</div>`);
+    if(sources.length) htmlParts.push(`<ul class="step-src">${sources.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+    return `<li><b>${dim} ${valTxt}</b><div class="step-calc">${htmlParts.join('')}</div></li>`;
   });
 }
 function exp52(r){
@@ -7226,6 +7283,7 @@ function exp52(r){
     '病药基线：格局重病（如伤官见官透干有根、未得有效救应）→ 0；仅轻病且原局已有透干有根救神 → 0.50；无透干格局忌神时，若存在未化解的「格局外协调/关键干支结构」中重度事件 → 0，否则 → 0.50。后5年运支参与合且把原局全部未解化中重度结构事件解化时，本半段病药达到“病去为愈”→ 基线直接取 1.00（不再用喜用0.55压低）；仍有未解化事件则维持 0。前5年/后5年分别按所在半段判断，互不挪用。',
     '次要结构病口径：若格局忌神表未取到透干忌神（无格局病），但原局存在未化解的「格局外协调/关键干支结构」中重度事件，则按该事件记病。后5年地支半段计「大运地支冲原局日支/月支」或「大运地支害月令/格神正根、相神正根」→ 负面（病药受损，且半段不再计喜用解病）；前5年天干半段运干五合绊住调候用神/相神 → 负面（药神/用神被合绊）。未全部解化时，其余半段命中岁运喜用且未命中岁运忌神、且本半段无未减半的病药硬负面事件 → 正面（喜用解病，按喜用顺位 1.00 / 0.75 / 0.55），否则取基线。',
     '结构变化（前5年天干半段计天干相冲、运干五合绊用神；后5年地支半段计地支六冲、六害、三刑/相刑、自刑；两半段都含喜用助结构正面）：以正面分或结构基线为底，再减去硬负面、有合减半硬负面与小损扣分；病药与结构变化最低不设 0 分，扣分可以超过正面分/基线而为负值（单步质量 p 仍截断在 0–1）。病药看原局病处是否解除/药神是否到位（全部解化记 1.00），并减病神被引动、药神被合绊、冲害病处等扣分；结构变化只看本半段结构增减（有喜用助结构取正面权重、无破中性基线 0.50，再扣冲刑害/合绊小损，不把病愈重复给满分）。',
+    '事件归属：结构变化/病药合解只清点 6.1/6.2 中「带地支参与」的结构事件；无地支参与的天干关键结构（如月干戊克时干壬的「比劫夺财」）不会被地支合住或解化，也不列进「仍有未解化」清单，只按原样计入原局结构基线。格局病「伤官见官」属于病药维度（来源于格局忌神表），不是 6.2 关键干支结构事件，不参与结构变化计分，也不会被大运地支合解。',
     '天干相冲与五合绊用神（前5年）：① 相冲只论甲庚、乙辛、丙壬、丁癸；天干层面只有冲「透出的格神（非禄刃格）」或「透出的相神」才算冲格局用神 → 硬负面；冲普通月干（月干并非格神/相神透干）、冲其余原局天干（含禄刃格冲日主而不涉相神透干）→ 天干相冲小损，每项扣 0.30（有合减半 0.15）。② 运干与原局非日干天干成五合（甲己、乙庚、丙辛、丁壬、戊癸）且被合干为调候用神（主/次用天干）、相神透干、格神透干或喜用透干 → 合绊用神，结构小损每项扣 0.20；其中合绊调候用神或相神，同时在病药维记「药神/用神被合绊」负面。',
     '地支六冲、六害与刑（后5年）：硬负面——① 大运地支冲原局月令（月支/格神正根）；② 大运地支害原局月令（月支/格神正根，如申亥相害）；③ 大运地支补齐原局三刑全组（寅巳申 / 丑戌未），或原局已有三刑全组、大运再见其中一支（三刑加剧），且三刑全组涉及月令（原局月支在全组内）。小损扣分（不直接清零）——④ 大运地支冲其他地支，按所伤格局根气分级：格神同阴阳本气/中气/余气根（非月令）每项扣 0.40；格神异阴阳本气/中气/余气根（旁根）每项扣 0.30；相神同阴阳根（本/中/余）每项扣 0.30；相神异阴阳旁根不升格为格局根气；未涉以上根气每项扣 0.30；⑤ 大运地支害其他地支：害格神同阴阳根/相神正根按上项根气扣分，普通六害每项扣 0.20；⑥ 三刑全组不涉及月令，每项扣 0.40；⑦ 大运地支与原局支构成相刑（子卯、寅巳、巳申、丑戌、戌未；已计入三刑全组时不重复），每项扣 0.20；⑧ 大运地支与原局同属自刑支（辰、午、酉、亥）构成自刑，每项扣 0.20。三刑全组内的寅申 / 丑未冲并入三刑一次，不重复扣六冲。',
     '有合先论合（天干与地支同规）：不论天干五合还是地支六合、三合全组、半三合（生旺两支或旺墓两支，如寅午、午戌、巳酉、酉丑；不含无中神的拱合如寅戌、巳丑）、三会全组，有合时仍考虑冲、刑、害的负向影响，但对应扣分减半：六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10，六害按原档×0.5；硬负面×0.5 扣分（扣 0.50 而非 1.00）。原局未解化中重度结构事件只要有参与支被合住，本半段视为已解，剩余未解事件清空时病药按 1.00 回补（病去为愈）、结构变化按 0.50 回补，仍有未解事件则维持 0；解化原局旧事件不豁免本半段运支新触发的冲刑害扣分。',

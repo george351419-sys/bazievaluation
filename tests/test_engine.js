@@ -128,8 +128,8 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
 test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候次用救应分别判定', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
     chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
-  // 宋子文：透干扶抑候选庚与乙五合未化，仅因合绊记轻微受损
-  const r1 = ov('甲午 乙亥 庚申 己卯');
+  // 透干扶抑候选庚（非日干）与乙五合未化，仅因合绊记轻微受损
+  const r1 = ov('乙卯 庚辰 壬子 庚子');
   const f1 = Object.fromEntries(r1.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
   assert.strictEqual(f1['庚'].visible, true);
   assert.strictEqual(f1['庚'].damage.he_bound, true);
@@ -227,23 +227,23 @@ test('R12 岁运耦合状态：藏支有根分类处理，原局无根只靠岁�
   assert.ok(x2['己'].luck_coupling.luck_zhi_hits > 0);
   assert.strictEqual(x2['己'].luck_coupling.status, 'natal_root_luck_root');
   assert.strictEqual(x2['己'].luck_coupling.positive, true);
-  // 虞洽卿：庚透干无根，仅岁运天干再透 → 虚浮不加分
-  const r3 = ov('丁卯 丙午 庚午 己卯');
+  // 辛透干无根（非日干），仅岁运天干再透 → 虚浮不加分
+  const r3 = ov('戊辰 癸亥 壬辰 辛未');
   const f3 = Object.fromEntries(r3.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
-  assert.strictEqual(f3['庚'].visible, true);
-  assert.strictEqual(f3['庚'].root, 0);
-  assert.ok(f3['庚'].luck_coupling.luck_gan_hits > 0);
-  assert.strictEqual(f3['庚'].luck_coupling.luck_zhi_hits, 0);
-  assert.strictEqual(f3['庚'].luck_coupling.status, 'luck_floating');
-  assert.strictEqual(f3['庚'].luck_coupling.positive, false);
-  // 杜月笙：乙透干无根，岁运地支补根 → 单列虚透补根 +1
-  const r4 = ov('戊子 庚申 乙丑 壬午');
+  assert.strictEqual(f3['辛'].visible, true);
+  assert.strictEqual(f3['辛'].root, 0);
+  assert.ok(f3['辛'].luck_coupling.luck_gan_hits > 0);
+  assert.strictEqual(f3['辛'].luck_coupling.luck_zhi_hits, 0);
+  assert.strictEqual(f3['辛'].luck_coupling.status, 'luck_floating');
+  assert.strictEqual(f3['辛'].luck_coupling.positive, false);
+  // 庚透干无根（非日干），岁运地支补根 → 单列虚透补根 +1
+  const r4 = ov('庚寅 戊寅 壬午 丙午');
   const f4 = Object.fromEntries(r4.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
-  assert.strictEqual(f4['乙'].visible, true);
-  assert.strictEqual(f4['乙'].root, 0);
-  assert.ok(f4['乙'].luck_coupling.luck_zhi_hits > 0);
-  assert.strictEqual(f4['乙'].luck_coupling.status, 'luck_root_supplied');
-  assert.strictEqual(f4['乙'].luck_coupling.positive, true);
+  assert.strictEqual(f4['庚'].visible, true);
+  assert.strictEqual(f4['庚'].root, 0);
+  assert.ok(f4['庚'].luck_coupling.luck_zhi_hits > 0);
+  assert.strictEqual(f4['庚'].luck_coupling.status, 'luck_root_supplied');
+  assert.strictEqual(f4['庚'].luck_coupling.positive, true);
 });
 test('R12 藏支同五行异阴阳、多透干柱位与原局未见候选护栏', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
@@ -314,11 +314,13 @@ test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，
   assert.strictEqual(x3['壬'].position_pillar, 'year');
   assert.strictEqual(x3['壬'].position_anchor_pillar, 'month');
   assert.strictEqual(x3['壬'].adjacent_to_anchor, true);
-  // 陆维屏：格神藏月令的“仅月干相神算贴邻”只限制相神，不限制扶抑候选按正常柱距判贴邻
+  // 陆维屏：格神藏月令的“仅月干相神算贴邻”只限制相神，不限制扶抑候选按正常柱距判贴邻；
+  // 日干癸不再作为透干扶抑候选，癸改以藏支记录（月支申/时支辰之根），位置仍按正常柱距判定
   const r4 = ov('乙未 甲申 癸巳 丙辰');
   const f4 = Object.fromEntries(r4.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
-  assert.strictEqual(f4['癸'].pillar, 'day');
-  assert.strictEqual(f4['癸'].adjacent_to_anchor, true);
+  assert.strictEqual(f4['癸'].visible, false);
+  assert.strictEqual(f4['癸'].pillar, 'month');
+  assert.strictEqual(f4['癸'].adjacent_to_anchor, false);
   const x4 = Object.fromEntries(r4.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
   assert.strictEqual(x4['乙'].position_note, '主相神沿用格局详情贴邻结论（未计贴近）');
   assert.strictEqual(x4['癸'].position_note, '格神藏月令，仅月干相神算贴邻');
@@ -500,7 +502,8 @@ test('R12 贴邻锚点：透干按格神天干柱位，藏支按格神同阴阳�
   const fuyi = Object.fromEntries(r.yonghen_diagnosis.fuyi.map(x=>[x.stem, x]));
   assert.strictEqual(fuyi.乙.position_pillar, 'month');
   assert.strictEqual(fuyi.乙.adjacent_to_anchor, true);
-  assert.strictEqual(fuyi.癸.adjacent_to_anchor, false);
+  assert.strictEqual(fuyi.甲.position_pillar, 'hour');
+  assert.strictEqual(fuyi.甲.adjacent_to_anchor, false);
 });
 test('R12 调候方向支持精确到天干 + 藏支位置只看同阴阳核心根（乙巳 甲申 庚午 丁丑）', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'female', parentBranches:[], errorMinutes:30,
@@ -1986,9 +1989,37 @@ test('备选相神分层：主相神透干、备选仅藏支时不跨层判相�
   const st = r.luck.steps.find(s=>s.gan==='庚' && s.zhi==='辰');
   assert.ok(st && st.zhi_step && st.zhi_step.luck_he);
   assert.strictEqual(st.zhi_step.luck_he.groups[0].label, '辰酉六合');
-  const rem = st.zhi_step.luck_he.remaining_events.find(e=>e.id==='stemstr:比劫夺财:month:hour');
-  assert.ok(rem, '无地支参与的天干比劫夺财不应被辰酉六合解化');
-  assert.deepStrictEqual(rem.branches, []);
+  assert.strictEqual(st.zhi_step.luck_he.remaining_events.length, 0, '辰酉六合只清点有地支参与的未解结构事件');
+  const nonbranch = st.zhi_step.luck_he.remaining_nonbranch_events.find(e=>e.id==='stemstr:比劫夺财:month:hour');
+  assert.ok(nonbranch, '无地支参与的天干比劫夺财应单独列为 nonbranch，不被地支合解');
+  assert.deepStrictEqual(nonbranch.branches, []);
+});
+test('第42轮：R12相神独立排序、扶抑排除日干、天干结构不参与地支合解', () => {
+  const r = eng.computeAll({dateTime:'1990-02-13T16:53',timeType:'trueSolar',longitude:121.42,sex:'male',parentBranches:[],errorMinutes:30});
+  // 1) R12 相神按诊断质量独立排序：丙/丁火 7.0 > 壬水 3.5，不被经典结构位主壬覆盖
+  const rank = r.yonghen_diagnosis.geju_quality_rank;
+  assert.strictEqual(rank[0].wuxing, '火');
+  assert.ok(rank[0].stems.includes('丙') && rank[0].stems.includes('丁'));
+  assert.strictEqual(rank[0].quality_score, 7);
+  assert.strictEqual(rank[1].wuxing, '水');
+  assert.strictEqual(rank[1].quality_score, 3.5);
+  // 2) 扶抑协同不把日干己土当作透干候选
+  const fuyi = r.yonghen_diagnosis.fuyi;
+  const ji = fuyi.find(x=>x.stem==='己');
+  assert.ok(ji, '年支午藏己土仍可作为藏支候选');
+  assert.strictEqual(ji.visible, false, '日干己土不得记为透干扶抑候选');
+  assert.strictEqual(ji.pillar, 'year');
+  assert.ok(fuyi.every(x=>x.stem!=='己'||!x.visible), '扶抑候选不得以日干本身为透干记录');
+  assert.strictEqual(r.r12_track.best.fuyi_diagnosis, 7);
+  assert.strictEqual(r.r12_track.parts['4.3'], 6.4, '扶抑协同=0.7×7+0.3×(2/4×10)=6.4');
+  // 3) 天干比劫夺财不参与辰酉六合：单独留档 nonbranch，remaining_events 为空
+  const st = r.luck.steps.find(s=>s.gan==='庚' && s.zhi==='辰');
+  const he = st.zhi_step.luck_he;
+  assert.strictEqual(he.groups[0].label, '辰酉六合');
+  assert.strictEqual(he.remaining_events.length, 0);
+  assert.ok(he.remaining_nonbranch_events.some(e=>e.id==='stemstr:比劫夺财:month:hour'));
+  // 结构基线仍为0（由未解天干事件导致），不因此被误抹平
+  assert.strictEqual(st.zhi_step.effective_baselines.B_struct, 0);
 });
 test('格局五档：败中有救·救应有效=13，仅部分救应=9，4.2 两档均维持状态/完整度1', () => {
   const mk = (s) => ({year:{gan:s.slice(0,1),zhi:s.slice(1,2)},month:{gan:s.slice(3,4),zhi:s.slice(4,5)},day:{gan:s.slice(6,7),zhi:s.slice(7,8)},hour:{gan:s.slice(9,10),zhi:s.slice(10,11)}});
