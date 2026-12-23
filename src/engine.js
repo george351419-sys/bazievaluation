@@ -2249,7 +2249,9 @@ function createEngine(DATA){
       const hePartner=primaryHe?primaryHe.he_partner:null, hePartnerPillar=primaryHe?primaryHe.he_partner_pillar:null,
         heSourcePillar=primaryHe?primaryHe.he_source_pillar:null, heRole=primaryHe?primaryHe.he_role:null;
       const heRescueJi=primaryHe?primaryHe.he_rescue_ji:false, heHua=primaryHe?primaryHe.he_hua:false, heBound=primaryHe?primaryHe.he_bound:false;
-      const smashed=(heu.geju.xiang_root_smashed||[]).includes(rec.stem);
+      // 「相神根支俱冲」是主相神专属条件：只作用于相神组（且 stem===main_xiang_stem 已在 xiang_root_smashed 内），
+      // 不向同字的扶抑/调候候选扩散，避免给非相神候选误贴“相神根支俱冲”并重复扣档。
+      const smashed=role==='geju_xiang' && (heu.geju.xiang_root_smashed||[]).includes(rec.stem);
       const rootEvs=rec.root_evidence||[];
       const rootClashed=rootEvs.some(e=>e.clashed);
       const branchBanGroups=heGroups.filter(g=>g.ban && ['六合','三合','三会'].includes(g.type));
@@ -2289,7 +2291,7 @@ function createEngine(DATA){
         flags:[
           ...(controller_threat?[`忌神五行${controller}${ctrlVisible?(ctrlRoot>=0.6?'透干强根':'透干有根'):'藏支成势'}`]:[]),
           ...(rescueEffective?['有有效救应，受损减轻']:[]),
-          ...heEvents.map(ev=>{const pl={year:'年',month:'月',day:'日',hour:'时'}[ev.he_source_pillar]||''; return `天干五合${rec.stem}${ev.he_partner}（${pl}干·${ev.he_role||'other'}${ev.he_rescue_ji?'·合去忌神不扣':ev.he_hua?'·合化不扣':ev.he_bound?'·合绊':''}）`;}),
+          ...heEvents.map(ev=>{const pl={year:'年',month:'月',day:'日',hour:'时'}[ev.he_source_pillar]||''; const roleCn={day:'日主',ge:'格神',xiang:'相神',ji:'忌神',other:'他干'}[ev.he_role]||'他干'; return `天干五合${rec.stem}${ev.he_partner}（${pl}干·${roleCn}${ev.he_rescue_ji?'·合去忌神不扣':ev.he_hua?'·合化不扣':ev.he_bound?'·合绊':''}）`;}),
           ...(branchBound?[`地支${branchHeType}绊根（${branchHeBranches.join('、')}）`]:[]),
           ...(smashed?['相神根支俱冲']:[]),
           ...(rootClashed?['根支逢冲']:[])

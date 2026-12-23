@@ -20,6 +20,9 @@ import engineDefault, {
   type XiyongDirectionResult,
   type XiyongModule,
   type SchoolPreference,
+  type YonghenRecord,
+  type R12Damage,
+  type R12LuckCoupling,
 } from '../src/engine';
 
 const school: SchoolPreference = 'tiaohou';
@@ -72,4 +75,14 @@ const favored: string[] = direction.favored.concat(direction.secondary, directio
 const stem: string = constants.STEMS[0];
 const engineDefaultCheck: Engine = engineDefault.createEngine(data);
 const defaultDirection: XiyongDirectionResult = engineDefault.findXiyong(result);
-void [mingjuLow, zeri, found, direction2, direction3, direction4, favored, stem, engineDefaultCheck, defaultDirection];
+const yhRecords: YonghenRecord[] = (result.yonghen_diagnosis && result.yonghen_diagnosis.fuyi) || [];
+if (yhRecords.length) {
+  const dmg: R12Damage = yhRecords[0].damage;
+  const luck: R12LuckCoupling = yhRecords[0].luck_coupling;
+  const ctrlStem: string | null = dmg.controller_stem;
+  const lvl: 'strong' | 'moderate' | 'light' | 'none' = dmg.damage_level;
+  const evtRole: 'day' | 'ge' | 'xiang' | 'ji' | 'other' | null = dmg.he_role;
+  const positive: boolean = luck.positive;
+  void [ctrlStem, lvl, evtRole, positive];
+}
+void [mingjuLow, zeri, found, direction2, direction3, direction4, favored, stem, engineDefaultCheck, defaultDirection, yhRecords];

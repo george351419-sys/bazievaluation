@@ -54,6 +54,57 @@ export interface GeQualityShadow {
   note: string;
 }
 
+export type R12PillarKey = 'year' | 'month' | 'day' | 'hour';
+
+export interface R12HeEvent {
+  he_partner: HeavenlyStem;
+  he_partner_pillar: R12PillarKey;
+  he_source_pillar: R12PillarKey;
+  /** 合伴在格局中的角色：日主/格神/相神/忌神/他干（UI 文案映射为中文） */
+  he_role: 'day' | 'ge' | 'xiang' | 'ji' | 'other';
+  he_bound: boolean;
+  he_rescue_ji: boolean;
+  he_hua: boolean;
+}
+
+export interface R12Damage {
+  controller: string | null;
+  /** 可见克神取根气最高干；非调候候选无可见克神时为 null；调候无可见克神时回填代表干 */
+  controller_stem: HeavenlyStem | null;
+  controller_visible: boolean;
+  controller_root: number;
+  controller_threat: boolean;
+  he_partner: HeavenlyStem | null;
+  he_partner_pillar: R12PillarKey | null;
+  he_source_pillar: R12PillarKey | null;
+  he_role: 'day' | 'ge' | 'xiang' | 'ji' | 'other' | null;
+  he_bound: boolean;
+  he_rescue_ji: boolean;
+  he_hua: boolean;
+  he_events: R12HeEvent[];
+  smashed: boolean;
+  root_clashed: boolean;
+  branch_bound: boolean;
+  branch_he_type: '六合' | '三合' | '三会' | null;
+  branch_he_branches: string[];
+  rescue_effective: boolean;
+  rescue_scope: 'none' | 'stem' | 'branch' | null;
+  damage_level: 'strong' | 'moderate' | 'light' | 'none';
+  flags: string[];
+}
+
+export interface R12LuckCoupling {
+  status: 'absent' | 'unknown' | 'no_luck_signal' | 'natal_root_luck_absent' | 'luck_floating'
+    | 'natal_root_luck_transparent' | 'natal_root_luck_root'
+    | 'natal_visible_luck_root' | 'natal_visible_luck_transparent' | 'luck_root_supplied';
+  luck_gan_hits: number;
+  luck_zhi_hits: number;
+  positive: boolean;
+  age_weight: number;
+  /** 命中的大运步中是否有落在 20–50 岁窗口；luck/steps 未知时缺省 */
+  in_age_window?: boolean;
+}
+
 export interface YonghenRecord {
   stem: HeavenlyStem;
   element: string;
@@ -75,8 +126,8 @@ export interface YonghenRecord {
   role: 'geju_xiang' | 'tiaohou' | 'fuyi';
   adjacent_to_anchor: boolean;
   adjacent_pillar: 'year' | 'month' | 'day' | 'hour' | null;
-  damage: Record<string, unknown>;
-  luck_coupling: Record<string, unknown>;
+  damage: R12Damage;
+  luck_coupling: R12LuckCoupling;
   quality_score: number;
 }
 

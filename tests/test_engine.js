@@ -165,8 +165,9 @@ test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候
   assert.strictEqual(f5['壬'].damage.he_partner_pillar, 'hour');
   assert.strictEqual(f5['壬'].damage.damage_level, 'light');
   assert.strictEqual(f5['壬'].quality_score, 8);
-  assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('年干·ge·合去忌神不扣')>=0));
-  assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('日干·ge·合绊')>=0));
+  assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('年干·格神·合去忌神不扣')>=0));
+  assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('日干·格神·合绊')>=0));
+  assert.ok(!f5['壬'].damage.flags.some(f=>/(·)(day|ge|xiang|ji|other)(·|）)/.test(f)), '五合受损说明不得暴露内部角色代码');
   // 郑正秋：调候主用丁有地支救应，次用庚无救应，不得继承主用救应
   const r4 = ov('庚寅 甲申 甲申 甲戌');
   const th4 = r4.yonghen_diagnosis.tiaohou_records;
@@ -354,6 +355,43 @@ test('R12 通用克神按柱位排除日主：可见克神取根气最高干且 
   const x4 = r4.yonghen_diagnosis.fuyi.find(z => z.stem === '己');
   assert.strictEqual(x4.damage.controller_visible, false);
   assert.strictEqual(x4.damage.controller_stem, null);
+});
+test('R12 受损归属：主相神根支俱冲只作用于相神组候选，不扩散到同字扶抑/调候候选', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  // 辛未 辛丑 庚戌 庚辰：正印格主相神癸根支俱冲，扶抑同字候选癸不应继承“相神根支俱冲”
+  const r = ov('辛未 辛丑 庚戌 庚辰');
+  const x = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(z=>[z.stem,z]));
+  const f = Object.fromEntries(r.yonghen_diagnosis.fuyi.map(z=>[z.stem,z]));
+  assert.strictEqual(x['癸'].damage.smashed, true);
+  assert.ok(x['癸'].damage.flags.includes('相神根支俱冲'));
+  assert.strictEqual(f['癸'].damage.smashed, false);
+  assert.ok(!f['癸'].damage.flags.includes('相神根支俱冲'));
+  assert.strictEqual(f['癸'].damage.root_clashed, true);
+  assert.ok(f['癸'].damage.flags.includes('根支逢冲'));
+  // 壬寅 乙巳 癸亥 庚申：主相神壬根支俱冲，扶抑壬同为“根支逢冲”但不带相神专属标记
+  const r2 = ov('壬寅 乙巳 癸亥 庚申');
+  const x2 = Object.fromEntries(r2.yonghen_diagnosis.geju_xiang.map(z=>[z.stem,z]));
+  const f2 = Object.fromEntries(r2.yonghen_diagnosis.fuyi.map(z=>[z.stem,z]));
+  assert.strictEqual(x2['壬'].damage.smashed, true);
+  assert.strictEqual(f2['壬'].damage.smashed, false);
+});
+test('R12 方向支持：扶抑反向不撤销格局/调候合格支持分，记录保留 against_fuyi 与 qualified_support', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0], zhi:pillars.split(' ')[i][1]}]))});
+  const r = ov('甲戌 戊辰 戊申 壬子');
+  const x = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(z=>[z.stem,z]));
+  assert.strictEqual(x['甲'].against_fuyi, true);
+  assert.deepStrictEqual(x['甲'].qualified_support, ['geju','tiaohou']);
+  const bc = x['甲'].damage, lc = x['甲'].luck_coupling;
+  const base = x['甲'].visible ? (x['甲'].root>=0.60?7:x['甲'].root>=0.40?5.5:x['甲'].root>=0.30?4.5:x['甲'].root>0?3.0:1.5) : 0;
+  const dim = x['甲'].qualified_support.length;
+  const dirBonus = dim>=2?1:dim===1?0.5:0;
+  const adjBonus = x['甲'].adjacent_to_anchor?1:0;
+  const pen = bc.damage_level==='strong'?1.5:bc.damage_level==='moderate'?1:bc.damage_level==='light'?0.5:0;
+  const luckBonus = lc.positive?1*(lc.age_weight??1):lc.status==='natal_root_luck_absent'?-0.5:0;
+  const expected = Math.round(Math.max(0,Math.min(10, base+dirBonus+adjBonus-pen+luckBonus))*100)/100;
+  assert.strictEqual(x['甲'].quality_score, expected, '扶抑反向时仍按合格支持派数计方向加分');
 });
 test('R12 真破格边界：状态分归零，格局核心按原始 P+F 拆分且与 raw_scores 一致', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,

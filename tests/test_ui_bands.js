@@ -132,6 +132,11 @@ assert(src.includes('藏支有根，大运补根') && src.includes('虚透无根
 assert(src.includes('if(x.absent){') && src.includes('原局未见，固定 0 分') && src.includes('原局未见，不计方向支持') && src.includes('藏支按五行判定'), 'R12 未见候选 UI 零分护栏或藏支五行口径说明缺失');
 assert(src.includes('vps.length>1') && src.includes('x.adjacent_pillar||x.pillar'), 'R12 多透干柱位展示或贴邻柱位回退缺失');
 assert(src.includes('调候自身判定') && src.includes('未构成受克时不套用通用透干克扣分') && src.includes('不强行按月份锚定'), 'R12 调候受克范围或外格无锚说明缺失');
+// 第二十八轮：方向支持口径须与实现一致（合格支持派计分、扶抑反向只提示不撤销）；相神根支俱冲归属主相神；未见候选不显示贴邻远近
+assert(src.includes('命中 2 派及以上 +1、仅 1 派 +0.5') && src.includes('不撤销格局/调候已给的合格支持分') && !src.includes('方向冲突时不给同向加分'), 'R12 方向支持说明未按合格支持派口径修正');
+assert(src.includes('属纯扶抑忌神·扶抑反向') && src.includes('无合格支持派'), 'R12 候选记录缺少扶抑反向/无合格支持派提示');
+assert(src.includes('主相神「根支俱冲」只记在相神组的主相神候选上'), 'R12 受损说明缺少相神根支俱冲归属边界');
+assert(src.includes("x.absent?'原局未见，不参与贴邻判定'"), 'R12 未见候选不应显示贴邻距离');
 assert(built.includes('相神协同') && built.includes('扶抑协同') && built.includes('调候协同') && built.includes('综合候选原局'), '构建产物缺少 R12 协同分项与说明');
 for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚点', '基础 ', 'r12-record', '候选记录', '强克受损', '锚点', '相邻一柱', '相隔两柱', 'r12-evidence-list']) {
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
