@@ -1904,6 +1904,29 @@ test('多路线备选相神：默认豁免主路线忌神；中根（≥0.40）�
   assert.strictEqual(a.veto.statuses.V3.status, 'not_triggered');
 });
 
+test('备选相神分层：主相神透干、备选仅藏支时不跨层判相战（庚午 戊寅 己酉 壬申）', () => {
+  const mk = (s) => ({year:{gan:s.slice(0,1),zhi:s.slice(1,2)},month:{gan:s.slice(3,4),zhi:s.slice(4,5)},day:{gan:s.slice(6,7),zhi:s.slice(7,8)},hour:{gan:s.slice(9,10),zhi:s.slice(10,11)}});
+  const r = eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30, chartOverride:mk('庚午 戊寅 己酉 壬申')});
+  assert.strictEqual(r.chartText, '庚午 戊寅 己酉 壬申');
+  const gd = r.geju_detail;
+  assert.strictEqual(gd.main_ge_name, '正官格');
+  assert.strictEqual(gd.main_xiang_stem, '壬');
+  const bing = gd.backup_xiang_shen.find(x=>x.stem==='丙');
+  const ding = gd.backup_xiang_shen.find(x=>x.stem==='丁');
+  assert.ok(bing && ding);
+  assert.strictEqual(bing.visible, false);
+  assert.strictEqual(bing.same_layer, false);
+  assert.strictEqual(bing.controls_main, false);
+  assert.strictEqual(bing.hostile_pair, true);
+  assert.strictEqual(bing.xiang_war, false);
+  assert.strictEqual(ding.same_layer, false);
+  assert.strictEqual(ding.xiang_war, false);
+  assert.strictEqual(gd.xiang_war, false);
+  assert.strictEqual(r.four['4.1'].resolved_state, '败中有救');
+  assert.ok(!r.four['4.1'].basis.includes('相战'));
+  assert.ok(r.four['4.1'].basis.includes('仅得丁、丙藏支部分救应'));
+  assert.ok(gd.xiang_cooperation_shadow.score > 2, '撤掉跨层相战惩罚后，相神配合影子分不应仍被压到2.00');
+});
 test('单路线次相神：伤官↔正官敌对对对称判定，中根≥0.40 降为成中有败', () => {
   // 丁未 辛亥 甲午 壬申，偏印格；主相神丁伤官，次相神辛正官（根气 0.48）
   const r = calc('1967-11-26T16:00', {timeType:'trueSolar', longitude:120, sex:'male'});

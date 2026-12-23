@@ -1301,20 +1301,24 @@ function createEngine(DATA){
         backupMap.set(st, {stem:st, ten_god:tenGod(dayGan,st), element:STEM_EL[st], root:round(ri.root_level,4), route:'本路线', pillars:pillar?[pillar]:[]});
       });
     }
+    const mainVisible = !!mainXiangStem && nonDayStems.includes(mainXiangStem);
     backupXiang = [...backupMap.values()].map(x=>{
+      const visible = nonDayStems.includes(x.stem);
+      const sameLayer = visible === mainVisible; // 天干只与天干论关系，地支只与地支论关系；一透一藏不同层不构成直接相战
       const posList = x.pillars.map(p=>PILLAR_POS[p]).filter(n=>n!=null);
-      const farTwo = mainPos != null && posList.length > 0 && posList.every(p=>Math.abs(p-mainPos) === 3);
+      const farTwo = sameLayer && visible && mainPos != null && posList.length > 0 && posList.every(p=>Math.abs(p-mainPos) === 3);
       const strongRoot = x.root >= 0.60;
       const midRoot = x.root >= 0.40;
       const controlsMain = !!(mainEl && CONTROLS[x.element] === mainEl);
       const heWithMain = !!(mainXiangStem && STEM_HE_PAIR.has(x.stem + mainXiangStem));
       const hostilePair = !!(mainMainTen && HOSTILE_TG_PAIR.has([x.ten_god, mainMainTen].sort().join('|')));
-      const pureControl = (controlsMain || hostilePair) && !heWithMain;
+      const pureControl = sameLayer && (controlsMain || hostilePair) && !heWithMain;
       const waivedJi = !!(routeTable && (routeTable.ji || []).includes(x.ten_god));
       return Object.assign({}, x, {
+        visible, same_layer: sameLayer,
         strong_root: strongRoot, mid_root: midRoot, controls_main: controlsMain, hostile_pair: hostilePair,
         pure_control: pureControl, he_with_main: heWithMain, far_two: farTwo,
-        xiang_war: !!(midRoot && pureControl && !farTwo), waived_ji: waivedJi
+        xiang_war: !!(sameLayer && visible && midRoot && pureControl && !farTwo), waived_ji: waivedJi
       });
     });
     if(backupXiang.length){
@@ -1475,7 +1479,10 @@ function createEngine(DATA){
         geStatus='败中有救';
         const effSav = uniq(rescuedStrong.flatMap(e=>e.savior_stems));
         const partSav = uniq(partialStrong.flatMap(e=>e.hidden_savior_stems||[]));
-        statusNote = `忌神${fmtJi(strongJi)}虽有力，但${rescuedStrong.length?`得${effSav.join('、')}透干救应`:''}${partialStrong.length?`、${partSav.join('、')}藏支部分救应`:''} → 败中有救`;
+        const savParts=[];
+        if(rescuedStrong.length) savParts.push(`得${effSav.join('、')}透干救应`);
+        if(partialStrong.length) savParts.push(`${rescuedStrong.length?'并得':'仅得'}${partSav.join('、')}藏支部分救应`);
+        statusNote = `忌神${fmtJi(strongJi)}虽有力，但${savParts.join('，') || '救应不足'} → 败中有救`;
       }
     } else if(weakJi.length){
       geStatus='成中有败'; statusNote=`忌神${fmtJi(weakJi)}透干无根，成中有败`;
