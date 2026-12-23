@@ -193,4 +193,13 @@ assert(sw.includes('event.waitUntil(') && sw.includes('cache.put(req, copy)'), '
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 assert(manifest.icons && manifest.icons.length >= 2 && manifest.icons.every(i => !i.purpose || String(i.purpose).split(/\s+/).includes('any')), 'PWA 图标应声明 any；当前图标铺满画布未留安全区，不能声明 maskable');
 
+// 第四十轮：有合先论合但冲刑害仍计并减半；病药/结构变化最低不设0、可为负
+assert(!src.includes('有合先论合不计') && !built.includes('有合先论合不计'), '不得残留“有合先论合不计冲刑害”旧文案');
+assert(!src.includes('结构变化中冲月令/格神相神根气或涉月令三刑取 0') && !src.includes('同一半段病药并见仍按负面优先'), '不得残留病药/结构变化硬负面取 0 的旧口径');
+for (const text of ['有合时仍计冲、刑、害的负向影响，但相应扣分减半','六冲/天干冲 0.30→0.15','三刑 0.40→0.20','相刑/自刑 0.20→0.10','硬负面×0.5 扣分','病药与结构变化最低不设 0 分，可为负分']) {
+  assert(src.includes(text), `源码缺少第四十轮岁运规则文案：${text}`);
+  assert(built.includes(text), `构建产物缺少第四十轮岁运规则文案：${text}`);
+}
+assert(src.includes('硬负面按扣分计入、最低不设 0 分，可为负') && src.includes('硬负面因参与方有合按 ×0.5 扣分，最低不设 0 分、可为负'), '病药/结构变化逐维负分与有合硬负面减半说明缺失');
+
 console.log('ui score bands tests passed');

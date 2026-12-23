@@ -4572,21 +4572,22 @@ function createEngine(DATA){
     }
     return Math.round(base*10000)/10000;
   }
-  function scoreStructX(eventsList, baseline){
-    // 结构变化专用：无合硬负面 → 0；有合减半硬负面按原正面分/基线×0.5；相刑/自刑及小损从正面分或结构基线中扣除，不再设 0 下限
-    if(eventsList.some(e=>e[0]==='negative')) return 0;
+  // 病药 / 结构变化：负面一律按扣分计，最低不设 0 分下限、可为负分。
+  // 硬负面全额扣 1.00；有合减半的硬负面（negative_half）扣 0.50；小损按事件分值扣（有合时事件分值已×0.5）。
+  function scoreDeductionX(eventsList, baseline){
     if(eventsList.some(e=>e[0]==='unknown')) return 'unknown';
     const pos = eventsList.filter(e=>e[0]==='positive');
     let base;
     if(pos.length) base = Math.max(...pos.map(e=>typeof e[2]==='number' ? e[2] : 1));
     else if(typeof baseline==='number') base = baseline;
     else return baseline;
-    for(const e of eventsList.filter(e=>e[0]==='negative_half')){
-      base *= (typeof e[2]==='number' ? e[2] : 0.5);
-    }
+    const hardPen = eventsList.filter(e=>e[0]==='negative').length * 1;
+    const halfPen = eventsList.filter(e=>e[0]==='negative_half').reduce((sum,e)=>sum+(typeof e[2]==='number' ? e[2] : 0.5), 0);
     const penalty = eventsList.filter(e=>e[0]==='penalty').reduce((sum,e)=>sum+(typeof e[2]==='number'?e[2]:0),0);
-    return Math.round((base-penalty)*10000)/10000;
+    return Math.round((base-hardPen-halfPen-penalty)*10000)/10000;
   }
+  function scoreStructX(eventsList, baseline){ return scoreDeductionX(eventsList, baseline); }
+  function scoreDiseaseX(eventsList, baseline){ return scoreDeductionX(eventsList, baseline); }
   function evaluateLuckJS(chart, heu, geju, sex, comp, events, luckStart, bingyao){
     const favoredList = (heu.luckFavored || heu.favored || []).slice();
     const favored=new Set(favoredList), disliked=new Set(heu.luckDisliked || heu.disliked);
@@ -4635,7 +4636,7 @@ function createEngine(DATA){
       }
       return out;
     }
-    // 有合先论合：检查某个参与冲/刑的字是否在原局+本步大运（同层天干/地支）里参与合
+    // 有合先论合：检查某个参与冲/刑/害的字是否在原局+本步大运（同层天干/地支）里参与合
     // 天干五合按影响×0.50；地支六合/三合全组/半三合/三会全组：运支自身参与合时本步按合解，未参与时仅作参与方减半
     function heForChar(ch, focus, pool){
       const out=[];
@@ -4741,7 +4742,6 @@ function createEngine(DATA){
         effBases.B_bing=1;
         effBases.B_struct=comp['6.1']===6?0.5:0;
       }
-      const addSuppressed=txt=>{ if(luckHe && !luckHe.suppressed.includes(txt)) luckHe.suppressed.push(txt); };
       if(geEl && els.has(geEl)) gEvents.push(['positive',`luck:${plan.index}:gj`]);
       // 若克格神的五行同时是相神候选（如偏印格用财、七杀格食神制杀、伤官配印、禄刃用官杀），按相神正面计，不判「克格神」
       const controlsGe = geEl && stepEls.some(e=>CONTROLS[e]===geEl && !xiangEls.has(e));
@@ -4768,7 +4768,6 @@ function createEngine(DATA){
       } else {
         if(focus==='zhi') ['day','month'].forEach(p=>{
           if(CLASH.has(chart[p].zhi+plan.zhi)){
-            if(luckHeActive){ addSuppressed(`${plan.zhi}冲${chart[p].zhi}（${p==='day'?'日支':'月支'}）`); return; }
             const mit=heMitigation([plan.zhi, chart[p].zhi], 'zhi', hePool);
             pushHard(bEvents, `luck:${plan.index}:clash:${p}`, mit);
           }
@@ -4819,27 +4818,26 @@ function createEngine(DATA){
         });
         const inXingFullGroup=z=>xingFullGroups.some(g=>g.includes(z));
         // 六害优先检查：运支与原局某支成六害（如亥害申）。害月令/格神正根为硬负面且同时记病药受损；
-        // 不因被害的原局支另有六合而减半；运支自身参与合时按「有合先论合」不计。
+        // 六害与其他冲刑同样按「有合先论合」：参与方有合仍计，但扣分按原档×0.5（硬负面记 negative_half）。
         const isXingPair=(a,b)=>XING_PAIR.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
         const haiNatal=[...new Set(natalZhis.filter(z=>LIU_HAI.some(([a,b])=>(a===plan.zhi&&b===z)||(b===plan.zhi&&a===z))))];
         haiNatal.forEach(z=>{
           // 寅巳同属相刑兼六害：已有相刑/三刑计分时只计一次，不重复按六害扣分（申亥仅六害，正常计）
           if(inXingFullGroup(z) || inXingFullGroup(plan.zhi) || isXingPair(plan.zhi,z)) return;
-          if(luckHeActive){ addSuppressed(`${plan.zhi}害${z}`); return; }
           const imp=structureBranchImpact(z);
           const cp=PILLARS.find(pp=>chart[pp].zhi===z);
           const code=`luck:${plan.index}:struct_hai:${cp}:${imp.hard?'month':imp.code}`;
-          if(imp.hard) pushHard(sEvents, code, null);
-          else pushPenalty(sEvents, code, imp.tier===9?STRUCT_MINOR_PENALTY:imp.penalty, null);
+          const mit=heMitigation([plan.zhi, z], 'zhi', hePool);
+          if(imp.hard) pushHard(sEvents, code, mit);
+          else pushPenalty(sEvents, code, imp.tier===9?STRUCT_MINOR_PENALTY:imp.penalty, mit);
           if(imp.tier<=2.5){
-            bEvents.push(['negative',`luck:${plan.index}:hai_disease:${cp}`]);
+            pushHard(bEvents, `luck:${plan.index}:hai_disease:${cp}`, mit);
             for(let bi=bEvents.length-1;bi>=0;bi--){ if(bEvents[bi][0]==='positive' && String(bEvents[bi][1]).includes(':cure:')) bEvents.splice(bi,1); }
           }
         });
         const clashNatal=[...new Set(natalZhis.filter(z=>CLASH.has(z+plan.zhi)))];
         clashNatal.forEach(z=>{
           if(inXingFullGroup(z)) return;
-          if(luckHeActive){ addSuppressed(`${plan.zhi}冲${z}`); return; }
           const imp=structureBranchImpact(z);
           const cp=imp.hard ? 'month' : PILLARS.find(pp=>chart[pp].zhi===z);
           const code=`luck:${plan.index}:struct_clash:${cp}:${imp.hard?'month':imp.code}`;
@@ -4849,7 +4847,6 @@ function createEngine(DATA){
         });
         const xingFullHit=xingFullGroups.length>0;
         xingFullGroups.forEach(group=>{
-          if(luckHeActive){ addSuppressed(`${group.join('')}三刑`); return; }
           const natalHadAll=group.every(z=>natalZset.has(z));
           const gk=group.join('');
           const evCode=`luck:${plan.index}:${natalHadAll?'xing3_aggravate':'xing3'}:${gk}:${plan.zhi}`;
@@ -4862,23 +4859,19 @@ function createEngine(DATA){
             if(plan.zhi!==a && plan.zhi!==b) return;
             const other=plan.zhi===a?b:a;
             if(!natalZset.has(other)) return;
-            if(luckHeActive){ addSuppressed(`${plan.zhi}${other}相刑`); return; }
             const cp=PILLARS.find(pp=>chart[pp].zhi===other);
             const mit=heMitigation([plan.zhi, other], 'zhi', hePool);
             pushPenalty(sEvents, `luck:${plan.index}:xing2:${plan.zhi}${other}:${cp||''}`, STRUCT_MINOR_PENALTY, mit);
           });
         }
         if(SELF_XING.includes(plan.zhi) && natalZset.has(plan.zhi)){
-          if(luckHeActive) addSuppressed(`${plan.zhi}${plan.zhi}自刑`);
-          else {
-            const cnt=natalZhis.filter(z=>z===plan.zhi).length;
-            const mit=heMitigation([plan.zhi], 'zhi', hePool);
-            pushPenalty(sEvents, `luck:${plan.index}:self:${plan.zhi}:${cnt>=2?'1':'0'}`, STRUCT_MINOR_PENALTY, mit);
-          }
+          const cnt=natalZhis.filter(z=>z===plan.zhi).length;
+          const mit=heMitigation([plan.zhi], 'zhi', hePool);
+          pushPenalty(sEvents, `luck:${plan.index}:self:${plan.zhi}:${cnt>=2?'1':'0'}`, STRUCT_MINOR_PENALTY, mit);
         }
       }
       if(favEl) sEvents.push(['positive',`luck:${plan.index}:struct_support:${favEl}`,favW]);
-      const dims={ '格局维护':scoreLuckX(gEvents,effBases.B_gj), '日主喜用':scoreLuckX(fEvents,effBases.B_fit), '病药':scoreLuckX(bEvents,effBases.B_bing), '结构变化':scoreStructX(sEvents,effBases.B_struct) };
+      const dims={ '格局维护':scoreLuckX(gEvents,effBases.B_gj), '日主喜用':scoreLuckX(fEvents,effBases.B_fit), '病药':scoreDiseaseX(bEvents,effBases.B_bing), '结构变化':scoreStructX(sEvents,effBases.B_struct) };
       const known=Object.values(dims).every(v=>typeof v==='number');
       const rawP=known ? Object.keys(DIM_WEIGHTS).reduce((s,k)=>s+DIM_WEIGHTS[k]*dims[k],0) : null;
       const p=rawP==null?null:Math.max(0,rawP);
@@ -6345,7 +6338,7 @@ function luckChartHTML(r){
     return cell(`<span class="dy-ss">${show||'<span class="qz-empty">—</span>'}${more}</span>`);
   }));
   const pRow = row('半段p', steps.map(st=>cell(`<span class="dy-p">干 ${st.p_gan==null?'—':num2(st.p_gan)}<br>支 ${st.p_zhi==null?'—':num2(st.p_zhi)}</span>`)));
-  return `<div class="luck-meta">${esc(meta)}</div><div class="luck-meta" style="margin-top:-2px">每步大运前5年由天干主管、后5年由地支主管，分别计分后按年龄月权重汇总；运支参与六合/三合/半三合/三会时按有合先论合解化原局事件并不计本半段冲刑，未参与而仅参与方有合或天干五合时影响减半。</div><div class="dy-wrap"><div class="dy-table">${head}${ageRow}${godRow}${ganRow}${zhiRow}${hidRow}${ssRow}${pRow}</div></div>`;
+  return `<div class="luck-meta">${esc(meta)}</div><div class="luck-meta" style="margin-top:-2px">每步大运前5年由天干主管、后5年由地支主管，分别计分后按年龄月权重汇总；不论天干还是地支都按有合先论合：有合时仍计冲、刑、害的负向影响，但相应扣分减半（六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10；硬负面×0.5 扣分）；病药与结构变化最低不设 0 分，可为负分。</div><div class="dy-wrap"><div class="dy-table">${head}${ageRow}${godRow}${ganRow}${zhiRow}${hidRow}${ssRow}${pRow}</div></div>`;
 }
 
 /* ---------- 评分说明：统一“得分 + 公式 → 计算逻辑 → 计分规则”结构 ---------- */
@@ -7124,7 +7117,6 @@ function stepDimLines(st, r){
     if(resolved.length) heBits.push(`解原局${resolved.join('、')}`);
     if(remaining.length) heBits.push(`仍有未解化${remaining.join('、')}`);
     else if(resolved.length) heBits.push('原局结构事件已全部解化');
-    if(he.suppressed && he.suppressed.length) heBits.push(`有合先论合不计${he.suppressed.join('、')}`);
   }
   const heNote = heBits.join('；');
   const baseMap = {'格局维护':'B_gj','日主喜用':'B_fit','病药':'B_bing','结构变化':'B_struct'};
@@ -7148,27 +7140,44 @@ function stepDimLines(st, r){
       const posW = posEvs.length ? Math.max(...posEvs.map(ev=>typeof ev[2]==='number'?ev[2]:1)) : null;
       const bBase = bases[baseMap[dim]];
       const baseVal = posW!=null ? posW : bBase;
+      const deductionDim = (dim==='病药' || dim==='结构变化');
       if(hardNegEvs.length){
         const causes = hardNegEvs.map(ev=>stepEventText(ev[0], ev[1], st, r, ev)).join('；');
-        desc += posEvs.length
-          ? `（本维取 0 的直接原因：${causes}；硬负面优先，正面事件不抵消${penEvs.length||halfNegEvs.length?'；其余项仅列触发，不重复扣':''}）`
-          : `（负面事件触发，本维取 0；原因：${causes}${penEvs.length||halfNegEvs.length?'；其余项仅列触发，不重复扣':''}）`;
+        if(deductionDim){
+          const halfSum = halfNegEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.5),0);
+          const penSum = penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.2),0);
+          const baseTxt = posW!=null ? `正面分 ${num2(posW)}` : (typeof bBase==='number' ? `${dim==='结构变化'?'结构基线':'病药基线'} ${num2(bBase)}` : '原值');
+          const calcTxt = `${baseTxt} − 硬负面扣分 ${num2(hardNegEvs.length)}${halfSum?` − 硬负面减半扣分 ${num2(halfSum)}`:''}${penSum?` − 小损扣分 ${num2(penSum)}`:''} = ${typeof v==='number'?num2(v):'—'}`;
+          desc += `（硬负面按扣分计入、最低不设 0 分，可为负；${causes}；计分：${calcTxt}）`;
+        } else {
+          desc += posEvs.length
+            ? `（本维取 0 的直接原因：${causes}；硬负面优先，正面事件不抵消${penEvs.length||halfNegEvs.length?'；其余项仅列触发，不重复扣':''}）`
+            : `（负面事件触发，本维取 0；原因：${causes}${penEvs.length||halfNegEvs.length?'；其余项仅列触发，不重复扣':''}）`;
+        }
       } else if(halfNegEvs.length){
         const causes = halfNegEvs.map(ev=>stepEventText(ev[0], ev[1], st, r, ev)).join('；');
         let calcTxt='';
         if(typeof v==='number'){
           const baseName = dim==='结构变化' ? '结构基线' : (dim==='病药' ? '病药基线' : '基线');
           const baseTxt = posW!=null ? `正面分 ${num2(posW)}` : (typeof bBase==='number' ? `${baseName} ${num2(bBase)}` : '原值');
-          calcTxt = `计分：${baseTxt} × 0.5${penEvs.length?` − 小损扣分 ${num2(penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0),0))}`:''} = ${num2(v)}`;
+          if(deductionDim){
+            const halfSum = halfNegEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.5),0);
+            const penSum = penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.2),0);
+            calcTxt = `计分：${baseTxt} − 硬负面减半扣分 ${num2(halfSum)}${penSum?` − 小损扣分 ${num2(penSum)}`:''} = ${num2(v)}`;
+          } else {
+            calcTxt = `计分：${baseTxt} × 0.5${penEvs.length?` − 小损扣分 ${num2(penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0),0))}`:''} = ${num2(v)}`;
+          }
         }
-        desc += `（硬负面因参与方有合而影响减半，不直接取 0；${causes}${calcTxt?`；${calcTxt}`:''}）`;
+        desc += deductionDim
+          ? `（硬负面因参与方有合按 ×0.5 扣分，最低不设 0 分、可为负；${causes}${calcTxt?`；${calcTxt}`:''}）`
+          : `（硬负面因参与方有合而影响减半，不直接取 0；${causes}${calcTxt?`；${calcTxt}`:''}）`;
       } else if(penEvs.length){
         const penSum = penEvs.reduce((a,ev)=>a+(typeof ev[2]==='number'?ev[2]:0.2),0);
         let calcTxt = '';
         if(typeof v==='number' && typeof baseVal==='number'){
           calcTxt = `${posW!=null?`正面分 ${num2(posW)}`:(dim==='结构变化'?`结构基线 ${num2(bBase)}`:`基线 ${num2(bBase)}`)} − 小损扣分 ${num2(penSum)} = ${num2(v)}`;
         }
-        desc += `（小损为扣分项、不触发一票否决${calcTxt?`；计分：${calcTxt}`:''}）`;
+        desc += `（小损为扣分项、不触发一票否决${calcTxt?`；计分：${calcTxt}`:''}${v<0?'（可为负）':''}）`;
       } else if(evs.length>1){
         desc += '（同维多条正面事件取最高权重，不重复累加）';
       }
@@ -7212,17 +7221,16 @@ function exp52(r){
     '喜用顺位权重：岁运喜用按第一 / 第二 / 第三顺位分别取 1.00 / 0.75 / 0.55（不足三个按实际顺位）；同一半段只取一个五行，因此当该五行命中喜用时直接取对应顺位权重，不重复累加。',
     '日主喜用：半段五行命中岁运喜用 → 正面，取该喜用的顺位权重；命中岁运忌神五行 → 负面（0）；同一维正负并见时负面优先。岁运喜用与原局喜用同源，均采用三派方向融合结果，不再另设冬夏补足近似；喜用与忌神互斥。',
     '三派方向融合（移植 bazixiyong direction_v7）：格局候选取相神（主用/次用）与救应药神；调候候选取《穷通宝鉴》日干×月支候选五行（首用等级3、其余2）；扶抑候选取身强身弱喜用。季节主序：冬夏月调候＞格局＞扶抑，春秋月格局＞扶抑＞调候；中和偏旺/偏弱时扶抑移到最后且计权×0.5。每个五行按「格局结构位（主用2/次用1）→ 同时支持的派数层级（格局+调候双派3；单派+扶抑且非中和2；单派1；仅扶抑0）→ 各派等级 → 扶抑内部次序 → 派系权重」排序，前3名为第一至第三喜用；格局忌神与扶抑反向五行剔除已入喜用者后列为岁运忌神。',
-    '病药（独立于日主喜用）：病神取「格局成败」「格局配合」忌神表中透干的忌神（如正官格的伤官、七杀）；透干有根为重病，虚透无根为轻病。药神优先取救神表（如正官格伤官见官取正印/偏印，即印克食伤），无救神条目时取克病神的五行；药在原局仅藏支未透只算潜在药、不算有效救应。半段五行引动病神五行 → 负面（病处加重）；半段见药神五行 → 正面（取药神权重，通常沿用该五行的喜用顺位权重）；同一半段病药并见仍按负面优先（天干半段与地支半段分开判断，不互相压制）。',
+    '病药（独立于日主喜用）：病神取「格局成败」「格局配合」忌神表中透干的忌神（如正官格的伤官、七杀）；透干有根为重病，虚透无根为轻病。药神优先取救神表（如正官格伤官见官取正印/偏印，即印克食伤），无救神条目时取克病神的五行；药在原局仅藏支未透只算潜在药、不算有效救应。半段五行引动病神五行 → 负面（病处加重）；半段见药神五行 → 正面（取药神权重，通常沿用该五行的喜用顺位权重）；同一半段病药并见时不再直接归 0：正面分/基线照记，再按引动病神的硬负面扣 1.00（有合减半扣 0.50），结果可为负；天干半段与地支半段分开判断，不互相压制。',
     '病药基线：格局重病（如伤官见官透干有根、未得有效救应）→ 0；仅轻病且原局已有透干有根救神 → 0.50；无透干格局忌神时，若存在未化解的「格局外协调/关键干支结构」中重度事件 → 0，否则 → 0.50。后5年运支参与合且把原局全部未解化中重度结构事件解化时，本半段病药达到“病去为愈”→ 基线直接取 1.00（不再用喜用0.55压低）；仍有未解化事件则维持 0。前5年/后5年分别按所在半段判断，互不挪用。',
-    '次要结构病口径：若格局忌神表未取到透干忌神（无格局病），但原局存在未化解的「格局外协调/关键干支结构」中重度事件，则按该事件记病。后5年地支半段计「大运地支冲原局日支/月支」或「大运地支害月令/格神正根、相神正根」→ 负面（病药受损，且半段不再计喜用解病）；前5年天干半段运干五合绊住调候用神/相神 → 负面（药神/用神被合绊）。未全部解化时，其余半段命中岁运喜用且未命中岁运忌神、且本半段无病药受损事件 → 正面（喜用解病，按喜用顺位 1.00 / 0.75 / 0.55），否则取基线。',
-    '结构变化（前5年天干半段计天干相冲、运干五合绊用神；后5年地支半段计地支六冲、六害、三刑/相刑、自刑；两半段都含喜用助结构正面）：先取本半段结构基线（原局结构无破且本半段无未解化中重度事件时 0.50，否则 0）或喜用助结构正面分（命中第一 / 第二 / 第三喜用取 1.00 / 0.75 / 0.55），再做扣分 / 清零判定；结构小损可继续扣成负值。病药与结构变化分工：病药看原局病处是否解除/药神是否到位（全部解化记 1.00）；结构变化只看本半段结构增减（有喜用助结构取正面权重、无破中性基线 0.50，再扣冲刑害/合绊小损，不把病愈重复给满分）。',
-    '天干相冲与五合绊用神（前5年）：① 相冲只论甲庚、乙辛、丙壬、丁癸；天干层面只有冲「透出的格神（非禄刃格）」或「透出的相神」才算冲格局用神 → 硬负面；冲普通月干（月干并非格神/相神透干）、冲其余原局天干（含禄刃格冲日主而不涉相神透干）→ 天干相冲小损，每项扣 0.30（有合减半0.15）。② 运干与原局非日干天干成五合（甲己、乙庚、丙辛、丁壬、戊癸）且被合干为调候用神（主/次用天干）、相神透干、格神透干或喜用透干 → 合绊用神，结构小损每项扣 0.20；其中合绊调候用神或相神，同时在病药维记「药神/用神被合绊」负面。',
+    '次要结构病口径：若格局忌神表未取到透干忌神（无格局病），但原局存在未化解的「格局外协调/关键干支结构」中重度事件，则按该事件记病。后5年地支半段计「大运地支冲原局日支/月支」或「大运地支害月令/格神正根、相神正根」→ 负面（病药受损，且半段不再计喜用解病）；前5年天干半段运干五合绊住调候用神/相神 → 负面（药神/用神被合绊）。未全部解化时，其余半段命中岁运喜用且未命中岁运忌神、且本半段无未减半的病药硬负面事件 → 正面（喜用解病，按喜用顺位 1.00 / 0.75 / 0.55），否则取基线。',
+    '结构变化（前5年天干半段计天干相冲、运干五合绊用神；后5年地支半段计地支六冲、六害、三刑/相刑、自刑；两半段都含喜用助结构正面）：以正面分或结构基线为底，再减去硬负面、有合减半硬负面与小损扣分；病药与结构变化最低不设 0 分，扣分可以超过正面分/基线而为负值（单步质量 p 仍截断在 0–1）。病药看原局病处是否解除/药神是否到位（全部解化记 1.00），并减病神被引动、药神被合绊、冲害病处等扣分；结构变化只看本半段结构增减（有喜用助结构取正面权重、无破中性基线 0.50，再扣冲刑害/合绊小损，不把病愈重复给满分）。',
+    '天干相冲与五合绊用神（前5年）：① 相冲只论甲庚、乙辛、丙壬、丁癸；天干层面只有冲「透出的格神（非禄刃格）」或「透出的相神」才算冲格局用神 → 硬负面；冲普通月干（月干并非格神/相神透干）、冲其余原局天干（含禄刃格冲日主而不涉相神透干）→ 天干相冲小损，每项扣 0.30（有合减半 0.15）。② 运干与原局非日干天干成五合（甲己、乙庚、丙辛、丁壬、戊癸）且被合干为调候用神（主/次用天干）、相神透干、格神透干或喜用透干 → 合绊用神，结构小损每项扣 0.20；其中合绊调候用神或相神，同时在病药维记「药神/用神被合绊」负面。',
     '地支六冲、六害与刑（后5年）：硬负面——① 大运地支冲原局月令（月支/格神正根）；② 大运地支害原局月令（月支/格神正根，如申亥相害）；③ 大运地支补齐原局三刑全组（寅巳申 / 丑戌未），或原局已有三刑全组、大运再见其中一支（三刑加剧），且三刑全组涉及月令（原局月支在全组内）。小损扣分（不直接清零）——④ 大运地支冲其他地支，按所伤格局根气分级：格神同阴阳本气/中气/余气根（非月令）每项扣 0.40；格神异阴阳本气/中气/余气根（旁根）每项扣 0.30；相神同阴阳根（本/中/余）每项扣 0.30；相神异阴阳旁根不升格为格局根气；未涉以上根气每项扣 0.30；⑤ 大运地支害其他地支：害格神同阴阳根/相神正根按上项根气扣分，普通六害每项扣 0.20；⑥ 三刑全组不涉及月令，每项扣 0.40；⑦ 大运地支与原局支构成相刑（子卯、寅巳、巳申、丑戌、戌未；已计入三刑全组时不重复），每项扣 0.20；⑧ 大运地支与原局同属自刑支（辰、午、酉、亥）构成自刑，每项扣 0.20。三刑全组内的寅申 / 丑未冲并入三刑一次，不重复扣六冲。',
-    '有合先论合：后5年运支与年、月、日、时支同现时，若形成六合、三合全组、半三合（生旺两支或旺墓两支，如寅午、午戌、巳酉、酉丑；不含无中神的拱合如寅戌、巳丑）或三会全组，则运支“有合”，被合住的地支本半段不再参与冲刑、六害；原局未解化中重度结构事件只要有参与支被合住，本半段视为已解，剩余未解事件清空时病药按 1.00 回补（病去为愈）、结构变化按 0.50 回补，仍有未解事件则维持 0；运支本身应计的六冲、六害、相刑、自刑、三刑全组也一并按有合不计。天干五合，以及仅原局参与方有合而运支本身无合的情况，仍按冲刑影响×0.50 减半（六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10；硬负面×0.5 计分）；六害不因被害原局支另有合而减半。',
-    '结构计分：无合硬负面存在时直接为 0，不再扣小损；没有无合硬负面时，以正面分或结构基线为底，先乘有合硬负面的 0.5，再减小损扣分合计；扣分可以超过基线，结构变化可为负值，不再设最低 0 分限制（单步质量 p 仍截断在 0–1）。完全无喜用正面时从结构基线起扣。',
-    '单维取值：同维先看无合硬负面——只要出现无合硬负面事件（格局维护被克、日主喜用命中忌神、病药引动病神/药神被合绊、结构变化冲月令/害月令或涉月令三刑且无合），该维=0；有合硬负面与正面/基线按×0.5 计；没有硬负面时，正面事件取其中最高权重（格局维护=1.00；喜用相关=命中的喜用顺位权重 1.00 / 0.75 / 0.55），结构变化再以正面分或结构基线减去小损扣分；完全无正面/硬负面/小损事件才取基线（0 / 0.5 / 1）。同一维命中多条正面事件只取最高权重，不重复累加。',
-    '结构变化的边界：本项前5年计大运天干与原局四干的天干相冲及五合绊用神，后5年计大运地支与原局四支的六冲、六害及三刑/相刑/自刑；六害按月令/格神根气分层计分，不再完全留在静态「关键干支结构」；不重新取格，不模拟从格/化气格/专旺因大运改格，也不模拟合化改五行；合会解冲刑害按上一条有合先论合处理（运支参与合则解，未参与仅作参与方减半，六害不减半）；外格成立后按外格顺势喜忌参与格局维护、日主喜用与病药评分；大运天干在所属前5年仍通过上述各维影响评分；大运地支在所属后5年同理，并另计上述六冲、六害、三刑/相刑、自刑。',
-    '负面优先的设计原理（短板 / 一票否决）：三个核心维度对应不可替代条件——格局维护看「格神是否被克」、日主喜用看「是否直中岁运忌神」、病药看「是否引动病神/加重病处，或药是否到位」；硬负面表示核心条件被破坏，正面事件不能抵消，所以同一维正负并见时直接取 0，避免十年大运中“一边得助、一边受损”被平均分掩盖风险。结构变化中只有「天干冲格神/相神透干、冲月令、害月令、涉及月令的三刑全组」属硬负面；其余六冲小损（0.30）、格神同阴阳非月令根受损（0.40）、格神异阴阳旁根或相神同阴阳根受损（0.30）、普通六害（0.20）、不涉月令的三刑（0.40）、相刑/自刑（0.20）、运干五合绊用神（0.20）只是小损扣分，从正面分或基线中扣除，不触发一票否决。',
+    '有合先论合（天干与地支同规）：不论天干五合还是地支六合、三合全组、半三合（生旺两支或旺墓两支，如寅午、午戌、巳酉、酉丑；不含无中神的拱合如寅戌、巳丑）、三会全组，有合时仍考虑冲、刑、害的负向影响，但对应扣分减半：六冲/天干冲 0.30→0.15，三刑 0.40→0.20，相刑/自刑 0.20→0.10，六害按原档×0.5；硬负面×0.5 扣分（扣 0.50 而非 1.00）。原局未解化中重度结构事件只要有参与支被合住，本半段视为已解，剩余未解事件清空时病药按 1.00 回补（病去为愈）、结构变化按 0.50 回补，仍有未解事件则维持 0；解化原局旧事件不豁免本半段运支新触发的冲刑害扣分。',
+    '扣分计分与负分下限：格局维护、日主喜用保持「无合硬负面取 0；有合硬负面按原正面分/基线×0.5」；病药与结构变化不再把硬负面直接归 0，而是统一按扣分计算：硬负面全额扣 1.00（有合减半扣 0.50），小损按事件档位扣分（有合时已×0.5）。两维最低分不设 0 分，扣分可以超过正面分/基线而为负分。正面事件在病药/结构变化仍取同维最高权重，不重复累加；小损可累计。',
+    '单维取值：同维正面事件取最高权重（格局维护=1.00；喜用相关=命中的喜用顺位权重 1.00 / 0.75 / 0.55；病药取药神权重；结构变化取喜用助结构权重）；完全无正面时取基线（格局/喜用/病药/结构各自基线）。格局维护与日主喜用遇硬负面取 0、有合硬负面按×0.5；病药与结构变化按「正面分或基线 − 硬负面扣分 − 有合减半扣分 − 小损扣分」计算，可为负。',
+    '负面计分的分层设计：格局维护、日主喜用是不可替代的一票否决维度——格局维护看「格神是否被克」、日主喜用看「是否直中岁运忌神」，硬负面时直接取 0（有合减半按正面分/基线×0.5），正面事件不能抵消，避免十年大运“一边得助、一边受损”被平均分掩盖。病药与结构变化不适用一票否决，统一按扣分累计：硬负面全额定为扣 1.00（有合减半扣 0.50），小损照档位扣分，最低不设 0 分、可为负；正面事件只作为底分参与抵扣，不能消除扣分记录。结构变化中的硬负面为「天干冲格神/相神透干、冲月令、害月令、涉及月令的三刑全组」；其余六冲小损（0.30）、格神同阴阳非月令根受损（0.40）、格神异阴阳旁根或相神同阴阳根受损（0.30）、普通六害（0.20）、不涉月令的三刑（0.40）、相刑/自刑（0.20）、运干五合绊用神（0.20）均按小损扣分。',
     '无事件基线：格局维护 — 成格无破/败中有救两档=0.5，成中有败/真破格=0；日主喜用 — 格局适配≥4 且日主承载≥2=0.5，否则 0；病药 — 无明确病处或轻病已有有效救应=0.5，重病/未解或无格局忌神但存在未化解的「格局外协调/关键干支结构」中重度事件=0；结构变化 — 「格局外协调」满分且无上述事件=0.5，否则 0。',
     '年龄权重：0–6 岁 0.2；6–18 岁 0.4；18–20 岁 0.5；20–23 岁 0.8；23–39 岁 1.2；39–50 岁 1.0；50–55 岁 0.4。按 0–55 岁共 660 个年龄月累计，权重合计 499.2；55 岁后不再计权。',
     '总分公式：Σ(年龄月权重 × 该月所在大运半段 p（前5年 p_干 / 后5年 p_支）或起运前基线 p_pre) ÷ 499.2 × 25，结果区间 0–25。'
@@ -7278,7 +7286,7 @@ function exp52(r){
     fusTxt=`<b>三派方向融合</b>：${fus.season}季${fus.winter_summer?'（冬夏月）':''}，排序优先级 ${esc(priTxt)}${fus.balanced?'（中和区扶抑降权×0.5）':''}。格局候选：${esc(gRec)}；调候候选：${esc(listCN(fus.tiaohou_els))}；扶抑候选：${esc(listCN(fus.fuyi_favored))}。逐五行：${esc(rowsTxt)}；取前3 → ${esc(listCN(fus.favored))}。`;
   }
   const logicItems = [
-    `<b>整体思路</b>：把 0–55 岁看成一条时间轴，先按起运岁数排出 8 步大运，并把每步拆成前5年（只看天干）与后5年（只看地支）；半段五行分别对照原局的格神、相神、岁运喜用和四支冲刑（六冲、三刑/相刑/自刑），给「格局维护、日主喜用、病药、结构变化」四维打分（格局维护 0 / 0.5 / 1；喜用相关按第一 / 第二 / 第三顺位取 1.00 / 0.75 / 0.55，忌神为 0；结构变化中冲月令/格神相神根气或涉月令三刑取 0，其余六冲扣 0.30、三刑扣 0.40、相刑/自刑扣 0.20），合成半段质量 p；最后按年龄权重对 660 个年龄月取所在半段的 p 做加权平均，再换算成 25 分。`,
+    `<b>整体思路</b>：把 0–55 岁看成一条时间轴，先按起运岁数排出 8 步大运，并把每步拆成前5年（只看天干）与后5年（只看地支）；半段五行分别对照原局的格神、相神、岁运喜用和四支冲刑（六冲、三刑/相刑/自刑），给「格局维护、日主喜用、病药、结构变化」四维打分（格局维护 0 / 0.5 / 1；喜用相关按第一 / 第二 / 第三顺位取 1.00 / 0.75 / 0.55，忌神为 0；结构变化中冲月令/格神相神根气或涉月令三刑属硬负面，按扣 1.00 计（有合减半扣 0.50），其余六冲扣 0.30、三刑扣 0.40、相刑/自刑扣 0.20（有合均减半）），合成半段质量 p；最后按年龄权重对 660 个年龄月取所在半段的 p 做加权平均，再换算成 25 分。`,
     `<b>排运方向</b>：年干${esc(r.chart.year.gan)}为${yearYang?'阳':'阴'}年，${sexCN(r)||'性别未定'} → ${dir}（阳年男/阴年女顺排，阴年男/阳年女逆排）。`,
     `<b>起运计算</b>：从出生时刻${ls.direction==='forward'?'顺数到下一节':'逆数到上一节'}「${esc(ls.reference_term||'—')}」（${esc(ls.term_instant_local||'—')}），相差 ${num2(ls.minutes_to_term)} 分钟；按 3 天折 1 年（4320 分钟 = 1 岁），起运 ${num2(ls.start_age_exact)} 岁，交运时间约 ${esc(ls.start_datetime_display||'—')}。`,
     `<b>岁运喜用口径</b>：本项按「${esc(tierTxt)}」判断。${fusTxt}原局喜用：${esc(listCN(fd.benming))}；岁运喜用沿用同一顺位：${esc(listCN(x.favored_used))}；岁运忌神：${esc(listCN(fd.luck_disliked||fd.disliked))}（已剔除与岁运喜用重合者）。`,
@@ -7300,7 +7308,7 @@ function exp52(r){
       ${halfBlock(st.gan_step)}${halfBlock(st.zhi_step)}
     </div>`;
   }).join('');
-  const logicHTML = `<div class="why-block"><div class="why-block-title">计算逻辑（本造）</div>${whyList(logicItems)}<div class="why-step-title">8 步大运 × 前后半段逐维判定（前5年只看天干、后5年只看地支，两半段分别取 p_干 / p_支；＋正面 / −负面 / 无事件取基线；喜用按第一 1.00 / 第二 0.75 / 第三 0.55 计权；同维无合硬负面优先取 0；前5年计天干相冲，后5年计地支六冲、三刑全组、相刑/自刑；六冲/天干冲小损 0.30、三刑 0.40、相刑/自刑 0.20；有合先论合：运支参与合则解原局事件且不计本半段冲刑，未参与仅参与方有合/天干五合时影响减半（硬负面按原值×0.5）；结构扣分可为负）</div>${stepCards}</div>`;
+  const logicHTML = `<div class="why-block"><div class="why-block-title">计算逻辑（本造）</div>${whyList(logicItems)}<div class="why-step-title">8 步大运 × 前后半段逐维判定（前5年只看天干、后5年只看地支，两半段分别取 p_干 / p_支；＋正面 / −负面 / 无事件取基线；喜用按第一 1.00 / 第二 0.75 / 第三 0.55 计权；前5年计天干相冲，后5年计地支六冲、三刑全组、相刑/自刑；六冲/天干冲小损 0.30、三刑 0.40、相刑/自刑 0.20；有合先论合：天干五合与地支六合/三合/半三合/三会均仍计冲刑害，扣分减半（六冲/天干冲 0.15、三刑 0.20、相刑/自刑 0.10；硬负面×0.5扣分）；病药与结构变化最低不设 0 分、可为负）</div>${stepCards}</div>`;
   const formula = `Σ(年龄权重 × 该年龄所在半段 p) ÷ 499.2 × 25 = ${num1(x.score)}`;
   return expHead('当前得分', num1(x.score), ' / 25', formula) + logicHTML + expRules(rules);
 }

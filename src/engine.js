@@ -3287,21 +3287,22 @@ function createEngine(DATA){
     }
     return Math.round(base*10000)/10000;
   }
-  function scoreStructX(eventsList, baseline){
-    // 结构变化专用：无合硬负面 → 0；有合减半硬负面按原正面分/基线×0.5；相刑/自刑及小损从正面分或结构基线中扣除，不再设 0 下限
-    if(eventsList.some(e=>e[0]==='negative')) return 0;
+  // 病药 / 结构变化：负面一律按扣分计，最低不设 0 分下限、可为负分。
+  // 硬负面全额扣 1.00；有合减半的硬负面（negative_half）扣 0.50；小损按事件分值扣（有合时事件分值已×0.5）。
+  function scoreDeductionX(eventsList, baseline){
     if(eventsList.some(e=>e[0]==='unknown')) return 'unknown';
     const pos = eventsList.filter(e=>e[0]==='positive');
     let base;
     if(pos.length) base = Math.max(...pos.map(e=>typeof e[2]==='number' ? e[2] : 1));
     else if(typeof baseline==='number') base = baseline;
     else return baseline;
-    for(const e of eventsList.filter(e=>e[0]==='negative_half')){
-      base *= (typeof e[2]==='number' ? e[2] : 0.5);
-    }
+    const hardPen = eventsList.filter(e=>e[0]==='negative').length * 1;
+    const halfPen = eventsList.filter(e=>e[0]==='negative_half').reduce((sum,e)=>sum+(typeof e[2]==='number' ? e[2] : 0.5), 0);
     const penalty = eventsList.filter(e=>e[0]==='penalty').reduce((sum,e)=>sum+(typeof e[2]==='number'?e[2]:0),0);
-    return Math.round((base-penalty)*10000)/10000;
+    return Math.round((base-hardPen-halfPen-penalty)*10000)/10000;
   }
+  function scoreStructX(eventsList, baseline){ return scoreDeductionX(eventsList, baseline); }
+  function scoreDiseaseX(eventsList, baseline){ return scoreDeductionX(eventsList, baseline); }
   function evaluateLuckJS(chart, heu, geju, sex, comp, events, luckStart, bingyao){
     const favoredList = (heu.luckFavored || heu.favored || []).slice();
     const favored=new Set(favoredList), disliked=new Set(heu.luckDisliked || heu.disliked);
@@ -3350,7 +3351,7 @@ function createEngine(DATA){
       }
       return out;
     }
-    // 有合先论合：检查某个参与冲/刑的字是否在原局+本步大运（同层天干/地支）里参与合
+    // 有合先论合：检查某个参与冲/刑/害的字是否在原局+本步大运（同层天干/地支）里参与合
     // 天干五合按影响×0.50；地支六合/三合全组/半三合/三会全组：运支自身参与合时本步按合解，未参与时仅作参与方减半
     function heForChar(ch, focus, pool){
       const out=[];
@@ -3456,7 +3457,6 @@ function createEngine(DATA){
         effBases.B_bing=1;
         effBases.B_struct=comp['6.1']===6?0.5:0;
       }
-      const addSuppressed=txt=>{ if(luckHe && !luckHe.suppressed.includes(txt)) luckHe.suppressed.push(txt); };
       if(geEl && els.has(geEl)) gEvents.push(['positive',`luck:${plan.index}:gj`]);
       // 若克格神的五行同时是相神候选（如偏印格用财、七杀格食神制杀、伤官配印、禄刃用官杀），按相神正面计，不判「克格神」
       const controlsGe = geEl && stepEls.some(e=>CONTROLS[e]===geEl && !xiangEls.has(e));
@@ -3483,7 +3483,6 @@ function createEngine(DATA){
       } else {
         if(focus==='zhi') ['day','month'].forEach(p=>{
           if(CLASH.has(chart[p].zhi+plan.zhi)){
-            if(luckHeActive){ addSuppressed(`${plan.zhi}冲${chart[p].zhi}（${p==='day'?'日支':'月支'}）`); return; }
             const mit=heMitigation([plan.zhi, chart[p].zhi], 'zhi', hePool);
             pushHard(bEvents, `luck:${plan.index}:clash:${p}`, mit);
           }
@@ -3534,27 +3533,26 @@ function createEngine(DATA){
         });
         const inXingFullGroup=z=>xingFullGroups.some(g=>g.includes(z));
         // 六害优先检查：运支与原局某支成六害（如亥害申）。害月令/格神正根为硬负面且同时记病药受损；
-        // 不因被害的原局支另有六合而减半；运支自身参与合时按「有合先论合」不计。
+        // 六害与其他冲刑同样按「有合先论合」：参与方有合仍计，但扣分按原档×0.5（硬负面记 negative_half）。
         const isXingPair=(a,b)=>XING_PAIR.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
         const haiNatal=[...new Set(natalZhis.filter(z=>LIU_HAI.some(([a,b])=>(a===plan.zhi&&b===z)||(b===plan.zhi&&a===z))))];
         haiNatal.forEach(z=>{
           // 寅巳同属相刑兼六害：已有相刑/三刑计分时只计一次，不重复按六害扣分（申亥仅六害，正常计）
           if(inXingFullGroup(z) || inXingFullGroup(plan.zhi) || isXingPair(plan.zhi,z)) return;
-          if(luckHeActive){ addSuppressed(`${plan.zhi}害${z}`); return; }
           const imp=structureBranchImpact(z);
           const cp=PILLARS.find(pp=>chart[pp].zhi===z);
           const code=`luck:${plan.index}:struct_hai:${cp}:${imp.hard?'month':imp.code}`;
-          if(imp.hard) pushHard(sEvents, code, null);
-          else pushPenalty(sEvents, code, imp.tier===9?STRUCT_MINOR_PENALTY:imp.penalty, null);
+          const mit=heMitigation([plan.zhi, z], 'zhi', hePool);
+          if(imp.hard) pushHard(sEvents, code, mit);
+          else pushPenalty(sEvents, code, imp.tier===9?STRUCT_MINOR_PENALTY:imp.penalty, mit);
           if(imp.tier<=2.5){
-            bEvents.push(['negative',`luck:${plan.index}:hai_disease:${cp}`]);
+            pushHard(bEvents, `luck:${plan.index}:hai_disease:${cp}`, mit);
             for(let bi=bEvents.length-1;bi>=0;bi--){ if(bEvents[bi][0]==='positive' && String(bEvents[bi][1]).includes(':cure:')) bEvents.splice(bi,1); }
           }
         });
         const clashNatal=[...new Set(natalZhis.filter(z=>CLASH.has(z+plan.zhi)))];
         clashNatal.forEach(z=>{
           if(inXingFullGroup(z)) return;
-          if(luckHeActive){ addSuppressed(`${plan.zhi}冲${z}`); return; }
           const imp=structureBranchImpact(z);
           const cp=imp.hard ? 'month' : PILLARS.find(pp=>chart[pp].zhi===z);
           const code=`luck:${plan.index}:struct_clash:${cp}:${imp.hard?'month':imp.code}`;
@@ -3564,7 +3562,6 @@ function createEngine(DATA){
         });
         const xingFullHit=xingFullGroups.length>0;
         xingFullGroups.forEach(group=>{
-          if(luckHeActive){ addSuppressed(`${group.join('')}三刑`); return; }
           const natalHadAll=group.every(z=>natalZset.has(z));
           const gk=group.join('');
           const evCode=`luck:${plan.index}:${natalHadAll?'xing3_aggravate':'xing3'}:${gk}:${plan.zhi}`;
@@ -3577,23 +3574,19 @@ function createEngine(DATA){
             if(plan.zhi!==a && plan.zhi!==b) return;
             const other=plan.zhi===a?b:a;
             if(!natalZset.has(other)) return;
-            if(luckHeActive){ addSuppressed(`${plan.zhi}${other}相刑`); return; }
             const cp=PILLARS.find(pp=>chart[pp].zhi===other);
             const mit=heMitigation([plan.zhi, other], 'zhi', hePool);
             pushPenalty(sEvents, `luck:${plan.index}:xing2:${plan.zhi}${other}:${cp||''}`, STRUCT_MINOR_PENALTY, mit);
           });
         }
         if(SELF_XING.includes(plan.zhi) && natalZset.has(plan.zhi)){
-          if(luckHeActive) addSuppressed(`${plan.zhi}${plan.zhi}自刑`);
-          else {
-            const cnt=natalZhis.filter(z=>z===plan.zhi).length;
-            const mit=heMitigation([plan.zhi], 'zhi', hePool);
-            pushPenalty(sEvents, `luck:${plan.index}:self:${plan.zhi}:${cnt>=2?'1':'0'}`, STRUCT_MINOR_PENALTY, mit);
-          }
+          const cnt=natalZhis.filter(z=>z===plan.zhi).length;
+          const mit=heMitigation([plan.zhi], 'zhi', hePool);
+          pushPenalty(sEvents, `luck:${plan.index}:self:${plan.zhi}:${cnt>=2?'1':'0'}`, STRUCT_MINOR_PENALTY, mit);
         }
       }
       if(favEl) sEvents.push(['positive',`luck:${plan.index}:struct_support:${favEl}`,favW]);
-      const dims={ '格局维护':scoreLuckX(gEvents,effBases.B_gj), '日主喜用':scoreLuckX(fEvents,effBases.B_fit), '病药':scoreLuckX(bEvents,effBases.B_bing), '结构变化':scoreStructX(sEvents,effBases.B_struct) };
+      const dims={ '格局维护':scoreLuckX(gEvents,effBases.B_gj), '日主喜用':scoreLuckX(fEvents,effBases.B_fit), '病药':scoreDiseaseX(bEvents,effBases.B_bing), '结构变化':scoreStructX(sEvents,effBases.B_struct) };
       const known=Object.values(dims).every(v=>typeof v==='number');
       const rawP=known ? Object.keys(DIM_WEIGHTS).reduce((s,k)=>s+DIM_WEIGHTS[k]*dims[k],0) : null;
       const p=rawP==null?null:Math.max(0,rawP);
