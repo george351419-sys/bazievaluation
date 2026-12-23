@@ -109,7 +109,7 @@
         "n": 474,
         "mean": 59.8,
         "median": 60.5,
-        "auc_high_vs_t3": 0.572,
+        "auc_high_vs_t3": 0.571,
         "mean_diff_high_minus_t3": 2.7,
         "spearman_vs_tier": -0.144,
         "corr_vs_final": 0.254,
@@ -199,7 +199,7 @@
         "auc_high_vs_t3": 0.524,
         "mean_diff_high_minus_t3": 0.2,
         "spearman_vs_tier": -0.033,
-        "corr_vs_final": 0.163,
+        "corr_vs_final": 0.164,
         "tier_means": [
           {
             "tier": 1,

@@ -3460,29 +3460,39 @@ function createEngine(DATA){
       const ctrlRoot=rootOf(controller,ctrlStem).root_level;
       if(rec.absent){
         return {controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
-          controller_threat:false, he_partner:null, he_partner_pillar:null, he_source_pillar:null, he_role:null, he_bound:false, he_rescue_ji:false, he_hua:false,
+          controller_threat:false, he_partner:null, he_partner_pillar:null, he_source_pillar:null, he_role:null, he_bound:false, he_rescue_ji:false, he_hua:false, he_events:[],
           smashed:false, root_clashed:false, branch_bound:false, branch_he_type:null, branch_he_branches:[],
           rescue_effective:false, rescue_scope:null, damage_level:'none', flags:[]};
       }
       let tiaohouAttacked=null;
-      let hePartner=null, hePartnerPillar=null, heSourcePillar=null;
       const visiblePillars=(rec.visible_pillars&&rec.visible_pillars.length)?rec.visible_pillars:(rec.visible&&rec.pillar?[rec.pillar]:[]);
-      for(const cp of visiblePillars){
-        if(PILLAR_POS[cp]==null) continue;
-        const adjHe=PILLARS.find(p=>Math.abs(PILLAR_POS[p]-PILLAR_POS[cp])===1 && chart[p].gan!==rec.stem && STEM_HE_PAIR.has(rec.stem+chart[p].gan));
-        if(adjHe){ hePartner=chart[adjHe].gan; hePartnerPillar=adjHe; heSourcePillar=cp; break; }
-      }
-      const heRole=hePartner? (hePartner===dayGan?'day'
-        : (heu.geju.ge_shen===hePartner?'ge'
-        : ((heu.geju.xiang_shen_list||[]).includes(hePartner)?'xiang'
-        : ((heu.geju.ji_shen_list||[]).includes(hePartner)?'ji':'other')))) : null;
-      const heInfo=hePartner ? (gejuDetail.he_direction||[]).find(h=>Array.isArray(h.pair)&&h.pair.includes(rec.stem)&&h.pair.includes(hePartner) && Array.isArray(h.pillars)&&h.pillars.includes(heSourcePillar)&&h.pillars.includes(hePartnerPillar)) : null;
-      const heRescueJi=!!(heInfo&&heInfo.rescue_ji);
       const heGroups=Array.isArray(heu.he_groups)?heu.he_groups:[];
-      const recPos=PILLAR_POS[heSourcePillar], partnerPos=PILLAR_POS[hePartnerPillar];
-      const heGroup=hePartner ? heGroups.find(g=>g.type==='五合' && Array.isArray(g.idx)&&g.idx.includes(recPos)&&g.idx.includes(partnerPos)) : null;
-      const heHua=!!(heGroup && heGroup.hua_success);
-      const heBound=!!hePartner && !heRescueJi && !heHua && (heGroup ? !!heGroup.ban : true);
+      const heRoleFor=partner=>partner===dayGan?'day'
+        : (heu.geju.ge_shen===partner?'ge'
+        : ((heu.geju.xiang_shen_list||[]).includes(partner)?'xiang'
+        : ((heu.geju.ji_shen_list||[]).includes(partner)?'ji':'other')));
+      // 以正式能量账的五合组为唯一活动配对：ganLock 会按[年-月]→[月-日]→[日-时]锁定，
+      // 被锁定挤掉的相邻合伴不算合绊；同一候选多柱各自成合时逐柱记录，主字段取最不利的合绊事件。
+      const heEvents=[];
+      for(const g of heGroups){
+        if(g.type!=='五合' || !Array.isArray(g.idx) || g.idx.length!==2) continue;
+        let srcPos=null, partnerPos=null;
+        for(const [a,b] of [[g.idx[0],g.idx[1]],[g.idx[1],g.idx[0]]]){
+          const sp=PILLARS[a], pp=PILLARS[b];
+          if(sp && pp && chart[sp].gan===rec.stem && visiblePillars.includes(sp) && chart[pp].gan!==rec.stem){ srcPos=a; partnerPos=b; break; }
+        }
+        if(srcPos==null) continue;
+        const heSourcePillar=PILLARS[srcPos], hePartnerPillar=PILLARS[partnerPos], hePartner=chart[hePartnerPillar].gan;
+        const heInfo=(gejuDetail.he_direction||[]).find(h=>Array.isArray(h.pair)&&h.pair.includes(rec.stem)&&h.pair.includes(hePartner)
+          && Array.isArray(h.pillars)&&h.pillars.includes(heSourcePillar)&&h.pillars.includes(hePartnerPillar));
+        const heRescueJi=!!(heInfo&&heInfo.rescue_ji), heHua=!!g.hua_success;
+        heEvents.push({he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar,
+          he_role:heRoleFor(hePartner), he_bound:!heRescueJi&&!heHua&&!!g.ban, he_rescue_ji:heRescueJi, he_hua:heHua});
+      }
+      const primaryHe=heEvents.find(e=>e.he_bound)||heEvents[0]||null;
+      const hePartner=primaryHe?primaryHe.he_partner:null, hePartnerPillar=primaryHe?primaryHe.he_partner_pillar:null,
+        heSourcePillar=primaryHe?primaryHe.he_source_pillar:null, heRole=primaryHe?primaryHe.he_role:null;
+      const heRescueJi=primaryHe?primaryHe.he_rescue_ji:false, heHua=primaryHe?primaryHe.he_hua:false, heBound=primaryHe?primaryHe.he_bound:false;
       const smashed=(heu.geju.xiang_root_smashed||[]).includes(rec.stem);
       const rootEvs=rec.root_evidence||[];
       const rootClashed=rootEvs.some(e=>e.clashed);
@@ -3517,13 +3527,13 @@ function createEngine(DATA){
       if((heBound||branchBound) && damage_level==='none') damage_level='light';
       return {
         controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
-        controller_threat, he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar, he_role:heRole, he_bound:heBound, he_rescue_ji:heRescueJi, he_hua:heHua,
+        controller_threat, he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar, he_role:heRole, he_bound:heBound, he_rescue_ji:heRescueJi, he_hua:heHua, he_events:heEvents,
         smashed, root_clashed:rootClashed, branch_bound:branchBound, branch_he_type:branchHeType, branch_he_branches:branchHeBranches,
         rescue_effective:rescueEffective, rescue_scope:rescueScope, damage_level,
         flags:[
           ...(controller_threat?[`忌神五行${controller}${ctrlVisible?(ctrlRoot>=0.6?'透干强根':'透干有根'):'藏支成势'}`]:[]),
           ...(rescueEffective?['有有效救应，受损减轻']:[]),
-          ...(hePartner?[`天干五合${rec.stem}${hePartner}（${heRole||'other'}${heRescueJi?'·合去忌神不扣':heHua?'·合化不扣':heBound?'·合绊':''}）`]:[]),
+          ...heEvents.map(ev=>{const pl={year:'年',month:'月',day:'日',hour:'时'}[ev.he_source_pillar]||''; return `天干五合${rec.stem}${ev.he_partner}（${pl}干·${ev.he_role||'other'}${ev.he_rescue_ji?'·合去忌神不扣':ev.he_hua?'·合化不扣':ev.he_bound?'·合绊':''}）`;}),
           ...(branchBound?[`地支${branchHeType}绊根（${branchHeBranches.join('、')}）`]:[]),
           ...(smashed?['相神根支俱冲']:[]),
           ...(rootClashed?['根支逢冲']:[])
@@ -6285,7 +6295,7 @@ function expR12Synergy(r, src, role){
     '根气：强根 ≥0.60、中强根 0.40–0.59、有效根 0.30–0.39、微根 >0；同五行异阴阳按偏根折减。藏支按五行判定（如丙见藏丁即属藏支有根），多个透干柱位按是否靠近锚点任一命中判定贴邻。',
     '方向一致：检查格局相神、调候、扶抑三派是否同向；支持派数越多加分越高，方向冲突时不给同向加分。',
     '贴邻锚点：先取格神天干所在柱位为锚（年/月/日/时；禄刃格锚为日柱，外格锚为外格核心柱；外格核心未定格柱时，若核心五行可由日干代表则锚为日柱，否则不强行按月份锚定）。透干候选按全部透干柱位定位，其中任一柱位与锚点同柱或相邻一柱即记为贴近，不用藏干根位；藏支候选按首条根气所在柱定位。相隔两柱/三柱记为离远；相神组中主相神沿用格局详情已判定的贴邻结论，其余相神候选按自身柱位与锚点计算；格神藏月令时仅月干相神算贴邻。',
-    '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录；调候主用/次用的受克范围按调候自身判定（月令主用有豁免口径，地支克根也计入受损），未构成受克时不套用通用透干克扣分；构成受损的按强克 −1.5、中等受损 −1、轻微受损 −0.5 扣分，多重受损按最高档位扣分、不重复叠加；调候有有效救应可减轻，合去忌神或合化成功不再按合绊扣分（仍保留记录）。',
+    '受损合绊：忌神克制、天干五合/地支合绊、根支逢冲均记录；调候主用/次用的受克范围按调候自身判定（月令主用有豁免口径，地支克根也计入受损），未构成受克时不套用通用透干克扣分；构成受损的按强克 −1.5、中等受损 −1、轻微受损 −0.5 扣分，多重受损按最高档位扣分、不重复叠加；调候有有效救应可减轻，合去忌神或合化成功不再按合绊扣分（仍保留记录）；同一透干候选多柱各自成合时逐柱记录，主受损取最不利的合绊事件，被正式合组锁定挤掉的相邻配对不重复计合绊。',
     '岁运耦合：大运透出原局所用天干或地支补根为 +1；命中大运落在 20–50 岁区间按全额，区间外命中加分×0.5；藏支有根但全步大运均无该五行信号 −0.5；原局无根只靠大运天干虚浮不加分，大运地支补到根则按“虚透补根”计 +1。藏支待运透干单列，不直接等同原局已经透出；原局未见候选不计岁运加减，也不纳入岁运正向比例。',
     '诊断质量基础根气分：透干强根 7、透干中强根 5.5、透干有效根 4.5、透干微根 3.0、透干无根 1.5；藏支强根 5.0、藏支中强根 3.8、藏支有效根 2.8、藏支微根 1.5、藏支无根 0；只有透干且强根才拿满基础 7 分，再叠加方向、贴邻、受损与岁运加减，封顶 10、保底 0。'
   ];

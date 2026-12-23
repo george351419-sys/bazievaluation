@@ -154,6 +154,19 @@ test('R12 受损合绊：天干五合/地支合绊扣分，合去忌神与调候
   assert.strictEqual(f3['戊'].damage.he_rescue_ji, true);
   assert.strictEqual(f3['戊'].damage.he_bound, false);
   assert.ok(f3['戊'].damage.flags.some(f=>f.indexOf('合去忌神不扣')>=0));
+  // 壬寅 丁未 壬子 丁未：年干壬与月干丁属正式合组救应，日干壬与时干丁另成合组且为合绊；
+  // 同一候选多柱逐柱检查，主受损取最不利的合绊事件，不能被年柱救应覆盖
+  const r5 = ov('壬寅 丁未 壬子 丁未');
+  const f5 = Object.fromEntries(r5.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+  assert.strictEqual(f5['壬'].damage.he_events.length, 2);
+  assert.deepStrictEqual(f5['壬'].damage.he_events.map(e=>e.he_source_pillar), ['year','day']);
+  assert.strictEqual(f5['壬'].damage.he_bound, true);
+  assert.strictEqual(f5['壬'].damage.he_source_pillar, 'day');
+  assert.strictEqual(f5['壬'].damage.he_partner_pillar, 'hour');
+  assert.strictEqual(f5['壬'].damage.damage_level, 'light');
+  assert.strictEqual(f5['壬'].quality_score, 8);
+  assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('年干·ge·合去忌神不扣')>=0));
+  assert.ok(f5['壬'].damage.flags.some(f=>f.indexOf('日干·ge·合绊')>=0));
   // 郑正秋：调候主用丁有地支救应，次用庚无救应，不得继承主用救应
   const r4 = ov('庚寅 甲申 甲申 甲戌');
   const th4 = r4.yonghen_diagnosis.tiaohou_records;
