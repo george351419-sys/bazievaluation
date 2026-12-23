@@ -761,6 +761,18 @@ test('5.2 病药：病神取格局忌神表、药神取救神表；火运（印�
   assert.strictEqual(steps[0].zhi_step.dims['病药'], 0);
   assert.deepStrictEqual(steps[0].zhi_step.events['病药'], []);
 });
+test('5.2 病药：运支未土与病神戊土同五行按同气增势计重，不表示地支直接引动天干', () => {
+  // 壬申 戊申 庚申 甲申（女）：建禄格，病神偏印戊（土），药神木。第一步丁未后5年运支未本气属土。
+  const r = calc('2000-01-01T12:00', {sex:'female', chartOverride: Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:'壬申 戊申 庚申 甲申'.split(' ')[i][0], zhi:'壬申 戊申 庚申 甲申'.split(' ')[i][1]}]))});
+  assert.strictEqual(r.chartText, '壬申 戊申 庚申 甲申');
+  assert.deepStrictEqual(r.bingyao_detail.bing_elements, ['土']);
+  const st = r.luck.steps[0];
+  assert.strictEqual(st.gan + st.zhi, '丁未');
+  // 后5年只取运支未的五行土；与病神五行土同气 → 病药硬负面 −1.00（不是未直接作用于戊干，而是五行同气增厚土势）
+  assert.strictEqual(st.zhi_step.element, '土');
+  assert.strictEqual(st.zhi_step.dims['病药'], -1);
+  assert.ok(st.zhi_step.events['病药'].some(e => e[0] === 'negative' && e[1] === 'luck:0:bing:土'));
+});
 test('5.2 岁运喜用顺位权重：第一/第二/第三喜用分别按 1.00 / 0.75 / 0.55 计分', () => {
   // 丙午 癸巳 丁亥 己酉：三派方向融合后岁运喜用 [木, 金, 水]，按顺序为第一 / 第二 / 第三
   let r = calc('2026-05-13T18:00');

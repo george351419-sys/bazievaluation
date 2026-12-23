@@ -213,5 +213,8 @@ for (const text of ['先看各派交集层级','同层再看格局结构位']) {
 }
 assert(!src.includes('排序规则</b>：先看格局结构位') && !built.includes('排序规则</b>：先看格局结构位'), '旧“先看格局结构位”排序文案不得残留');
 assert(src.includes('− 硬负面 ${nv(hardSum)} − 有合减半硬负面 ${nv(halfSum)} − 小损 ${nv(penSum)}') && src.includes('原硬负面1.00×0.5') && src.includes('每项按1.00全额扣'), '病药/结构变化逐维公式与有合硬负面减半说明缺失');
+// 第四十九轮：运支同五行只是间接助病，不得写成地支直接引动天干
+assert(src.includes('属五行同气间接助病，非地支直接作用于天干') && src.includes('不表示大运地支直接引动或作用于原局天干') && !src.includes('引动病神${bi.ten_god'), '病药事件须区分五行同气增势与地支直接作用于天干');
+assert(built.includes('属五行同气间接助病，非地支直接作用于天干') && !built.includes('引动病神${bi.ten_god'), '构建产物病药文案须同步澄清五行同气口径');
 
 console.log('ui score bands tests passed');

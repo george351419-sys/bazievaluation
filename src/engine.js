@@ -3675,7 +3675,7 @@ function createEngine(DATA){
       if(favEl) fEvents.push(['positive',`luck:${plan.index}:favored:${favEl}`,favW]);
       if(stepEls.some(e=>disliked.has(e))) fEvents.push(['negative',`luck:${plan.index}:avoid`]);
       if(bingyao && bingyao.source==='geju_ji'){
-        // 病药维度独立于日主喜用：引动病神五行 → 病处加重（负面）；见药神五行 → 有药改善（正面）
+        // 病药维度独立于日主喜用：半段五行与病神五行同气 → 增厚病势/病处加重（负面，仅五行同气间接助病，不表示地支直接作用于天干）；见药神五行 → 有药改善（正面）
         const bingHits=stepEls.filter(e=>bingyao.bing_elements.includes(e));
         const yaoHits=stepEls.filter(e=>bingyao.yao_elements.includes(e));
         if(bingHits.length) bEvents.push(['negative',`luck:${plan.index}:bing:${bingHits[0]}`]);
