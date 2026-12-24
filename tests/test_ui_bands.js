@@ -228,7 +228,7 @@ assert(src.includes('id="bzDetailBtn"') && built.includes('id="bzDetailBtn"'), '
 // 第五十二轮自查：亮点文案不得出现「七杀格格神」重复、双救应重复，且基础模式不得混入 R12 相神
 assert(src.includes('在${geName}中，格神与相神配合完整') && built.includes('在${geName}中，格神与相神配合完整'), '格局亮点应避免 geName 已含「格」时出现「七杀格格神」');
 assert(!src.includes('${geName}格神') && !built.includes('${geName}格神'), '不得残留拼出「格格神」的旧模板');
-assert(src.includes("activeAlgorithm() === 'r12' && r.yonghen_diagnosis") && built.includes("activeAlgorithm() === 'r12' && r.yonghen_diagnosis"), '命盘亮点/问题点仅在 R12 模式纳入 R12 主相神诊断，避免与经典基线混用');
+assert(src.includes("const isR12 = activeAlgorithm() === 'r12'") && built.includes("const isR12 = activeAlgorithm() === 'r12'") && src.includes("isR12 && r.yonghen_diagnosis") && built.includes("isR12 && r.yonghen_diagnosis"), '命盘亮点/问题点仅在 R12 模式纳入 R12 主相神诊断，避免与经典基线混用');
 assert(src.includes("by.bing_rescue_state === 'effective' && num(by.baseline) >= 0.5 && !state.includes('败中有救')"), '格局败中有救已含救应说明，病处有救不得重复占亮点位');
 
 // 第五十三轮：中等宽度摘要卡不得被右侧双栏高度反向拉高，提前单列并保留双栏亮点/问题点
@@ -236,5 +236,12 @@ assert(src.includes('@media(max-width:900px){\n  .bz-summary-grid{grid-template-
 assert(src.includes('@media(max-width:620px){\n  .bz-insight-grid{grid-template-columns:1fr}\n}') && built.includes('@media(max-width:620px){\n  .bz-insight-grid{grid-template-columns:1fr}\n}'), '≤620px 亮点/问题点应切为上下单列');
 const m760 = src.slice(src.indexOf('@media(max-width:760px){'), src.indexOf('@media(max-width:768px){', src.indexOf('@media(max-width:760px){')));
 assert(!m760.includes('.bz-summary-grid{grid-template-columns:1fr}') && !m760.includes('.bz-insight-grid{grid-template-columns:1fr}'), '旧 760px 摘要断点不应重复残留');
+
+// 第五十四轮：R12 模式保底亮点不得回退经典 4.2/12 口径，岁运/流通文案不得混入择时或晦涩措辞
+assert(src.includes("sc.r12_core_parts || {})['4.2']") && built.includes("sc.r12_core_parts || {})['4.2']"), 'R12 模式的格局配合保底亮点应读取 R12 4.2 协同分');
+assert(src.includes('R12 格局配合协同') && built.includes('R12 格局配合协同'), 'R12 格局配合保底文案应标注 R12 口径');
+assert(!src.includes("格局配合 ${num1(num((f['4.2'] || {}).score))}/12") && !built.includes("格局配合 ${num1(num((f['4.2'] || {}).score))}/12"), '不得在 R12 模式输出经典 4.2/12 的保底文案');
+assert(!src.includes('更依赖原局与择时') && !built.includes('更依赖原局与择时'), '岁运问题文案不得混入择时口径');
+assert(src.includes('五行能量主要依靠原局自身分布承接') && src.includes('关键用神更依赖原局透藏与岁运配合'), '岁运与流通问题文案应使用清晰、命盘内口径');
 
 console.log('ui score bands tests passed');

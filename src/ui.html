@@ -3592,6 +3592,7 @@ function chartInsightList(r){
   const geName = String(g41.primary_geju || '').trim() || '格局';
   const state = String(g41.resolved_state || g41.raw_state || '').trim();
   const isSpecial = !!g41.special_ge || !!g43.is_follow;
+  const isR12 = activeAlgorithm() === 'r12';
   const hasBing = by.status === 'ok' && by.source === 'geju_ji' && !!by.bing_label;
 
   // 格局成败与救应
@@ -3689,7 +3690,7 @@ function chartInsightList(r){
   }
 
   // R12 主相神诊断：仅 R12 模式纳入，避免和经典基线混用口径
-  const rank = (activeAlgorithm() === 'r12' && r.yonghen_diagnosis && r.yonghen_diagnosis.geju_quality_rank) || [];
+  const rank = (isR12 && r.yonghen_diagnosis && r.yonghen_diagnosis.geju_quality_rank) || [];
   const topR12 = rank[0];
   if(topR12 && Number.isFinite(Number(topR12.quality_score))){
     const qs = Number(topR12.quality_score);
@@ -3706,7 +3707,7 @@ function chartInsightList(r){
   const luckT = Number(sc.luck_total);
   if(Number.isFinite(luckT)){
     if(luckT >= 15) add(pros, '岁运补益较足', `岁运综合 ${num1(luckT)}/25，大运对原局用神的补位较多。`);
-    else if(luckT <= 9) add(cons, '岁运助力偏弱', `岁运综合仅 ${num1(luckT)}/25，大运对原局的补益有限，更依赖原局与择时。`);
+    else if(luckT <= 9) add(cons, '岁运助力偏弱', `岁运综合仅 ${num1(luckT)}/25，大运对原局的补益有限，关键用神更依赖原局透藏与岁运配合。`);
   }
   const flow = num(sc.flow_bonus);
   if(flow > 0){
@@ -3714,15 +3715,21 @@ function chartInsightList(r){
   } else if(flow < 0){
     add(cons, '五行流通受阻', `五行流通扣分 ${num1(flow)}，能量传导不够顺畅。`);
   } else if(cons.length < 2 && !isSpecial){
-    add(cons, '五行流通一般', '五行未形成明显相生链，流通加成为 0，能量更多依赖原局静态分布承接。');
+    add(cons, '五行流通一般', '五行未形成连续相生链，流通加成为 0，五行能量主要依靠原局自身分布承接。');
   }
 
   // 保底亮点，避免卡片过空
   if(!isSpecial && pros.length < 2 && tag === '身弱' && num(st.day_root) > 0){
     add(pros, '日主有根可扶', `日主虽身弱，但原局仍有${st.day_root_label || '根气'}（根气 ${num2(num(st.day_root))}），并非无根，逢印比岁运可扶。`);
   }
-  if(!isSpecial && pros.length < 2 && num((f['4.2'] || {}).score) >= 6){
-    add(pros, '格局配合有基础', `格局配合 ${num1(num((f['4.2'] || {}).score))}/12，格局与日主并非全然失配。`);
+  if(!isSpecial && pros.length < 2){
+    if(isR12){
+      const p42 = num((sc.r12_core_parts || {})['4.2']);
+      if(p42 >= 7) add(pros, '格局配合有基础', `R12 格局配合协同 ${num1(p42)}/10，格局与日主的配合达到可评基础。`);
+    } else {
+      const l42 = num((f['4.2'] || {}).score);
+      if(l42 >= 6) add(pros, '格局配合有基础', `格局配合 ${num1(l42)}/12，格局与日主并非全然失配。`);
+    }
   }
   if(!pros.length){
     if(cons.length) add(pros, '暂无突出优势项', '原局主要优势项不明显，优先关注问题点与岁运补救。');
