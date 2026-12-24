@@ -486,6 +486,12 @@ details.acc[open] .acc-hint{display:none}
   .f-date,.f-type,.f-loc,.f-sex,.f-adv,.f-parent,.f-bz-loc,.f-bz-sex,.f-bz-lon{grid-column:span 12}
   .top-grid{grid-template-columns:repeat(3,1fr)}
 }
+@media(max-width:900px){
+  .bz-summary-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .bz-insight-grid{grid-template-columns:1fr}
+}
 @media(max-width:760px){
   .wrap{width:calc(100% - 24px)}
   .hero{padding:26px 0 12px}
@@ -500,8 +506,6 @@ details.acc[open] .acc-hint{display:none}
   .tab-btn{padding:7px 11px; font-size:12px}
   .bz-birth-row{grid-template-columns:1fr 1fr}
   .bz-tt-seg{grid-column:span 2}
-  .bz-summary-grid{grid-template-columns:1fr}
-  .bz-insight-grid{grid-template-columns:1fr}
   .bz-score-line strong{font-size:42px}
   .bz-sec-card{padding:13px 11px 14px}
   .bz-rule-grid{grid-template-columns:1fr 1fr}

@@ -1029,3 +1029,11 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **算法口径隔离**：R12 主相神诊断（`geju_quality_rank`）只在 `activeAlgorithm()==='r12'` 时进入亮点/问题点；经典基线模式不再混入「相神候选」措辞，避免 4.1–4.4 经典分与 R12 诊断混用。
 - **全量审计**：提取 `chartInsightList` 对 474 例回归盘在 R12 / legacy 两模式下逐盘运行，`err=0`、亮点与问题点均非空，未发现「格格」、legacy 混入 R12、真破格仍列成格亮点或败中有救双亮点等异常。
 - **测试与部署**：`tests/test_ui_bands.js` 增加四项源码/产物护栏；`tests/e2e_smoke.py` 增加经典基线模式不得出现 R12 相神诊断断言。全量 `npm test`、`npm run typecheck`、`npm run test:perf`、`npm run test:e2e` 通过；重建并部署线上校验 md5。
+
+## 第五十三轮：摘要卡中等宽度响应式优化
+
+> 自查第51–52轮摘要卡在 761–900px 中等宽度下的实际布局表现，发现右卡双栏较高时会把同一网格行的左卡评分卡一起拉高，产生大块空白。
+
+- **断点调整**：`.bz-summary-grid` 单列断点由 760px 提前到 900px；`.bz-insight-grid` 亮点/问题点保持双栏直到 620px 再上下单列；移除 760px 媒体块内旧的重复声明。1080px 仍为左右双栏（右卡内部双栏）；900–621px 为上下两张卡且亮点/问题点双栏；≤620px 全部单列。
+- **实测布局**：761px 时左评分卡高度由 352px 恢复为自然 172px，右卡 287px 独立成行；800px 左卡 172px / 右卡 271px，日内双栏无横向溢出；390px 单列宽 366px、无横向滚动。
+- **测试与部署**：`tests/test_ui_bands.js` 增补 900px / 620px 断点与 760px 旧声明清理护栏；`tests/e2e_smoke.py` 在 800px 视口校验摘要网格单列、亮点/问题点双栏且两卡并非等高拉伸。全量 `npm test`、`npm run typecheck`、`npm run test:perf`、`npm run test:e2e` 通过；重建 `index.html` / `site/index.html` 并部署校验线上 md5。

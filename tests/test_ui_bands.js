@@ -231,4 +231,10 @@ assert(!src.includes('${geName}格神') && !built.includes('${geName}格神'), '
 assert(src.includes("activeAlgorithm() === 'r12' && r.yonghen_diagnosis") && built.includes("activeAlgorithm() === 'r12' && r.yonghen_diagnosis"), '命盘亮点/问题点仅在 R12 模式纳入 R12 主相神诊断，避免与经典基线混用');
 assert(src.includes("by.bing_rescue_state === 'effective' && num(by.baseline) >= 0.5 && !state.includes('败中有救')"), '格局败中有救已含救应说明，病处有救不得重复占亮点位');
 
+// 第五十三轮：中等宽度摘要卡不得被右侧双栏高度反向拉高，提前单列并保留双栏亮点/问题点
+assert(src.includes('@media(max-width:900px){\n  .bz-summary-grid{grid-template-columns:1fr}\n}') && built.includes('@media(max-width:900px){\n  .bz-summary-grid{grid-template-columns:1fr}\n}'), '≤900px 摘要网格应切为单列，避免左卡被右侧亮点/问题点高度拉长');
+assert(src.includes('@media(max-width:620px){\n  .bz-insight-grid{grid-template-columns:1fr}\n}') && built.includes('@media(max-width:620px){\n  .bz-insight-grid{grid-template-columns:1fr}\n}'), '≤620px 亮点/问题点应切为上下单列');
+const m760 = src.slice(src.indexOf('@media(max-width:760px){'), src.indexOf('@media(max-width:768px){', src.indexOf('@media(max-width:760px){')));
+assert(!m760.includes('.bz-summary-grid{grid-template-columns:1fr}') && !m760.includes('.bz-insight-grid{grid-template-columns:1fr}'), '旧 760px 摘要断点不应重复残留');
+
 console.log('ui score bands tests passed');

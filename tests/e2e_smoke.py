@@ -366,6 +366,22 @@ def main():
             page.click('[data-bz-mode="chart"]')
             page.wait_for_timeout(200)
 
+            # 6e) 中等宽度：摘要卡单列、亮点/问题点保持双栏，左卡不被右卡高度拉长
+            page.set_viewport_size({"width": 800, "height": 900})
+            page.wait_for_timeout(250)
+            responsive = page.evaluate("""() => {
+                const sg = document.querySelector('.bz-summary-grid'), ig = document.querySelector('.bz-insight-grid');
+                const sc = document.querySelector('.bz-score-card'), ic = document.querySelector('.bz-insight-card');
+                return { summaryCols: getComputedStyle(sg).gridTemplateColumns.split(' ').length,
+                         insightCols: getComputedStyle(ig).gridTemplateColumns.split(' ').length,
+                         scoreH: sc.getBoundingClientRect().height, cardH: ic.getBoundingClientRect().height };
+            }""")
+            assert responsive["summaryCols"] == 1, f"800px 宽摘要网格应为单列：{responsive}"
+            assert responsive["insightCols"] == 2, f"800px 宽亮点/问题点应保持双栏：{responsive}"
+            assert responsive["cardH"] > responsive["scoreH"], f"800px 宽两卡应上下排列而非等高拉伸：{responsive}"
+            page.set_viewport_size({"width": 1280, "height": 900})
+            page.wait_for_timeout(150)
+
             # 7) 移动端 Top3 快捷条
             page.click("#tabTiming")
             page.set_viewport_size({"width": 390, "height": 844})
