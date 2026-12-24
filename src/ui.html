@@ -3594,7 +3594,7 @@ function chartInsightList(r){
   if(state === '成格无破'){
     add(pros, isSpecial ? '特殊格局成格' : '格局成格无破', isSpecial
       ? `${geName}成格无破，外格取势清晰成立，不宜按常格破格论。`
-      : `${geName}格神与相神配合完整，原局未见有力破格因素，格局框架稳。`);
+      : `在${geName}中，格神与相神配合完整，原局未见有力破格因素，格局框架稳。`);
   } else if(state.includes('败中有救')){
     if(state.includes('部分') || String(g41.rescue_grade || '').includes('部分')){
       const bingBit = hasBing && ['severe', 'mild'].includes(by.bing_state) ? `；${by.bing_label}尚未获有效化解` : '';
@@ -3612,7 +3612,7 @@ function chartInsightList(r){
   if(hasBing && num(by.baseline) === 0 && !state.includes('败中有救')){
     const bingRoot = by.bing_state === 'severe' ? '透干有根，病势较实' : (by.bing_state === 'mild' ? '虚透有根，属轻病' : '原局未解');
     add(cons, '病神未解', `${by.bing_label}：病神${by.bing_desc || '已成病'}${bingRoot}，原局药神${by.bing_rescue_state === 'partial' ? '仅部分到位' : '力量不足'}。`);
-  } else if(hasBing && by.bing_rescue_state === 'effective' && num(by.baseline) >= 0.5){
+  } else if(hasBing && by.bing_rescue_state === 'effective' && num(by.baseline) >= 0.5 && !state.includes('败中有救')){
     add(pros, '病处有救', `原局${by.bing_label || '病处'}已见有效救应，病神受制，结构破损有修补。`);
   }
 
@@ -3684,18 +3684,17 @@ function chartInsightList(r){
     add(cons, '凶煞略有牵制', `神煞净扣 ${num1(Math.abs(shen))}${badShen.length ? `，${badShen.slice(0, 3).join('、')}等凶煞带来额外压力` : ''}。`);
   }
 
-  // R12 主相神诊断
-  const rank = (r.yonghen_diagnosis && r.yonghen_diagnosis.geju_quality_rank) || [];
+  // R12 主相神诊断：仅 R12 模式纳入，避免和经典基线混用口径
+  const rank = (activeAlgorithm() === 'r12' && r.yonghen_diagnosis && r.yonghen_diagnosis.geju_quality_rank) || [];
   const topR12 = rank[0];
   if(topR12 && Number.isFinite(Number(topR12.quality_score))){
     const qs = Number(topR12.quality_score);
     const stems = (topR12.stems || []).filter(Boolean).join('、');
     const who = `${topR12.wuxing || '—'}${stems ? `（${stems}）` : ''}`;
-    const label = activeAlgorithm() === 'r12' ? 'R12主相神' : '相神候选';
     if(qs >= 7.5){
-      add(pros, '主相神有力', `${label}${who}诊断 ${num1(qs)}/10，根气与方向支持较完整，是命盘的重要支点。`);
+      add(pros, '主相神有力', `R12主相神${who}诊断 ${num1(qs)}/10，根气与方向支持较完整，是命盘的重要支点。`);
     } else if(qs < 5){
-      add(cons, '主相神偏弱', `${label}${who}诊断仅 ${num1(qs)}/10，作用到现实层面时助格力道有限。`);
+      add(cons, '主相神偏弱', `R12主相神${who}诊断仅 ${num1(qs)}/10，作用到现实层面时助格力道有限。`);
     }
   }
 

@@ -335,6 +335,8 @@ def main():
             page.click("#tabBazi")
             page.wait_for_timeout(300)
 
+            legacy_insight = page.locator("#baziResult .bz-insight-card").inner_text()
+            assert "R12主相神" not in legacy_insight and "相神候选" not in legacy_insight, "经典基线模式的亮点/问题点不得混入 R12 相神诊断"
             page.click("#bzDetailBtn")
             page.wait_for_timeout(300)
             assert page.locator("#detailModal").is_visible(), "八字详情弹窗应打开"

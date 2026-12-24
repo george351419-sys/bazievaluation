@@ -225,4 +225,10 @@ for (const t of ['命盘亮点', '问题点', '原局优势', '需要留意', 'b
 assert(!src.includes('bz-xy-card') && !built.includes('bz-xy-card') && !src.includes('bz-xy-row'), '旧喜用神/忌神摘要卡样式与结构不得残留');
 assert(src.includes('id="bzDetailBtn"') && built.includes('id="bzDetailBtn"'), '亮点/问题点卡须保留查看完整命盘按钮');
 
+// 第五十二轮自查：亮点文案不得出现「七杀格格神」重复、双救应重复，且基础模式不得混入 R12 相神
+assert(src.includes('在${geName}中，格神与相神配合完整') && built.includes('在${geName}中，格神与相神配合完整'), '格局亮点应避免 geName 已含「格」时出现「七杀格格神」');
+assert(!src.includes('${geName}格神') && !built.includes('${geName}格神'), '不得残留拼出「格格神」的旧模板');
+assert(src.includes("activeAlgorithm() === 'r12' && r.yonghen_diagnosis") && built.includes("activeAlgorithm() === 'r12' && r.yonghen_diagnosis"), '命盘亮点/问题点仅在 R12 模式纳入 R12 主相神诊断，避免与经典基线混用');
+assert(src.includes("by.bing_rescue_state === 'effective' && num(by.baseline) >= 0.5 && !state.includes('败中有救')"), '格局败中有救已含救应说明，病处有救不得重复占亮点位');
+
 console.log('ui score bands tests passed');
