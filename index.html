@@ -8285,6 +8285,8 @@ function chartInsightList(r){
   const isSpecial = !!g41.special_ge || !!g43.is_follow;
   const isR12 = activeAlgorithm() === 'r12';
   const hasBing = by.status === 'ok' && by.source === 'geju_ji' && !!by.bing_label;
+  const bingList = Array.isArray(by.bing_list) ? by.bing_list : [];
+  const bingDesc = [...new Set(bingList.map(x => `${x.ten_god || ''}${x.stem || ''}（${x.element || ''}）`).filter(Boolean))].join('、') || by.bing_desc || '已成病';
   const v = r.veto || {}, vsts = v.statuses || {};
   const v1 = vsts.V1 || {}, v2 = vsts.V2 || {};
   const v1On = v1.status === 'triggered' && !!v1.rule_id;
@@ -8311,7 +8313,7 @@ function chartInsightList(r){
   // 病药：格局败中有救已在上面合并说明，其余情况单列
   if(hasBing && num(by.baseline) === 0 && !state.includes('败中有救')){
     const bingRoot = by.bing_state === 'severe' ? '病势较实，根气较足' : (by.bing_state === 'moderate' ? '病势中等，牵制明显' : (by.bing_state === 'mild' ? '属轻病，病力未完全成势' : '原局未解'));
-    add(cons, '病神未解', `${by.bing_label}：病神${by.bing_desc || '已成病'}${bingRoot}，原局药神${by.bing_rescue_state === 'partial' ? '仅部分到位' : '力量不足'}。`);
+    add(cons, '病神未解', `${by.bing_label}：病神${bingDesc}${bingRoot}，原局药神${by.bing_rescue_state === 'partial' ? '仅部分到位' : '力量不足'}。`);
   } else if(hasBing && by.bing_rescue_state === 'effective' && num(by.baseline) >= 0.5 && !state.includes('败中有救')){
     add(pros, '病处有救', `原局${by.bing_label || '病处'}已见有效救应，病神受制，结构破损有修补。`);
   }
@@ -8450,8 +8452,8 @@ function chartInsightsHTML(r){
   const consHtml = cons.map(x => `<li><span class="bz-insight-dot">!</span><span><b>${esc(x.title)}</b>${esc(x.text)}</span></li>`).join('');
   return `<div class="bz-insight-card">
     <div class="bz-insight-grid">
-      <div class="bz-insight-panel pros"><div class="bz-insight-head"><i></i>命盘亮点<small>原局优势</small></div><ul class="bz-insight-list">${prosHtml}</ul></div>
-      <div class="bz-insight-panel cons"><div class="bz-insight-head"><i></i>问题点<small>需要留意</small></div><ul class="bz-insight-list">${consHtml}</ul></div>
+      <div class="bz-insight-panel pros"><div class="bz-insight-head"><i aria-hidden="true"></i>命盘亮点<small>综合优势</small></div><ul class="bz-insight-list">${prosHtml}</ul></div>
+      <div class="bz-insight-panel cons"><div class="bz-insight-head"><i aria-hidden="true"></i>问题点<small>需要留意</small></div><ul class="bz-insight-list">${consHtml}</ul></div>
     </div>
     <button type="button" class="bz-detail-btn" id="bzDetailBtn">查看完整命盘、大运与评分细则 →</button>
   </div>`;

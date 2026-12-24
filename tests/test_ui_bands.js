@@ -219,7 +219,7 @@ assert(built.includes('属五行同气间接助病，非地支直接作用于天
 
 // 第五十一轮：顶部右侧摘要卡改为命盘亮点/问题点，不得再复述喜用神/忌神
 assert(src.includes('function chartInsightList') && built.includes('function chartInsightList'), '构建产物须包含命盘亮点/问题点生成器');
-for (const t of ['命盘亮点', '问题点', '原局优势', '需要留意', 'bz-insight-card']) {
+for (const t of ['命盘亮点', '问题点', '综合优势', '需要留意', 'bz-insight-card']) {
   assert(src.includes(t) && built.includes(t), `亮点/问题点卡缺少内容或样式：${t}`);
 }
 assert(!src.includes('bz-xy-card') && !built.includes('bz-xy-card') && !src.includes('bz-xy-row'), '旧喜用神/忌神摘要卡样式与结构不得残留');
@@ -255,5 +255,9 @@ assert(src.includes('月令调候五行不见') && built.includes('月令调候�
 assert(src.includes('身弱无根无依') && built.includes('身弱无根无依'), 'V2 身弱无根须列为独立问题点');
 assert(src.includes('if(thActive && !v1On)') && src.includes('} else if(!v1On && thSec'), 'V1 触发时不得继续输出调候亮点，避免与硬性否决冲突');
 assert(src.includes("tag === '身弱' && !v2On"), 'V2 触发时普通“日主偏弱”文案不得重复占位');
+
+// 第五十七轮：病神列表同一干支重复出现时，摘要层须先去重，避免“比肩甲（木）、比肩甲（木）”
+assert(src.includes('const bingDesc = [...new Set(bingList.map') && built.includes('const bingDesc = [...new Set(bingList.map'), '病神摘要须按十神+天干+五行去重');
+assert(!src.includes("病神${by.bing_desc || '已成病'}"), '病神问题点不得直接拼接未去重的 bing_desc');
 
 console.log('ui score bands tests passed');
