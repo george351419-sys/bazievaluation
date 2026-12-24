@@ -49,7 +49,7 @@ function classifyOverlap(o) {
   return 'new_only';
 }
 
-function computeCase(c, flags) {
+function computeCase(c, flags, dataset) {
   const [name, source, cat, tier, sex, pillars, verdict] = c;
   globalThis.__R18_FLAGS = flags;
   const r = eng.computeAll({
@@ -60,7 +60,7 @@ function computeCase(c, flags) {
   const groups = {};
   for (const g of GROUPS) groups[g] = recordMap(diag[g]);
   return {
-    name, source, cat, tier, dataset: c.dataset || 'dev', pillars: r.chartText,
+    name, source, cat, tier, dataset: dataset || c.dataset || 'dev', pillars: r.chartText,
     groups,
     consistency_score: diag.consistency_score,
     luck_positive_ratio: diag.luck_positive_ratio,
@@ -111,8 +111,8 @@ function enrichRecord(base, guarded, old, groupLabel) {
 }
 
 function auditSet(cases, dataset) {
-  const baseline = cases.map(c => computeCase(c, { luRenMonthRoot: true, halfBind: false }));
-  const guarded = cases.map(c => computeCase(c, { luRenMonthRoot: true, halfBind: true }));
+  const baseline = cases.map(c => computeCase(c, { luRenMonthRoot: true, halfBind: false }, dataset));
+  const guarded = cases.map(c => computeCase(c, { luRenMonthRoot: true, halfBind: true }, dataset));
   const records = [];
   baseline.forEach((b, i) => {
     for (const group of GROUPS) {
@@ -167,11 +167,11 @@ function narrowCase(baseCase, guardedCase) {
   return allRecords;
 }
 
-function caseShadow(cases, variant, variantRecords) {
+function caseShadow(cases, variant, variantRecords, dataset) {
   const rows = [];
   cases.forEach((c, i) => {
-    const base = computeCase(c, { luRenMonthRoot: true, halfBind: false });
-    const guarded = computeCase(c, { luRenMonthRoot: true, halfBind: true });
+    const base = computeCase(c, { luRenMonthRoot: true, halfBind: false }, dataset);
+    const guarded = computeCase(c, { luRenMonthRoot: true, halfBind: true }, dataset);
     const sourceRecords = variant === 'baseline' ? base : guarded;
     const records = variant === 'narrow' ? narrowCase(base, guarded) : [...sourceRecords.groups.geju_xiang.values(), ...sourceRecords.groups.tiaohou_records.values(), ...sourceRecords.groups.fuyi.values()];
     const best = arr => arr.reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
@@ -188,12 +188,12 @@ function caseShadow(cases, variant, variantRecords) {
   };
 }
 
-const baselineDev = caseShadow(CASES, 'baseline');
-const guardedDev = caseShadow(CASES, 'guarded');
-const narrowDev = caseShadow(CASES, 'narrow');
-const baselineHoldout = caseShadow(HOLDOUT_CASES, 'baseline');
-const guardedHoldout = caseShadow(HOLDOUT_CASES, 'guarded');
-const narrowHoldout = caseShadow(HOLDOUT_CASES, 'narrow');
+const baselineDev = caseShadow(CASES, 'baseline', undefined, 'dev');
+const guardedDev = caseShadow(CASES, 'guarded', undefined, 'dev');
+const narrowDev = caseShadow(CASES, 'narrow', undefined, 'dev');
+const baselineHoldout = caseShadow(HOLDOUT_CASES, 'baseline', undefined, 'holdout');
+const guardedHoldout = caseShadow(HOLDOUT_CASES, 'guarded', undefined, 'holdout');
+const narrowHoldout = caseShadow(HOLDOUT_CASES, 'narrow', undefined, 'holdout');
 
 function countBy(records, pred) { return records.filter(pred).length; }
 function groupCounts(records) {
