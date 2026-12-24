@@ -1,0 +1,272 @@
+[
+  {
+    "name": "费中堂稼穑·丑未",
+    "sex": "male",
+    "pillars": "己未 丁丑 戊子 己未",
+    "tier": 1,
+    "dataset": "dev",
+    "baseline": {
+      "luck_total": 9.574794671474296,
+      "raw": 61.97479467147429,
+      "geju": "建禄格",
+      "luRen": true,
+      "anchor": null,
+      "geShen": "戊"
+    },
+    "variant": {
+      "luck_total": 9.453600761217889,
+      "raw": 61.85360076121789,
+      "anchor": null
+    },
+    "luckDiff": [
+      {
+        "index": 0,
+        "base": {
+          "i": 0,
+          "zhi": "子",
+          "gan": "丙",
+          "zhi_dims": {
+            "格局维护": 0.5,
+            "日主喜用": 0.5,
+            "病药": 0,
+            "结构变化": -0.15
+          },
+          "gan_dims": {
+            "格局维护": 0.5,
+            "日主喜用": 0.75,
+            "病药": 0.75,
+            "结构变化": 0.75
+          },
+          "zhi_events": {
+            "格局维护": [],
+            "日主喜用": [],
+            "病药": [],
+            "结构变化": [
+              [
+                "penalty",
+                "luck:0:struct_hai:year:ge_opp_ben",
+                0.15,
+                "合减半：子参与子丑六合"
+              ]
+            ]
+          },
+          "gan_events": {
+            "格局维护": [],
+            "日主喜用": [
+              [
+                "positive",
+                "luck:0:favored:火",
+                0.75
+              ]
+            ],
+            "病药": [
+              [
+                "positive",
+                "luck:0:cure:火",
+                0.75
+              ]
+            ],
+            "结构变化": [
+              [
+                "positive",
+                "luck:0:struct_support:火",
+                0.75
+              ]
+            ]
+          }
+        },
+        "variant": {
+          "i": 0,
+          "zhi": "子",
+          "gan": "丙",
+          "zhi_dims": {
+            "格局维护": 0.5,
+            "日主喜用": 0.5,
+            "病药": -0.5,
+            "结构变化": -0.15
+          },
+          "gan_dims": {
+            "格局维护": 0.5,
+            "日主喜用": 0.75,
+            "病药": 0.75,
+            "结构变化": 0.75
+          },
+          "zhi_events": {
+            "格局维护": [],
+            "日主喜用": [],
+            "病药": [
+              [
+                "negative_half",
+                "luck:0:hai_disease:year",
+                0.5,
+                "合减半：子参与子丑六合"
+              ]
+            ],
+            "结构变化": [
+              [
+                "penalty",
+                "luck:0:struct_hai:year:xiang_same_ben",
+                0.15,
+                "合减半：子参与子丑六合"
+              ]
+            ]
+          },
+          "gan_events": {
+            "格局维护": [],
+            "日主喜用": [
+              [
+                "positive",
+                "luck:0:favored:火",
+                0.75
+              ]
+            ],
+            "病药": [
+              [
+                "positive",
+                "luck:0:cure:火",
+                0.75
+              ]
+            ],
+            "结构变化": [
+              [
+                "positive",
+                "luck:0:struct_support:火",
+                0.75
+              ]
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "留出·衰旺·085",
+    "sex": "male",
+    "pillars": "戊戌 丙辰 己巳 己巳",
+    "tier": 3,
+    "dataset": "holdout",
+    "baseline": {
+      "luck_total": 10.393830128205137,
+      "raw": 60.39383012820514,
+      "geju": "建禄格",
+      "luRen": true,
+      "anchor": null,
+      "geShen": "己"
+    },
+    "variant": {
+      "luck_total": 10.153445512820454,
+      "raw": 60.153445512820454,
+      "anchor": null
+    },
+    "luckDiff": [
+      {
+        "index": 4,
+        "base": {
+          "i": 4,
+          "zhi": "酉",
+          "gan": "辛",
+          "zhi_dims": {
+            "格局维护": 0.5,
+            "日主喜用": 0.5,
+            "病药": 0,
+            "结构变化": -0.15
+          },
+          "gan_dims": {
+            "格局维护": 0.5,
+            "日主喜用": 0.5,
+            "病药": -1,
+            "结构变化": -0.2
+          },
+          "zhi_events": {
+            "格局维护": [],
+            "日主喜用": [],
+            "病药": [],
+            "结构变化": [
+              [
+                "penalty",
+                "luck:4:struct_hai:year:ge_opp_ben",
+                0.15,
+                "合减半：酉参与辰酉六合/巳酉半合金"
+              ]
+            ]
+          },
+          "gan_events": {
+            "格局维护": [],
+            "日主喜用": [],
+            "病药": [
+              [
+                "negative",
+                "luck:4:yao_he_bind:month",
+                "辛丙五合：调候用神丙被合绊"
+              ]
+            ],
+            "结构变化": [
+              [
+                "penalty",
+                "luck:4:stem_he_bind:month:tiaohou",
+                0.2,
+                "辛丙五合：调候用神丙被合绊"
+              ]
+            ]
+          }
+        },
+        "variant": {
+          "i": 4,
+          "zhi": "酉",
+          "gan": "辛",
+          "zhi_dims": {
+            "格局维护": 0.5,
+            "日主喜用": 0.5,
+            "病药": -0.5,
+            "结构变化": -0.15
+          },
+          "gan_dims": {
+            "格局维护": 0.5,
+            "日主喜用": 0.5,
+            "病药": -1,
+            "结构变化": -0.2
+          },
+          "zhi_events": {
+            "格局维护": [],
+            "日主喜用": [],
+            "病药": [
+              [
+                "negative_half",
+                "luck:4:hai_disease:year",
+                0.5,
+                "合减半：酉参与辰酉六合/巳酉半合金"
+              ]
+            ],
+            "结构变化": [
+              [
+                "penalty",
+                "luck:4:struct_hai:year:xiang_same_ben",
+                0.15,
+                "合减半：酉参与辰酉六合/巳酉半合金"
+              ]
+            ]
+          },
+          "gan_events": {
+            "格局维护": [],
+            "日主喜用": [],
+            "病药": [
+              [
+                "negative",
+                "luck:4:yao_he_bind:month",
+                "辛丙五合：调候用神丙被合绊"
+              ]
+            ],
+            "结构变化": [
+              [
+                "penalty",
+                "luck:4:stem_he_bind:month:tiaohou",
+                0.2,
+                "辛丙五合：调候用神丙被合绊"
+              ]
+            ]
+          }
+        }
+      }
+    ]
+  }
+]
