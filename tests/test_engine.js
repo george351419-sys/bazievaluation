@@ -2253,6 +2253,32 @@ test('R18：禄刃格只锚月令刃支；半三合绊根仅离线开关', () =>
     globalThis.__R18_FLAGS = {};
   }
 });
+test('R18：同一半三合已缓解根冲时不重复记绊根', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride:Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0],zhi:pillars.split(' ')[i][1]}]))});
+  try {
+    globalThis.__R18_FLAGS = { halfBind: true };
+    const r = ov('庚午 戊寅 己酉 壬申');
+    const gx = Object.fromEntries(r.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
+    const fy = Object.fromEntries(r.yonghen_diagnosis.fuyi.map(x=>[x.stem,x]));
+    for (const rec of [gx['丙'], fy['戊']]) {
+      assert.strictEqual(rec.damage.root_clashed, true);
+      assert.strictEqual(rec.damage.root_clash_mitigated, true);
+      assert.strictEqual(rec.damage.half_bind_mitigation_skipped, true);
+      assert.strictEqual(rec.damage.branch_bound, false);
+      assert.deepStrictEqual(rec.damage.branch_he_branches, []);
+    }
+    assert.strictEqual(gx['壬'].damage.root_clashed, true);
+    assert.strictEqual(gx['壬'].damage.root_clash_mitigated, true);
+    assert.strictEqual(gx['壬'].damage.half_bind_mitigation_skipped, false);
+    assert.strictEqual(gx['壬'].damage.branch_bound, false);
+    assert.strictEqual(gx['壬'].damage.damage_points, 1.5);
+    assert.strictEqual(gx['丙'].damage.damage_points, 0.5);
+    assert.strictEqual(fy['戊'].damage.damage_points, 0.5);
+  } finally {
+    globalThis.__R18_FLAGS = {};
+  }
+});
 test('R14：食伤制杀记救应、日主不入格局相神；财党杀仍留结构事件', () => {
   const r = calc('2000-01-01T12:00', {sex:'female', chartOverride:{year:{gan:'壬',zhi:'申'},month:{gan:'庚',zhi:'戌'},day:{gan:'丙',zhi:'寅'},hour:{gan:'己',zhi:'亥'}}});
   assert.strictEqual(r.geju_detail.main_ge_name, '食神格');

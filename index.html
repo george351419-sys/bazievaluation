@@ -3723,7 +3723,10 @@ function createEngine(DATA){
       const rootClashMitigation=(rootClashed&&!smashed)?coreRootMitigationInfo(coreRoot, heGroups):null;
       const rootClashMitigated=!!rootClashMitigation;
       const branchBanGroups=heGroups.filter(g=>g.ban && ['六合','三合','三会'].includes(g.type));
-      const r18HalfBind=!!(globalThis.__R18_FLAGS&&globalThis.__R18_FLAGS.halfBind);
+      const r18Flags=globalThis.__R18_FLAGS||{};
+      const r18HalfBind=!!r18Flags.halfBind;
+      // 同一条半三合已作为根冲缓解时，不再重复记为半三合绊根；避免同一合组先减半、再叠加 0.50 轻损。
+      let halfBindMitigationSkipped=false;
       // 地支合绊/六害/逢冲等根受损，只看核心根所在支；非核心的其余根不参与受损判定（多根并存本身已计入根气总分）。
       let branchHeType=null; const branchHeBranches=[];
       if(coreRoot){
@@ -3735,8 +3738,16 @@ function createEngine(DATA){
           } else if(r18HalfBind && coreRoot.branch){
             const halfPartner=PILLARS.find(p=>p!==coreRoot.pillar && HALF_SANHE_LABEL[coreRoot.branch+chart[p].zhi]);
             if(halfPartner){
-              branchHeType=HALF_SANHE_LABEL[coreRoot.branch+chart[halfPartner].zhi];
-              branchHeBranches.push(coreRoot.branch, chart[halfPartner].zhi);
+              const halfBranches=[coreRoot.branch, chart[halfPartner].zhi];
+              const sameHalfClashMitigation=rootClashed && rootClashMitigated
+                && String(rootClashMitigation||'').includes('半三合')
+                && halfBranches.every(b=>String(rootClashMitigation||'').includes(b));
+              if(sameHalfClashMitigation){
+                halfBindMitigationSkipped=true;
+              } else {
+                branchHeType=HALF_SANHE_LABEL[coreRoot.branch+chart[halfPartner].zhi];
+                branchHeBranches.push(coreRoot.branch, chart[halfPartner].zhi);
+              }
             }
           }
         }
@@ -3804,6 +3815,7 @@ function createEngine(DATA){
         controller_threat, he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar, he_role:heRole, he_bound:heBound, he_rescue_ji:heRescueJi, he_hua:heHua, he_events:heEvents,
         smashed, root_clashed:rootClashed, root_clash_mitigated:rootClashMitigated, root_clash_mitigation:rootClashMitigation,
         branch_bound:branchBound, branch_he_type:branchHeType, branch_he_branches:branchHeBranches,
+        half_bind_mitigation_skipped:halfBindMitigationSkipped,
         branch_harm:branchHarm, branch_harm_partners:branchHarmPartners, core_root:coreRootInfo,
         rescue_effective:rescueEffective, rescue_scope:rescueScope,
         stem_distance:stemDistance, stem_distance_factor:stemDistanceFactor, distance_neutralized:stemDistanceNeutralized, bridge_el:bridgeEl,
@@ -3817,6 +3829,7 @@ function createEngine(DATA){
           ...(controllerPoints>0 && rescueEffective?['有有效救应，受损减轻']:[]),
           ...heEvents.map(ev=>{const pl={year:'年',month:'月',day:'日',hour:'时'}[ev.he_source_pillar]||''; const roleCn={day:'日主',ge:'格神',xiang:'相神',ji:'忌神',other:'他干'}[ev.he_role]||'他干'; const effect=ev.he_rescue_ji?'·合去忌神不扣':ev.he_hua?'·合化不扣':ev.he_points>=1?'·紧邻合绊（中损1.0）':ev.he_points>0?'·隔一位合绊（轻损0.5）':''; return `天干五合${rec.stem}${ev.he_partner}（${pl}干·${roleCn}${effect}）`;}),
           ...(branchBound?[`地支${branchHeType}绊根（${branchHeBranches.join('、')}）`]:[]),
+          ...(halfBindMitigationSkipped?['半三合已缓解根冲，不重复记绊根']:[]),
           ...(branchHarm?[`地支六害损根（${coreRoot.branch}·${branchHarmPartners.join('、')}）`]:[]),
           ...(smashed?['相神根支俱冲']:[]),
           ...(rootClashed?[rootClashMitigated?`根支逢冲（${rootClashMitigation}，减半）`:'根支逢冲']:[])
