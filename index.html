@@ -8294,13 +8294,16 @@ function chartInsightList(r){
   const v2On = v2.status === 'triggered' && !!v2.rule_id;
 
   const geReasons = [];
-  const threatJi = (gd.ji_eval || []).find(x => x.threat);
-  if(threatJi) geReasons.push(`忌神${threatJi.ten_god || ''}${threatJi.stem || ''}仍有实际威胁`);
-  if((gd.xiang_root_smashed || []).length) geReasons.push('相神根气受损，格局支点偏弱');
-  const warXiang = (gd.backup_xiang_shen || []).find(x => x.xiang_war || x.hostile_pair);
-  if(gd.xiang_war || warXiang){
-    const warBit = warXiang
-      ? `备选${warXiang.ten_god || ''}${warXiang.stem || ''}与主相神相战`
+  const threatJis = (gd.ji_eval || []).filter(x => x.threat).slice(0, 2);
+  if(threatJis.length) geReasons.push(`忌神${threatJis.map(x => `${x.ten_god || ''}${x.stem || ''}`).join('、')}仍有实际威胁`);
+  const smashedStems = (gd.xiang_root_smashed || []).slice(0, 2);
+  if(smashedStems.length) geReasons.push(`相神${smashedStems.join('、')}根气受损，格局支点偏弱`);
+  const warXiangs = (gd.backup_xiang_shen || []).filter(x => x.xiang_war).slice(0, 2);
+  if(gd.xiang_war || warXiangs.length){
+    const mainRank = (gd.xiang_rank || []).find(x => x.main) || {};
+    const mainXiang = mainRank.stem ? `${mainRank.ten_god || ''}${mainRank.stem}` : '主相神';
+    const warBit = warXiangs.length
+      ? `备选${warXiangs.map(x => `${x.ten_god || ''}${x.stem || ''}`).join('、')}与主相神${mainXiang}相战`
       : '备选相神与主相神相战';
     geReasons.push(`${warBit}，相神配合存在牵制`);
   }
@@ -8308,6 +8311,11 @@ function chartInsightList(r){
   if(gd.ge_hidden && !gd.ge_visible){
     const gName = gd.ge_shen ? `${gd.ge_shen}${gd.ge_ten ? `（${gd.ge_ten}）` : ''}` : '格神';
     geReasons.push(`${gName}藏于月令未透干，属暗格，格局显达度不足`);
+  }
+  if(!geReasons.length && gd.status_note){
+    let statusNote = String(gd.status_note).replace(/\s*→.*$/, '').trim();
+    if(statusNote.startsWith(geName)) statusNote = statusNote.slice(geName.length).replace(/^[:，、]?\s*/, '');
+    if(statusNote) geReasons.push(statusNote);
   }
   const geReasonBody = geReasons.slice(0, 3).join('；');
   const geReasonTxt = geReasonBody ? `：${geReasonBody}` : '';
@@ -8371,6 +8379,7 @@ function chartInsightList(r){
   if(!isSpecial){
     const fd = r.favored_detail || {}, fusion = fd.fusion || {}, yd = r.yonghen_diagnosis || {};
     const dimLabel = {geju: '格局', fuyi: '扶抑', tiaohou: '调候'};
+    const dimOrder = ['geju', 'fuyi', 'tiaohou'];
     const yongStats = new Map();
     const touchYong = el => {
       if(!yongStats.has(el)) yongStats.set(el, {el, dims: new Set(), stems: new Set(), strong: false, weak: false, against: false});
@@ -8384,6 +8393,7 @@ function chartInsightList(r){
         (rec.qualified_support || rec.direction_support || []).forEach(d => s.dims.add(d));
         if(rec.visible || num(rec.root) >= 0.6) s.strong = true;
         if(rec.against_fuyi) s.against = true;
+        (rec.stem ? [rec.stem] : []).forEach(st => s.stems.add(st));
         (rec.stems || rec.visible_stems || []).forEach(st => s.stems.add(st));
         const dmg = rec.damage || {};
         if((dmg.controller_threat || dmg.smashed || (dmg.root_clashed && !dmg.root_clash_mitigated)) && !dmg.rescue_effective) s.weak = true;
@@ -8393,16 +8403,19 @@ function chartInsightList(r){
         if(!c.wuxing) continue;
         const s = touchYong(c.wuxing);
         (c.qualified_support || []).forEach(d => s.dims.add(d));
+        if(c.stem) s.stems.add(c.stem);
         s.strong = Number(c.tier) >= 2 || Number(c.structural) > 0 || Number(c.core) > 0;
         s.against = !!c.against_fuyi;
       }
     }
     const yongPros = [], yongCons = [];
     for(const s of yongStats.values()){
-      const dimNames = [...s.dims].map(d => dimLabel[d] || d).join('、');
+      if(!s.dims.size) continue;
+      const dimNames = [...s.dims].sort((a, b) => dimOrder.indexOf(a) - dimOrder.indexOf(b)).map(d => dimLabel[d] || d).join('、');
       const who = s.stems.size ? `${s.el}（${[...s.stems].join('、')}）` : s.el;
       if(s.dims.size >= 2 && !s.against && s.strong && !s.weak){
-        yongPros.push(`${who}得到${dimNames}两派以上支持，原局有根或透干，用神方向较集中`);
+        const dimWord = s.dims.size >= 3 ? '三派' : '两派';
+        yongPros.push(`${who}得到${dimNames}${dimWord}支持，原局有根或透干，用神方向较集中`);
       } else if(s.against && s.dims.size <= 1){
         yongCons.push(`${who}仅得${dimNames || '单派'}支持，与扶抑方向相左，用神力量不够凝聚`);
       } else if(s.against){

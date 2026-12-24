@@ -261,13 +261,20 @@ assert(src.includes('const bingDesc = [...new Set(bingList.map') && built.includ
 assert(!src.includes("病神${by.bing_desc || '已成病'}"), '病神问题点不得直接拼接未去重的 bing_desc');
 
 // 第五十八轮：格局问题点须落到具体破因；三派交集/冲突按根气与受克进入亮点或问题点
-assert(src.includes('const threatJi = (gd.ji_eval || []).find') && built.includes('const threatJi = (gd.ji_eval || []).find'), '格局破因须读取实际威胁忌神');
+assert(src.includes('const threatJis = (gd.ji_eval || []).filter') && built.includes('const threatJis = (gd.ji_eval || []).filter'), '格局破因须读取实际威胁忌神');
 assert(src.includes('gd.xiang_root_smashed') && built.includes('gd.xiang_root_smashed'), '格局破因须识别相神根气受损');
-assert(src.includes('warXiang.ten_god') && src.includes('warXiang.stem'), '相神相战源码须落到具体备选十神/天干');
-assert(built.includes('warXiang.ten_god') && built.includes('warXiang.stem'), '相神相战产物须落到具体备选十神/天干');
+assert(src.includes('warXiangs.map') && src.includes('mainRank.ten_god'), '相神相战源码须落到具体备选十神/天干与主相神');
+assert(built.includes('warXiangs.map') && built.includes('mainRank.ten_god'), '相神相战产物须落到具体备选十神/天干与主相神');
 assert(src.includes('三派用神有交集') && built.includes('三派用神有交集'), '两派以上支持且有力的用神须进入亮点');
 assert(src.includes('三派用神分散') && built.includes('三派用神分散'), '单派支持/扶抑相左/受损的用神须进入问题点');
 assert(src.includes('qualified_support || rec.direction_support') && built.includes('qualified_support || rec.direction_support'), '三派一致性须读取合格支持派记录');
 assert(!src.includes('格局主体仍成但存在破点') && !built.includes('格局主体仍成但存在破点'), '不得只保留“存在破点”的泛称文案');
+
+// 第五十九轮：摘要二次自查——空支持派记录剔除、主相神/备选相神具体到干、格局状态备注兜底
+assert(src.includes('if(!s.dims.size) continue;') && built.includes('if(!s.dims.size) continue;'), '无合格支持派的候选不得进入三派优缺点');
+assert(src.includes('rec.stem ? [rec.stem]') && built.includes('rec.stem ? [rec.stem]'), '三派用神标签须携带代表天干');
+assert(src.includes("const dimOrder = ['geju', 'fuyi', 'tiaohou']"), '三派名称须按格局、扶抑、调候固定排序');
+assert(src.includes('gd.status_note') && built.includes('gd.status_note'), '其他结构化破因缺失时须用格局状态备注兜底');
+assert(src.includes('x => x.xiang_war') && !src.includes('x => x.xiang_war || x.hostile_pair'), '相战判定只认已成立的 xiang_war，不把单纯敌对对算作相战');
 
 console.log('ui score bands tests passed');
