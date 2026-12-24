@@ -2783,13 +2783,13 @@
   "dev": {
     "baseline": {
       "n": 474,
-      "mean": 61.41,
+      "mean": 61.42,
       "auc_high_vs_t3": 0.559,
       "tier_means": [
         {
           "tier": 1,
           "n": 106,
-          "mean": 63.96
+          "mean": 63.97
         },
         {
           "tier": 2,
@@ -2805,13 +2805,13 @@
     },
     "guarded": {
       "n": 474,
-      "mean": 60.97,
+      "mean": 60.98,
       "auc_high_vs_t3": 0.557,
       "tier_means": [
         {
           "tier": 1,
           "n": 106,
-          "mean": 63.49
+          "mean": 63.5
         },
         {
           "tier": 2,
@@ -2827,18 +2827,18 @@
     },
     "narrow": {
       "n": 474,
-      "mean": 61.37,
+      "mean": 61.38,
       "auc_high_vs_t3": 0.559,
       "tier_means": [
         {
           "tier": 1,
           "n": 106,
-          "mean": 63.94
+          "mean": 63.95
         },
         {
           "tier": 2,
           "n": 230,
-          "mean": 61.2
+          "mean": 61.21
         },
         {
           "tier": 3,
@@ -15980,13 +15980,13 @@
     },
     "guarded": {
       "n": 120,
-      "mean": 60.03,
-      "auc_high_vs_t3": 0.57,
+      "mean": 60.04,
+      "auc_high_vs_t3": 0.571,
       "tier_means": [
         {
           "tier": 1,
           "n": 13,
-          "mean": 66.24
+          "mean": 66.25
         },
         {
           "tier": 2,
@@ -15996,7 +15996,7 @@
         {
           "tier": 3,
           "n": 42,
-          "mean": 57.69
+          "mean": 57.7
         }
       ]
     },
@@ -16008,7 +16008,7 @@
         {
           "tier": 1,
           "n": 13,
-          "mean": 66.59
+          "mean": 66.58
         },
         {
           "tier": 2,

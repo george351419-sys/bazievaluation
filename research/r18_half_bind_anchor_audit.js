@@ -28,6 +28,7 @@ function parsePillars(str) {
   return o;
 }
 function round2(x) { return Math.round(x * 100) / 100; }
+function round1(x) { return Math.round(x * 10) / 10; }
 function mean(a) { return a.length ? round2(a.reduce((s, x) => s + x, 0) / a.length) : null; }
 function auc(pos, neg) {
   if (!pos.length || !neg.length) return null;
@@ -64,6 +65,7 @@ function computeCase(c, flags, dataset) {
     groups,
     consistency_score: diag.consistency_score,
     luck_positive_ratio: diag.luck_positive_ratio,
+    shadow_score: diag.shadow_score,
   };
 }
 
@@ -138,17 +140,6 @@ const dev = auditSet(CASES, 'dev');
 const holdout = auditSet(HOLDOUT_CASES, 'holdout');
 const all = [...dev, ...holdout];
 
-function summarizeShadow(rows, adjusted) {
-  const byGroup = {};
-  for (const g of GROUPS) byGroup[g] = [];
-  for (const r of rows) byGroup[r.group].push(adjusted(r));
-  const best = arr => arr.reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
-  const consistency = rows[0]?.consistency_score ?? 0;
-  const luckRatio = rows[0]?.luck_positive_ratio ?? 0;
-  const shadow = round2((0.30 * best(byGroup.geju_xiang) / 10 + 0.20 * best(byGroup.tiaohou_records) / 10 + 0.20 * best(byGroup.fuyi) / 10 + 0.20 * consistency + 0.10 * luckRatio) * 100, 1);
-  return shadow;
-}
-
 // 离线窄口径模拟：未通过锚点复核的记录，移除新增半三合 0.50 轻损；损伤档位随之回退一档。
 function narrowCase(baseCase, guardedCase) {
   const allRecords = [];
@@ -170,15 +161,22 @@ function narrowCase(baseCase, guardedCase) {
 
 function caseShadow(cases, variant, variantRecords, dataset) {
   const rows = [];
-  cases.forEach((c, i) => {
+  cases.forEach((c) => {
     const base = computeCase(c, { luRenMonthRoot: true, halfBind: false }, dataset);
     const guarded = computeCase(c, { luRenMonthRoot: true, halfBind: true }, dataset);
-    const sourceRecords = variant === 'baseline' ? base : guarded;
-    const records = variant === 'narrow' ? narrowCase(base, guarded) : [...sourceRecords.groups.geju_xiang.values(), ...sourceRecords.groups.tiaohou_records.values(), ...sourceRecords.groups.fuyi.values()];
-    const best = arr => arr.reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
-    const consistency = base.consistency_score;
-    const luckRatio = base.luck_positive_ratio;
-    const shadow = round2((0.30 * best(records.filter(r => r.role === 'geju_xiang')) / 10 + 0.20 * best(records.filter(r => r.role === 'tiaohou')) / 10 + 0.20 * best(records.filter(r => r.role === 'fuyi')) / 10 + 0.20 * consistency + 0.10 * luckRatio) * 100, 1);
+    let shadow;
+    if (variant === 'baseline') {
+      shadow = base.shadow_score;
+    } else if (variant === 'guarded') {
+      shadow = guarded.shadow_score;
+    } else {
+      // 窄口径为离线模拟：引擎未直接出分，按回补 0.50 后的各组最高分重算，精度对齐引擎 1 位小数。
+      const records = narrowCase(base, guarded);
+      const best = arr => arr.reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
+      const consistency = base.consistency_score;
+      const luckRatio = base.luck_positive_ratio;
+      shadow = round1((0.30 * best(records.filter(r => r.role === 'geju_xiang')) / 10 + 0.20 * best(records.filter(r => r.role === 'tiaohou')) / 10 + 0.20 * best(records.filter(r => r.role === 'fuyi')) / 10 + 0.20 * consistency + 0.10 * luckRatio) * 100);
+    }
     rows.push({ name: base.name, tier: base.tier, shadow });
   });
   return {
