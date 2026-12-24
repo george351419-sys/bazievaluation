@@ -215,7 +215,7 @@ def main():
             page.locator('#detailModal details[data-acc="4.2"] summary').first.click()
             page.wait_for_timeout(100)
             target_modal = page.locator("#detailModal").inner_text()
-            assert "严重受损（−1.5；忌神五行土透干有根、根支逢冲（寅午半三合火，减半））" in target_modal, "壬水应显示严重受损−1.5、根支逢冲减半及叠加原因"
+            assert "严重受损（−1.5；忌神五行土透干有根" in target_modal and "根支逢冲（寅午半三合火，减半）" in target_modal, "壬水应显示严重受损−1.5、根支逢冲减半及叠加原因"
             assert "外比肩·非日主" in target_modal, "年支午藏己应标为外部比肩、非日主"
             assert "忌神五行水透干有根" not in target_modal, "藏支火候选不应被透干壬水挂忌神受克"
             page.click(".modal-close")

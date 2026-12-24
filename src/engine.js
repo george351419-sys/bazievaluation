@@ -2335,7 +2335,12 @@ function createEngine(DATA){
       const targetPillar=(rec.visible_pillars||[]).find(p=>p!=='day') || rec.pillar || null;
       const ctrlPillar=ctrlStem?PILLARS.find(p=>p!=='day' && chart[p].gan===ctrlStem):null;
       const stemDistance=targetPillar&&ctrlPillar?Math.abs(PILLAR_POS[targetPillar]-PILLAR_POS[ctrlPillar]):null;
-      const stemDistanceFactor=1; // 柱距折减先留诊断字段，正式受损档仍按既有半档口径，待离线样本校准后再切入。
+      // R12 天干克害按柱距折减：贴邻/隔一位暂按既有满档口径，年时遥隔（柱位差3）不直接计天干克损。
+      // R17 离线试算：dist2Half=true 时，隔一位（柱位差2）天干克损按 0.5 折减；默认 false，正式基线不变。
+      const r17Flags = (typeof globalThis !== 'undefined' && globalThis.__R17_FLAGS) || {};
+      const dist2Half = r17Flags.dist2Half === true;
+      const stemDistanceFactor=stemDistance==null?1:(stemDistance>=3?0:(stemDistance===2&&dist2Half?0.5:1));
+      const distanceExempt=stemDistance!=null&&stemDistance>=3;
       const jiTenSet=new Set(gejuDetail.ji_rule_ten_gods||[]);
       const rescueTenGods=(RESCUE_BY_JI[recTen]||[]);
       const shaRescue=recTen==='七杀' && ctrlTen && ['食神','伤官','正印','偏印'].includes(ctrlTen);
@@ -2346,7 +2351,7 @@ function createEngine(DATA){
       const bridgeStems=ctrlPick?PILLARS.filter(p=>p!=='day' && STEM_EL[chart[p].gan]===bridgeEl)
         .map(p=>({stem:chart[p].gan, pillar:p, root:rootOf(bridgeEl,chart[p].gan).root_level}))
         .filter(x=>x.root>=0.30):[];
-      const bridgeNeutralized=!formalTiaohou && bridgeStems.length>0 && NEXT_EL[bridgeEl]===el && (Number(rec.root)||0)<0.30 && ctrlRoot>=0.60;
+      const bridgeNeutralized=bridgeStems.length>0 && NEXT_EL[bridgeEl]===el && (Number(rec.root)||0)<0.30 && ctrlRoot>=0.60;
       if(rec.absent){
         return {controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
           controller_threat:false, he_partner:null, he_partner_pillar:null, he_source_pillar:null, he_role:null, he_bound:false, he_rescue_ji:false, he_hua:false, he_events:[],
@@ -2457,7 +2462,8 @@ function createEngine(DATA){
       // 受损层级：藏支目标只受地支根损影响（忌神透干不直接克它）；透干目标才同时计天干克神。
       // 天干克制、核心根逢冲、根支合绊/六害按独立损伤组累加，0.5 轻微 / 1.0 中等 / ≥1.5 严重（封顶1.5）。
       const roleResolved=rescueByRole || bridgeNeutralized;
-      const controller_threat=role==='tiaohou' && tiaohouAttacked!=null ? tiaohouAttacked : (rec.visible && ctrlVisible && ctrlRoot>0 && !roleResolved);
+      const stemDistanceNeutralized=!roleResolved && distanceExempt && rec.visible;
+      const controller_threat=role==='tiaohou' && tiaohouAttacked!=null ? (tiaohouAttacked && !roleResolved && (!rec.visible || !distanceExempt)) : (rec.visible && ctrlVisible && ctrlRoot>0 && !roleResolved && !distanceExempt);
       const rootPoints=smashed?1.0:(rootClashed?(rootClashMitigated?0.5:1.0):0);
       const stemHePoints=heEvents.reduce((m,e)=>Math.max(m,Number(e.he_points)||0),0);
       const lightBranchPoints=(branchBound||branchHarm)?0.5:0;
@@ -2478,8 +2484,9 @@ function createEngine(DATA){
           ? `调候地支受克（忌神五行${controller}${controllerLevel}）`
           : `忌神五行${controller}${controllerLevel}`)
         : null;
-      const distanceFlag=controllerPoints>0 && stemDistance!=null && stemDistance>1
-        ? `天干相隔${stemDistance}柱，克力折减${stemDistanceFactor}` : null;
+      const distanceFlag=rec.visible && distanceExempt && !bridgeNeutralized
+        ? '年时遥隔，天干克力不直接计入' : (rec.visible && controllerPoints>0 && stemDistance!=null && stemDistance>1
+        ? `天干相隔${stemDistance}柱，克力折减${stemDistanceFactor}` : null);
       return {
         controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
         controller_threat, he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar, he_role:heRole, he_bound:heBound, he_rescue_ji:heRescueJi, he_hua:heHua, he_events:heEvents,
@@ -2487,7 +2494,7 @@ function createEngine(DATA){
         branch_bound:branchBound, branch_he_type:branchHeType, branch_he_branches:branchHeBranches,
         branch_harm:branchHarm, branch_harm_partners:branchHarmPartners, core_root:coreRootInfo,
         rescue_effective:rescueEffective, rescue_scope:rescueScope,
-        stem_distance:stemDistance, stem_distance_factor:stemDistanceFactor, bridge_el:bridgeEl,
+        stem_distance:stemDistance, stem_distance_factor:stemDistanceFactor, distance_neutralized:stemDistanceNeutralized, bridge_el:bridgeEl,
         bridge_stems:bridgeStems, rescue_by_role:rescueByRole, bridge_neutralized:bridgeNeutralized,
         damage_points, damage_level,
         flags:[
@@ -3572,38 +3579,43 @@ function createEngine(DATA){
       return {mitigated:details.length>0, detail:details.join('；')};
     }
     // 原局地支受冲/害时的格局根气层级：
-    // 1) 月令（格神正根）→ 硬负面；2) 格神同阴阳本/中/余气根（非月令）→ 中损；3) 格神异阴阳本/中/余气根（旁根）；
-    // 相神仅认同阴阳正根；相神异阴阳旁根不再升格为格局根气。无根则按普通六冲小损。
+    // 1) 月令（格神正根）→ 硬负面；2) 格神唯一核心根（同阴阳本/中/余优先，异阴阳兜底）→ 中损；3) 格神异阴阳核心旁根；
+    // 相神只认同阴阳核心根；非核心余气/旁根不再升格为格局根气，只按普通六冲/六害小损。
     const ROOT_LV_CODE = {本:'ben',中:'zhong',余:'yu'};
     const ROOT_LV_CN = {本:'本气',中:'中气',余:'余气'};
+    const ROOT_RANK = {本:0,中:1,余:2};
+    function coreRootPillar(gan){
+      if(!gan) return null;
+      const ev=[];
+      PILLARS.forEach(p=>HIDDEN[chart[p].zhi].forEach(([g,lv])=>{
+        if(STEM_EL[g]===STEM_EL[gan]) ev.push({pillar:p, g, lv, same:yinYang(g)===yinYang(gan)});
+      }));
+      const same=ev.filter(e=>e.same).sort((a,b)=>ROOT_RANK[a.lv]-ROOT_RANK[b.lv]);
+      if(same[0]) return chart[same[0].pillar].zhi;
+      const opp=ev.filter(e=>!e.same).sort((a,b)=>ROOT_RANK[a.lv]-ROOT_RANK[b.lv]);
+      return opp[0] ? chart[opp[0].pillar].zhi : null;
+    }
+    function hiddenRootIn(z, gan){
+      return HIDDEN[z].find(([g,lv])=>STEM_EL[g]===STEM_EL[gan]);
+    }
     function structureBranchImpact(z){
       if(z===chart.month.zhi) return {hard:true,tier:1,code:'month',label:'月令（格神正根）'};
-      let best=null;
-      if(geShen && geEl){
-        for(const [g,lv] of HIDDEN[z]){
-          if(STEM_EL[g]!==geEl) continue;
-          const same=yinYang(g)===yinYang(geShen);
-          const tier=same?2:3;
-          const penalty=same?STRUCT_ROOT_SAME_PENALTY:STRUCT_ROOT_OPP_PENALTY;
-          const code=`${same?'ge_same':'ge_opp'}_${ROOT_LV_CODE[lv]||'yu'}`;
-          const label=`格神${geShen}${same?'同':'异'}阴阳${ROOT_LV_CN[lv]||lv}根${same?'':'（旁根）'}`;
-          if(!best || tier<best.tier) best={hard:false,tier,penalty,code,label};
-        }
+      const geCore=coreRootPillar(geShen);
+      if(geShen && geEl && z===geCore){
+        const [g,lv]=hiddenRootIn(z,geShen);
+        const same=yinYang(g)===yinYang(geShen);
+        return {hard:false,tier:same?2:3,penalty:same?STRUCT_ROOT_SAME_PENALTY:STRUCT_ROOT_OPP_PENALTY,
+          code:`${same?'ge_same':'ge_opp'}_${ROOT_LV_CODE[lv]||'yu'}`,
+          label:`格神${geShen}${same?'同':'异'}阴阳${ROOT_LV_CN[lv]||lv}核心根${same?'':'（旁根）'}`};
       }
-      if(!best){
-        for(const xs of xiangStems){
-          if(!xs) continue;
-          for(const [g,lv] of HIDDEN[z]){
-            if(STEM_EL[g]!==STEM_EL[xs] || yinYang(g)!==yinYang(xs)) continue;
-            const tier=2.5, penalty=STRUCT_XIANG_ROOT_PENALTY;
-            const code=`xiang_same_${ROOT_LV_CODE[lv]||'yu'}`;
-            const label=`相神${xs}同阴阳${ROOT_LV_CN[lv]||lv}根`;
-            if(!best || tier<best.tier) best={hard:false,tier,penalty,code,label};
-          }
-        }
+      for(const xs of xiangStems){
+        if(!xs || z!==coreRootPillar(xs)) continue;
+        const [g,lv]=hiddenRootIn(z,xs);
+        if(yinYang(g)!==yinYang(xs)) continue;
+        return {hard:false,tier:2.5,penalty:STRUCT_XIANG_ROOT_PENALTY,
+          code:`xiang_same_${ROOT_LV_CODE[lv]||'yu'}`,label:`相神${xs}同阴阳${ROOT_LV_CN[lv]||lv}核心根`};
       }
-      if(best) return best;
-      return {hard:false,tier:9,penalty:STRUCT_CLASH_MINOR_PENALTY,code:'minor',label:'未涉月令及格神/相神正根'};
+      return {hard:false,tier:9,penalty:STRUCT_CLASH_MINOR_PENALTY,code:'minor',label:'未涉月令及格神/相神核心根'};
     }
     const tiaohouGans=new Set((heu.xiyong_fusion && heu.xiyong_fusion.tiaohou_gans) || []);
     function protectedStemRole(g, pillar){
@@ -3654,6 +3666,7 @@ function createEngine(DATA){
       // 前5年天干半段：运干五合合住原局天干结构事件的攻方（如癸合戊劫财），本半段视为解化；
       // 只解化无地支参与的天干事件，不动地支事件，也不改原局静态 6.2 分。
       let stemHe=null;
+      const resolvedAttackerGans=new Set();
       if(focus==='gan' && natalPendingNonbranch.length){
         const boundPairs=[];
         natalGans.forEach((g,gi)=>{
@@ -3668,11 +3681,18 @@ function createEngine(DATA){
             return ps.some((p,i)=>gs[i]&&attackers.includes(gs[i])&&boundPairs.some(b=>b.pillar===p));
           });
           const resolved=natalPendingNonbranch.filter(isAttackerBound);
+          resolved.forEach(e=>{
+            (e.evidence||[]).forEach(ev=>{
+              const ps=ev.pillars||[], gs=ev.ten_gods||[], attackers=STEM_STRUCT_ATTACKER_GODS[e.relation_type]||[];
+              ps.forEach((p,i)=>{ if(gs[i]&&attackers.includes(gs[i])&&boundPairs.some(b=>b.pillar===p)) resolvedAttackerGans.add(ev.stems[i]); });
+            });
+          });
           if(resolved.length){
             const remaining=natalPendingNonbranch.filter(e=>!resolved.includes(e));
             stemHe={label:boundPairs.map(b=>plan.gan+b.gan+'五合').join('、'),
               pair:boundPairs.map(b=>plan.gan+b.gan),
               bound:boundPairs.map(b=>b.gan), bound_pillars:boundPairs.map(b=>b.pillar),
+              resolved_attacker_gans:[...resolvedAttackerGans],
               resolved_events:resolved.map(evBrief), remaining_events:remaining.map(evBrief), suppressed:[]};
           }
         }
@@ -3730,13 +3750,23 @@ function createEngine(DATA){
           seenBind.add(g);
           const p=PILLARS[gi];
           const role=protectedStemRole(g,p);
+          const isResolvedAttacker=resolvedAttackerGans.has(g);
           if(!role) return;
+          if(isResolvedAttacker && (role.code==='tiaohou' || role.code==='xiang' || role.code==='ge')) return;
           sEvents.push(['penalty',`luck:${plan.index}:stem_he_bind:${p}:${role.code}`,STRUCT_MINOR_PENALTY,`${plan.gan}${g}五合：${role.label}被合绊`]);
           if(role.code==='tiaohou' || role.code==='xiang'){
-            bEvents.push(['negative',`luck:${plan.index}:yao_he_bind:${p}`,`${plan.gan}${g}五合：${role.label}被合绊`]);
-            for(let bi=bEvents.length-1;bi>=0;bi--){ if(bEvents[bi][0]==='positive' && String(bEvents[bi][1]).includes(':cure:')) bEvents.splice(bi,1); }
+            if(!isResolvedAttacker){
+              bEvents.push(['negative',`luck:${plan.index}:yao_he_bind:${p}`,`${plan.gan}${g}五合：${role.label}被合绊`]);
+              for(let bi=bEvents.length-1;bi>=0;bi--){ if(bEvents[bi][0]==='positive' && String(bEvents[bi][1]).includes(':cure:')) bEvents.splice(bi,1); }
+            }
           }
         });
+      }
+      // 次要结构病：本半段五合解去一个天干结构事件时，记部分药（0.50）；仍有未解事件时不给满分。
+      if(focus==='gan' && stemResolvedN>0 && bingyao && bingyao.source==='secondary' && !allPendingResolved &&
+         !bEvents.some(e=>e[0]==='negative' || e[0]==='negative_half') &&
+         !bEvents.some(e=>e[0]==='positive')){
+        bEvents.push(['positive',`luck:${plan.index}:cure:stemhe`,0.5]);
       }
       // 结构变化：前5年天干半段计天干相冲/五合绊用神；后5年地支半段计地支六冲/六害、三刑/相刑、自刑；不重新取格
       if(focus==='gan'){

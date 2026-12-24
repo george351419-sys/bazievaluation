@@ -58,9 +58,9 @@ test('4.2 建禄/月劫：相神与忌神口径对齐，岁运相神冲突修正
   r = calc('2026-05-13T16:00');
   assert.deepStrictEqual([r.four['4.2'].A,r.four['4.2'].B,r.four['4.2'].C,r.four['4.2'].D], [4,3,2,2]);
   r = calc('2026-05-12T08:00');
-  assert.ok(Math.abs(r.scores.luck_total - 10.323818108974354) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 11.526292067307644) < 1e-6);
   r = calc('2026-05-14T12:00');
-  assert.ok(Math.abs(r.scores.luck_total - 9.18181590544869) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 9.205328525640985) < 1e-6);
 });
 test('4.1/4.2 禄刃格：月干同日主不套用「格神即月干」，格神状态与相神口径正确', () => {
   const r = calc('1958-01-05T12:00');
@@ -714,7 +714,7 @@ test('5.2 岁运：三派方向融合喜用与相神/克格神冲突修正后快
   r = calc('2026-05-13T16:00');
   assert.ok(Math.abs(r.scores.luck_total - 14.356119791666755) < 1e-6);
   r = calc('2026-05-14T12:00');
-  assert.ok(Math.abs(r.scores.luck_total - 9.18181590544869) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 9.205328525640985) < 1e-6);
   assert.ok(!r.favored_detail.luck_disliked.includes('火'));
 });
 test('5.2 病药：病神取格局忌神表、药神取救神表；火运（印药）可计有药，病药并见按扣分计入', () => {
@@ -821,10 +821,10 @@ test('5.2 岁运喜用顺位权重：第一/第二/第三喜用分别按 1.00 / 
   const xg2 = r.luck.steps[2].zhi_step.events['结构变化'].find(e => e[1].startsWith('luck:2:xing2:寅巳:'));
   assert.ok(xg2 && xg2[0]==='penalty' && xg2[2]===0.1 && xg2[3].includes('合减半'));
   assert.deepStrictEqual(r.luck.steps[2].zhi_step.luck_he.suppressed, []);
-  // 第4步己丑：前5年天干己土命中第三喜用土 → 结构0.55；后5年丑土命中第三喜用土，丑害年支午（格神丙异阴阳本气根/旁根）因午参与午戌半合火减半0.30→0.15，丑戌相刑因戌参与午戌半合火减半0.10 → 0.55−0.15−0.10=0.30
+  // 第4步己丑：前5年天干己土命中第三喜用土 → 结构0.55；后5年丑土命中第三喜用土，午为丙火异阴阳旁根、非核心根，只按普通六害减半0.20→0.10，丑戌相刑因戌参与午戌半合火减半0.10 → 0.55−0.10−0.10=0.35
   assert.strictEqual(r.luck.steps[3].gan_step.dims['结构变化'], 0.55);
-  assert.strictEqual(r.luck.steps[3].zhi_step.dims['结构变化'], 0.3);
-  assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1]==='luck:3:struct_hai:year:ge_opp_ben' && e[2]===0.15));
+  assert.strictEqual(r.luck.steps[3].zhi_step.dims['结构变化'], 0.35);
+  assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1]==='luck:3:struct_hai:year:minor' && e[2]===0.1));
   assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1].startsWith('luck:3:xing2:丑戌:') && e[2]===0.1));
   // 丙午 癸巳 丁亥 己酉：第4步己丑五行土不在岁运喜用（木金水）中 → 干半段无事件取基线0；
   // 后5年丑与巳酉成巳酉丑三合金（有合），丑害年支丁火相神正根仍计但减半0.20，基线0−0.20=−0.20
@@ -884,10 +884,10 @@ test('5.2 结构变化：冲刑分级、有合解/减半与结构扣分可为负
   assert.deepStrictEqual(st0.zhi_step.luck_he.suppressed, []);
   assert.ok(!st0.zhi_step.events['结构变化'].some(e => e[1].includes('struct_clash')));
 
-  // 丙午 癸巳 丙戌 壬辰（女）：第1步壬辰，后5年地支辰冲日支戌；戌藏丁为格神丙异阴阳余气根（旁根），按根气小损0.30，戌参与原局午戌半合火再减半为0.15；另辰辰自刑0.20；喜用土0.55 − 0.15 − 0.20 = 0.20
+  // 丙午 癸巳 丙戌 壬辰（女）：第1步壬辰，后5年地支辰冲日支戌；戌藏丁为格神丙异阴阳余气旁根、非核心根，只按普通六冲小损0.30，戌参与原局午戌半合火再减半为0.15；另辰辰自刑0.20；喜用土0.55 − 0.15 − 0.20 = 0.20
   const r3 = calc('2026-05-12T08:00');
   const st3 = r3.luck.steps[0];
-  const c3 = st3.zhi_step.events['结构变化'].find(e => e[0]==='penalty' && e[1]==='luck:0:struct_clash:day:ge_opp_yu');
+  const c3 = st3.zhi_step.events['结构变化'].find(e => e[0]==='penalty' && e[1]==='luck:0:struct_clash:day:minor');
   assert.ok(c3 && c3[2]===0.15 && c3[3].includes('戌参与午戌半合火'));
   assert.ok(st3.zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1].startsWith('luck:0:self:辰:')));
   assert.strictEqual(st3.zhi_step.dims['结构变化'], 0.2);
@@ -935,13 +935,13 @@ test('5.2 岁运：亥害申月令、原局根气分层、运干五合绊调候�
   // 丁亥后5年：申亥相害申为月令/格神正根，申参与巳申六合 → 有合仍计硬负面减半0.5扣0.5，病药基线0−0.5=−0.5，不再出现“喜用解病”正面
   const h = r.luck.steps[2].zhi_step;
   assert.strictEqual(h.dims['病药'], -0.5);
-  assert.strictEqual(h.dims['结构变化'], -0.15);
+  assert.strictEqual(h.dims['结构变化'], -0.1);
   assert.deepStrictEqual(h.events['病药'].filter(e=>e[0]==='negative_half'&&e[1]==='luck:2:hai_disease:month').length, 1);
   assert.ok(!h.events['病药'].some(e=>e[0]==='positive' && String(e[1]).includes(':cure:')));
   assert.ok(h.events['结构变化'].some(e=>e[0]==='negative_half' && e[1]==='luck:2:struct_hai:month:month'));
-  // 同半段亥冲年支巳：只取巳藏庚同阴阳余气根（非月令正根；相神丁仅丙旁根也不升格），按小损0.40×有合减半=0.20；不再按“格局根气”硬负面
-  const sc = h.events['结构变化'].find(e=>e[1]==='luck:2:struct_clash:year:ge_same_yu');
-  assert.ok(sc && sc[0]==='penalty' && sc[2]===0.2 && sc[3].includes('巳参与巳申六合'));
+  // 同半段亥冲年支巳：巳藏庚为非核心余气根，不按格局根气升格，只按普通六冲小损0.30×有合减半=0.15
+  const sc = h.events['结构变化'].find(e=>e[1]==='luck:2:struct_clash:year:minor');
+  assert.ok(sc && sc[0]==='penalty' && sc[2]===0.15 && sc[3].includes('巳参与巳申六合'));
   // 己丑前5年：己土五合绊原局月干甲（调候次用）→ 结构小损0.20（基线0，得−0.20），病药同步记药神被合绊负面（基线0−硬负面1.00=−1.00）
   const j = r.luck.steps[4].gan_step;
   assert.strictEqual(j.dims['结构变化'], -0.2);
@@ -1448,10 +1448,10 @@ test('5.2 天干相冲与有合先论合：运支参与合则解，仅原局参�
   // 同运后5年地支亥冲月令巳（本为硬负面）；运支亥本身无合，但月支巳与时支申六合（仅原局参与方有合）→ 仍为 negative_half
   const hz = st5.zhi_step.events['结构变化'].find(e=>e[0]==='negative_half' && e[1]==='luck:5:struct_clash:month:month');
   assert.ok(hz && hz[2]===0.5 && hz[3].includes('巳参与巳申六合'));
-  // 同半段亥害时支申（申藏壬/相神同阴阳余气根小损0.30；申参与巳申六合→有合减半0.15）且亥亥自刑小损0.20；
-  // 冲月令巳硬负面减半扣0.50；结构基线0−0.50−0.15−0.20=−0.85
-  assert.ok(st5.zhi_step.events['结构变化'].some(e=>e[0]==='penalty' && e[1]==='luck:5:struct_hai:hour:xiang_same_yu' && e[2]===0.15));
-  assert.strictEqual(st5.zhi_step.dims['结构变化'], -0.85);
+  // 同半段亥害时支申（申藏戊为相神非核心余气根，不按相神根气升格；普通六害小损0.20，申参与巳申六合→有合减半0.10）且亥亥自刑小损0.20；
+  // 冲月令巳硬负面减半扣0.50；结构基线0−0.50−0.10−0.20=−0.80
+  assert.ok(st5.zhi_step.events['结构变化'].some(e=>e[0]==='penalty' && e[1]==='luck:5:struct_hai:hour:minor' && e[2]===0.1));
+  assert.strictEqual(st5.zhi_step.dims['结构变化'], -0.8);
   // 第3步庚寅后5年寅与日支亥六合、与年支午半合火：寅巳申三刑（涉月令巳）有合仍计硬负面减半扣0.50；命中第一喜用木1.00 → 0.50
   const st2a = r.luck.steps[2];
   assert.strictEqual(st2a.zhi_step.dims['结构变化'], 0.5);
@@ -2180,6 +2180,43 @@ test('第44轮：R12受损按透藏分层、独立损伤叠加与有合减冲', 
       if (!x.visible) assert.strictEqual(x.damage.controller_threat, false, `藏支 ${x.stem} 不应有透干克神威胁`);
     }
   }
+});
+test('R16：年时遥隔且通关透干时，同干在相神/调候/扶抑记录受损口径一致', () => {
+  const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride:Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0],zhi:pillars.split(' ')[i][1]}]))});
+  // 癸酉 辛酉 乙未 己卯：癸水印星在年干，己土偏财在时干遥隔；月干辛金透干强根通关土→金→水。
+  const r = ov('癸酉 辛酉 乙未 己卯');
+  const recs = ['geju_xiang','tiaohou_records','fuyi'].flatMap(g => r.yonghen_diagnosis[g].filter(x => x.stem === '癸'));
+  assert.ok(recs.length >= 3, '癸水须同时进入相神、调候、扶抑候选记录');
+  recs.forEach(x => {
+    assert.strictEqual(x.damage.controller_threat, false, '年时遥隔且通关透干，不得再判天干克损');
+    assert.strictEqual(x.damage.bridge_neutralized, true);
+    assert.strictEqual(x.damage.stem_distance, 3);
+    assert.strictEqual(x.damage.damage_points, 0);
+    assert.strictEqual(x.damage.damage_level, 'none');
+    assert.ok(x.damage.flags.includes('通关金（辛）泄克方生目标，天干克损不计'));
+    assert.ok(!x.damage.flags.includes('有有效救应，受损减轻'), '无天干克损时不再叠加救应减伤文案');
+  });
+});
+test('R17：柱位差2克损折半仅为离线试算开关，默认满档', () => {
+  const ov = () => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
+    chartOverride:Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:'甲午 乙亥 庚申 己卯'.split(' ')[i][0],zhi:'甲午 乙亥 庚申 己卯'.split(' ')[i][1]}]))});
+  const record = () => ov().yonghen_diagnosis.fuyi.find(x => x.stem === '己').damage;
+  globalThis.__R17_FLAGS = { dist2Half: false };
+  const base = record();
+  globalThis.__R17_FLAGS = { dist2Half: true };
+  const variant = record();
+  globalThis.__R17_FLAGS = { dist2Half: false };
+  const restored = record();
+  assert.strictEqual(base.stem_distance, 2);
+  assert.strictEqual(base.stem_distance_factor, 1);
+  assert.strictEqual(base.damage_points, 1.5);
+  assert.strictEqual(base.damage_level, 'strong');
+  assert.strictEqual(variant.stem_distance_factor, 0.5);
+  assert.strictEqual(variant.damage_points, 0.75);
+  assert.strictEqual(variant.damage_level, 'light');
+  assert.strictEqual(restored.stem_distance_factor, 1);
+  assert.strictEqual(restored.damage_points, 1.5);
 });
 test('R14：食伤制杀记救应、日主不入格局相神；财党杀仍留结构事件', () => {
   const r = calc('2000-01-01T12:00', {sex:'female', chartOverride:{year:{gan:'壬',zhi:'申'},month:{gan:'庚',zhi:'戌'},day:{gan:'丙',zhi:'寅'},hour:{gan:'己',zhi:'亥'}}});

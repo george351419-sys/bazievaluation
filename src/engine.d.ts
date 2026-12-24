@@ -112,6 +112,13 @@ export interface R12Damage {
   core_root: R12CoreRoot | null;
   rescue_effective: boolean;
   rescue_scope: 'none' | 'stem' | 'branch' | null;
+  stem_distance: number | null;
+  stem_distance_factor: number;
+  distance_neutralized: boolean;
+  bridge_el: string | null;
+  bridge_stems: { stem: HeavenlyStem; pillar: R12PillarKey; root: number }[];
+  rescue_by_role: boolean;
+  bridge_neutralized: boolean;
   /** 受损分项累加值（0/0.5/1/1.5，封顶1.5）：0 无、0.5 轻微、1.0 中等、1.5 严重 */
   damage_points: number;
   damage_level: 'strong' | 'moderate' | 'light' | 'none';

@@ -161,6 +161,7 @@ assert(src.includes('position_basis') && src.includes('ge_root_anchor') && src.i
 assert(src.includes('const candPillar=useRoot?x.position_pillar:(x.position_pillar||x.adjacent_pillar||x.pillar);'), '藏支无同阴阳根时不得回退展示异阴阳根柱位');
 // 第二十九轮：核心根 + 六害口径、基线参照来源说明
 assert(src.includes('·核心根') && src.includes('核心根所在支与其他柱支成六害') && src.includes('地支六害损根'), 'R12 说明缺少核心根与六害口径');
+assert(src.includes('年干与时干遥隔三柱') && src.includes('通关五行透干且根气≥0.30') && src.includes('通关泄克生目标'), 'R12 说明缺少年时遥隔与三派一致通关口径');
 assert(src.includes('同阴阳本气 → 同阴阳中气 → 同阴阳余气 → 异阴阳本气 → 异阴阳中气 → 异阴阳余气'), 'R12 说明缺少核心根优先级');
 assert(src.includes('正式 4.2 格局配合 B 项（相神）') && src.includes('正式 4.4 调候质量整项'), 'R12 基线参照须标明正式评分来源与量纲');
 assert(!src.includes("const legacyLine=legacy.legacy_score!=null?`；基线参照 ${legacy.legacy_score} 分`:'';"), '基线参照旧文案不得残留（须标明 4.2/4.4 来源）');
@@ -268,6 +269,9 @@ assert(src.includes('const threatJis = (gd.ji_eval || []).filter') && built.incl
 assert(src.includes('gd.xiang_root_smashed') && built.includes('gd.xiang_root_smashed'), '格局破因须识别相神根气受损');
 assert(src.includes('warXiangs.map') && src.includes('mainRank.ten_god'), '相神相战源码须落到具体备选十神/天干与主相神');
 assert(built.includes('warXiangs.map') && built.includes('mainRank.ten_god'), '相神相战产物须落到具体备选十神/天干与主相神');
+assert(src.includes("e.score_owner === '6.2'") && built.includes("e.score_owner === '6.2'"), '格局破因只读取未解的 6.2 结构事件，不混入 6.1 病气/生活硬伤');
+assert(src.includes('财星生杀攻身，原局未解') && built.includes('财星生杀攻身，原局未解'), '财党七杀须写明具体生杀方向');
+assert(src.includes('六害，根气与宫位牵制未解') && built.includes('六害，根气与宫位牵制未解'), '六害破因须落到具体地支牵制');
 assert(src.includes('三派用神有交集') && built.includes('三派用神有交集'), '两派以上支持且有力的用神须进入亮点');
 assert(src.includes('三派用神分散') && built.includes('三派用神分散'), '单派支持/扶抑相左/受损的用神须进入问题点');
 assert(src.includes('qualified_support || rec.direction_support') && built.includes('qualified_support || rec.direction_support'), '三派一致性须读取合格支持派记录');
