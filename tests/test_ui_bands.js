@@ -277,4 +277,12 @@ assert(src.includes("const dimOrder = ['geju', 'fuyi', 'tiaohou']"), '三派名�
 assert(src.includes('gd.status_note') && built.includes('gd.status_note'), '其他结构化破因缺失时须用格局状态备注兜底');
 assert(src.includes('x => x.xiang_war') && !src.includes('x => x.xiang_war || x.hostile_pair'), '相战判定只认已成立的 xiang_war，不把单纯敌对对算作相战');
 
+// 第六十轮：未见用神不进亮点、择日硬伤单独入账、扶抑反向兜底剔除
+assert(src.includes('gd.special_ge') && built.includes('gd.special_ge'), '特殊格局识别须兼容 geju_detail.special_ge 标记');
+assert(src.includes('if(!rec.absent)') && built.includes('if(!rec.absent)'), '未见候选不得把代表天干写入亮点标签');
+assert(src.includes('if(!s.present)') && built.includes('if(!s.present)'), '原局不见的用神只能进入问题点');
+assert(src.includes('dmg.he_bound || dmg.branch_harm || dmg.damage_level === \'strong\'') && built.includes('dmg.he_bound || dmg.branch_harm || dmg.damage_level === \'strong\''), '三派用神受损判定须覆盖天干牵绊、六害与强受损');
+assert(src.includes("if(s.dims.has('fuyi')) s.against = false"), '扶抑派已支持的候选不得再标记为扶抑反向');
+assert(src.includes('择日硬伤扣分') && built.includes('择日硬伤扣分'), '显著择日扣分须在问题点中说明，且不计入命局质量分');
+
 console.log('ui score bands tests passed');

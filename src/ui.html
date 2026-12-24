@@ -3592,7 +3592,7 @@ function chartInsightList(r){
   const by = r.bingyao_detail || {};
   const geName = String(g41.primary_geju || '').trim() || '格局';
   const state = String(g41.resolved_state || g41.raw_state || '').trim();
-  const isSpecial = !!g41.special_ge || !!g43.is_follow;
+  const isSpecial = !!(g41.special_ge || g43.is_follow || gd.special_ge);
   const isR12 = activeAlgorithm() === 'r12';
   const hasBing = by.status === 'ok' && by.source === 'geju_ji' && !!by.bing_label;
   const bingList = Array.isArray(by.bing_list) ? by.bing_list : [];
@@ -3665,6 +3665,14 @@ function chartInsightList(r){
     add(cons, '月令调候五行不见', `V1 否决：月令${v1Month}所需${String(v1.checked_elements || '—')}原局不见（可见 ${v1.visible_count ?? 0}、藏干 ${v1.hidden_count ?? 0}），季节调候缺少硬性抓手。`);
   }
 
+  // 择日硬伤：独立记账，不计入命局质量分，但会拉低综合分，摘要需点明扣分原因
+  const zeri = r.zeri || {}, zeriItems = zeri.items || {};
+  const zeriHits = Object.entries(zeriItems).filter(([, x]) => x.status === 'hit');
+  if(num(zeri.zeri_total) <= -8 && zeriHits.length){
+    const zeriEvidence = zeriHits.flatMap(([, x]) => x.evidence || []).filter(String).slice(0, 2);
+    add(cons, '择日硬伤扣分', `择日分项共扣 ${num1(Math.abs(zeri.zeri_total))}${zeriEvidence.length ? `：${zeriEvidence.join('、')}` : ''}，会拉低综合分，但不计入命局质量分。`);
+  }
+
   // 日主旺衰
   const tag = String(st.tag || '').trim();
   const shareF = Number(st.share_f);
@@ -3691,7 +3699,7 @@ function chartInsightList(r){
     const dimOrder = ['geju', 'fuyi', 'tiaohou'];
     const yongStats = new Map();
     const touchYong = el => {
-      if(!yongStats.has(el)) yongStats.set(el, {el, dims: new Set(), stems: new Set(), strong: false, weak: false, against: false});
+      if(!yongStats.has(el)) yongStats.set(el, {el, dims: new Set(), stems: new Set(), present: false, strong: false, weak: false, against: false, bestRoot: 0});
       return yongStats.get(el);
     };
     const yRecords = [].concat(yd.geju_xiang || [], yd.tiaohou_records || [], yd.fuyi || []);
@@ -3700,19 +3708,27 @@ function chartInsightList(r){
         const el = rec.element; if(!el) continue;
         const s = touchYong(el);
         (rec.qualified_support || rec.direction_support || []).forEach(d => s.dims.add(d));
-        if(rec.visible || num(rec.root) >= 0.6) s.strong = true;
+        if(!rec.absent){
+          s.present = true;
+          s.bestRoot = Math.max(s.bestRoot, num(rec.root));
+          if(rec.visible || num(rec.root) >= 0.6) s.strong = true;
+          (rec.stem ? [rec.stem] : []).forEach(st => s.stems.add(st));
+          (rec.stems || rec.visible_stems || []).forEach(st => s.stems.add(st));
+        }
         if(rec.against_fuyi) s.against = true;
-        (rec.stem ? [rec.stem] : []).forEach(st => s.stems.add(st));
-        (rec.stems || rec.visible_stems || []).forEach(st => s.stems.add(st));
         const dmg = rec.damage || {};
-        if((dmg.controller_threat || dmg.smashed || (dmg.root_clashed && !dmg.root_clash_mitigated)) && !dmg.rescue_effective) s.weak = true;
+        if((dmg.controller_threat || dmg.smashed || (dmg.root_clashed && !dmg.root_clash_mitigated) || dmg.he_bound || dmg.branch_harm || dmg.damage_level === 'strong') && !dmg.rescue_effective) s.weak = true;
       }
     } else {
       for(const c of fusion.candidates || []){
         if(!c.wuxing) continue;
         const s = touchYong(c.wuxing);
         (c.qualified_support || []).forEach(d => s.dims.add(d));
-        if(c.stem) s.stems.add(c.stem);
+        if(!c.absent){
+          s.present = true;
+          s.bestRoot = Math.max(s.bestRoot, num(c.root));
+          if(c.stem) s.stems.add(c.stem);
+        }
         s.strong = Number(c.tier) >= 2 || Number(c.structural) > 0 || Number(c.core) > 0;
         s.against = !!c.against_fuyi;
       }
@@ -3720,11 +3736,14 @@ function chartInsightList(r){
     const yongPros = [], yongCons = [];
     for(const s of yongStats.values()){
       if(!s.dims.size) continue;
+      if(s.dims.has('fuyi')) s.against = false;
       const dimNames = [...s.dims].sort((a, b) => dimOrder.indexOf(a) - dimOrder.indexOf(b)).map(d => dimLabel[d] || d).join('、');
       const who = s.stems.size ? `${s.el}（${[...s.stems].join('、')}）` : s.el;
-      if(s.dims.size >= 2 && !s.against && s.strong && !s.weak){
+      if(s.dims.size >= 2 && !s.against && s.present && s.strong && !s.weak){
         const dimWord = s.dims.size >= 3 ? '三派' : '两派';
         yongPros.push(`${who}得到${dimNames}${dimWord}支持，原局有根或透干，用神方向较集中`);
+      } else if(!s.present){
+        yongCons.push(`${who}虽得${dimNames}方向支持，但原局不见，用神无法落地`);
       } else if(s.against && s.dims.size <= 1){
         yongCons.push(`${who}仅得${dimNames || '单派'}支持，与扶抑方向相左，用神力量不够凝聚`);
       } else if(s.against){
@@ -3733,6 +3752,8 @@ function chartInsightList(r){
         yongCons.push(`${who}仅得${dimNames || '单派'}支持，用神力量不够凝聚`);
       } else if(s.weak){
         yongCons.push(`${who}虽有多派交集，但受克或根气受损，助力打折`);
+      } else if(!s.strong){
+        yongCons.push(`${who}虽有多派交集，但未透干且根气偏弱，助力有限`);
       }
     }
     if(yongPros.length) add(pros, '三派用神有交集', `${yongPros.slice(0, 2).join('；')}。`);
