@@ -50,7 +50,7 @@ assert(src.includes('近5年全部时辰基线分布') && src.includes('R12 开�
 assert(src.includes("const low = c ? displayScore(c) : fallbackLow;") && src.includes("const high = c ? displayScoreHigh(c) : fallbackHigh;"), '八字结果卡主分数未复用候选分');
 assert(src.includes("<span class=\"bz-score-head\">${esc(PREFS.scoreMode === 'mingju' ? '命局质量分' : '命局 + 神煞')}</span>"), '八字结果卡标题未按单盘命局+神煞口径展示');
 assert(src.includes('natalLow:tr.natal_low') && src.includes('natalLow:t.natal_low'), 'scoreSource 未返回 R12/legacy 单盘 natal 兜底分');
-assert(src.includes('score:tr.natal_low != null ? tr.natal_low : r.scores.final_low') && src.includes('r12Score:rt ? rt.natal_low : null'), 'legacy/R12 候选 natal 分不得混用');
+assert(src.includes('score:natalLow != null ? natalLow : r.scores.final_low') && src.includes('r12Score:rt ? rt.natal_low : null'), 'legacy/R12 候选 natal 分不得混用');
 assert(src.includes('scoreRulesHTML(r, complete, true)'), '八字细则未以单盘 natal 口径剔除择日公式');
 assert(src.includes("if(alg === 'r12' && c.r12Score != null)") && src.includes("PREFS.scoreMode === 'mingju' && c.r12MingjuLow != null"), 'R12 候选与命局口径回退不得混用综合分');
 // 八字详情弹窗与导出：弹窗必须用原始输入重算（不能回落到时辰中点样本）；导出须携带口径标记

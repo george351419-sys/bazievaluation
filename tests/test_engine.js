@@ -338,7 +338,7 @@ test('R12 调候受克范围与贴邻边界：调候按自身 scope 判受克，
   assert.strictEqual(f4['癸'].adjacent_to_anchor, true);
   const x4 = Object.fromEntries(r4.yonghen_diagnosis.geju_xiang.map(x=>[x.stem,x]));
   assert.strictEqual(x4['乙'].position_note, '主相神沿用格局详情贴邻结论（未计贴近）');
-  assert.strictEqual(x4['癸'].position_note, '格神藏月令，仅月干相神算贴邻');
+  assert.ok(!x4['癸'], '日干本人及其日支/时支同字自根不得补成外部相神候选');
 });
 test('R12 通用克神排除日主：扶抑候选不把日干本人当作外部忌神', () => {
   const ov = (pillars) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30,
@@ -455,10 +455,7 @@ test('R12 根受损只看核心根：同阴阳本气→中气→余气→异阴�
   // 申参与的巳申六合不再扣癸，核心根辰无冲合害 → 未见受损。
   const r2 = ov('乙未 甲申 癸巳 丙辰');
   const x2 = r2.yonghen_diagnosis.geju_xiang.find(z=>z.stem==='癸');
-  assert.strictEqual(x2.damage.core_root.branch, '辰');
-  assert.strictEqual(x2.damage.core_root.hidden_level, '余');
-  assert.strictEqual(x2.damage.branch_bound, false);
-  assert.strictEqual(x2.damage.damage_level, 'none');
+  assert.ok(!x2, '日干癸及其时辰藏干同字自根不得作为外部相神候选');
   // 戊子 庚申 乙丑 壬午：戊同阴阳余气申（0.12）优先于异阴阳本气丑（0.48）与午；
   // 非核心根被合/被害/被冲均不扣；己同阴阳本气丑为核心根，丑子六合绊根且丑午六害，只记轻微受损。
   const r3 = ov('戊子 庚申 乙丑 壬午');
@@ -1710,7 +1707,7 @@ test('相神规则：食神格比劫仅在身弱侧加取', () => {
   const weak=calc('2025-01-02T02:00');
   assert.strictEqual(weak.geju_detail.main_ge_name, '食神格');
   assert.strictEqual(weak.strength_detail.tag, '中和偏弱');
-  assert.deepStrictEqual(weak.geju_detail.xiang_shen_list, ['甲','戊','乙','丁','辛']);
+  assert.deepStrictEqual(weak.geju_detail.xiang_shen_list, ['甲','戊','乙','丁']);
   assert.deepStrictEqual(weak.geju_detail.xiang_rule_ten_gods, ['正财','偏财','七杀','正印','比肩','劫财']);
   assert.ok(weak.geju_detail.xiang_shen_list.includes('丁')); // 七杀（食神制杀）
   assert.ok(weak.geju_detail.xiang_shen_list.includes('戊')); // 正印（食神佩印）
@@ -2184,6 +2181,20 @@ test('第44轮：R12受损按透藏分层、独立损伤叠加与有合减冲', 
     }
   }
 });
+test('R14：食伤制杀记救应、日主不入格局相神；财党杀仍留结构事件', () => {
+  const r = calc('2000-01-01T12:00', {sex:'female', chartOverride:{year:{gan:'壬',zhi:'申'},month:{gan:'庚',zhi:'戌'},day:{gan:'丙',zhi:'寅'},hour:{gan:'己',zhi:'亥'}}});
+  assert.strictEqual(r.geju_detail.main_ge_name, '食神格');
+  assert.ok(!r.yonghen_diagnosis.geju_xiang.some(x=>x.stem==='丙'), '日干丙火不得进入格局相神记录');
+  const ren = r.yonghen_diagnosis.geju_xiang.find(x=>x.stem==='壬');
+  assert.ok(ren);
+  assert.strictEqual(ren.damage.controller_stem, '己');
+  assert.strictEqual(ren.damage.rescue_by_role, true);
+  assert.strictEqual(ren.damage.controller_threat, false);
+  assert.strictEqual(ren.damage.controller_points, undefined);
+  assert.ok(ren.damage.flags.some(f=>/伤官己为制杀\/化杀救应十神/.test(f)));
+  const caiParty = (r.events||[]).find(e=>/财党七杀/.test(e.relation_type||''));
+  assert.ok(caiParty && !caiParty.resolved && caiParty.effective_severity==='severe', '未解严重财党杀事件仍在6.2留档，不被R12救应诊断抹平');
+});
 test('格局五档：败中有救·救应有效=13，仅部分救应=9，4.2 两档均维持状态/完整度1', () => {
   const mk = (s) => ({year:{gan:s.slice(0,1),zhi:s.slice(1,2)},month:{gan:s.slice(3,4),zhi:s.slice(4,5)},day:{gan:s.slice(6,7),zhi:s.slice(7,8)},hour:{gan:s.slice(9,10),zhi:s.slice(10,11)}});
   const run = (s) => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'male', parentBranches:[], errorMinutes:30, chartOverride:mk(s)});
@@ -2654,9 +2665,7 @@ test('第46轮：候选透干天干五合按柱距分档，扶抑与调候一律
   // 荣宗敬 癸酉 庚申 戊午 甲寅：日干戊与年干癸隔一位五合，但日干自身不是外部相神候选来源，不得误记给同名戊相神记录
   const rz = calc('2000-01-01T12:00', {sex:'male', chartOverride:{year:{gan:'癸',zhi:'酉'},month:{gan:'庚',zhi:'申'},day:{gan:'戊',zhi:'午'},hour:{gan:'甲',zhi:'寅'}}});
   const rzWu = rz.yonghen_diagnosis.geju_xiang.find(x=>x.stem==='戊');
-  assert.ok(rzWu && rzWu.visible_pillars.includes('day'));
-  assert.ok(!rzWu.damage.he_events.some(e=>e.he_source_pillar==='day'), '日干自身五合不得作为候选来源事件');
-  assert.ok(!rzWu.damage.flags.some(f=>f.indexOf('天干五合戊癸')>=0), '日干戊癸合不得挂到同名戊候选受损说明');
+  assert.ok(!rzWu, '日干戊不得作为外部相神候选；日干戊癸合不挂到同名候选受损说明');
 });
 
 test('第50轮：撤销额外×0.90，同档用已含×0.80的根气值微调，丙丁仍不同分', () => {

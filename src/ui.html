@@ -3533,7 +3533,7 @@ function buildBaziCandidate(r, meta, input){
   const displayLow = natalLow != null ? natalLow : r.scores.final_low;
   const displayHigh = natalHigh != null ? natalHigh : r.scores.final_high;
   const c = {id:'bazi-single', date:dateForC, weekday:weekdayCN(dateForC), slot:slotMetaByTime(sampleForC), bj,
-    chart:r.chartText, score:tr.natal_low != null ? tr.natal_low : r.scores.final_low, scoreHigh:tr.natal_high != null ? tr.natal_high : r.scores.final_high,
+    chart:r.chartText, score:natalLow != null ? natalLow : r.scores.final_low, scoreHigh:natalHigh != null ? natalHigh : r.scores.final_high,
     complete:Math.abs(displayHigh - displayLow) < 0.05,
     mingjuLow:tr.mingju_quality_low, mingjuHigh:tr.mingju_quality_high,
     mingju:(tr.mingju_quality_low != null ? (tr.mingju_quality_low + tr.mingju_quality_high)/2 : null),

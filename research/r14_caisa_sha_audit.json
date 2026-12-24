@@ -1,0 +1,2683 @@
+{
+  "target": {
+    "dataset": "target",
+    "name": "壬申 庚戌 丙寅 己亥",
+    "source": "人工复核",
+    "cat": "待核",
+    "tier": 3,
+    "sex": "female",
+    "pillars": "壬申 庚戌 丙寅 己亥",
+    "verdict": "人工复核",
+    "divergence": "",
+    "ge": "食神格",
+    "state": "成中有败",
+    "wang": "身弱",
+    "day_root": 0.8,
+    "final": 48.3,
+    "mingju": 61.8,
+    "natal": 63.3,
+    "zeri": -15,
+    "xiang": [
+      {
+        "stem": "壬",
+        "ten": "七杀",
+        "main": true,
+        "root": 0.81
+      },
+      {
+        "stem": "庚",
+        "ten": "偏财",
+        "main": false,
+        "root": 0.708
+      },
+      {
+        "stem": "辛",
+        "ten": "正财",
+        "main": false,
+        "root": 0.696
+      },
+      {
+        "stem": "丁",
+        "ten": "劫财",
+        "main": false,
+        "root": 0.288
+      }
+    ],
+    "ji": [
+      {
+        "ten": "偏印",
+        "stem": null,
+        "strong": false
+      }
+    ],
+    "events": [
+      {
+        "code": "EV-HAI-01",
+        "relation": "六害",
+        "severity": "moderate",
+        "owner": "6.2"
+      },
+      {
+        "code": "EV-STEMSTR-01",
+        "relation": "财党七杀",
+        "severity": "severe",
+        "owner": "6.2"
+      }
+    ],
+    "caiPartySha": true,
+    "shaInXiang": true,
+    "damage": []
+  },
+  "suspect_count": 35,
+  "summary": {
+    "n": 35,
+    "tiers": [
+      {
+        "tier": 1,
+        "n": 5,
+        "falseHigh": 0,
+        "falseLow": 1
+      },
+      {
+        "tier": 2,
+        "n": 14,
+        "falseHigh": 0,
+        "falseLow": 3
+      },
+      {
+        "tier": 3,
+        "n": 16,
+        "falseHigh": 9,
+        "falseLow": 0
+      }
+    ],
+    "states": [
+      {
+        "state": "成中有败",
+        "n": 16
+      },
+      {
+        "state": "败中有救·救应有效",
+        "n": 3
+      },
+      {
+        "state": "真破格",
+        "n": 4
+      },
+      {
+        "state": "败中有救·救应部分",
+        "n": 4
+      },
+      {
+        "state": "成格无破",
+        "n": 8
+      }
+    ],
+    "caiPartySha": 3,
+    "shaInXiang": 35,
+    "divergence": [
+      "假高",
+      "假高",
+      "假高",
+      "假高",
+      "假低",
+      "假低",
+      "假低",
+      "假高",
+      "假高",
+      "假低",
+      "假高",
+      "假高",
+      "假高"
+    ]
+  },
+  "all_食神格": {
+    "n": 47,
+    "tiers": [
+      {
+        "tier": 1,
+        "n": 7,
+        "falseHigh": 0,
+        "falseLow": 1
+      },
+      {
+        "tier": 2,
+        "n": 17,
+        "falseHigh": 0,
+        "falseLow": 3
+      },
+      {
+        "tier": 3,
+        "n": 23,
+        "falseHigh": 14,
+        "falseLow": 0
+      }
+    ],
+    "states": [
+      {
+        "state": "成中有败",
+        "n": 22
+      },
+      {
+        "state": "败中有救·救应有效",
+        "n": 3
+      },
+      {
+        "state": "成格无破",
+        "n": 13
+      },
+      {
+        "state": "真破格",
+        "n": 4
+      },
+      {
+        "state": "败中有救·救应部分",
+        "n": 5
+      }
+    ],
+    "caiPartySha": 3,
+    "shaInXiang": 35,
+    "divergence": [
+      "假高",
+      "假高",
+      "假高",
+      "假高",
+      "假高",
+      "假高",
+      "假高",
+      "假低",
+      "假低",
+      "假低",
+      "假高",
+      "假高",
+      "假高",
+      "假低",
+      "假高",
+      "假高",
+      "假高",
+      "假高"
+    ]
+  },
+  "suspect": [
+    {
+      "name": "荣宗敬",
+      "dataset": "dev",
+      "tier": 1,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 75.3,
+      "mingju": 73.3,
+      "natal": 75.4,
+      "zeri": 0,
+      "caiPartySha": true,
+      "pillars": "癸酉 庚申 戊午 甲寅",
+      "xiang": [
+        {
+          "stem": "甲",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.42
+        },
+        {
+          "stem": "癸",
+          "ten": "正财",
+          "main": false,
+          "root": 0.2016
+        },
+        {
+          "stem": "丁",
+          "ten": "正印",
+          "main": false,
+          "root": 0.768
+        },
+        {
+          "stem": "己",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.4232
+        },
+        {
+          "stem": "壬",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.252
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "财党七杀",
+          "severity": "mild",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [],
+      "verdict": "杀旺食强身健，极等贵格，纺织界泰斗"
+    },
+    {
+      "name": "冼冠生",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "败中有救·救应有效",
+      "wang": "身弱",
+      "day_root": 0,
+      "final": 67.2,
+      "mingju": 67.2,
+      "natal": 67.2,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "戊子 癸亥 庚寅 戊寅",
+      "xiang": [
+        {
+          "stem": "甲",
+          "ten": "偏财",
+          "main": true,
+          "root": 1
+        },
+        {
+          "stem": "丙",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.6
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "戊",
+          "strong": true,
+          "rescue": "effective"
+        },
+        {
+          "ten": "偏印",
+          "stem": "戊",
+          "strong": true,
+          "rescue": "effective"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        }
+      ],
+      "damage": [],
+      "verdict": "财重身轻，时上偏印制水帮身，赤手创业"
+    },
+    {
+      "name": "丁未黄堂造",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "中和偏弱",
+      "day_root": 0.45,
+      "final": 71.3,
+      "mingju": 69.3,
+      "natal": 71.3,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "壬申 丁未 丁未 癸卯",
+      "xiang": [
+        {
+          "stem": "丁",
+          "ten": "比肩",
+          "main": true,
+          "root": 0.66
+        },
+        {
+          "stem": "癸",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.24
+        },
+        {
+          "stem": "庚",
+          "ten": "正财",
+          "main": false,
+          "root": 0.6
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "官杀混杂",
+          "severity": "mild",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [
+        {
+          "stem": "丁",
+          "ten_god": "比肩",
+          "pillar": "month",
+          "controller": "水",
+          "controller_stem": "壬",
+          "controller_pillar": "year",
+          "controller_root": 0.3,
+          "controller_threat": true,
+          "damage_points": 1.5,
+          "distance": 1,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行水透干有根",
+            "天干五合丁壬（月干·他干·紧邻合绊（中损1.0））"
+          ]
+        }
+      ],
+      "verdict": "申金为用，运走西北助起官杀，县令迁司马位跻黄堂"
+    },
+    {
+      "name": "壬子县令造",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "真破格",
+      "wang": "中和偏旺",
+      "day_root": 0.8,
+      "final": 36.3,
+      "mingju": 34.8,
+      "natal": 36.4,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "庚申 戊寅 壬子 甲辰",
+      "xiang": [
+        {
+          "stem": "戊",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.754
+        },
+        {
+          "stem": "丙",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.252
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "庚",
+          "strong": true,
+          "rescue": "none"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "枭印夺食",
+          "severity": "mild",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阳偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "假乱真，早采芹香屡困秋闱，壬午运加捐县令"
+    },
+    {
+      "name": "寿贵·庚辰寅",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "败中有救·救应部分",
+      "wang": "中和偏弱",
+      "day_root": 0.8,
+      "final": 56.5,
+      "mingju": 62.5,
+      "natal": 64.5,
+      "zeri": -8,
+      "caiPartySha": false,
+      "pillars": "丙申 己亥 庚辰 戊寅",
+      "xiang": [
+        {
+          "stem": "己",
+          "ten": "正印",
+          "main": true,
+          "root": 0.592
+        },
+        {
+          "stem": "丙",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.21
+        },
+        {
+          "stem": "甲",
+          "ten": "偏财",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "乙",
+          "ten": "正财",
+          "main": false,
+          "root": 0.924
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "戊",
+          "strong": true,
+          "rescue": "partial"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [],
+      "verdict": "寒金喜火，三印贴生，登科发甲宦海无波，寿八旬外"
+    },
+    {
+      "name": "三品寿富·甲子寅",
+      "dataset": "dev",
+      "tier": 1,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成格无破",
+      "wang": "中和偏弱",
+      "day_root": 0.8,
+      "final": 80.3,
+      "mingju": 77.3,
+      "natal": 80.3,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "辛丑 癸巳 甲子 丙寅",
+      "xiang": [
+        {
+          "stem": "癸",
+          "ten": "正印",
+          "main": true,
+          "root": 0.9
+        },
+        {
+          "stem": "己",
+          "ten": "正财",
+          "main": false,
+          "root": 0.968
+        },
+        {
+          "stem": "戊",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.94
+        },
+        {
+          "stem": "庚",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.2
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑兼六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        }
+      ],
+      "damage": [],
+      "verdict": "五行流通元神厚，贵至三品富有百万，寿至百岁"
+    },
+    {
+      "name": "微贱·辛亥巳",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "成格无破",
+      "wang": "身弱",
+      "day_root": 0.25,
+      "final": 68.7,
+      "mingju": 66.7,
+      "natal": 68.7,
+      "zeri": 0,
+      "caiPartySha": true,
+      "pillars": "丁卯 甲辰 辛亥 癸巳",
+      "xiang": [
+        {
+          "stem": "甲",
+          "ten": "正财",
+          "main": true,
+          "root": 0.978
+        },
+        {
+          "stem": "丁",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.336
+        },
+        {
+          "stem": "乙",
+          "ten": "偏财",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "戊",
+          "ten": "正印",
+          "main": false,
+          "root": 0.93
+        },
+        {
+          "stem": "庚",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.07
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "财党七杀",
+          "severity": "severe",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [],
+      "verdict": "春水休囚木火并旺不能克火反去生木泄金，日空不能胜任，梨园失音，从九品革职落魄"
+    },
+    {
+      "name": "州牧·乙卯丑",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "成格无破",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 77.9,
+      "mingju": 73.9,
+      "natal": 77.9,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "庚午 丙戌 乙卯 丁丑",
+      "xiang": [
+        {
+          "stem": "戊",
+          "ten": "正财",
+          "main": true,
+          "root": 1
+        },
+        {
+          "stem": "己",
+          "ten": "偏财",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "辛",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.46
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "伤官见官",
+          "severity": "severe",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [],
+      "verdict": "丙丁并透通根五行无水，财神归库木火能辉，由部书出身仕至州牧，庚金通根在丑不利于书香"
+    },
+    {
+      "name": "归班·丙子辰",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0,
+      "final": 62,
+      "mingju": 60,
+      "natal": 62,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "丙申 壬辰 丙子 壬辰",
+      "xiang": [
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.956
+        },
+        {
+          "stem": "乙",
+          "ten": "正印",
+          "main": false,
+          "root": 0.66
+        },
+        {
+          "stem": "庚",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.6
+        },
+        {
+          "stem": "丙",
+          "ten": "比肩",
+          "main": false,
+          "root": 0
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-SELFXING-01",
+          "relation": "自刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阳偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [
+        {
+          "stem": "丙",
+          "ten_god": "比肩",
+          "pillar": "year",
+          "controller": "水",
+          "controller_stem": "壬",
+          "controller_pillar": "month",
+          "controller_root": 0.956,
+          "controller_threat": true,
+          "damage_points": 1.5,
+          "distance": 1,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行水透干强根"
+          ]
+        }
+      ],
+      "verdict": "两杀并透支会杀局，辰土当令制杀，天资过人，丁卯年合杀神印得地中乡榜，申金为嫌不得大用归班"
+    },
+    {
+      "name": "李元六公",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "真破格",
+      "wang": "中和偏弱",
+      "day_root": 0.45,
+      "final": 28.3,
+      "mingju": 34.8,
+      "natal": 36.3,
+      "zeri": -8,
+      "caiPartySha": false,
+      "pillars": "乙卯 己丑 丁亥 壬寅",
+      "xiang": [
+        {
+          "stem": "甲",
+          "ten": "正印",
+          "main": true,
+          "root": 1
+        },
+        {
+          "stem": "癸",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.84
+        },
+        {
+          "stem": "丙",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.3
+        },
+        {
+          "stem": "辛",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.12
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "乙",
+          "strong": true,
+          "rescue": "none"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "枭印夺食",
+          "severity": "severe",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [],
+      "verdict": "土轻木重，木来克土破伤官，乙运祸非轻而死"
+    },
+    {
+      "name": "熊中丞·巳酉",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 70.2,
+      "mingju": 74.2,
+      "natal": 78.2,
+      "zeri": -8,
+      "caiPartySha": false,
+      "pillars": "丁巳 壬子 辛巳 丁酉",
+      "xiang": [
+        {
+          "stem": "丁",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.96
+        },
+        {
+          "stem": "庚",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.68
+        },
+        {
+          "stem": "戊",
+          "ten": "正印",
+          "main": false,
+          "root": 0.6
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        }
+      ],
+      "damage": [],
+      "verdict": "冬金寒金赖酉扶身，丁火敌寒解冻非作用神，用神在酉，运土金仁路显赫"
+    },
+    {
+      "name": "富翁子·寅申",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "中和偏旺",
+      "day_root": 0.8,
+      "final": 52.9,
+      "mingju": 70.4,
+      "natal": 72.9,
+      "zeri": -20,
+      "caiPartySha": false,
+      "pillars": "庚申 戊寅 丙申 乙未",
+      "xiang": [
+        {
+          "stem": "庚",
+          "ten": "偏财",
+          "main": true,
+          "root": 0.84
+        },
+        {
+          "stem": "乙",
+          "ten": "正印",
+          "main": false,
+          "root": 0.5032
+        },
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.42
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "财来坏印",
+          "severity": "mild",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [
+        {
+          "stem": "乙",
+          "ten_god": "正印",
+          "pillar": "hour",
+          "controller": "金",
+          "controller_stem": "庚",
+          "controller_pillar": "year",
+          "controller_root": 0.84,
+          "controller_threat": true,
+          "damage_points": 1.5,
+          "distance": 3,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行金透干强根",
+            "天干相隔3柱，克力折减1"
+          ]
+        }
+      ],
+      "verdict": "丙火身弱赖印滋助，乙庚遥合化印为财，两申冲寅，印被财破又无比劫支财，贪财坏印"
+    },
+    {
+      "name": "潘节使·未寅",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成格无破",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 67.6,
+      "mingju": 73.1,
+      "natal": 75.6,
+      "zeri": -8,
+      "caiPartySha": false,
+      "pillars": "乙未 癸未 癸亥 甲寅",
+      "xiang": [
+        {
+          "stem": "癸",
+          "ten": "比肩",
+          "main": true,
+          "root": 0.48
+        },
+        {
+          "stem": "己",
+          "ten": "七杀",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "丁",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.9
+        },
+        {
+          "stem": "丙",
+          "ten": "正财",
+          "main": false,
+          "root": 0.828
+        },
+        {
+          "stem": "壬",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.6
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [],
+      "damage": [],
+      "verdict": "刑合格，癸日甲寅时寅刑巳中戊土官，无戊己庚申填实，亥不绊寅；潘节使造"
+    },
+    {
+      "name": "化金破·子申",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身旺",
+      "day_root": 0.8,
+      "final": 68.4,
+      "mingju": 68.9,
+      "natal": 68.4,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "庚戌 戊子 辛未 丙申",
+      "xiang": [
+        {
+          "stem": "戊",
+          "ten": "正印",
+          "main": true,
+          "root": 1
+        },
+        {
+          "stem": "丁",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.4
+        },
+        {
+          "stem": "乙",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.1
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        }
+      ],
+      "damage": [],
+      "verdict": "丙辛相合时在仲冬化水成立，乃戊未戌土竞相克水，格局破矣"
+    },
+    {
+      "name": "化水成·辰申",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "败中有救·救应有效",
+      "wang": "身弱",
+      "day_root": 0,
+      "final": 57.8,
+      "mingju": 63.8,
+      "natal": 65.8,
+      "zeri": -8,
+      "caiPartySha": false,
+      "pillars": "甲子 戊辰 丙申 辛卯",
+      "xiang": [
+        {
+          "stem": "辛",
+          "ten": "正财",
+          "main": true,
+          "root": 0.48
+        },
+        {
+          "stem": "乙",
+          "ten": "正印",
+          "main": false,
+          "root": 0.96
+        },
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.876
+        },
+        {
+          "stem": "庚",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.6
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "甲",
+          "strong": true,
+          "rescue": "effective"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "枭印夺食",
+          "severity": "severe",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [],
+      "verdict": "时在辰月支全申子辰，丙辛合而化水，独畏戊土破化，有甲先制戊，因克转败为成"
+    },
+    {
+      "name": "丞相·丑癸",
+      "dataset": "dev",
+      "tier": 1,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "中和偏弱",
+      "day_root": 0.8,
+      "final": 57.2,
+      "mingju": 63.2,
+      "natal": 65.2,
+      "zeri": -8,
+      "caiPartySha": false,
+      "pillars": "丁未 癸卯 癸亥 癸丑",
+      "xiang": [
+        {
+          "stem": "癸",
+          "ten": "比肩",
+          "main": true,
+          "root": 0.69
+        },
+        {
+          "stem": "丁",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.21
+        },
+        {
+          "stem": "己",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.84
+        },
+        {
+          "stem": "壬",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.768
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-CLASH-01",
+          "relation": "六冲兼相刑",
+          "severity": "severe",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "比劫夺财",
+          "severity": "severe",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "比劫夺财",
+          "severity": "mild",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阴偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [
+        {
+          "stem": "丁",
+          "ten_god": "偏财",
+          "pillar": "year",
+          "controller": "水",
+          "controller_stem": "癸",
+          "controller_pillar": "month",
+          "controller_root": 0.69,
+          "controller_threat": true,
+          "damage_points": 1.5,
+          "distance": 1,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行水透干强根",
+            "地支三合绊根（未）",
+            "根支逢冲（亥卯未三合，减半）"
+          ]
+        }
+      ],
+      "verdict": "癸日亥多倒冲出巳中丙戊官星，亥冲丑合；丞相造"
+    },
+    {
+      "name": "脱丞相·戌戌",
+      "dataset": "dev",
+      "tier": 1,
+      "divergence": "假低",
+      "ge": "食神格",
+      "state": "真破格",
+      "wang": "身弱",
+      "day_root": 0.45,
+      "final": 4.4,
+      "mingju": 23.4,
+      "natal": 24.4,
+      "zeri": -20,
+      "caiPartySha": false,
+      "pillars": "壬辰 甲辰 丙戌 戊戌",
+      "xiang": [
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.1232
+        },
+        {
+          "stem": "乙",
+          "ten": "正印",
+          "main": false,
+          "root": 0.462
+        },
+        {
+          "stem": "辛",
+          "ten": "正财",
+          "main": false,
+          "root": 0.42
+        },
+        {
+          "stem": "丁",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.14
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "甲",
+          "strong": true,
+          "rescue": "none"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-CLASH-01",
+          "relation": "六冲",
+          "severity": "severe",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-CLASH-01",
+          "relation": "六冲",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-CLASH-01",
+          "relation": "六冲",
+          "severity": "severe",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-CLASH-01",
+          "relation": "六冲",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-SELFXING-01",
+          "relation": "自刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "枭印夺食",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阳偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "辰中暗煞壬以透之，食太重透甲印以损太过，兼生助日元，格成大贵；脱丞相命"
+    },
+    {
+      "name": "常国公·酉未",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "假低",
+      "ge": "食神格",
+      "state": "败中有救·救应部分",
+      "wang": "中和偏弱",
+      "day_root": 0,
+      "final": 35.8,
+      "mingju": 54.8,
+      "natal": 55.8,
+      "zeri": -20,
+      "caiPartySha": false,
+      "pillars": "辛卯 辛卯 癸酉 己未",
+      "xiang": [
+        {
+          "stem": "己",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.6
+        },
+        {
+          "stem": "丁",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.3
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "辛",
+          "strong": true,
+          "rescue": "partial"
+        },
+        {
+          "ten": "偏印",
+          "stem": "辛",
+          "strong": true,
+          "rescue": "partial"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阴偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "煞重身轻，用食则身不能当，弃食就印，用印化煞，格局清纯同一取贵；常国公命"
+    },
+    {
+      "name": "黄都督·巳寅",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成格无破",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 63,
+      "mingju": 60,
+      "natal": 63,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "己未 己巳 甲寅 丙寅",
+      "xiang": [
+        {
+          "stem": "己",
+          "ten": "正财",
+          "main": true,
+          "root": 1
+        },
+        {
+          "stem": "戊",
+          "ten": "偏财",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "乙",
+          "ten": "劫财",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "庚",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.12
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑兼六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-CLIMATE-01",
+          "relation": "燥热无润",
+          "severity": "moderate",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "夏木用财火炎土燥，甲寅坐禄通根参天之势已成，究嫌偏枯非中和之道，贵而就武；黄都督命"
+    },
+    {
+      "name": "舒尚书·巳酉",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 57.5,
+      "mingju": 73.5,
+      "natal": 77.5,
+      "zeri": -20,
+      "caiPartySha": false,
+      "pillars": "丁亥 壬子 辛巳 丁酉",
+      "xiang": [
+        {
+          "stem": "丁",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.336
+        },
+        {
+          "stem": "庚",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.55
+        },
+        {
+          "stem": "甲",
+          "ten": "正财",
+          "main": false,
+          "root": 0.21
+        },
+        {
+          "stem": "戊",
+          "ten": "正印",
+          "main": false,
+          "root": 0.21
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-CLASH-01",
+          "relation": "六冲",
+          "severity": "severe",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        }
+      ],
+      "damage": [],
+      "verdict": "金水食神而用煞，贵而且秀，金水伤官喜见官煞以调候；舒尚书命"
+    },
+    {
+      "name": "钱参政·寅丙",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "假低",
+      "ge": "食神格",
+      "state": "成格无破",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 55.7,
+      "mingju": 69.7,
+      "natal": 70.7,
+      "zeri": -15,
+      "caiPartySha": false,
+      "pillars": "丙午 癸巳 甲子 丙寅",
+      "xiang": [
+        {
+          "stem": "癸",
+          "ten": "正印",
+          "main": true,
+          "root": 0.42
+        },
+        {
+          "stem": "戊",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.628
+        },
+        {
+          "stem": "己",
+          "ten": "正财",
+          "main": false,
+          "root": 0.578
+        },
+        {
+          "stem": "庚",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.12
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑兼六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-EXCESS-02",
+          "relation": "五行过旺",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "夏火太炎而木焦，透印不碍，木火伤官喜见印绶调候；钱参政命"
+    },
+    {
+      "name": "余寿平·子未",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0,
+      "final": 56.9,
+      "mingju": 55.4,
+      "natal": 56.9,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "丙辰 庚子 辛卯 乙未",
+      "xiang": [
+        {
+          "stem": "乙",
+          "ten": "偏财",
+          "main": true,
+          "root": 1
+        },
+        {
+          "stem": "戊",
+          "ten": "正印",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "庚",
+          "ten": "劫财",
+          "main": false,
+          "root": 0
+        },
+        {
+          "stem": "丁",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.3
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "比劫夺财",
+          "severity": "moderate",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [
+        {
+          "stem": "庚",
+          "ten_god": "劫财",
+          "pillar": "month",
+          "controller": "火",
+          "controller_stem": "丙",
+          "controller_pillar": "year",
+          "controller_root": 0.24,
+          "controller_threat": true,
+          "damage_points": 1.5,
+          "distance": 1,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行火透干有根",
+            "天干五合庚乙（月干·相神·隔一位合绊（轻损0.5））"
+          ]
+        }
+      ],
+      "verdict": "月令食神而用官星，食生财财生官，地位配置合宜为贵格；余寿平中丞命"
+    },
+    {
+      "name": "龚知县·辰辰",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0.45,
+      "final": 64.9,
+      "mingju": 62.9,
+      "natal": 64.9,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "甲午 丁卯 癸丑 丙辰",
+      "xiang": [
+        {
+          "stem": "丁",
+          "ten": "偏财",
+          "main": true,
+          "root": 0.6
+        },
+        {
+          "stem": "丙",
+          "ten": "正财",
+          "main": false,
+          "root": 0.48
+        },
+        {
+          "stem": "己",
+          "ten": "七杀",
+          "main": false,
+          "root": 1
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [],
+      "verdict": "癸水虽通根辰丑究嫌不旺，发福亦不能巨；龚知县命"
+    },
+    {
+      "name": "胡会元·戌戌",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成格无破",
+      "wang": "身弱",
+      "day_root": 0.25,
+      "final": 63.8,
+      "mingju": 62.3,
+      "natal": 63.8,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "戊戌 壬戌 丙子 戊戌",
+      "xiang": [
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.48
+        },
+        {
+          "stem": "辛",
+          "ten": "正财",
+          "main": false,
+          "root": 0.96
+        },
+        {
+          "stem": "丁",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.32
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阳偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        },
+        {
+          "code": "EV-EXCESS-02",
+          "relation": "五行过旺",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "日元虽通根于戌不得为旺，戊土重重制煞太过，最要之物为印而四柱缺此紧要之神，格美不如运美；胡会元命"
+    },
+    {
+      "name": "徐乐吾·申申",
+      "dataset": "dev",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0.45,
+      "final": 57.1,
+      "mingju": 63.6,
+      "natal": 65.1,
+      "zeri": -8,
+      "caiPartySha": false,
+      "pillars": "丙戌 壬辰 丙申 丙申",
+      "xiang": [
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.6672
+        },
+        {
+          "stem": "丙",
+          "ten": "比肩",
+          "main": false,
+          "root": 0.056
+        },
+        {
+          "stem": "辛",
+          "ten": "正财",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "庚",
+          "ten": "偏财",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "乙",
+          "ten": "正印",
+          "main": false,
+          "root": 0.252
+        },
+        {
+          "stem": "丁",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.07
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-CLASH-01",
+          "relation": "六冲",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阳偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [
+        {
+          "stem": "丙",
+          "ten_god": "比肩",
+          "pillar": "year",
+          "controller": "水",
+          "controller_stem": "壬",
+          "controller_pillar": "month",
+          "controller_root": 0.6672,
+          "controller_threat": true,
+          "damage_points": 1.5,
+          "distance": 1,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行水透干强根",
+            "根支逢冲"
+          ]
+        }
+      ],
+      "verdict": "清明后一日乙木余气可用，以印化煞；作者自评命造"
+    },
+    {
+      "name": "双申冲寅·辰申",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "真破格",
+      "wang": "中和偏旺",
+      "day_root": 0.8,
+      "final": 17.2,
+      "mingju": 30.2,
+      "natal": 32.2,
+      "zeri": -15,
+      "caiPartySha": false,
+      "pillars": "壬申 甲辰 丙寅 丙申",
+      "xiang": [
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.516
+        },
+        {
+          "stem": "庚",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.84
+        },
+        {
+          "stem": "乙",
+          "ten": "正印",
+          "main": false,
+          "root": 0.696
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "甲",
+          "strong": true,
+          "rescue": "none"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阳偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "两申冲寅，甲木根拔；入学补廪登科，三走春闱不捷，戊申运冲寅死于途"
+    },
+    {
+      "name": "离旺无成·戌寅",
+      "dataset": "dev",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "败中有救·救应部分",
+      "wang": "身弱",
+      "day_root": 0,
+      "final": 67.4,
+      "mingju": 66.4,
+      "natal": 67.4,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "壬午 壬寅 壬戌 庚戌",
+      "xiang": [
+        {
+          "stem": "丙",
+          "ten": "偏财",
+          "main": true,
+          "root": 1
+        },
+        {
+          "stem": "戊",
+          "ten": "七杀",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "丁",
+          "ten": "正财",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "辛",
+          "ten": "正印",
+          "main": false,
+          "root": 0.6
+        },
+        {
+          "stem": "壬",
+          "ten": "比肩",
+          "main": false,
+          "root": 0
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "庚",
+          "strong": true,
+          "rescue": "partial"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-POLARITY-01",
+          "relation": "纯阳偏枯",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "支全火局壬水无根，运途东南奔驰四十年一无成就；五旬外交戊申娶妻连生三子而终"
+    },
+    {
+      "name": "留出·出身·009",
+      "dataset": "holdout",
+      "tier": 1,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "中和偏旺",
+      "day_root": 0.45,
+      "final": 67.5,
+      "mingju": 64.5,
+      "natal": 67.5,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "甲寅 丁丑 丁卯 庚戌",
+      "xiang": [
+        {
+          "stem": "甲",
+          "ten": "正印",
+          "main": true,
+          "root": 1
+        },
+        {
+          "stem": "庚",
+          "ten": "正财",
+          "main": false,
+          "root": 0.336
+        },
+        {
+          "stem": "辛",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.42
+        },
+        {
+          "stem": "癸",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.36
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "财来坏印",
+          "severity": "mild",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "比劫夺财",
+          "severity": "moderate",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [
+        {
+          "stem": "甲",
+          "ten_god": "正印",
+          "pillar": "year",
+          "controller": "金",
+          "controller_stem": "庚",
+          "controller_pillar": "hour",
+          "controller_root": 0.336,
+          "controller_threat": true,
+          "damage_points": 1,
+          "distance": 3,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行金透干有根",
+            "天干相隔3柱，克力折减1"
+          ]
+        },
+        {
+          "stem": "庚",
+          "ten_god": "正财",
+          "pillar": "hour",
+          "controller": "火",
+          "controller_stem": "丁",
+          "controller_pillar": "month",
+          "controller_root": 0.34,
+          "controller_threat": true,
+          "damage_points": 1.5,
+          "distance": 2,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行火透干有根",
+            "天干相隔2柱，克力折减1",
+            "地支六合绊根（戌）"
+          ]
+        }
+      ],
+      "verdict": "戊寅 己卯 庚辰 辛巳 壬午 癸未 丁火生于季冬，局中儿子绶叠叠，弱中变旺，足以用财。庚金虚露，本无出色，喜其丑内藏辛为用，亦是玄机暗里存也。丑乃日元之秀气，能引比肩来生，又得卯戌合，而丑土不伤，所以身居鼎右，探花及第。"
+    },
+    {
+      "name": "留出·女命·020",
+      "dataset": "holdout",
+      "tier": 2,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "败中有救·救应部分",
+      "wang": "身旺",
+      "day_root": 0.8,
+      "final": 70.4,
+      "mingju": 67.9,
+      "natal": 70.4,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "乙卯 丙戌 乙卯 丁亥",
+      "xiang": [
+        {
+          "stem": "戊",
+          "ten": "正财",
+          "main": true,
+          "root": 0.72
+        },
+        {
+          "stem": "壬",
+          "ten": "正印",
+          "main": false,
+          "root": 0.6
+        },
+        {
+          "stem": "辛",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.36
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [],
+      "damage": [],
+      "verdict": "丁亥 戊子 己丑 庚寅 辛卯 壬辰 癸巳 甲午 乙木生于季秋，柱中两坐禄旺，亥卯又拱木局，四柱无金，日元旺矣。喜其丙丁并透，泄木生于土。财星为夫，为人端庄和顺，夫中乡榜，出仕琴堂。生三子，寿至壬运。"
+    },
+    {
+      "name": "留出·女命·041",
+      "dataset": "holdout",
+      "tier": 2,
+      "divergence": "假低",
+      "ge": "食神格",
+      "state": "败中有救·救应有效",
+      "wang": "身弱",
+      "day_root": 0,
+      "final": 52.1,
+      "mingju": 62.6,
+      "natal": 64.1,
+      "zeri": -12,
+      "caiPartySha": false,
+      "pillars": "丙寅 辛卯 癸酉 戊午",
+      "xiang": [
+        {
+          "stem": "丙",
+          "ten": "正财",
+          "main": true,
+          "root": 0.78
+        },
+        {
+          "stem": "丁",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.84
+        },
+        {
+          "stem": "己",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.38
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": "辛",
+          "strong": true,
+          "rescue": "effective"
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        }
+      ],
+      "damage": [],
+      "verdict": "庚寅 己丑 戊子 丁亥 丙戌 乙酉 甲申 癸未 癸水生于仲春，泄气之地，兼之财官并旺，日元柔弱，以印为夫，清而得用，是以秉性端庄，勤俭纺织。至丑运，泄火拱金，连生二子；戊子运冲去午火，不伤酉金，夫主登科发甲；一交丁亥，酉归矣。此造之病，实在"
+    },
+    {
+      "name": "留出·战局·080",
+      "dataset": "holdout",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身旺",
+      "day_root": 0.8,
+      "final": 50,
+      "mingju": 68,
+      "natal": 70,
+      "zeri": -20,
+      "caiPartySha": false,
+      "pillars": "壬申 壬寅 壬申 辛丑",
+      "xiang": [
+        {
+          "stem": "辛",
+          "ten": "正印",
+          "main": true,
+          "root": 0.772
+        },
+        {
+          "stem": "戊",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.704
+        },
+        {
+          "stem": "丙",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.252
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [],
+      "damage": [],
+      "verdict": "癸卯 甲辰 乙巳 丙午 丁未 戊申 天干三壬，地支两申，春实木嫩，难当两申夹冲，五行无火，少制化之情，更嫌丑湿土生金，谓气浊神枯之象。初运癸卯甲辰，助其木之不足，荫庇有余；乙巳刑冲并见，刑丧破败；丙午群比争财，天干无木之化，家破身亡。"
+    },
+    {
+      "name": "留出·干支总论·083",
+      "dataset": "holdout",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "成格无破",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 68.6,
+      "mingju": 67.1,
+      "natal": 68.6,
+      "zeri": 0,
+      "caiPartySha": false,
+      "pillars": "戊午 乙卯 癸卯 癸亥",
+      "xiang": [
+        {
+          "stem": "癸",
+          "ten": "比肩",
+          "main": true,
+          "root": 0.48
+        },
+        {
+          "stem": "丁",
+          "ten": "偏财",
+          "main": false,
+          "root": 0.6
+        },
+        {
+          "stem": "壬",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.6
+        },
+        {
+          "stem": "己",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.3
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-EXCESS-02",
+          "relation": "五行过旺",
+          "severity": "mild",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [
+        {
+          "stem": "癸",
+          "ten_god": "比肩",
+          "pillar": "hour",
+          "controller": "土",
+          "controller_stem": "戊",
+          "controller_pillar": "year",
+          "controller_root": 0.24,
+          "controller_threat": true,
+          "damage_points": 1,
+          "distance": 3,
+          "rescue_by_role": false,
+          "bridge_neutralized": false,
+          "bridge_stems": [],
+          "flags": [
+            "忌神五行土透干有根",
+            "天干相隔3柱，克力折减1"
+          ]
+        }
+      ],
+      "verdict": "丙辰 丁巳 戊午 己未 庚申 辛酉 此春水多木，过于泄气，五行无金，全赖亥时比劫帮身。嫌其亥卯拱局，又透戊土，克泄并见，交戊午运不寿。若据书云，癸水两坐长生，时逢旺地，何以不寿？又云“食神有寿妻多子,食神生旺胜财官”，此名利两全，多子有寿之"
+    },
+    {
+      "name": "留出·官杀·110",
+      "dataset": "holdout",
+      "tier": 3,
+      "divergence": "假高",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0.45,
+      "final": 56.6,
+      "mingju": 66.1,
+      "natal": 68.6,
+      "zeri": -12,
+      "caiPartySha": false,
+      "pillars": "辛卯 戊戌 丙辰 己亥",
+      "xiang": [
+        {
+          "stem": "辛",
+          "ten": "正财",
+          "main": true,
+          "root": 0.252
+        },
+        {
+          "stem": "乙",
+          "ten": "正印",
+          "main": false,
+          "root": 1
+        },
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.656
+        },
+        {
+          "stem": "丁",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.084
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-CLASH-01",
+          "relation": "六冲",
+          "severity": "severe",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        }
+      ],
+      "damage": [],
+      "verdict": "丁酉 丙申 乙未 甲午 癸巳 壬辰 时逢独杀，四食相制，年支卯木被辛金盖头，况秋木本不足疏土，所赖亥中甲木卫杀，至乙未运暗会木局，捷报南宫，名高翰苑：甲午运木死于午，合已化土，丁外艰：已巳年又冲去亥水，不禄。"
+    },
+    {
+      "name": "留出·众寡·112",
+      "dataset": "holdout",
+      "tier": 3,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0.8,
+      "final": 62,
+      "mingju": 61.5,
+      "natal": 62,
+      "zeri": 0,
+      "caiPartySha": true,
+      "pillars": "癸丑 壬戌 丙午 庚寅",
+      "xiang": [
+        {
+          "stem": "庚",
+          "ten": "偏财",
+          "main": true,
+          "root": 0.368
+        },
+        {
+          "stem": "壬",
+          "ten": "七杀",
+          "main": false,
+          "root": 0.24
+        },
+        {
+          "stem": "丁",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.96
+        },
+        {
+          "stem": "辛",
+          "ten": "正财",
+          "main": false,
+          "root": 0.46
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HAI-01",
+          "relation": "六害",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "官杀混杂",
+          "severity": "severe",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "财党七杀",
+          "severity": "moderate",
+          "owner": "6.2"
+        }
+      ],
+      "damage": [],
+      "verdict": "辛酉 庚申 己未 戊午 丁巳 丙辰 丙火生于九月，日主本不及时，第坐陽刃会火局，谓之强寡。年干癸进气，癸水通根余气丑土，泄其火局，庚金生助壬癸为众也。势在成乎众，故交辛酉庚申，金生水旺，遗业丰盈，其乐自如；一交己未，火土并旺，父母双亡；及戊"
+    },
+    {
+      "name": "留出·女命·120",
+      "dataset": "holdout",
+      "tier": 3,
+      "divergence": "",
+      "ge": "食神格",
+      "state": "成中有败",
+      "wang": "身弱",
+      "day_root": 0.25,
+      "final": 55.8,
+      "mingju": 61.3,
+      "natal": 63.9,
+      "zeri": -8,
+      "caiPartySha": false,
+      "pillars": "丁丑 壬子 辛巳 丙申",
+      "xiang": [
+        {
+          "stem": "丁",
+          "ten": "七杀",
+          "main": true,
+          "root": 0.48
+        },
+        {
+          "stem": "戊",
+          "ten": "正印",
+          "main": false,
+          "root": 0.88
+        },
+        {
+          "stem": "庚",
+          "ten": "劫财",
+          "main": false,
+          "root": 0.78
+        }
+      ],
+      "ji": [
+        {
+          "ten": "偏印",
+          "stem": null,
+          "strong": false
+        }
+      ],
+      "events": [
+        {
+          "code": "EV-XING2-01",
+          "relation": "相刑",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-HE-01",
+          "relation": "天干逢合",
+          "severity": "moderate",
+          "owner": "display_only"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "官杀混杂",
+          "severity": "mild",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-STEMSTR-01",
+          "relation": "伤官见官",
+          "severity": "moderate",
+          "owner": "6.2"
+        },
+        {
+          "code": "EV-EXCESS-02",
+          "relation": "五行过旺",
+          "severity": "severe",
+          "owner": "6.1"
+        }
+      ],
+      "damage": [],
+      "verdict": "癸丑 甲寅 乙卯 丙辰 丁巳 戊午 己未 庚申 壬水合去丁火之杀，丙火官星得禄于日支，似乎佳美,所以出身旧家，因其貌美而菁媚。群以赛杨妃称之。四五岁时，眉日秀丽，及十三四益娇冶，成为画中人。年十八，归士人妻，士素醇谨好学，惑而昵爱之，逾年而"
+    }
+  ]
+}

@@ -1235,7 +1235,8 @@ function createEngine(DATA){
       // 相神：先透干（年/月/时），再按 月→年→日→时 的藏干补足
       const visXiang = nonDayStems.filter(g => xiangTemplates.includes(tenGod(dayGan,g)));
       const hidXiang=[]; ['month','year','day','hour'].forEach(p=>HIDDEN[chart[p].zhi].forEach(([g])=>{
-        if(xiangTemplates.includes(tenGod(dayGan,g)) && !nonDayStems.includes(g) && !hidXiang.includes(g)) hidXiang.push(g);
+        // 日支藏干若与日干同字，属于日主自根，不能补成外部相神候选。
+        if(g!==dayGan && xiangTemplates.includes(tenGod(dayGan,g)) && !nonDayStems.includes(g) && !hidXiang.includes(g)) hidXiang.push(g);
       }));
       xiangStems = uniq([...visXiang, ...hidXiang]);
       if(R94_FLAGS.P11A && geName==='伤官格' && routeLabel==='伤官生财' && weakSide && xiangStems.length){
@@ -2329,13 +2330,30 @@ function createEngine(DATA){
       const ctrlStem=ctrlPick!=null ? ctrlPick : (formalTiaohou ? ctrlRep : null);
       const ctrlVisible=ctrlVisibleStems.length>0;
       const ctrlRoot=ctrlPick!=null ? rootOf(controller,ctrlPick).root_level : rootOf(controller,ctrlRep).root_level;
+      const recTen=rec.ten_god;
+      const ctrlTen=ctrlStem?tenGod(dayGan,ctrlStem):null;
+      const targetPillar=(rec.visible_pillars||[]).find(p=>p!=='day') || rec.pillar || null;
+      const ctrlPillar=ctrlStem?PILLARS.find(p=>p!=='day' && chart[p].gan===ctrlStem):null;
+      const stemDistance=targetPillar&&ctrlPillar?Math.abs(PILLAR_POS[targetPillar]-PILLAR_POS[ctrlPillar]):null;
+      const stemDistanceFactor=1; // 柱距折减先留诊断字段，正式受损档仍按既有半档口径，待离线样本校准后再切入。
+      const jiTenSet=new Set(gejuDetail.ji_rule_ten_gods||[]);
+      const rescueTenGods=(RESCUE_BY_JI[recTen]||[]);
+      const shaRescue=recTen==='七杀' && ctrlTen && ['食神','伤官','正印','偏印'].includes(ctrlTen);
+      const jiRescue=jiTenSet.has(recTen) && rescueTenGods.includes(ctrlTen);
+      const rescueByRole=!formalTiaohou && ctrlTen && (shaRescue || jiRescue);
+      const rescueRoleText=jiRescue ? '制忌/救应十神' : '制杀/化杀救应十神';
+      const bridgeEl=NEXT_EL[controller];
+      const bridgeStems=ctrlPick?PILLARS.filter(p=>p!=='day' && STEM_EL[chart[p].gan]===bridgeEl)
+        .map(p=>({stem:chart[p].gan, pillar:p, root:rootOf(bridgeEl,chart[p].gan).root_level}))
+        .filter(x=>x.root>=0.30):[];
+      const bridgeNeutralized=!formalTiaohou && bridgeStems.length>0 && NEXT_EL[bridgeEl]===el && (Number(rec.root)||0)<0.30 && ctrlRoot>=0.60;
       if(rec.absent){
         return {controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
           controller_threat:false, he_partner:null, he_partner_pillar:null, he_source_pillar:null, he_role:null, he_bound:false, he_rescue_ji:false, he_hua:false, he_events:[],
           smashed:false, root_clashed:false, root_clash_mitigated:false, root_clash_mitigation:null,
           branch_bound:false, branch_he_type:null, branch_he_branches:[],
           branch_harm:false, branch_harm_partners:[], core_root:null,
-          rescue_effective:false, rescue_scope:null, damage_points:0, damage_level:'none', flags:[]};
+          rescue_effective:false, rescue_scope:null, stem_distance:null, stem_distance_factor:1, bridge_el:null, bridge_stems:[], rescue_by_role:false, bridge_neutralized:false, damage_points:0, damage_level:'none', flags:[]};
       }
       let tiaohouAttacked=null;
       const visiblePillars=(rec.visible_pillars&&rec.visible_pillars.length)?rec.visible_pillars:(rec.visible&&rec.pillar?[rec.pillar]:[]);
@@ -2432,10 +2450,14 @@ function createEngine(DATA){
           rescueScope=tiaohou.restriction_scope||'none';
         }
         if(rescueScope!=null) tiaohouAttacked=rescueScope!=='none';
+      } else if(rescueByRole){
+        rescueEffective=true;
+        rescueScope='role_rescue';
       }
       // 受损层级：藏支目标只受地支根损影响（忌神透干不直接克它）；透干目标才同时计天干克神。
       // 天干克制、核心根逢冲、根支合绊/六害按独立损伤组累加，0.5 轻微 / 1.0 中等 / ≥1.5 严重（封顶1.5）。
-      const controller_threat=role==='tiaohou' && tiaohouAttacked!=null ? tiaohouAttacked : (rec.visible && ctrlVisible && ctrlRoot>0);
+      const roleResolved=rescueByRole || bridgeNeutralized;
+      const controller_threat=role==='tiaohou' && tiaohouAttacked!=null ? tiaohouAttacked : (rec.visible && ctrlVisible && ctrlRoot>0 && !roleResolved);
       const rootPoints=smashed?1.0:(rootClashed?(rootClashMitigated?0.5:1.0):0);
       const stemHePoints=heEvents.reduce((m,e)=>Math.max(m,Number(e.he_points)||0),0);
       const lightBranchPoints=(branchBound||branchHarm)?0.5:0;
@@ -2444,7 +2466,7 @@ function createEngine(DATA){
       if(controller_threat){
         const ctrlBase=(ctrlVisible && ctrlRoot>=0.6)?1.5:1.0;
         const adjusted=rescueEffective?Math.max(0.5,ctrlBase-0.5):ctrlBase;
-        if(rec.visible) controllerPoints=adjusted;
+        if(rec.visible) controllerPoints=round(adjusted*stemDistanceFactor,2);
         // 藏支调候的正式 scope=branch 仍属「地支受克」：只与根支冲合害取较重，不把同一份地支受克叠加两次。
         else if(role==='tiaohou') controllerPoints=Math.max(0,adjusted-branchPoints);
       }
@@ -2456,15 +2478,23 @@ function createEngine(DATA){
           ? `调候地支受克（忌神五行${controller}${controllerLevel}）`
           : `忌神五行${controller}${controllerLevel}`)
         : null;
+      const distanceFlag=controllerPoints>0 && stemDistance!=null && stemDistance>1
+        ? `天干相隔${stemDistance}柱，克力折减${stemDistanceFactor}` : null;
       return {
         controller, controller_stem:ctrlStem, controller_visible:ctrlVisible, controller_root:round(ctrlRoot,4),
         controller_threat, he_partner:hePartner, he_partner_pillar:hePartnerPillar, he_source_pillar:heSourcePillar, he_role:heRole, he_bound:heBound, he_rescue_ji:heRescueJi, he_hua:heHua, he_events:heEvents,
         smashed, root_clashed:rootClashed, root_clash_mitigated:rootClashMitigated, root_clash_mitigation:rootClashMitigation,
         branch_bound:branchBound, branch_he_type:branchHeType, branch_he_branches:branchHeBranches,
         branch_harm:branchHarm, branch_harm_partners:branchHarmPartners, core_root:coreRootInfo,
-        rescue_effective:rescueEffective, rescue_scope:rescueScope, damage_points, damage_level,
+        rescue_effective:rescueEffective, rescue_scope:rescueScope,
+        stem_distance:stemDistance, stem_distance_factor:stemDistanceFactor, bridge_el:bridgeEl,
+        bridge_stems:bridgeStems, rescue_by_role:rescueByRole, bridge_neutralized:bridgeNeutralized,
+        damage_points, damage_level,
         flags:[
           ...(controllerFlag?[controllerFlag]:[]),
+          ...(rescueByRole?[`${ctrlTen}${ctrlStem}为${rescueRoleText}，不按${recTen}受克计损`]:[]),
+          ...(bridgeNeutralized?[`通关${bridgeEl}（${bridgeStems.map(x=>x.stem).join('、')}）泄克方生目标，天干克损不计`]:[]),
+          ...(distanceFlag?[distanceFlag]:[]),
           ...(controllerPoints>0 && rescueEffective?['有有效救应，受损减轻']:[]),
           ...heEvents.map(ev=>{const pl={year:'年',month:'月',day:'日',hour:'时'}[ev.he_source_pillar]||''; const roleCn={day:'日主',ge:'格神',xiang:'相神',ji:'忌神',other:'他干'}[ev.he_role]||'他干'; const effect=ev.he_rescue_ji?'·合去忌神不扣':ev.he_hua?'·合化不扣':ev.he_points>=1?'·紧邻合绊（中损1.0）':ev.he_points>0?'·隔一位合绊（轻损0.5）':''; return `天干五合${rec.stem}${ev.he_partner}（${pl}干·${roleCn}${effect}）`;}),
           ...(branchBound?[`地支${branchHeType}绊根（${branchHeBranches.join('、')}）`]:[]),
@@ -2622,7 +2652,7 @@ function createEngine(DATA){
     };
 
     const xiangEval=(peihe.detail&&peihe.detail.xiang_eval)||[];
-    const geju_xiang=xiangEval.map(x=>enrich(elementRecord(STEM_EL[x.stem],{preferred_stem:x.stem,legacy_ref:{legacy_score:x.score,mode:x.mode}}),'geju_xiang'));
+    const geju_xiang=xiangEval.map(x=>enrich(elementRecord(STEM_EL[x.stem],{preferred_stem:x.stem,skip_day_pillar:true,legacy_ref:{legacy_score:x.score,mode:x.mode}}),'geju_xiang'));
 
     const tiaohou_records=[];
     if(tiaohou.primary && tiaohou.primary!=='—'){
