@@ -3594,6 +3594,10 @@ function chartInsightList(r){
   const isSpecial = !!g41.special_ge || !!g43.is_follow;
   const isR12 = activeAlgorithm() === 'r12';
   const hasBing = by.status === 'ok' && by.source === 'geju_ji' && !!by.bing_label;
+  const v = r.veto || {}, vsts = v.statuses || {};
+  const v1 = vsts.V1 || {}, v2 = vsts.V2 || {};
+  const v1On = v1.status === 'triggered' && !!v1.rule_id;
+  const v2On = v2.status === 'triggered' && !!v2.rule_id;
 
   // 格局成败与救应
   if(state === '成格无破'){
@@ -3621,6 +3625,16 @@ function chartInsightList(r){
     add(pros, '病处有救', `原局${by.bing_label || '病处'}已见有效救应，病神受制，结构破损有修补。`);
   }
 
+  // 否决项：V1 月令五行不见、V2 身弱无根属于硬伤，优先进入问题点；V3 已并入格局真破格
+  if(v2On){
+    const v2Root = v2.evidence && v2.evidence.root_level;
+    add(cons, '身弱无根无依', `V2 否决：日主身弱且根气 ${v2Root == null ? '—' : num2(v2Root)}，自身无依无靠，最需印比生扶，不宜再受财官食伤重泄。`);
+  }
+  if(v1On){
+    const v1Month = String((r.chart && r.chart.month && r.chart.month.zhi) || v1.month_branch || '—');
+    add(cons, '月令调候五行不见', `V1 否决：月令${v1Month}所需${String(v1.checked_elements || '—')}原局不见（可见 ${v1.visible_count ?? 0}、藏干 ${v1.hidden_count ?? 0}），季节调候缺少硬性抓手。`);
+  }
+
   // 日主旺衰
   const tag = String(st.tag || '').trim();
   const shareF = Number(st.share_f);
@@ -3628,7 +3642,7 @@ function chartInsightList(r){
   if(isSpecial && tag && !state.includes('真破格')){
     const specialFit = state === '成格无破' ? '是顺势成格所需' : '仍按顺势格局取用';
     add(pros, '顺势格局可论', `${geName}属特殊格局，日主${tag}${shareTxt}${specialFit}，取用以格局气势为主，不按常格扶抑逆推。`);
-  } else if(tag === '身弱'){
+  } else if(tag === '身弱' && !v2On){
     add(cons, '日主偏弱', `日主身弱${shareTxt}，自身承载与抗泄能力有限，宜得印比生扶，不宜再受财官食伤重泄。`);
   } else if(tag === '身旺' && Number.isFinite(shareF) && shareF >= 0.68){
     add(cons, '印比偏旺', `日主身旺${shareTxt}，自身与印比力量偏重，需财官食伤疏导。`);
@@ -3645,7 +3659,7 @@ function chartInsightList(r){
   const thSec = String(g44.secondary || '').trim(), thSecState = String(g44.secondary_state || '').trim();
   const thScore = num(g44.score), thActive = !!thPrim && !!thState && thState !== '原局无';
   const thRootBit = num(g44.primary_root) > 0 ? `（根气 ${num2(num(g44.primary_root))}）` : '';
-  if(thActive){
+  if(thActive && !v1On){
     if(g44.rescue_state === 'effective' && g44.restriction && g44.restriction !== 'none'){
       add(pros, '调候受制得救', `调候主用${thPrim}${thState}${thRootBit}，虽受${g44.controller || '忌神'}牵制，但原局救应有效，寒暖调节仍有可用之力。`);
     } else if(thScore >= 7){
@@ -3653,7 +3667,7 @@ function chartInsightList(r){
     } else if(thSec && thSecState === '透干'){
       add(pros, '调候次用透干', `调候主用${thPrim}${thState}${thRootBit}，次用${thSec}透干，可辅助调候。`);
     }
-  } else if(thSec && thSecState === '透干'){
+  } else if(!v1On && thSec && thSecState === '透干'){
     add(pros, '调候次用可用', `主调候用神原局不见，但次用${thSec}透干，仍有一定调候之力。`);
   }
   if(thState === '原局无' && !thSec){

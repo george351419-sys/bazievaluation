@@ -249,4 +249,11 @@ assert(!src.includes('透干有根，病势较实') && !src.includes('虚透有�
 assert(src.includes('病势较实，根气较足') && src.includes('属轻病，病力未完全成势'), '病神轻重措辞应与根气证据脱钩，只保留病势层级');
 assert(src.includes('} else if(supp < 9){') && !src.includes('supp > 0 && supp < 9'), '结构补充 0 分也应作为偏弱问题点列出，不得被 >0 条件漏掉');
 
+// 第五十六轮：V1/V2 否决项必须进入问题点，且不得被普通调候/身弱文案稀释
+assert(src.includes('v1.status === \'triggered\'') && src.includes('v2.status === \'triggered\''), '摘要生成器须读取 V1/V2 否决状态');
+assert(src.includes('月令调候五行不见') && built.includes('月令调候五行不见'), 'V1 月令五行不见须列为独立问题点');
+assert(src.includes('身弱无根无依') && built.includes('身弱无根无依'), 'V2 身弱无根须列为独立问题点');
+assert(src.includes('if(thActive && !v1On)') && src.includes('} else if(!v1On && thSec'), 'V1 触发时不得继续输出调候亮点，避免与硬性否决冲突');
+assert(src.includes("tag === '身弱' && !v2On"), 'V2 触发时普通“日主偏弱”文案不得重复占位');
+
 console.log('ui score bands tests passed');
