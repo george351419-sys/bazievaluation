@@ -1105,5 +1105,5 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **新增 natal 分账**：legacy 与 R12 轨道均新增 `natal_low/high`，公式为否决后命局质量 + 神煞净分 + 流通加成，不含择日 `zeri_score`；原 `final_low/high` / `comprehensive_low/high` 保留给择时候选排序旧口径（命局 + 神煞 + 择日），避免改动既有校准与回归快照。
 - **前端单盘口径切换**：`buildBaziCandidate` 的展示分、详情弹窗与细则公式读取 natal 轨道；主结果卡移除“择日”分项，标题改为“命局 + 神煞”，细则中择日分组标注“不计入单盘主分”，摘要问题点把“择日硬伤”改为“择日参考事项”并说明仅作明细参考。
 - **指定命局复核**：R12 轨道复算为命局质量 58.12、神煞 +1.50、择日 −15.00；旧综合分 44.62 保留为择时口径，单盘 natal 主分 59.62。legacy 同例另算命局质量 61.82、神煞 +1.50、natal 63.32，旧综合 48.32。
-- **护栏与文档**：`test_engine.js` 覆盖 legacy/R12 natal 公式与四舍五入；`test_ui_bands.js` 校验单盘 natal 兜底、细则传参与择日摘要文案。README、CHANGELOG 同步区分“八字单盘主分”和“择时旧综合排序口径”。
-- **验证结果**：106 项引擎测试、474 例开发集回归（假低 80 / 假高 47）、120 例留出集、数据完整性、164 例锚点池与类型契约通过；`tsc --noEmit` 通过；性能 780 槽位 1476ms；Playwright E2E 冒烟通过。
+- **护栏与文档**：`test_engine.js` 覆盖 legacy/R12 natal 公式与四舍五入；`test_ui_bands.js` 校验单盘 natal 兜底、细则传参与择日摘要文案。README、CHANGELOG 同步区分“八字单盘主分”和“择时旧综合排序口径”；自查补充说明 natal 主分暂沿用旧综合 / 命局分位阈值，未单独重校准。
+- **验证结果**：106 项引擎测试、474 例开发集回归（假低 80 / 假高 47）、120 例留出集、数据完整性、164 例锚点池与类型契约通过；`tsc --noEmit` 通过；性能 780 槽位 1382ms；Playwright E2E 冒烟通过。

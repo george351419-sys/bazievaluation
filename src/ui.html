@@ -3960,7 +3960,7 @@ function renderBaziResult(){
         <span class="bz-score-head">${esc(PREFS.scoreMode === 'mingju' ? '命局质量分' : '命局 + 神煞')}</span>
         <div class="bz-score-line"><strong>${esc(scoreTxt)}</strong><span>/ 100</span><span class="top-band">${esc(bandPct)}</span></div>
         <div class="bz-parts">${parts}</div>
-        <span class="field-hint">单盘主分=命局质量+神煞，不含择日 B1–B7；色带阈值按${activeAlgorithm() === 'r12' ? '开发集 R12 分布' : '近 5 年全部时辰综合评分分布'}标定${activeAlgorithm() === 'r12' ? '；综合分与命局分分别取 R12 分位阈值' : '，与择时系统同一口径'}。</span>
+        <span class="field-hint">单盘主分=命局质量+神煞，不含择日 B1–B7；色带阈值沿用${activeAlgorithm() === 'r12' ? '开发集 R12 综合分 / 命局分分布的分位阈值' : '旧综合评分分布的分位阈值'}，natal 主分暂未单独重校准。</span>
       </div>
       ${chartInsightsHTML(r)}
     </div>
@@ -4181,7 +4181,7 @@ function renderBaziRules(){
     '<b>流通口径</b>：只有形成有效相生链或完整五行循环才加分，没有流通记 0 分、不扣分。',
     '<b>择日口径</b>：B1–B7 独立记账，仅作明细参考；八字单盘主分不接入择日扣分，择日口径不影响命局+神煞主分。',
     '<b>神煞口径</b>：吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分，计入单盘主分。',
-    '<b>百分位色带</b>：基线色带按近 5 年全部时辰综合评分分布标定；R12 色带按开发集 R12 综合分 / 命局分分布分别标定，均以 P20 / P50 / P80 / P90 为界划分五段，留出集只作复核。'
+    '<b>百分位色带</b>：基线色带按近 5 年全部时辰综合评分分布标定；R12 色带按开发集 R12 综合分 / 命局分分布分别标定，均以 P20 / P50 / P80 / P90 为界划分五段；natal 单盘主分暂沿用这些阈值，留出集只作复核。'
   ].map(t => `<li>${t}</li>`).join('');
   const detail = r
     ? `<details class="bz-rule-detail" open><summary>本造逐项得分与计算过程</summary><div class="bz-rule-detail-body">${scoreRulesHTML(r, complete, true)}</div></details>`
