@@ -2749,6 +2749,14 @@
   },
   "summary": {
     "total": 403,
+    "by_dataset": {
+      "dev": 328,
+      "holdout": 75
+    },
+    "by_dataset_strict_pass": {
+      "dev": 32,
+      "holdout": 8
+    },
     "by_category": {
       "new_only": 367,
       "stem_he": 16,

@@ -111,6 +111,7 @@ function enrichRecord(base, guarded, old, groupLabel) {
 }
 
 function auditSet(cases, dataset) {
+  if (dataset !== 'dev' && dataset !== 'holdout') throw new Error(`未知数据集标签：${dataset}`);
   const baseline = cases.map(c => computeCase(c, { luRenMonthRoot: true, halfBind: false }, dataset));
   const guarded = cases.map(c => computeCase(c, { luRenMonthRoot: true, halfBind: true }, dataset));
   const records = [];
@@ -201,6 +202,8 @@ function groupCounts(records) {
 }
 const summary = {
   total: all.length,
+  by_dataset: { dev: dev.length, holdout: holdout.length },
+  by_dataset_strict_pass: { dev: countBy(dev, r => r.strict_pass), holdout: countBy(holdout, r => r.strict_pass) },
   by_category: Object.fromEntries(['new_only','stem_he','controller'].map(k => [k, countBy(all, r => r.category === k)])),
   by_proposal: Object.fromEntries(['retain_light','retain_cross_layer','remove_half_bind','remove_cross_layer_half_bind'].map(k => [k, countBy(all, r => r.proposed === k)])),
   strict_pass: countBy(all, r => r.strict_pass),
