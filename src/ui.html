@@ -606,7 +606,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
       <button type="button" class="tab-btn" id="tabBazi" role="tab" data-app-tab="bazi" aria-selected="false" aria-controls="viewBazi">八字评分</button>
     </nav>
     <div class="top-actions">
-      <span class="top-chip"><b>同一套规则</b>· 喜用与综合评分</span>
+      <span class="top-chip"><b>同一套规则</b>· 喜用与命局评分</span>
       <button type="button" class="top-history-btn" id="bzHistoryBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bzHistoryPop">历史记录 <span class="top-history-count" id="bzHistoryBtnCount">0</span></button>
       <section class="history-pop" id="bzHistoryPop" role="dialog" aria-label="八字历史记录" hidden>
         <div class="history-pop-head">
@@ -685,7 +685,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
           <div class="field"><label class="field-label" for="longitude">经度 °E</label><input type="number" id="longitude" step="0.01" min="60" max="150" value="121.42"></div>
         </div>
         <div class="adv-grid pref-grid">
-          <div class="field"><label class="field-label" for="prefScoreMode">排序口径</label><select id="prefScoreMode"><option value="comprehensive">综合评分（命局 + 神煞 + 择日）</option><option value="mingju">命局质量分（不含神煞 / 择日）</option></select></div>
+          <div class="field"><label class="field-label" for="prefScoreMode">排序口径</label><select id="prefScoreMode"><option value="comprehensive">择时综合评分（命局 + 神煞 + 择日）</option><option value="mingju">命局质量分（不含神煞 / 择日）</option></select></div>
           <div class="field"><label class="field-label" for="prefSchool">用神流派侧重</label><select id="prefSchool"><option value="balanced">三派综合（默认）</option><option value="tiaohou">调候优先</option><option value="geju">格局优先</option><option value="fuyi">扶抑优先</option></select></div>
           <div class="field"><label class="field-label" for="prefBands">分数色带</label><select id="prefBands"><option value="color">百分位色带（默认）</option><option value="plain">朴素单色</option></select></div>
         </div>
@@ -721,7 +721,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
       <div class="hero-main">
         <div class="hero-kicker">单盘评分</div>
         <h1>输入一个八字，<br>看<em>喜用与整体评分</em>。</h1>
-        <p class="hero-sub">输入出生时间或直接输入四柱八字，选择性别与出生地，得出喜用神、格局旺衰与综合评分。</p>
+        <p class="hero-sub">输入出生时间或直接输入四柱八字，选择性别与出生地，得出喜用神、格局旺衰与命局 + 神煞评分。</p>
       </div>
     </section>
 
@@ -788,7 +788,7 @@ body.plain-bands .score-band-4, body.plain-bands .score-band-5{--score-band-colo
           </div>
           <button type="submit" class="btn-primary" id="bzRunBtn">开始评分</button>
           <span class="calc-state hidden" id="bzCalcState"></span>
-          <span class="form-note">综合评分与择时系统共用同一套规则引擎</span>
+          <span class="form-note">单盘主分与择时系统共用同一套规则引擎</span>
         </div>
       </form>
     </section>
@@ -1235,15 +1235,18 @@ function scoreSource(r){
     const t = r.r12_track;
     return {
       alg, label:ALGORITHMS.r12.label, low:t.comprehensive_low, high:t.comprehensive_high,
+      natalLow:t.natal_low, natalHigh:t.natal_high,
       parts:r.scores.r12_core_parts, coreTotal:r.scores.r12_core_total,
       mingjuLow:t.mingju_low, mingjuHigh:t.mingju_high, track:t
     };
   }
+  const tr = r.scores.tracks || {};
   return {
     alg:'legacy', label:ALGORITHMS.legacy.label,
     low:r.scores.final_low, high:r.scores.final_high,
+    natalLow:tr.natal_low, natalHigh:tr.natal_high,
     parts:r.scores.core_parts, coreTotal:r.scores.core_total,
-    mingjuLow:(r.scores.tracks||{}).mingju_quality_low, mingjuHigh:(r.scores.tracks||{}).mingju_quality_high,
+    mingjuLow:tr.mingju_quality_low, mingjuHigh:tr.mingju_quality_high,
     track:null
   };
 }
@@ -1451,8 +1454,8 @@ function exportBaziJSON(){
   const payload = {
     app:'BaziEvaluation', version:'1.0.0', exported_at:new Date().toISOString(),
     preferences:{...PREFS}, params:BAZI_STATE.params, meta:BAZI_STATE.meta, algorithm:PREFS.algorithm, algorithm_label:algorithmLabel(),
-    metric_mode:PREFS.scoreMode, metric_label:metricLabel(),
-    tracks_note:'综合分=命局质量分+神煞+择日；命局质量分不含神煞与择日。',
+    metric_mode:PREFS.scoreMode, metric_label:PREFS.scoreMode === 'mingju' ? '命局质量分' : '命局 + 神煞',
+    tracks_note:'八字单盘主分 natal_low/high=命局质量+神煞，不含择日 B1–B7；综合分 final/comprehensive 为择时排序旧口径（含择日）。命局质量分不含神煞与择日。',
     chart:r.chartText, scores:r.scores, geju:r.geju_detail, favored:r.favored_detail,
     ge_quality_shadow:r.ge_quality_shadow, disclaimer:'规则工程演示，不构成医疗或人生决策建议。'
   };
@@ -3052,7 +3055,7 @@ function exp63(r){
 }
 
 /* ---------- 神煞辅助调整 ---------- */
-function shenshaAccHTML(r){
+function shenshaAccHTML(r, natal=false){
   const s=r.shensha||{}; const sc=s.score??0; const raw=s.raw??0;
   const sign=v=>v>0?`+${num1(v)}`:v<0?`−${num1(Math.abs(v))}`:'0';
   const ps=arr=>(arr||[]).map(x=>`${x.name}（${(x.pillars||[]).map(p=>PILLAR_SHORT[p]||p).join('、')}）`).join('；');
@@ -3067,7 +3070,7 @@ function shenshaAccHTML(r){
       '吉神（每个 +0.5）：天乙贵人、天德贵人、月德贵人、文昌贵人、太极贵人、国印贵人、禄神、金舆、将星、红鸾、天喜。',
       '凶煞（每个 −0.5）：羊刃、劫煞、灾煞、孤辰、寡宿。',
       '同一神煞在四柱多柱出现只计一次；桃花、驿马、华盖、空亡仅展示不计分；大运神煞不计分。',
-      '神煞净调整封顶 −5 至 +5 分（下限 −5、上限 +5），在规则封顶之后、与择日调整一并加到总分上，最终限制在 0–100 分。'
+      natal ? '神煞净调整封顶 −5 至 +5 分（下限 −5、上限 +5），在规则封顶之后计入单盘主分，最终限制在 0–100 分。' : '神煞净调整封顶 −5 至 +5 分（下限 −5、上限 +5），在规则封顶之后、与择日调整一并加到总分上，最终限制在 0–100 分。'
     ]);
   const sub = `吉神 ${b.length} 个 · 凶煞 ${p.length} 个 · 影响范围 −5 至 +5 · 当前 ${sign(sc)} 分`;
   return `<details class="acc acc-sm" data-acc="shensha">
@@ -3160,9 +3163,12 @@ function vetoAccHTML(r){
 }
 
 /* ---------- 评分细则（弹窗与八字评分页共用同一份渲染） ---------- */
-function scoreRulesHTML(r, complete){
+function scoreRulesHTML(r, complete, natal=false){
   const src = scoreSource(r);
-  const finalText = complete ? src.low.toFixed(1) : `${num1(src.low)}–${num1(src.high)}`;
+  const showMingju = PREFS.scoreMode === 'mingju' && src.mingjuLow != null;
+  const natalLow = showMingju ? src.mingjuLow : natal && src.natalLow != null ? src.natalLow : src.low;
+  const natalHigh = showMingju ? src.mingjuHigh : natal && src.natalHigh != null ? src.natalHigh : src.high;
+  const finalText = complete ? natalLow.toFixed(1) : `${num1(natalLow)}–${num1(natalHigh)}`;
   const cp=src.parts, sp=r.scores.supplement_parts, g=r.four;
   const gd=r.geju_detail||{};
   const g41=g['4.1']||{}, g42=g['4.2']||{}, g43=g['4.3']||{}, g44=g['4.4']||{}, g45=g['4.5']||{};
@@ -3192,9 +3198,9 @@ function scoreRulesHTML(r, complete){
     if(vetoUnknown) formula += ` → 封顶待定（上限 45–100 保守区间）`;
     else if(cap < rawHigh) formula += ` → 封顶 ${num1(cap)}`;
   }
-  if(ztot) formula += ` · 择日 ${ztot>0?'+':'−'} ${Math.abs(ztot)}`;
+  if(!natal && ztot) formula += ` · 择日 ${ztot>0?'+':'−'} ${Math.abs(ztot)}`;
   if(flowVal) formula += ` · 流通 +${num1(flowVal)}`;
-  if(shen) formula += ` · 神煞 ${shenTxt}`;
+  if(!showMingju && shen) formula += ` · 神煞 ${shenTxt}`;
   formula += ` → 最终 ${finalText}`;
 
   const r12 = src.alg === 'r12';
@@ -3243,12 +3249,12 @@ function scoreRulesHTML(r, complete){
         <div class="acc-group-title"><span>流通加成</span><em>额外加分 <b>${flowTxt}</b> 分</em></div>
         <div class="score-list">${accFlow}</div>
         ${whyRule('流通口径：整体流通不占 100 分基础盘，作为额外加分；只有形成有效相生链或完整五行循环才加分，没有流通记 0 分、不扣分；加成在规则封顶后计入，最终限制在 0–100 分。')}
-        <div class="acc-group-title"><span>择日参考</span><em>调整 <b>${ztot>0?'+':''}${ztot}</b> 分</em></div>
+        <div class="acc-group-title"><span>择日参考</span><em>${natal ? '不计入单盘主分' : '调整'} <b>${ztot>0?'+':''}${ztot}</b> 分</em></div>
         <div class="score-list">${zeriItemsHTML(r)}</div>
-        ${whyRule('择日口径：B1–B7 独立记账；民俗项（B1–B6）小计最低 -20 分，含 B7 合计最低 -28 分；择日调整加在封顶后的总分上，最终限制在 0–100 分。')}
+        ${whyRule(natal ? '择日口径：B1–B7 独立记账，八字单盘主分只按命局质量+神煞呈现，择日明细仅作参考，不进入主分。' : '择日口径：B1–B7 独立记账；民俗项（B1–B6）小计最低 -20 分，含 B7 合计最低 -28 分；择日调整加在封顶后的总分上，最终限制在 0–100 分。')}
         <div class="acc-group-title"><span>神煞参考</span><em>辅助调整 <b>${shenTxt}</b> 分</em></div>
-        <div class="score-list">${shenshaAccHTML(r)}</div>
-        ${whyRule('神煞口径：神煞不参与格局旺衰主体评分，只作辅助加减；吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分；在规则封顶后与择日调整一并计入，最终限制在 0–100 分。')}
+        <div class="score-list">${shenshaAccHTML(r, natal)}</div>
+        ${whyRule(natal ? '神煞口径：神煞不参与格局旺衰主体评分，只作辅助加减；吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分；在规则封顶后计入单盘主分，最终限制在 0–100 分。' : '神煞口径：神煞不参与格局旺衰主体评分，只作辅助加减；吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分；在规则封顶后与择日调整一并计入，最终限制在 0–100 分。')}
 `;
 }
 
@@ -3257,9 +3263,14 @@ function renderDetailHTML(c, r){
   const ls=r.luck.luck_start||{};
   const dir = ls.direction==='forward' ? '顺排' : ls.direction==='backward' ? '逆排' : '—';
   const src = scoreSource(r);
+  const natalChart = !!(c && c.id === 'bazi-single');
+  const showMingju = PREFS.scoreMode === 'mingju' && src.mingjuLow != null;
+  const finalLow = showMingju ? src.mingjuLow : natalChart && src.natalLow != null ? src.natalLow : src.low;
+  const finalHigh = showMingju ? src.mingjuHigh : natalChart && src.natalHigh != null ? src.natalHigh : src.high;
   const finalComplete = candidateComplete(c);
-  const finalText = finalComplete ? src.low.toFixed(1) : `${num1(src.low)}–${num1(src.high)}`;
-  const finalBand = scoreBand(src.low);
+  const finalText = finalComplete ? finalLow.toFixed(1) : `${num1(finalLow)}–${num1(finalHigh)}`;
+  const finalBand = scoreBand(finalLow);
+  const detailLabel = natalChart ? (PREFS.scoreMode === 'mingju' ? '命局质量分' : '命局 + 神煞') : metricLabel();
   const [mjLow, mjHigh] = currentMingju(c);
   const metaLine = `排盘时刻：真太阳时 ${esc(r.time_info.true_solar_time)} / 北京时间 ${esc(r.time_info.civil_time)} · 农历 ${esc(r.paipan_meta['农历']||'—')} · 按${r.time_info.input_type==='civil'?'民用时':'真太阳时'}排盘 · ${esc(sexCN(r)||'性别未定')}`;
   const sec5 = ls.status==='ok' ? `起运 <strong>${num1(ls.start_age_exact)}</strong> 岁 · ${dir}` : '岁运未定';
@@ -3269,7 +3280,7 @@ function renderDetailHTML(c, r){
       <div>
         <div class="modal-kicker">评分详情</div>
         <div class="modal-title" id="modalTitle">${esc(dateCN(c.date))} · ${esc(c.slot.name)}</div>
-        <div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)} · ${esc(metricLabel())}（${esc(src.alg==='r12'?'候选':'正式')}）${PREFS.scoreMode === 'mingju' && mjLow != null ? ` · 当前排序口径：命局质量分 ${esc(rangeText(mjLow, mjHigh))}` : ''}</div>
+        <div class="modal-sub">${esc(c.weekday)} · 当地时间（真太阳时）${esc(c.slot.range)} · ${esc(detailLabel)}（${esc(src.alg==='r12'?'候选':'正式')}）${PREFS.scoreMode === 'mingju' && mjLow != null ? ` · 当前排序口径：命局质量分 ${esc(rangeText(mjLow, mjHigh))}` : ''}</div>
         <div class="modal-time-note">对应北京时间：<b>${esc(bjRangeText(c))}</b></div>
       </div>
       <div class="modal-head-right">
@@ -3296,7 +3307,7 @@ function renderDetailHTML(c, r){
 
       <section class="d-sec">
         <div class="d-sec-head"><h3>评分细则</h3><span class="d-sec-total">点击每一项展开评分说明</span></div>
-        ${scoreRulesHTML(r, finalComplete)}
+        ${scoreRulesHTML(r, finalComplete, natalChart)}
       </section>
     </div>`;
 }
@@ -3359,7 +3370,7 @@ function setActiveTab(tab){
   if(vt) vt.classList.toggle('hidden', t !== 'timing');
   if(vb) vb.classList.toggle('hidden', t !== 'bazi');
   document.body.dataset.tab = t;
-  document.title = t === 'bazi' ? '八字评分 · 喜用与综合评分' : '剖腹产择时 · 时辰评分与推荐';
+  document.title = t === 'bazi' ? '八字评分 · 喜用与命局评分' : '剖腹产择时 · 时辰评分与推荐';
   if(t !== 'bazi' && typeof setBaziHistoryPop === 'function') setBaziHistoryPop(false);
   if(typeof renderMobileTop3 === 'function') renderMobileTop3();
 }
@@ -3516,12 +3527,17 @@ function buildBaziCandidate(r, meta, input){
   const bj = ct.length >= 2 ? {start_date:ct[0], start_time:ct[1], end_date:ct[0], end_time:ct[1]} : null;
   const tr = r.scores.tracks || {};
   const rt = r.r12_track || null;
+  const activeIsR12 = activeAlgorithm() === 'r12';
+  const natalLow = activeIsR12 && rt && rt.natal_low != null ? rt.natal_low : tr.natal_low;
+  const natalHigh = activeIsR12 && rt && rt.natal_high != null ? rt.natal_high : tr.natal_high;
+  const displayLow = natalLow != null ? natalLow : r.scores.final_low;
+  const displayHigh = natalHigh != null ? natalHigh : r.scores.final_high;
   const c = {id:'bazi-single', date:dateForC, weekday:weekdayCN(dateForC), slot:slotMetaByTime(sampleForC), bj,
-    chart:r.chartText, score:r.scores.final_low, scoreHigh:r.scores.final_high,
-    complete:Math.abs(r.scores.final_high - r.scores.final_low) < 0.05,
+    chart:r.chartText, score:tr.natal_low != null ? tr.natal_low : r.scores.final_low, scoreHigh:tr.natal_high != null ? tr.natal_high : r.scores.final_high,
+    complete:Math.abs(displayHigh - displayLow) < 0.05,
     mingjuLow:tr.mingju_quality_low, mingjuHigh:tr.mingju_quality_high,
     mingju:(tr.mingju_quality_low != null ? (tr.mingju_quality_low + tr.mingju_quality_high)/2 : null),
-    r12Score:rt ? rt.comprehensive_low : null, r12ScoreHigh:rt ? rt.comprehensive_high : null,
+    r12Score:rt ? rt.natal_low : null, r12ScoreHigh:rt ? rt.natal_high : null,
     r12MingjuLow:rt ? rt.mingju_low : null, r12MingjuHigh:rt ? rt.mingju_high : null,
     r12Core:r.scores.r12_core_total, r12Parts:r.scores.r12_core_parts,
     zeriScore:(tr.zeri_score != null ? tr.zeri_score : r.zeri.zeri_total),
@@ -3665,12 +3681,12 @@ function chartInsightList(r){
     add(cons, '月令调候五行不见', `V1 否决：月令${v1Month}所需${String(v1.checked_elements || '—')}原局不见（可见 ${v1.visible_count ?? 0}、藏干 ${v1.hidden_count ?? 0}），季节调候缺少硬性抓手。`);
   }
 
-  // 择日硬伤：独立记账，不计入命局质量分，但会拉低综合分，摘要需点明扣分原因
+  // 择日参考事项：独立记账，不进入八字单盘主分，摘要需点明参考事项
   const zeri = r.zeri || {}, zeriItems = zeri.items || {};
   const zeriHits = Object.entries(zeriItems).filter(([, x]) => x.status === 'hit');
   if(num(zeri.zeri_total) <= -8 && zeriHits.length){
     const zeriEvidence = zeriHits.flatMap(([, x]) => x.evidence || []).filter(String).slice(0, 2);
-    add(cons, '择日硬伤扣分', `择日分项共扣 ${num1(Math.abs(zeri.zeri_total))}${zeriEvidence.length ? `：${zeriEvidence.join('、')}` : ''}，会拉低综合分，但不计入命局质量分。`);
+    add(cons, '择日参考事项', `择日分项共扣 ${num1(Math.abs(zeri.zeri_total))}${zeriEvidence.length ? `：${zeriEvidence.join('、')}` : ''}，仅作明细参考，不计入八字单盘主分。`);
   }
 
   // 日主旺衰
@@ -3882,8 +3898,10 @@ function renderBaziResult(){
   const meta = S.meta || {};
   const c = S.candidate;
   const src0 = scoreSource(r);
-  const fallbackLow = (PREFS.scoreMode === 'mingju' && src0.mingjuLow != null) ? src0.mingjuLow : src0.low;
-  const fallbackHigh = (PREFS.scoreMode === 'mingju' && src0.mingjuHigh != null) ? src0.mingjuHigh : src0.high;
+  const fallbackNatalLow = src0.natalLow != null ? src0.natalLow : src0.low;
+  const fallbackNatalHigh = src0.natalHigh != null ? src0.natalHigh : src0.high;
+  const fallbackLow = (PREFS.scoreMode === 'mingju' && src0.mingjuLow != null) ? src0.mingjuLow : fallbackNatalLow;
+  const fallbackHigh = (PREFS.scoreMode === 'mingju' && src0.mingjuHigh != null) ? src0.mingjuHigh : fallbackNatalHigh;
   const low = c ? displayScore(c) : fallbackLow;
   const high = c ? displayScoreHigh(c) : fallbackHigh;
   const complete = Number.isFinite(low) && Number.isFinite(high) && Math.abs(high - low) < 0.05;
@@ -3895,7 +3913,8 @@ function renderBaziResult(){
     ? `起运 ${num1(ls.start_age_exact)} 岁 · ${ls.direction === 'forward' ? '顺排' : '逆排'}`
     : '岁运未定';
   const core = src0.coreTotal ?? 0, coreMax = src0.alg === 'r12' ? 50 : 54, luckT = r.scores.luck_total, supp = r.scores.supplement_total ?? 0;
-  const flow = r.scores.flow_bonus ?? 0, ztot = r.zeri.zeri_total ?? 0, shen = r.scores.shensha_total ?? 0;
+  const flow = r.scores.flow_bonus ?? 0, shen = r.scores.shensha_total ?? 0;
+  const showMingju = PREFS.scoreMode === 'mingju' && src0.mingjuLow != null;
   const signTxt = (v, digits) => v > 0 ? '+' + (digits === 1 ? num1(v) : String(Math.round(v*100)/100)) : (digits === 1 ? num1(v) : String(Math.round(v*100)/100));
   const mjTxt = rangeText(src0.mingjuLow, src0.mingjuHigh);
   const parts = [
@@ -3904,8 +3923,7 @@ function renderBaziResult(){
     `<span class="bz-part">岁运 <b>${luckT == null ? '—' : num1(luckT)}</b>/25</span>`,
     `<span class="bz-part">结构 <b>${num1(supp)}</b>/18</span>`,
     `<span class="bz-part">流通 <b>${flow > 0 ? '+' : ''}${num1(flow)}</b></span>`,
-    `<span class="bz-part">择日 <b>${signTxt(ztot, 1)}</b></span>`,
-    `<span class="bz-part">神煞 <b>${signTxt(shen, 1)}</b></span>`
+    ...(showMingju ? [] : [`<span class="bz-part">神煞 <b>${signTxt(shen, 1)}</b></span>`])
   ].join('');
   const sexTxt = meta.sex === 'female' ? '女' : '男';
   const metaBits = [
@@ -3939,10 +3957,10 @@ function renderBaziResult(){
     <div class="bz-meta-line">${metaBits}<br>${timeLine}</div>
     <div class="bz-summary-grid">
       <div class="bz-score-card ${band.cls}">
-        <span class="bz-score-head">${esc(metricLabel())}</span>
+        <span class="bz-score-head">${esc(PREFS.scoreMode === 'mingju' ? '命局质量分' : '命局 + 神煞')}</span>
         <div class="bz-score-line"><strong>${esc(scoreTxt)}</strong><span>/ 100</span><span class="top-band">${esc(bandPct)}</span></div>
         <div class="bz-parts">${parts}</div>
-        <span class="field-hint">色带阈值按${activeAlgorithm() === 'r12' ? '开发集 R12 分布' : '近 5 年全部时辰综合评分分布'}标定${activeAlgorithm() === 'r12' ? '；综合分与命局分分别取 R12 分位阈值' : '，与择时系统同一口径'}。</span>
+        <span class="field-hint">单盘主分=命局质量+神煞，不含择日 B1–B7；色带阈值按${activeAlgorithm() === 'r12' ? '开发集 R12 分布' : '近 5 年全部时辰综合评分分布'}标定${activeAlgorithm() === 'r12' ? '；综合分与命局分分别取 R12 分位阈值' : '，与择时系统同一口径'}。</span>
       </div>
       ${chartInsightsHTML(r)}
     </div>
@@ -4145,22 +4163,28 @@ function renderBaziRules(){
   const bc = BAZI_STATE.candidate;
   const alg = activeAlgorithm();
   const [cl, ch] = bc ? candidateScores(bc) : [NaN, NaN];
-  const complete = bc ? (Number.isFinite(cl) && Number.isFinite(ch) && Math.abs(ch - cl) < 0.05) : (r ? Math.abs(r.scores.final_high - r.scores.final_low) < 0.05 : false);
+  let complete = false;
+  if (bc) {
+    complete = Number.isFinite(cl) && Number.isFinite(ch) && Math.abs(ch - cl) < 0.05;
+  } else if (r) {
+    const natalFallback = r.scores.natal_high != null ? r.scores.natal_high : r.scores.final_high;
+    complete = Math.abs(natalFallback - (r.scores.natal_low ?? r.scores.final_low)) < 0.05;
+  }
   const coreNote = alg === 'r12'
     ? '<b>综合候选原局</b>：原局 50 = 格局成败 20 + 相神协同 10 + 扶抑协同 10 + 调候协同 10；格局核心、忌神、完整度、格局适配已并入格局成败，不在其它分项重复记账。'
-    : '<b>总分构成</b>：原局 54 + 岁运 25 + 结构 18 = 97 分基础盘，流通加成最多 +6；规则封顶后计入择日与神煞，最终限制在 0–100 分。';
+    : '<b>总分构成</b>：原局 54 + 岁运 25 + 结构 18 = 97 分基础盘，流通加成最多 +6；规则封顶后计入神煞，单盘主分不含择日，最终限制在 0–100 分。';
   const notes = [
     coreNote,
     '<b>规则封顶</b>：0 项否决触发 = 100；1 项 = 60；2 项 = 50；3 项 = 45。否决项为 V1 月令调候缺失、V2 日主身弱无根、V3 真破格。',
     '<b>格局成败五档</b>：成格无破（20分，格神有气、相神到位、无有力忌神）＞成中有败（14分，格局主体成立但有暗格/忌神虚透/月令逢冲等非致命缺陷）＞败中有救·救应有效（13分，受有力忌神攻破但强忌均得透干有根或合去的有效救应）＞败中有救·救应部分（9分，仅藏支部分救应/透干救神虚浮无根/混合部分救应）＞真破格（0分，有力忌神无有效救应，触发V3否决）。',
     '<b>格局配合细分档</b>：状态分与完整度分同序——成格无破=2，成中有败/败中有救两档=1，真破格=0；忌神项只要存在任一透干有根忌神即取最低0分（救应只用于避免判真破格，不在本项回分）；相神项透干且强根=4、透干有根=3、透干无根=2、藏支且强根=3、藏支=1，取最高项。',
     '<b>流通口径</b>：只有形成有效相生链或完整五行循环才加分，没有流通记 0 分、不扣分。',
-    '<b>择日口径</b>：B1–B7 独立记账；民俗项（B1–B6）小计最低 −20 分，含 B7 合计最低 −28 分。',
-    '<b>神煞口径</b>：吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分。',
+    '<b>择日口径</b>：B1–B7 独立记账，仅作明细参考；八字单盘主分不接入择日扣分，择日口径不影响命局+神煞主分。',
+    '<b>神煞口径</b>：吉神每个 +0.5、凶煞每个 −0.5，净调整封顶 −5 至 +5 分，计入单盘主分。',
     '<b>百分位色带</b>：基线色带按近 5 年全部时辰综合评分分布标定；R12 色带按开发集 R12 综合分 / 命局分分布分别标定，均以 P20 / P50 / P80 / P90 为界划分五段，留出集只作复核。'
   ].map(t => `<li>${t}</li>`).join('');
   const detail = r
-    ? `<details class="bz-rule-detail" open><summary>本造逐项得分与计算过程</summary><div class="bz-rule-detail-body">${scoreRulesHTML(r, complete)}</div></details>`
+    ? `<details class="bz-rule-detail" open><summary>本造逐项得分与计算过程</summary><div class="bz-rule-detail-body">${scoreRulesHTML(r, complete, true)}</div></details>`
     : `<div class="bz-rule-empty">输入八字并评分后，这里会展开本造的逐项得分与计算过程。</div>`;
   box.innerHTML = `
     <div class="card-head"><h2>评分细则</h2><span class="muted">与剖腹产择时共用同一套规则引擎 · 点击每一项可展开说明</span></div>

@@ -281,9 +281,12 @@ export interface ScoreTracks {
   mingju_quality_high: number;
   /** 择日 B1–B7 独立记账分 */
   zeri_score: number;
-  /** 综合分（命局 + 神煞 + 择日） */
+  /** 综合分（择时排序口径：命局 + 神煞 + 择日） */
   comprehensive_low: number;
   comprehensive_high: number;
+  /** 八字单盘展示口径：命局质量 + 神煞，不含择日 B1–B7 */
+  natal_low: number;
+  natal_high: number;
   note: string;
 }
 
@@ -324,6 +327,9 @@ export interface R12Track {
   mingju_high: number;
   comprehensive_low: number;
   comprehensive_high: number;
+  /** 八字单盘展示口径：命局质量 + 神煞，不含择日 B1–B7 */
+  natal_low: number;
+  natal_high: number;
   note: string;
 }
 
@@ -345,6 +351,8 @@ export interface Scores {
   post_veto_high: number;
   final_low: number;
   final_high: number;
+  natal_low: number;
+  natal_high: number;
   single_score_display_eligible: boolean;
   research_comparison_eligible: boolean;
   tracks: ScoreTracks;

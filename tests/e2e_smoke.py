@@ -165,8 +165,8 @@ def main():
             assert "tracks" in bdata["scores"] and "mingju_quality_low" in bdata["scores"]["tracks"]
             assert bdata.get("ge_quality_shadow") is not None, "导出应包含成格质量影子分"
             assert bdata.get("meta", {}).get("longitude") == 120, "四柱直接输入模式导出的参考经度应为固定 120°E"
-            assert bdata.get("metric_mode") == "comprehensive" and bdata.get("metric_label") == "综合评分", "八字导出应携带口径标记"
-            assert page.locator("#baziResult .bz-score-head").inner_text().strip() == "综合评分", "综合口径下八字结果卡标题应为综合评分"
+            assert bdata.get("metric_mode") == "comprehensive" and bdata.get("metric_label") == "命局 + 神煞", "八字导出应携带单盘口径标记"
+            assert page.locator("#baziResult .bz-score-head").inner_text().strip() == "命局 + 神煞", "八字结果卡标题应为命局+神煞口径"
             assert page.locator("#baziResult .bz-insight-card").count() == 1, "顶部右侧应渲染命盘亮点/问题点卡"
             assert page.locator("#baziResult .bz-xy-card").count() == 0, "旧喜用神/忌神摘要卡不应再出现"
             assert "命盘亮点" in bazi_text and "问题点" in bazi_text, "亮点/问题点卡应有明确标题"

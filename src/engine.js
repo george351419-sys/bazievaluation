@@ -2761,6 +2761,8 @@ function createEngine(DATA){
     const mingjuHigh = clamp(postHigh + flowBonus, 0, 100);
     const comprehensiveLow = clamp(postLow + zeri.zeri_total + shensha.score + flowBonus, 0, 100);
     const comprehensiveHigh = clamp(postHigh + zeri.zeri_total + shensha.score + flowBonus, 0, 100);
+    const natalLow = clamp(postLow + shensha.score + flowBonus, 0, 100);
+    const natalHigh = clamp(postHigh + shensha.score + flowBonus, 0, 100);
     return {
       enabled: R12_FLAGS.dual_track,
       used_in_total: !!R12_FLAGS.apply_to_total,
@@ -2783,7 +2785,8 @@ function createEngine(DATA){
       post_low: round(postLow, 2), post_high: round(postHigh, 2),
       mingju_low: round(mingjuLow, 2), mingju_high: round(mingjuHigh, 2),
       comprehensive_low: round(comprehensiveLow, 2), comprehensive_high: round(comprehensiveHigh, 2),
-      note: 'R12 重构候选：格局核心/忌神/完整度/格局适配并入格局成败；相神、扶抑、调候协同各 10 分；默认 used_in_total=false，正式总分仍走 legacy。'
+      natal_low: round(natalLow, 2), natal_high: round(natalHigh, 2),
+      note: 'R12 重构候选：格局核心/忌神/完整度/格局适配并入格局成败；相神、扶抑、调候协同各 10 分；默认 used_in_total=false，正式总分仍走 legacy。natal_low/high 为八字单盘展示口径，不含择日 B1–B7。'
     };
   }
   // ---------- 4.5 流通图 ----------
@@ -4013,15 +4016,19 @@ function createEngine(DATA){
       singleEligible=unknownParts.filter(k=>k!=='pillar_divergent_info').length===0;
     }
     const researchEligible=singleEligible;
-    // 第 98 轮：三轨口径。命局质量分 = 原局 + 岁运 + 结构补充 + 整体流通（不含神煞与择日）；
-    // 择日分 = B1–B7 独立记账；综合分 = 命局 + 神煞 + 择日（即原 final）。
+    // 三轨口径。命局质量分 = 原局 + 岁运 + 结构补充 + 整体流通（不含神煞与择日）；
+    // 择日分 = B1–B7 独立记账；final/comprehensive 保留择时排序旧口径（命局+神煞+择日）；
+    // natal_low/high 为八字单盘展示口径，只含命局质量+神煞，不含择日。
     const mingjuLow=clamp(postLow+flowBonus,0,100);
     const mingjuHigh=clamp(postHigh+flowBonus,0,100);
+    const natalLow=clamp(postLow+shenshaAdj.score+flowBonus,0,100);
+    const natalHigh=clamp(postHigh+shenshaAdj.score+flowBonus,0,100);
     const tracks={
       mingju_quality_low:mingjuLow, mingju_quality_high:mingjuHigh,
       zeri_score:zeri.zeri_total,
       comprehensive_low:finalLow, comprehensive_high:finalHigh,
-      note:'命局质量分=原局+岁运+结构补充+整体流通（否决后，不含神煞与择日）；择日分=B1–B7 独立记账；综合分=命局+神煞+择日。'
+      natal_low:round(natalLow,2), natal_high:round(natalHigh,2),
+      note:'命局质量分=原局+岁运+结构补充+整体流通（否决后，不含神煞与择日）；择日分=B1–B7 独立记账；综合分=命局+神煞+择日（择时排序口径）；natal_low/high=命局质量+神煞，不含择日。'
     };
     const timeInfo={
       input_type:timeType, input_time:fmtWall(inputWall), longitude:lon,
@@ -4085,7 +4092,8 @@ function createEngine(DATA){
         r12_core_total:r12Track.core_total, r12_core_parts:r12Track.parts, r12_track:r12Track,
         luck_total:luck.score, supplement_total:suppScore, supplement_parts:suppParts,
         raw_quality_low:rawLow, raw_quality_high:rawHigh, post_veto_low:postLow, post_veto_high:postHigh,
-        final_low:finalLow, final_high:finalHigh, single_score_display_eligible:singleEligible, research_comparison_eligible:researchEligible,
+        final_low:finalLow, final_high:finalHigh, natal_low:round(natalLow,2), natal_high:round(natalHigh,2),
+        single_score_display_eligible:singleEligible, research_comparison_eligible:researchEligible,
         tracks,
         ge_quality_shadow: geQualityShadow,
         yonghen_diagnosis: yonghenDiagnosis,

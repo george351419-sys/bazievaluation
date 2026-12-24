@@ -46,13 +46,16 @@ for (const cls of ['score-band-1', 'score-band-2', 'score-band-3', 'score-band-4
 }
 assert(built.includes('scoreLegendHTML()'), '结果渲染未插入颜色图例');
 assert(src.includes('近5年全部时辰基线分布') && src.includes('R12 开发集分布'), '缺少基线 / R12 百分位口径说明');
-// 八字评分结果卡：主分数与标题须跟随全局排序口径，候选缺失时按三轨分兜底
-assert(src.includes("const low = c ? displayScore(c) : fallbackLow;") && src.includes("const high = c ? displayScoreHigh(c) : fallbackHigh;"), '八字结果卡主分数未复用全局排序口径');
-assert(src.includes('<span class="bz-score-head">${esc(metricLabel())}</span>'), '八字结果卡标题未随排序口径切换');
+// 八字评分结果卡：主分数使用单盘 natal 口径（命局质量+神煞，不含择日），候选缺失时按 natal 兜底
+assert(src.includes("const low = c ? displayScore(c) : fallbackLow;") && src.includes("const high = c ? displayScoreHigh(c) : fallbackHigh;"), '八字结果卡主分数未复用候选分');
+assert(src.includes("<span class=\"bz-score-head\">${esc(PREFS.scoreMode === 'mingju' ? '命局质量分' : '命局 + 神煞')}</span>"), '八字结果卡标题未按单盘命局+神煞口径展示');
+assert(src.includes('natalLow:tr.natal_low') && src.includes('natalLow:t.natal_low'), 'scoreSource 未返回 R12/legacy 单盘 natal 兜底分');
+assert(src.includes('score:tr.natal_low != null ? tr.natal_low : r.scores.final_low') && src.includes('r12Score:rt ? rt.natal_low : null'), 'legacy/R12 候选 natal 分不得混用');
+assert(src.includes('scoreRulesHTML(r, complete, true)'), '八字细则未以单盘 natal 口径剔除择日公式');
 assert(src.includes("if(alg === 'r12' && c.r12Score != null)") && src.includes("PREFS.scoreMode === 'mingju' && c.r12MingjuLow != null"), 'R12 候选与命局口径回退不得混用综合分');
 // 八字详情弹窗与导出：弹窗必须用原始输入重算（不能回落到时辰中点样本）；导出须携带口径标记
 assert(src.includes('c._inputOverride = {...input};') && !src.includes("if(meta.mode === 'chart') c._inputOverride"), '八字详情弹窗须固定携带原始输入重算');
-assert(src.includes('metric_mode:PREFS.scoreMode, metric_label:metricLabel()'), '八字评分导出缺少口径标记');
+assert(src.includes("metric_label:PREFS.scoreMode === 'mingju' ? '命局质量分' : '命局 + 神煞'"), '八字评分导出缺少单盘口径标记');
 assert(src.includes('当前排序口径：命局质量分') && src.includes('slotName:c.slot && c.slot.name'), '详情弹窗口径提示或导出候选时辰名缺失');
 // 相神透藏与病药合解文案：藏支强根次相神计入当前支持；格局忌神病药不得拼接结构合解残留说明
 assert(src.includes('藏支强根（根气≥0.60）的次要相神同样计作当前有效支持'), '相神次用边界文案未说明藏支强根同样有效');
@@ -167,7 +170,7 @@ for (const token of ['根气来源', '方向支持', '诊断质量', '贴邻锚�
   assert(src.includes(token), `R12 详细计算过程缺少说明项：${token}`);
   assert(built.includes(token), `构建产物缺少 R12 详细计算过程：${token}`);
 }
-assert(src.includes('function scoreRulesHTML') && src.includes('${scoreRulesHTML(r, finalComplete)}') && src.includes('scoreRulesHTML(r, complete)'), '评分细则须由弹窗与八字评分页共用同一份渲染');
+assert(src.includes('function scoreRulesHTML') && src.includes('${scoreRulesHTML(r, finalComplete, natalChart)}') && src.includes('scoreRulesHTML(r, complete, true)'), '评分细则须由弹窗与八字评分页共用同一份渲染，并在八字页传入 natal 口径');
 assert(src.includes('function renderBaziRules'), '缺少底部评分细则渲染函数');
 assert(src.includes('xiang_rank') && src.includes('主相神') && src.includes('次相神'), '缺少相神主次展示');
 assert(src.includes('pattern_name') && src.includes('xiang_adjacent_to_ge') && src.includes('xiang_cooperation_shadow'), '缺少成局名称、格神贴邻与相神影子分诊断展示');
@@ -283,6 +286,6 @@ assert(src.includes('if(!rec.absent)') && built.includes('if(!rec.absent)'), '�
 assert(src.includes('if(!s.present)') && built.includes('if(!s.present)'), '原局不见的用神只能进入问题点');
 assert(src.includes('dmg.he_bound || dmg.branch_harm || dmg.damage_level === \'strong\'') && built.includes('dmg.he_bound || dmg.branch_harm || dmg.damage_level === \'strong\''), '三派用神受损判定须覆盖天干牵绊、六害与强受损');
 assert(src.includes("if(s.dims.has('fuyi')) s.against = false"), '扶抑派已支持的候选不得再标记为扶抑反向');
-assert(src.includes('择日硬伤扣分') && built.includes('择日硬伤扣分'), '显著择日扣分须在问题点中说明，且不计入命局质量分');
+assert(src.includes('择日参考事项') && built.includes('择日参考事项') && src.includes('仅作明细参考，不计入八字单盘主分'), '显著择日事项须在问题点中说明，且不计入单盘主分');
 
 console.log('ui score bands tests passed');

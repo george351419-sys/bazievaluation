@@ -122,6 +122,9 @@ test('R12 用神影子诊断：透藏/根气/方向一致/岁运耦合独立输�
   assert.ok(rt.structure && rt.structure.raw && rt.structure.raw.A != null && rt.structure.raw.C != null && rt.structure.raw.D != null && rt.structure.raw.fit_a != null);
   assert.ok(rt.synergy && rt.synergy.fuyi_diagnosis != null && rt.synergy.daymaster_carry != null);
   assert.ok(rt.comprehensive_low <= rt.comprehensive_high);
+  assert.ok(rt.natal_low != null && rt.natal_high != null && rt.natal_low <= rt.natal_high);
+  const expectNatalR12 = Math.round(Math.max(0, Math.min(100, rt.post_low + r.shensha.score + r.scores.flow_bonus)) * 100) / 100;
+  assert.ok(Math.abs(rt.natal_low - expectNatalR12) < 1e-9);
   assert.strictEqual(r.flags.r12_dual_track, true);
   assert.strictEqual(r.flags.r12_used_in_total, false);
 });
@@ -1177,7 +1180,10 @@ test('神煞辅助加减分：吉神/凶煞封顶 ±5 并计入最终分', () =>
   assert.strictEqual(r45.scores.shensha_total, 4.5);
   assert.strictEqual(r.scores.shensha_total, r.shensha.score);
   const expect = Math.max(0, Math.min(100, r.scores.post_veto_low + r.zeri.zeri_total + r.shensha.score + r.scores.flow_bonus));
+  const expectNatal = Math.round(Math.max(0, Math.min(100, r.scores.post_veto_low + r.shensha.score + r.scores.flow_bonus)) * 100) / 100;
   assert.ok(Math.abs(r.scores.final_low - expect) < 1e-9);
+  assert.ok(Math.abs(r.scores.natal_low - expectNatal) < 1e-9);
+  assert.ok(Math.abs(r.scores.tracks.natal_low - expectNatal) < 1e-9);
   assert.ok(r.shensha.bonuses.some(x=>x.name==='禄神') && r.shensha.penalties.some(x=>x.name==='羊刃'));
   assert.strictEqual(r.shensha.score, 0.5);
 });
