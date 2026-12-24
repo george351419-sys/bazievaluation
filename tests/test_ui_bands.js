@@ -244,4 +244,9 @@ assert(!src.includes("格局配合 ${num1(num((f['4.2'] || {}).score))}/12") && 
 assert(!src.includes('更依赖原局与择时') && !built.includes('更依赖原局与择时'), '岁运问题文案不得混入择时口径');
 assert(src.includes('五行能量主要依靠原局自身分布承接') && src.includes('关键用神更依赖原局透藏与岁运配合'), '岁运与流通问题文案应使用清晰、命盘内口径');
 
+// 第五十五轮：病神轻重不得误写成虚透/有根；0 分结构补充也应进入问题点
+assert(!src.includes('透干有根，病势较实') && !src.includes('虚透有根，属轻病'), '病神摘要不得在根气证据不足时写成透干或虚透');
+assert(src.includes('病势较实，根气较足') && src.includes('属轻病，病力未完全成势'), '病神轻重措辞应与根气证据脱钩，只保留病势层级');
+assert(src.includes('} else if(supp < 9){') && !src.includes('supp > 0 && supp < 9'), '结构补充 0 分也应作为偏弱问题点列出，不得被 >0 条件漏掉');
+
 console.log('ui score bands tests passed');
