@@ -8279,6 +8279,7 @@ function chartInsightList(r){
   };
   const f = r.four || {}, sc = r.scores || {}, st = r.strength_detail || {};
   const g41 = f['4.1'] || {}, g43 = f['4.3'] || {}, g44 = f['4.4'] || {};
+  const gd = r.geju_detail || {};
   const by = r.bingyao_detail || {};
   const geName = String(g41.primary_geju || '').trim() || '格局';
   const state = String(g41.resolved_state || g41.raw_state || '').trim();
@@ -8292,6 +8293,25 @@ function chartInsightList(r){
   const v1On = v1.status === 'triggered' && !!v1.rule_id;
   const v2On = v2.status === 'triggered' && !!v2.rule_id;
 
+  const geReasons = [];
+  const threatJi = (gd.ji_eval || []).find(x => x.threat);
+  if(threatJi) geReasons.push(`忌神${threatJi.ten_god || ''}${threatJi.stem || ''}仍有实际威胁`);
+  if((gd.xiang_root_smashed || []).length) geReasons.push('相神根气受损，格局支点偏弱');
+  const warXiang = (gd.backup_xiang_shen || []).find(x => x.xiang_war || x.hostile_pair);
+  if(gd.xiang_war || warXiang){
+    const warBit = warXiang
+      ? `备选${warXiang.ten_god || ''}${warXiang.stem || ''}与主相神相战`
+      : '备选相神与主相神相战';
+    geReasons.push(`${warBit}，相神配合存在牵制`);
+  }
+  if(gd.month_clashed) geReasons.push('月令逢冲，格局根基不稳');
+  if(gd.ge_hidden && !gd.ge_visible){
+    const gName = gd.ge_shen ? `${gd.ge_shen}${gd.ge_ten ? `（${gd.ge_ten}）` : ''}` : '格神';
+    geReasons.push(`${gName}藏于月令未透干，属暗格，格局显达度不足`);
+  }
+  const geReasonBody = geReasons.slice(0, 3).join('；');
+  const geReasonTxt = geReasonBody ? `：${geReasonBody}` : '';
+
   // 格局成败与救应
   if(state === '成格无破'){
     add(pros, isSpecial ? '特殊格局成格' : '格局成格无破', isSpecial
@@ -8300,14 +8320,14 @@ function chartInsightList(r){
   } else if(state.includes('败中有救')){
     if(state.includes('部分') || String(g41.rescue_grade || '').includes('部分')){
       const bingBit = hasBing && ['severe', 'mild'].includes(by.bing_state) ? `；${by.bing_label}尚未获有效化解` : '';
-      add(cons, '格局救应不足', `${geName}呈「${state}」，原局有救但力度有限${bingBit}，格局承压后的修复力偏弱。`);
+      add(cons, '格局救应不足', `${geName}呈「${state}」，原局有救但力度有限${bingBit}${geReasonTxt}，格局承压后的修复力偏弱。`);
     } else {
       add(pros, '格局败中有救', `${geName}呈「${state}」，虽受忌神攻格，但原局救应有效，格局仍立。`);
     }
   } else if(state.includes('成中有败')){
-    add(cons, '格局带破点', `${geName}呈「${state}」，格局主体仍成但存在破点，需岁运或外部条件补足。`);
+    add(cons, '格局带破点', `${geName}主体仍成，但${geReasonBody || '存在待补破点'}，需岁运或外部条件补足。`);
   } else if(state.includes('真破格')){
-    add(cons, '格局真破格', `${geName}真破格，原局格局核心受损明显，稳定性偏弱。`);
+    add(cons, '格局真破格', `${geName}真破格，原局格局核心受损明显${geReasonTxt}，稳定性偏弱。`);
   }
 
   // 病药：格局败中有救已在上面合并说明，其余情况单列
@@ -8345,6 +8365,56 @@ function chartInsightList(r){
     add(pros, '气势较均衡', `日主中和偏旺${shareTxt}，整体接近中和，承受与疏导空间较好。`);
   } else if(tag === '中和偏弱'){
     add(pros, '底子接近中和', `日主中和偏弱${shareTxt}，并非极弱，逢印比岁运更易得力。`);
+  }
+
+  // 三派用神：按格局相神、扶抑、调候的交集与原局根气/受克情况判断方向是否凝聚
+  if(!isSpecial){
+    const fd = r.favored_detail || {}, fusion = fd.fusion || {}, yd = r.yonghen_diagnosis || {};
+    const dimLabel = {geju: '格局', fuyi: '扶抑', tiaohou: '调候'};
+    const yongStats = new Map();
+    const touchYong = el => {
+      if(!yongStats.has(el)) yongStats.set(el, {el, dims: new Set(), stems: new Set(), strong: false, weak: false, against: false});
+      return yongStats.get(el);
+    };
+    const yRecords = [].concat(yd.geju_xiang || [], yd.tiaohou_records || [], yd.fuyi || []);
+    if(yRecords.length){
+      for(const rec of yRecords){
+        const el = rec.element; if(!el) continue;
+        const s = touchYong(el);
+        (rec.qualified_support || rec.direction_support || []).forEach(d => s.dims.add(d));
+        if(rec.visible || num(rec.root) >= 0.6) s.strong = true;
+        if(rec.against_fuyi) s.against = true;
+        (rec.stems || rec.visible_stems || []).forEach(st => s.stems.add(st));
+        const dmg = rec.damage || {};
+        if((dmg.controller_threat || dmg.smashed || (dmg.root_clashed && !dmg.root_clash_mitigated)) && !dmg.rescue_effective) s.weak = true;
+      }
+    } else {
+      for(const c of fusion.candidates || []){
+        if(!c.wuxing) continue;
+        const s = touchYong(c.wuxing);
+        (c.qualified_support || []).forEach(d => s.dims.add(d));
+        s.strong = Number(c.tier) >= 2 || Number(c.structural) > 0 || Number(c.core) > 0;
+        s.against = !!c.against_fuyi;
+      }
+    }
+    const yongPros = [], yongCons = [];
+    for(const s of yongStats.values()){
+      const dimNames = [...s.dims].map(d => dimLabel[d] || d).join('、');
+      const who = s.stems.size ? `${s.el}（${[...s.stems].join('、')}）` : s.el;
+      if(s.dims.size >= 2 && !s.against && s.strong && !s.weak){
+        yongPros.push(`${who}得到${dimNames}两派以上支持，原局有根或透干，用神方向较集中`);
+      } else if(s.against && s.dims.size <= 1){
+        yongCons.push(`${who}仅得${dimNames || '单派'}支持，与扶抑方向相左，用神力量不够凝聚`);
+      } else if(s.against){
+        yongCons.push(`${who}得到${dimNames}支持，但与扶抑方向相左，用神力量不够凝聚`);
+      } else if(s.dims.size <= 1){
+        yongCons.push(`${who}仅得${dimNames || '单派'}支持，用神力量不够凝聚`);
+      } else if(s.weak){
+        yongCons.push(`${who}虽有多派交集，但受克或根气受损，助力打折`);
+      }
+    }
+    if(yongPros.length) add(pros, '三派用神有交集', `${yongPros.slice(0, 2).join('；')}。`);
+    if(yongCons.length) add(cons, '三派用神分散', `${yongCons.slice(0, 2).join('；')}。`);
   }
 
   // 调候：主用可用、次用透干、受制得救与不足

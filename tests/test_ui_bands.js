@@ -260,4 +260,14 @@ assert(src.includes("tag === '身弱' && !v2On"), 'V2 触发时普通“日主�
 assert(src.includes('const bingDesc = [...new Set(bingList.map') && built.includes('const bingDesc = [...new Set(bingList.map'), '病神摘要须按十神+天干+五行去重');
 assert(!src.includes("病神${by.bing_desc || '已成病'}"), '病神问题点不得直接拼接未去重的 bing_desc');
 
+// 第五十八轮：格局问题点须落到具体破因；三派交集/冲突按根气与受克进入亮点或问题点
+assert(src.includes('const threatJi = (gd.ji_eval || []).find') && built.includes('const threatJi = (gd.ji_eval || []).find'), '格局破因须读取实际威胁忌神');
+assert(src.includes('gd.xiang_root_smashed') && built.includes('gd.xiang_root_smashed'), '格局破因须识别相神根气受损');
+assert(src.includes('warXiang.ten_god') && src.includes('warXiang.stem'), '相神相战源码须落到具体备选十神/天干');
+assert(built.includes('warXiang.ten_god') && built.includes('warXiang.stem'), '相神相战产物须落到具体备选十神/天干');
+assert(src.includes('三派用神有交集') && built.includes('三派用神有交集'), '两派以上支持且有力的用神须进入亮点');
+assert(src.includes('三派用神分散') && built.includes('三派用神分散'), '单派支持/扶抑相左/受损的用神须进入问题点');
+assert(src.includes('qualified_support || rec.direction_support') && built.includes('qualified_support || rec.direction_support'), '三派一致性须读取合格支持派记录');
+assert(!src.includes('格局主体仍成但存在破点') && !built.includes('格局主体仍成但存在破点'), '不得只保留“存在破点”的泛称文案');
+
 console.log('ui score bands tests passed');
