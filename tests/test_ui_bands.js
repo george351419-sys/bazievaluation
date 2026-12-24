@@ -121,7 +121,7 @@ assert(src.includes('class="key-extra"') && src.includes('<em>${esc(xiangLabel)}
 assert(src.includes('<em>扶抑所需</em>') && src.includes('fus.fuyi_favored'), '身强身弱卡缺少扶抑所需五行补充行');
 assert(src.includes('backup_xiang_shen') && src.includes('备选：'), '格局卡/明细缺少备选相神展示');
 assert(src.includes('备选相神默认不命中主路线忌神') && src.includes('实际核验忌神'), '规则说明缺少备选相神豁免口径');
-for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm"','id="bzChartInput"','id="bzDetailBtn"','ENGINE.findTimeForChart','viewBazi','id="bzName"','id="saveBaziBtn"','id="bzHistoryList"','id="bzHistoryBtn"','id="bzHistoryPop"']) {
+for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm"','id="bzChartInput"','ENGINE.findTimeForChart','viewBazi','id="bzName"','id="saveBaziBtn"','id="bzHistoryList"','id="bzHistoryBtn"','id="bzHistoryPop"']) {
   assert(src.includes(token), `八字评分页缺少关键结构：${token}`);
 }
 for (const token of ['BAZI_HISTORY_KEY', 'renderBaziHistoryList', 'openBaziHistoryRecord', 'saveBaziRecord', 'normalizeBaziHistoryRecord']) {
@@ -227,7 +227,11 @@ for (const t of ['命盘亮点', '问题点', '综合优势', '需要留意', 'b
   assert(src.includes(t) && built.includes(t), `亮点/问题点卡缺少内容或样式：${t}`);
 }
 assert(!src.includes('bz-xy-card') && !built.includes('bz-xy-card') && !src.includes('bz-xy-row'), '旧喜用神/忌神摘要卡样式与结构不得残留');
-assert(src.includes('id="bzDetailBtn"') && built.includes('id="bzDetailBtn"'), '亮点/问题点卡须保留查看完整命盘按钮');
+assert(!src.includes('bzDetailBtn') && !built.includes('bzDetailBtn'), '亮点/问题点摘要卡不再保留跳转完整命盘按钮');
+assert(src.includes("add(cons, '关键干支结构严重未解', severeStructEvents.map(describeStructEvent).join('；'))") && built.includes("add(cons, '关键干支结构严重未解', severeStructEvents.map(describeStructEvent).join('；'))"), '严重 6.2 关键干支结构必须进入问题点');
+assert(src.includes("add(pros, '五行流通有加分'") && built.includes("add(pros, '五行流通有加分'"), '整体流通加分可作为亮点列出');
+assert(!src.includes('pros.slice(0, 3)') && !built.includes('pros.slice(0, 3)'), '亮点条数不得固定截断为三条');
+assert(!src.includes('cons.slice(0, 3)') && !built.includes('cons.slice(0, 3)'), '问题点条数不得固定截断为三条');
 
 // 第五十二轮自查：亮点文案不得出现「七杀格格神」重复、双救应重复，且基础模式不得混入 R12 相神
 assert(src.includes('在${geName}中，格神与相神配合完整') && built.includes('在${geName}中，格神与相神配合完整'), '格局亮点应避免 geName 已含「格」时出现「七杀格格神」');

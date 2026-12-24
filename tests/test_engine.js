@@ -702,7 +702,7 @@ test('真太阳时精确到秒字段存在且与分钟字段一致', () => {
 });
 test('5.2 岁运：三派方向融合喜用与相神/克格神冲突修正后快照一致', () => {
   let r = calc('2026-05-13T18:00');
-  assert.ok(Math.abs(r.scores.luck_total - 11.386117788461588) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 11.78074919871796) < 1e-6);
   // 月劫格相神癸水：大运壬水克日主火但属相神候选，不再判「克格神」负面
   const st0 = r.luck.steps[0];
   assert.strictEqual(st0.gan_step.focus, 'gan');
@@ -712,7 +712,7 @@ test('5.2 岁运：三派方向融合喜用与相神/克格神冲突修正后快
   assert.strictEqual(st0.zhi_step.dims['格局维护'], 0.5);
   assert.deepStrictEqual(r.luck.favored_used, ['木','金','水']);
   r = calc('2026-05-13T16:00');
-  assert.ok(Math.abs(r.scores.luck_total - 14.356119791666755) < 1e-6);
+  assert.ok(Math.abs(r.scores.luck_total - 15.435647035256492) < 1e-6);
   r = calc('2026-05-14T12:00');
   assert.ok(Math.abs(r.scores.luck_total - 9.205328525640985) < 1e-6);
   assert.ok(!r.favored_detail.luck_disliked.includes('火'));
@@ -827,11 +827,11 @@ test('5.2 岁运喜用顺位权重：第一/第二/第三喜用分别按 1.00 / 
   assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1]==='luck:3:struct_hai:year:minor' && e[2]===0.1));
   assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e => e[0]==='penalty' && e[1].startsWith('luck:3:xing2:丑戌:') && e[2]===0.1));
   // 丙午 癸巳 丁亥 己酉：第4步己丑五行土不在岁运喜用（木金水）中 → 干半段无事件取基线0；
-  // 后5年丑与巳酉成巳酉丑三合金（有合），丑害年支丁火相神正根仍计但减半0.20，基线0−0.20=−0.20
+  // R18 禄刃格只锚月令根，年支午不再作为格神核心根；丑害年支只按普通六害减半0.10，基线0−0.10=−0.10
   r = calc('2026-05-13T18:00');
   assert.strictEqual(r.luck.steps[3].gan_step.dims['结构变化'], 0);
-  assert.strictEqual(r.luck.steps[3].zhi_step.dims['结构变化'], -0.2);
-  assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e=>e[0]==='penalty' && e[2]===0.2 && e[3] && e[3].includes('丑参与巳酉丑三合金')));
+  assert.strictEqual(r.luck.steps[3].zhi_step.dims['结构变化'], -0.1);
+  assert.ok(r.luck.steps[3].zhi_step.events['结构变化'].some(e=>e[0]==='penalty' && e[2]===0.1 && e[3] && e[3].includes('丑参与巳酉丑三合金')));
 });
 test('5.2 结构变化：冲刑分级、有合解/减半与结构扣分可为负', () => {
   // 庚午 戊寅 己酉 壬申：正官格（格神甲木、相神壬癸水）
@@ -2217,6 +2217,41 @@ test('R17：柱位差2克损折半仅为离线试算开关，默认满档', () =
   assert.strictEqual(variant.damage_level, 'light');
   assert.strictEqual(restored.stem_distance_factor, 1);
   assert.strictEqual(restored.damage_points, 1.5);
+});
+test('R18：禄刃格只锚月令刃支；半三合绊根仅离线开关', () => {
+  const pillars = '甲戌 丁卯 甲午 乙亥';
+  const ov = Object.fromEntries(['year','month','day','hour'].map((p,i)=>[p,{gan:pillars.split(' ')[i][0],zhi:pillars.split(' ')[i][1]}]));
+  const compute = () => eng.computeAll({dateTime:'2000-01-01T12:00', timeType:'civil', longitude:120, sex:'female', parentBranches:[], errorMinutes:30, chartOverride:ov});
+  try {
+    globalThis.__R18_FLAGS = { luRenMonthRoot: true, halfBind: false };
+    let r = compute();
+    const anchor = r.yonghen_diagnosis.ge_root_anchor;
+    assert.strictEqual(anchor.pillar, 'month');
+    assert.strictEqual(anchor.branch, '卯');
+    assert.strictEqual(anchor.hidden_stem, '乙');
+    const step = r.luck.steps[6].zhi_step;
+    const structPenalty = step.events['结构变化'].find(e=>e[0]==='penalty');
+    assert.ok(structPenalty && structPenalty[1].endsWith(':minor'));
+    assert.strictEqual(structPenalty[2], 0.1);
+    assert.ok(!step.events['病药'].some(e=>e[0]==='negative_half'));
+    const jitu = r.yonghen_diagnosis.fuyi.find(x=>x.stem==='己');
+    assert.strictEqual(jitu.damage.branch_bound, false);
+
+    globalThis.__R18_FLAGS = { luRenMonthRoot: true, halfBind: true };
+    r = compute();
+    const halfJitu = r.yonghen_diagnosis.fuyi.find(x=>x.stem==='己').damage;
+    assert.strictEqual(halfJitu.branch_bound, true);
+    assert.deepStrictEqual(halfJitu.branch_he_branches, ['午', '戌']);
+    assert.strictEqual(halfJitu.damage_points, 0.5);
+
+    globalThis.__R18_FLAGS = { luRenMonthRoot: false, halfBind: false };
+    const old = compute();
+    const oldStep = old.luck.steps[6].zhi_step;
+    assert.ok(oldStep.events['病药'].some(e=>e[0]==='negative_half' && e[2]===0.5));
+    assert.ok(oldStep.events['结构变化'].some(e=>e[1].endsWith(':ge_same_zhong') && e[2]===0.2));
+  } finally {
+    globalThis.__R18_FLAGS = {};
+  }
 });
 test('R14：食伤制杀记救应、日主不入格局相神；财党杀仍留结构事件', () => {
   const r = calc('2000-01-01T12:00', {sex:'female', chartOverride:{year:{gan:'壬',zhi:'申'},month:{gan:'庚',zhi:'戌'},day:{gan:'丙',zhi:'寅'},hour:{gan:'己',zhi:'亥'}}});

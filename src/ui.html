@@ -147,8 +147,6 @@ input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,inp
 .bz-insight-panel.cons .bz-insight-dot{background:#b34b36}
 .bz-insight-list li b{display:block; margin-bottom:1px; font-size:11px; color:var(--ink); font-weight:700; line-height:1.45}
 .bz-insight-list li span{display:block}
-.bz-detail-btn{align-self:flex-start; margin-top:1px; border:1px solid rgba(30,90,74,.28); background:rgba(255,255,255,.6); border-radius:9px; padding:7px 13px; font-size:12px; color:var(--jade); font-weight:600; transition:.18s ease}
-.bz-detail-btn:hover{background:var(--jade); color:#fbf7ee; border-color:var(--jade)}
 .bz-section{margin-top:12px}
 .bz-sec-card{padding:15px 17px 16px; border:1px solid var(--line); border-radius:16px; background:rgba(251,249,244,.84)}
 .bz-sec-title{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px}
@@ -3634,17 +3632,23 @@ function chartInsightList(r){
   }
   if(gd.month_clashed) geReasons.push('月令逢冲，格局根基不稳');
   const unresolvedStructEvents = (r.events || [])
-    .filter(e => e.score_owner === '6.2' && !e.resolved && e.rescue_state !== 'effective' && ['severe', 'moderate'].includes(e.effective_severity))
-    .slice(0, 3);
-  for(const ev of unresolvedStructEvents){
+    .filter(e => e.score_owner === '6.2' && !e.resolved && e.rescue_state !== 'effective' && ['severe', 'moderate'].includes(e.effective_severity));
+  const describeStructEvent = ev => {
     const evd = (ev.evidence && ev.evidence[0]) || {};
     if(ev.relation_type === '财党七杀' && evd.stems && evd.ten_gods){
-      geReasons.push(`${evd.ten_gods[1] || ''}${evd.stems[1]}党${evd.ten_gods[0] || ''}${evd.stems[0]}，财星生杀攻身，原局未解`);
-    } else if(ev.relation_type === '六害' && evd.branches){
-      geReasons.push(`${evd.branches[0]}、${evd.branches[1]}六害，根气与宫位牵制未解`);
-    } else if(ev.relation_type){
-      geReasons.push(`${ev.relation_type}，原局未解`);
+      return `${evd.ten_gods[1] || ''}${evd.stems[1]}党${evd.ten_gods[0] || ''}${evd.stems[0]}，财星生杀攻身，原局未解`;
     }
+    if(ev.relation_type === '六害' && evd.branches){
+      return `${evd.branches[0]}、${evd.branches[1]}六害，根气与宫位牵制未解`;
+    }
+    return ev.relation_type ? `${ev.relation_type}，原局未解` : '关键干支结构未解';
+  };
+  for(const ev of unresolvedStructEvents.slice(0, 3)){
+    geReasons.push(describeStructEvent(ev));
+  }
+  const severeStructEvents = unresolvedStructEvents.filter(e => e.effective_severity === 'severe');
+  if(severeStructEvents.length){
+    add(cons, '关键干支结构严重未解', severeStructEvents.map(describeStructEvent).join('；'));
   }
   if(gd.ge_hidden && !gd.ge_visible){
     const gName = gd.ge_shen ? `${gd.ge_shen}${gd.ge_ten ? `（${gd.ge_ten}）` : ''}` : '格神';
@@ -3886,7 +3890,7 @@ function chartInsightList(r){
   }
   if(!cons.length) add(cons, '暂未见突出短板', '主要分项未触发重破、病神或否决，保持用神与岁运配合即可。');
 
-  return { pros: pros.slice(0, 3), cons: cons.slice(0, 3) };
+  return { pros, cons };
 }
 function chartInsightsHTML(r){
   const { pros, cons } = chartInsightList(r);
@@ -3897,7 +3901,6 @@ function chartInsightsHTML(r){
       <div class="bz-insight-panel pros"><div class="bz-insight-head"><i aria-hidden="true"></i>命盘亮点<small>综合优势</small></div><ul class="bz-insight-list">${prosHtml}</ul></div>
       <div class="bz-insight-panel cons"><div class="bz-insight-head"><i aria-hidden="true"></i>问题点<small>需要留意</small></div><ul class="bz-insight-list">${consHtml}</ul></div>
     </div>
-    <button type="button" class="bz-detail-btn" id="bzDetailBtn">查看完整命盘、大运与评分细则 →</button>
   </div>`;
 }
 function renderBaziResult(){
@@ -4294,11 +4297,6 @@ document.addEventListener('click', e => {
     document.querySelectorAll('[data-bz-sex]').forEach(b => b.setAttribute('aria-pressed', String(b === bzSex)));
     saveBaziLast();
     runBaziCompute();
-    return;
-  }
-  const bzDetail = e.target.closest('#bzDetailBtn');
-  if(bzDetail){
-    if(BAZI_STATE.candidate && BAZI_STATE.modalCtx) openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx);
     return;
   }
   const bzHistBtn = e.target.closest('#bzHistoryBtn');

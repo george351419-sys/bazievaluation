@@ -2239,11 +2239,15 @@ function createEngine(DATA){
     const geStem=(gejuDetail.ge_shen&&STEM_EL[gejuDetail.ge_shen])?gejuDetail.ge_shen:null;
     const geRootEvs=geStem?(rootOf(STEM_EL[geStem],geStem).evidence||[]):[];
     const geSameRootEvs=geRootEvs.filter(e=>e.same_polarity===true);
-    const geCoreRoot=coreRootEvidence(geSameRootEvs);
+    let geCoreRoot=coreRootEvidence(geSameRootEvs);
+    // 禄刃格（尤其阳刃格）格局根只锚月令刃支；日主非月令藏根不升格为格局根锚点。
+    if(gejuDetail.lu_ren && geCoreRoot && geCoreRoot.pillar!=='month'){
+      geCoreRoot=geRootEvs.find(e=>e.pillar==='month') || null;
+    }
     const geRootPillar=(geCoreRoot&&PILLAR_POS[geCoreRoot.pillar]!=null)?geCoreRoot.pillar:null;
     const geRootAnchor=geCoreRoot?{
       pillar:geCoreRoot.pillar, branch:geCoreRoot.branch, hidden_stem:geCoreRoot.hidden_stem,
-      hidden_level:geCoreRoot.hidden_level, same_polarity:true, weight:round(geCoreRoot.weight,4)
+      hidden_level:geCoreRoot.hidden_level, same_polarity:!!geCoreRoot.same_polarity, weight:round(geCoreRoot.weight,4)
     }:null;
     // 日主自身核心根：扶抑/调候藏支候选的位置锚点。日主完全无根时下游回退到日支柱位兜底。
     const dayRootEvs=(rootOf(dayEl,dayGan).evidence||[]);
@@ -2420,13 +2424,22 @@ function createEngine(DATA){
       const rootClashMitigation=(rootClashed&&!smashed)?coreRootMitigationInfo(coreRoot, heGroups):null;
       const rootClashMitigated=!!rootClashMitigation;
       const branchBanGroups=heGroups.filter(g=>g.ban && ['六合','三合','三会'].includes(g.type));
+      const r18HalfBind=!!(globalThis.__R18_FLAGS&&globalThis.__R18_FLAGS.halfBind);
       // 地支合绊/六害/逢冲等根受损，只看核心根所在支；非核心的其余根不参与受损判定（多根并存本身已计入根气总分）。
       let branchHeType=null; const branchHeBranches=[];
       if(coreRoot){
         const pi=PILLAR_POS[coreRoot.pillar];
         if(pi!=null){
           const hitGroup=branchBanGroups.find(g=>Array.isArray(g.idx) && g.idx.includes(pi));
-          if(hitGroup){ branchHeType=hitGroup.type; if(coreRoot.branch) branchHeBranches.push(coreRoot.branch); }
+          if(hitGroup){
+            branchHeType=hitGroup.type; if(coreRoot.branch) branchHeBranches.push(coreRoot.branch);
+          } else if(r18HalfBind && coreRoot.branch){
+            const halfPartner=PILLARS.find(p=>p!==coreRoot.pillar && HALF_SANHE_LABEL[coreRoot.branch+chart[p].zhi]);
+            if(halfPartner){
+              branchHeType=HALF_SANHE_LABEL[coreRoot.branch+chart[halfPartner].zhi];
+              branchHeBranches.push(coreRoot.branch, chart[halfPartner].zhi);
+            }
+          }
         }
       }
       const branchBound=branchHeBranches.length>0;
@@ -3598,9 +3611,11 @@ function createEngine(DATA){
     function hiddenRootIn(z, gan){
       return HIDDEN[z].find(([g,lv])=>STEM_EL[g]===STEM_EL[gan]);
     }
+    const r18Flags=globalThis.__R18_FLAGS||{};
+    const luRenMonthRoot=r18Flags.luRenMonthRoot!==false;
     function structureBranchImpact(z){
       if(z===chart.month.zhi) return {hard:true,tier:1,code:'month',label:'月令（格神正根）'};
-      const geCore=coreRootPillar(geShen);
+      const geCore=(heu.geju.lu_ren && luRenMonthRoot) ? null : coreRootPillar(geShen);
       if(geShen && geEl && z===geCore){
         const [g,lv]=hiddenRootIn(z,geShen);
         const same=yinYang(g)===yinYang(geShen);

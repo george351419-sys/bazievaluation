@@ -194,7 +194,7 @@ def main():
             page.fill("#bzChartInput", "乙巳 甲申 庚午 丁丑")
             page.click("#bzRunBtn")
             page.wait_for_timeout(900)
-            page.click("#bzDetailBtn")
+            page.evaluate("openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx)")
             page.wait_for_timeout(300)
             page.locator('#detailModal details[data-acc="4.1"] summary').first.click()
             page.wait_for_timeout(100)
@@ -210,7 +210,7 @@ def main():
             rank_text = page.locator("#baziResult").inner_text()
             assert "主 火（丁/丙，诊断8.2·藏支）；次 水（壬，诊断3.2）" in rank_text, "目标盘 R12 应显示主火、次水且火标藏支"
             assert "主 水（壬" not in rank_text, "非有效支持候选不得占 R12 主相神"
-            page.click("#bzDetailBtn")
+            page.evaluate("openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx)")
             page.wait_for_timeout(300)
             page.locator('#detailModal details[data-acc="4.2"] summary').first.click()
             page.wait_for_timeout(100)
@@ -229,7 +229,7 @@ def main():
             page.wait_for_timeout(900)
             r46_text = page.locator("#baziResult").inner_text()
             assert "主 火（丙/丁，诊断8.8）；次 土（戊，诊断7.4·藏支）" in r46_text, "目标女命 R12 相神榜应为火8.8、土7.4、金6.0"
-            page.click("#bzDetailBtn")
+            page.evaluate("openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx)")
             page.wait_for_timeout(300)
             for acc in ("4.2", "4.3", "4.4"):
                 page.locator(f'#detailModal details[data-acc="{acc}"] summary').first.click()
@@ -337,7 +337,7 @@ def main():
 
             legacy_insight = page.locator("#baziResult .bz-insight-card").inner_text()
             assert "R12主相神" not in legacy_insight and "相神候选" not in legacy_insight, "经典基线模式的亮点/问题点不得混入 R12 相神诊断"
-            page.click("#bzDetailBtn")
+            page.evaluate("openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx)")
             page.wait_for_timeout(300)
             assert page.locator("#detailModal").is_visible(), "八字详情弹窗应打开"
             page.click(".modal-close")
@@ -355,7 +355,7 @@ def main():
             shown_chart = page.locator("#baziResult .bz-res-summary h2").inner_text().strip()
             result_meta = page.locator("#baziResult .bz-meta-line").inner_text()
             assert "12:36" in result_meta and "13:05" in result_meta, f"结果卡应显示原始输入对应时刻：{result_meta}"
-            page.click("#bzDetailBtn")
+            page.evaluate("openModal(BAZI_STATE.candidate.id, BAZI_STATE.modalCtx)")
             page.wait_for_timeout(350)
             assert page.locator("#detailModal").is_visible(), "出生时间模式详情弹窗应打开"
             modal_text = page.locator("#detailModal").inner_text()
