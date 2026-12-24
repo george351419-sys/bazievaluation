@@ -1,0 +1,239 @@
+// R18 剩余 403 条半三合改分记录：古籍锚点与跨层叠加审计。
+// 基线：halfBind=false；离线变体：halfBind=true 且同合组根冲缓解已由护栏跳过。
+const fs = require('fs');
+const path = require('path');
+const { createEngine } = require('../src/engine.js');
+
+const root = path.resolve(__dirname, '..');
+const DATA = {
+  solarTerms: JSON.parse(fs.readFileSync(path.join(root, 'src/solar_terms.json'), 'utf8')),
+  lunarStarts: JSON.parse(fs.readFileSync(path.join(root, 'src/lunar_starts.json'), 'utf8')),
+  tiaohou: JSON.parse(fs.readFileSync(path.join(root, 'src/tiaohou.json'), 'utf8')),
+  cities: JSON.parse(fs.readFileSync(path.join(root, 'src/cities.json'), 'utf8')),
+};
+const eng = createEngine(DATA);
+const { CASES } = require('../famous_bazi_check.js');
+const { HOLDOUT_CASES } = require('../holdout_cases.js');
+
+const GROUPS = ['geju_xiang', 'tiaohou_records', 'fuyi'];
+const GROUP_LABEL = { geju_xiang: '相神', tiaohou_records: '调候', fuyi: '扶抑' };
+const PILLAR_POS = { year: 0, month: 1, day: 2, hour: 3 };
+const STEM_EL = {甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'};
+const SANHE = { 水:['申','子','辰'], 木:['亥','卯','未'], 火:['寅','午','戌'], 金:['巳','酉','丑'] };
+
+function parsePillars(str) {
+  const a = str.trim().split(/\s+/);
+  const o = {};
+  ['year','month','day','hour'].forEach((p, i) => { o[p] = { gan: a[i][0], zhi: a[i][1] }; });
+  return o;
+}
+function round2(x) { return Math.round(x * 100) / 100; }
+function mean(a) { return a.length ? round2(a.reduce((s, x) => s + x, 0) / a.length) : null; }
+function auc(pos, neg) {
+  if (!pos.length || !neg.length) return null;
+  let win = 0;
+  for (const p of pos) for (const n of neg) win += p > n ? 1 : p === n ? 0.5 : 0;
+  return Math.round(win / (pos.length * neg.length) * 1000) / 1000;
+}
+function recordMap(records) {
+  return new Map((records || []).map(x => [`${x.element}:${x.stem}:${x.ten_god}`, x]));
+}
+function comboOf(label) {
+  const m = String(label || '').match(/半三合([木火土金水])/);
+  return m ? m[1] : null;
+}
+function classifyOverlap(o) {
+  if (o.baseline_root_clashed) return 'root_clash';
+  if (o.baseline_stem_he_bound) return 'stem_he';
+  if (o.baseline_controller_threat) return 'controller';
+  return 'new_only';
+}
+
+function computeCase(c, flags) {
+  const [name, source, cat, tier, sex, pillars, verdict] = c;
+  globalThis.__R18_FLAGS = flags;
+  const r = eng.computeAll({
+    dateTime: '2000-01-01T12:00', timeType: 'civil', longitude: 120,
+    sex, chartOverride: parsePillars(pillars), parentBranches: [], errorMinutes: 30,
+  });
+  const diag = r.yonghen_diagnosis || {};
+  const groups = {};
+  for (const g of GROUPS) groups[g] = recordMap(diag[g]);
+  return {
+    name, source, cat, tier, dataset: c.dataset || 'dev', pillars: r.chartText,
+    groups,
+    consistency_score: diag.consistency_score,
+    luck_positive_ratio: diag.luck_positive_ratio,
+  };
+}
+
+function enrichRecord(base, guarded, old, groupLabel) {
+  const bd = base.damage || {}, gd = guarded.damage || {};
+  const core = gd.core_root || {};
+  const branches = gd.branch_he_branches || [];
+  const coreBranch = core.branch;
+  const partnerPillar = branches.find(b => b !== coreBranch);
+  const comboEl = comboOf(gd.branch_he_type);
+  const chart = parsePillars(base.pillars);
+  const chartStemEls = Object.values(chart).map(p => STEM_EL[p.gan]);
+  const coreIdx = PILLAR_POS[core.pillar];
+  const partnerIdx = partnerPillar ? PILLAR_POS[Object.keys(chart).find(p => chart[p].zhi === partnerPillar)] : null;
+  const adjacent = coreIdx != null && partnerIdx != null && Math.abs(coreIdx - partnerIdx) <= 1;
+  const stemLead = chartStemEls.includes(comboEl);
+  const elementMatch = base.element === comboEl;
+  const zhong = comboEl ? SANHE[comboEl][1] === coreBranch : false;
+  const reasons = [];
+  if (!adjacent) reasons.push('半合两支遥隔，非相贴');
+  if (!stemLead) reasons.push('化神天干未透干');
+  if (!elementMatch) reasons.push('半合五行与候选五行不一致');
+  if (!zhong) reasons.push('核心根为长生/墓库，另一半为中神旺支');
+  const strictPass = adjacent && stemLead && elementMatch;
+  const oldOverlap = old ? classifyOverlap(old.overlap) : 'unknown';
+  const category = oldOverlap;
+  const layer = oldOverlap === 'stem_he' ? '天干五合跨层' : oldOverlap === 'controller' ? '控制器克损跨层' : '无既有损伤新增';
+  const proposed = strictPass
+    ? (category === 'new_only' ? 'retain_light' : 'retain_cross_layer')
+    : (category === 'new_only' ? 'remove_half_bind' : 'remove_cross_layer_half_bind');
+  return {
+    name: base.name, tier: base.tier, dataset: base.dataset, pillars: base.pillars,
+    group: groupLabel, stem: base.stem, element: base.element, ten_god: base.ten_god,
+    visible: !!base.visible, root: round2(Number(base.root) || 0),
+    baseline_quality: Number(base.quality_score), guarded_quality: Number(guarded.quality_score),
+    baseline_points: bd.damage_points, guarded_points: gd.damage_points,
+    combo: comboEl, core_pillar: core.pillar, core_branch: coreBranch, partner_branch: partnerPillar,
+    pillar_distance: partnerIdx != null && coreIdx != null ? Math.abs(coreIdx - partnerIdx) : null,
+    adjacent, stem_lead: stemLead, element_match: elementMatch, core_is_zhong: zhong,
+    category, layer, strict_pass: strictPass, proposed, anchor_reasons: reasons,
+    baseline_flags: bd.flags || [], guarded_flags: gd.flags || [],
+    baseline_controller_threat: old?.overlap?.baseline_controller_threat,
+    baseline_stem_he_bound: old?.overlap?.baseline_stem_he_bound,
+  };
+}
+
+function auditSet(cases, dataset) {
+  const baseline = cases.map(c => computeCase(c, { luRenMonthRoot: true, halfBind: false }));
+  const guarded = cases.map(c => computeCase(c, { luRenMonthRoot: true, halfBind: true }));
+  const records = [];
+  baseline.forEach((b, i) => {
+    for (const group of GROUPS) {
+      for (const [key, bRec] of b.groups[group]) {
+        const gRec = guarded[i].groups[group].get(key);
+        if (!gRec) continue;
+        const old = oldAuditMap.get(`${b.name}|${b.pillars}|${GROUP_LABEL[group]}|${bRec.element}|${bRec.stem}|${bRec.ten_god}`);
+        const enriched = enrichRecord({ ...bRec, name: b.name, tier: b.tier, dataset: b.dataset, pillars: b.pillars }, gRec, old, GROUP_LABEL[group]);
+        if (round2(gRec.quality_score - bRec.quality_score) !== 0) records.push(enriched);
+      }
+    }
+  });
+  return records;
+}
+
+const oldAudit = JSON.parse(fs.readFileSync(path.join(root, 'research/r18_half_bind_overlap_audit.json'), 'utf8'));
+const oldAuditMap = new Map(oldAudit.records.map(x => [
+  `${x.name}|${x.pillars}|${x.group}|${x.element}|${x.stem}|${x.ten_god}`, x
+]));
+
+const dev = auditSet(CASES, 'dev');
+const holdout = auditSet(HOLDOUT_CASES, 'holdout');
+const all = [...dev, ...holdout];
+
+function summarizeShadow(rows, adjusted) {
+  const byGroup = {};
+  for (const g of GROUPS) byGroup[g] = [];
+  for (const r of rows) byGroup[r.group].push(adjusted(r));
+  const best = arr => arr.reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
+  const consistency = rows[0]?.consistency_score ?? 0;
+  const luckRatio = rows[0]?.luck_positive_ratio ?? 0;
+  const shadow = round2((0.30 * best(byGroup.geju_xiang) / 10 + 0.20 * best(byGroup.tiaohou_records) / 10 + 0.20 * best(byGroup.fuyi) / 10 + 0.20 * consistency + 0.10 * luckRatio) * 100, 1);
+  return shadow;
+}
+
+// 离线窄口径模拟：未通过锚点复核的记录，移除新增半三合 0.50 轻损；损伤档位随之回退一档。
+function narrowCase(baseCase, guardedCase) {
+  const allRecords = [];
+  for (const g of GROUPS) {
+    for (const [key, bRec] of baseCase.groups[g]) {
+      const gRec = guardedCase.groups[g].get(key);
+      if (!gRec) continue;
+      const old = oldAuditMap.get(`${baseCase.name}|${baseCase.pillars}|${GROUP_LABEL[g]}|${bRec.element}|${bRec.stem}|${bRec.ten_god}`);
+      const enriched = enrichRecord({ ...bRec, name: baseCase.name, tier: baseCase.tier, dataset: baseCase.dataset, pillars: baseCase.pillars }, gRec, old, GROUP_LABEL[g]);
+      let quality = Number(gRec.quality_score);
+      if (!enriched.strict_pass && round2(gRec.quality_score - bRec.quality_score) !== 0) {
+        quality = round2(quality + 0.5);
+      }
+      allRecords.push({ ...gRec, quality_score: quality });
+    }
+  }
+  return allRecords;
+}
+
+function caseShadow(cases, variant, variantRecords) {
+  const rows = [];
+  cases.forEach((c, i) => {
+    const base = computeCase(c, { luRenMonthRoot: true, halfBind: false });
+    const guarded = computeCase(c, { luRenMonthRoot: true, halfBind: true });
+    const sourceRecords = variant === 'baseline' ? base : guarded;
+    const records = variant === 'narrow' ? narrowCase(base, guarded) : [...sourceRecords.groups.geju_xiang.values(), ...sourceRecords.groups.tiaohou_records.values(), ...sourceRecords.groups.fuyi.values()];
+    const best = arr => arr.reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
+    const consistency = base.consistency_score;
+    const luckRatio = base.luck_positive_ratio;
+    const shadow = round2((0.30 * best(records.filter(r => r.role === 'geju_xiang')) / 10 + 0.20 * best(records.filter(r => r.role === 'tiaohou')) / 10 + 0.20 * best(records.filter(r => r.role === 'fuyi')) / 10 + 0.20 * consistency + 0.10 * luckRatio) * 100, 1);
+    rows.push({ name: base.name, tier: base.tier, shadow });
+  });
+  return {
+    n: rows.length,
+    mean: mean(rows.map(r => r.shadow)),
+    auc_high_vs_t3: auc(rows.filter(r => [1,2].includes(r.tier)).map(r => r.shadow), rows.filter(r => r.tier === 3).map(r => r.shadow)),
+    tier_means: [1,2,3].map(t => ({ tier: t, n: rows.filter(r => r.tier === t).length, mean: mean(rows.filter(r => r.tier === t).map(r => r.shadow)) })),
+  };
+}
+
+const baselineDev = caseShadow(CASES, 'baseline');
+const guardedDev = caseShadow(CASES, 'guarded');
+const narrowDev = caseShadow(CASES, 'narrow');
+const baselineHoldout = caseShadow(HOLDOUT_CASES, 'baseline');
+const guardedHoldout = caseShadow(HOLDOUT_CASES, 'guarded');
+const narrowHoldout = caseShadow(HOLDOUT_CASES, 'narrow');
+
+function countBy(records, pred) { return records.filter(pred).length; }
+function groupCounts(records) {
+  return Object.fromEntries(GROUPS.map(g => [GROUP_LABEL[g], records.filter(r => r.group === GROUP_LABEL[g]).length]));
+}
+const summary = {
+  total: all.length,
+  by_category: Object.fromEntries(['new_only','stem_he','controller'].map(k => [k, countBy(all, r => r.category === k)])),
+  by_proposal: Object.fromEntries(['retain_light','retain_cross_layer','remove_half_bind','remove_cross_layer_half_bind'].map(k => [k, countBy(all, r => r.proposed === k)])),
+  strict_pass: countBy(all, r => r.strict_pass),
+  adjacent: countBy(all, r => r.adjacent),
+  stem_lead: countBy(all, r => r.stem_lead),
+  element_match: countBy(all, r => r.element_match),
+  core_is_zhong: countBy(all, r => r.core_is_zhong),
+  combo_distribution: Object.fromEntries(Object.keys(SANHE).map(el => [el, countBy(all, r => r.combo === el)])),
+};
+
+const result = {
+  meta: {
+    rule: '半三合窄口径锚点：两支会局需相贴、化神透干、五行与候选一致；核心根是否为中神旺支只作为强弱标记，不单独作为剔除条件。',
+    boundary: '本审计只做离线证据整理；halfBind 默认关闭，R12 影子分不进入 legacy 正式总分链路。',
+    oldAuditNote: '旧审计 38 条控制器含 18 条根冲同半合缓解记录；该 18 条已由同合组护栏跳过，剩余控制器跨层记录为 20 条。',
+  },
+  samples: {
+    retain_light: all.filter(r => r.proposed === 'retain_light').slice(0, 20),
+    remove_half_bind: all.filter(r => r.proposed === 'remove_half_bind').slice(0, 20),
+    retain_cross_layer: all.filter(r => r.proposed === 'retain_cross_layer').slice(0, 20),
+    remove_cross_layer_half_bind: all.filter(r => r.proposed === 'remove_cross_layer_half_bind').slice(0, 20),
+  },
+  summary,
+  dev: { baseline: baselineDev, guarded: guardedDev, narrow: narrowDev, changed: dev, by_proposal: groupCounts(dev) },
+  holdout: { baseline: baselineHoldout, guarded: guardedHoldout, narrow: narrowHoldout, changed: holdout, by_proposal: groupCounts(holdout) },
+  records: all,
+};
+
+const outPath = path.join(root, 'research/r18_half_bind_anchor_audit.json');
+fs.writeFileSync(outPath, JSON.stringify(result, null, 2));
+console.log(JSON.stringify({
+  summary,
+  dev: { baseline: baselineDev, guarded: guardedDev, narrow: narrowDev },
+  holdout: { baseline: baselineHoldout, guarded: guardedHoldout, narrow: narrowHoldout },
+  json: outPath,
+}, null, 2));
