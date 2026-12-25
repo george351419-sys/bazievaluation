@@ -218,12 +218,15 @@ const summary = {
   stem_lead_includes_day: countBy(all, r => r.stem_lead && r.stem_lead_pillars.includes('day')),
   stem_lead_only_day: countBy(all, r => r.stem_lead_only_day),
   strict_pass_only_day_lead: countBy(all, r => r.strict_pass && r.stem_lead_only_day),
-  strict_pass_no_day_lead: countBy(all, r => r.strict_pass && !r.stem_lead_only_day),
-  by_proposal_no_day_lead: Object.fromEntries(['retain_light','retain_cross_layer','remove_half_bind','remove_cross_layer_half_bind'].map(k => [k, countBy(all, r => {
+  strict_pass_excluding_day_only: countBy(all, r => r.strict_pass && !r.stem_lead_only_day),
+  // 这里按“形式锚点是否通过”做窄口径离线影子模拟分类：形式通过=模拟保留半合轻损，未通过=模拟移除半合轻损。
+  // retain_* 不是人工语义复核后的最终保留建议；人工复核以 r18_half_bind_manual_review.json 为准。
+  by_formal_pass_excluding_day_only: Object.fromEntries(['retain_light','retain_cross_layer','remove_half_bind','remove_cross_layer_half_bind'].map(k => [k, countBy(all, r => {
     const pass = r.strict_pass && !r.stem_lead_only_day;
     const proposed = pass ? (r.category === 'new_only' ? 'retain_light' : 'retain_cross_layer') : (r.category === 'new_only' ? 'remove_half_bind' : 'remove_cross_layer_half_bind');
     return proposed === k;
   })])),
+  narrow_simulation_note: 'by_proposal 与 by_formal_pass_excluding_day_only 的 retain_* 仅表示形式锚点通过时，离线窄口径影子模拟保留半合轻损；不代表人工语义复核最终建议。最终建议以人工复核 JSON 为准：40 条全部移除半合绊根，保留 0。',
   element_match: countBy(all, r => r.element_match),
   core_is_zhong: countBy(all, r => r.core_is_zhong),
   combo_distribution: Object.fromEntries(Object.keys(SANHE).map(el => [el, countBy(all, r => r.combo === el)])),

@@ -3042,13 +3042,14 @@
     "stem_lead_includes_day": 93,
     "stem_lead_only_day": 44,
     "strict_pass_only_day_lead": 4,
-    "strict_pass_no_day_lead": 36,
-    "by_proposal_no_day_lead": {
+    "strict_pass_excluding_day_only": 36,
+    "by_formal_pass_excluding_day_only": {
       "retain_light": 28,
       "retain_cross_layer": 8,
       "remove_half_bind": 339,
       "remove_cross_layer_half_bind": 28
     },
+    "narrow_simulation_note": "by_proposal 与 by_formal_pass_excluding_day_only 的 retain_* 仅表示形式锚点通过时，离线窄口径影子模拟保留半合轻损；不代表人工语义复核最终建议。最终建议以人工复核 JSON 为准：40 条全部移除半合绊根，保留 0。",
     "element_match": 151,
     "core_is_zhong": 119,
     "combo_distribution": {

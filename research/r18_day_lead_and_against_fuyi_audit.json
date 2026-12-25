@@ -33,14 +33,26 @@
       "all_against_fuyi_false": true
     },
     "sensitivity": {
+      "interpretation": "形式锚点敏感性：retain_* 仅表示窄口径影子模拟中保留半合轻损；人工语义复核 40 条全部建议移除半合绊根，不因形式口径变化。",
       "formal_pass_with_day_lead": 40,
       "formal_pass_without_day_lead": 36,
       "removed_from_formal_pass": 4,
-      "proposals_without_day_lead": {
+      "narrow_simulation_with_day_lead": {
+        "retain_light": 32,
+        "retain_cross_layer": 8,
+        "remove_half_bind": 335,
+        "remove_cross_layer_half_bind": 28
+      },
+      "narrow_simulation_without_day_lead": {
         "retain_light": 28,
         "retain_cross_layer": 8,
         "remove_half_bind": 339,
         "remove_cross_layer_half_bind": 28
+      },
+      "manual_semantic_final": {
+        "keep": 0,
+        "remove": 40,
+        "note": "人工语义复核独立于形式锚点口径；40 条语义绊根通过 0，全部建议移除半合绊根。"
       },
       "metrics": {
         "narrow_with_day_lead": {
@@ -148,7 +160,7 @@
       "future_narrow_switch_rule": "未来若重建独立窄口径半合绊根开关，化神透干应要求至少一柱非日主天干透出；stem_lead_only_day 记录不计入形式通过，只作同党扶根标记。",
       "rationale": [
         "4 条均为庚/辛金日主自领同党金半合（酉-丑或酉-巳），半合五行与日主、候选五行一致，属日主自根得同气，不是异党化神领出。",
-        "4 条均为扶抑组、仅扶抑合格支持、扶抑反向为否，属于喜用得根方向，不能作为独立绊根扣分的依据。",
+        "4 条均为扶抑组、仅扶抑合格支持、扶抑反向为否，属于同党扶根方向，不是喜用被合住或根被牵向异党，不能作为独立绊根扣分的依据。",
         "排除日主单独领出后，形式通过 40→36，窄口径开发集 AUC 0.559→0.560、均值不变，留出集均值与 AUC 均不变；语义绊根通过仍为 0。"
       ],
       "engine_change": "none：halfBind 继续默认关闭，未新增窄口径开关。"
@@ -326,6 +338,7 @@
         "16 条均为扶抑反向但保有格局/调候合格支持：相神 10、调候 6，无一条属于扶抑组。",
         "16 条半合五行均与候选五行一致，且均处于形式通过名单；按本轮人工语义复核，未见合而不化、贪恋留支或根被牵向异党证据。",
         "若未来建立“忌神/病神成势”规则，这 16 条应进入独立观察池：先判候选是否确为忌神、是否透干有根、会局是否使其成势，再决定是否在独立维度计分，不能用半合 0.50 冒充喜用根损。",
+        "其中 2 条属天干五合跨层、1 条属控制器克损跨层：既有层损伤已在护栏口径保留，未来若对成势计分须先检查与既有层是否重复，不能直接再叠一次半合 0.50。",
         "本轮不定义“成势”阈值与扣分，待用户拍板后再另案校准。"
       ]
     },

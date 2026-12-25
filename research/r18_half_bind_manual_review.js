@@ -200,7 +200,7 @@ const summary = {
 };
 
 const DATASET_CN = { dev: '开发集', holdout: '留出集' };
-const mdRows = records.map(r => `| ${r.idx} | ${r.name} | ${r.pillars} | ${DATASET_CN[r.dataset]} | ${r.group} | ${r.stem}${r.element}/${r.ten_god} | ${r.combo} ${r.core_branch}-${r.partner_branch} | ${r.qualified_support_count} 派 | ${r.against_fuyi ? '反向' : '—'} | ${r.baseline_points}→${r.guarded_points} | ${r.manual_decision} | ${r.verdict.slice(0, 48)} |`);
+const mdRows = records.map(r => `| ${r.idx} | ${r.name} | ${r.pillars} | ${DATASET_CN[r.dataset]} | ${r.group} | ${r.stem}${r.element}/${r.ten_god} | ${r.combo} ${r.core_branch}-${r.partner_branch} | ${r.qualified_support_count} 派 | ${r.against_fuyi ? '反向' : '—'} | ${r.baseline_points}→${r.guarded_points} | ${r.manual_decision} | ${r.verdict} |`);
 const fuyiByGroupTxt = Object.entries(summary.against_fuyi.by_group).filter(([, n]) => n > 0).map(([g, n]) => `${g} ${n}`).join('、');
 const onlyDayTxt = records.filter(r => r.stem_lead_only_day).map(r => `${r.name}（${r.pillars}，${r.group}${r.stem}${r.element}）`).join('、');
 const md = `# R18 40 条窄形式半合记录人工复核
