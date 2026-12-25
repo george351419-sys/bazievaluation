@@ -77,11 +77,13 @@ function enrichRecord(base, guarded, old, groupLabel) {
   const partnerPillar = branches.find(b => b !== coreBranch);
   const comboEl = comboOf(gd.branch_he_type);
   const chart = parsePillars(base.pillars);
-  const chartStemEls = Object.values(chart).map(p => STEM_EL[p.gan]);
+  const stemLeadPillars = Object.entries(chart).filter(([, p]) => STEM_EL[p.gan] === comboEl).map(([k]) => k);
   const coreIdx = PILLAR_POS[core.pillar];
   const partnerIdx = partnerPillar ? PILLAR_POS[Object.keys(chart).find(p => chart[p].zhi === partnerPillar)] : null;
   const adjacent = coreIdx != null && partnerIdx != null && Math.abs(coreIdx - partnerIdx) <= 1;
-  const stemLead = chartStemEls.includes(comboEl);
+  const stemLead = stemLeadPillars.length > 0;
+  // 四柱天干（含日干）中同五行透出即记化神透干；仅日主一柱透出时单独标记，便于口径敏感性复核。
+  const stemLeadOnlyDay = stemLeadPillars.length === 1 && stemLeadPillars[0] === 'day';
   const elementMatch = base.element === comboEl;
   const zhong = comboEl ? SANHE[comboEl][1] === coreBranch : false;
   const reasons = [];
@@ -104,7 +106,8 @@ function enrichRecord(base, guarded, old, groupLabel) {
     baseline_points: bd.damage_points, guarded_points: gd.damage_points,
     combo: comboEl, core_pillar: core.pillar, core_branch: coreBranch, partner_branch: partnerPillar,
     pillar_distance: partnerIdx != null && coreIdx != null ? Math.abs(coreIdx - partnerIdx) : null,
-    adjacent, stem_lead: stemLead, element_match: elementMatch, core_is_zhong: zhong,
+    adjacent, stem_lead: stemLead, stem_lead_pillars: stemLeadPillars, stem_lead_only_day: stemLeadOnlyDay,
+    element_match: elementMatch, core_is_zhong: zhong,
     category, layer, strict_pass: strictPass, proposed, anchor_reasons: reasons,
     baseline_flags: bd.flags || [], guarded_flags: gd.flags || [],
     baseline_controller_threat: old?.overlap?.baseline_controller_threat,
@@ -207,6 +210,9 @@ const summary = {
   strict_pass: countBy(all, r => r.strict_pass),
   adjacent: countBy(all, r => r.adjacent),
   stem_lead: countBy(all, r => r.stem_lead),
+  stem_lead_includes_day: countBy(all, r => r.stem_lead && r.stem_lead_pillars.includes('day')),
+  stem_lead_only_day: countBy(all, r => r.stem_lead_only_day),
+  strict_pass_only_day_lead: countBy(all, r => r.strict_pass && r.stem_lead_only_day),
   element_match: countBy(all, r => r.element_match),
   core_is_zhong: countBy(all, r => r.core_is_zhong),
   combo_distribution: Object.fromEntries(Object.keys(SANHE).map(el => [el, countBy(all, r => r.combo === el)])),
@@ -214,7 +220,7 @@ const summary = {
 
 const result = {
   meta: {
-    rule: '半三合窄口径锚点：两支会局需相贴、化神透干、五行与候选一致；核心根是否为中神旺支只作为强弱标记，不单独作为剔除条件。',
+    rule: '半三合窄口径锚点：两支会局需相贴、化神透干（四柱天干含日主）、五行与候选一致；核心根是否为中神旺支只作为强弱标记，不单独作为剔除条件。',
     boundary: '本审计只做离线证据整理；halfBind 默认关闭，R12 影子分不进入 legacy 正式总分链路。',
     oldAuditNote: '旧审计 38 条控制器含 18 条根冲同半合缓解记录；该 18 条已由同合组护栏跳过，剩余控制器跨层记录为 20 条。',
   },

@@ -112,8 +112,11 @@ const records = eligible.map((rec, idx) => {
     : qualifiedSupportStatus === 'supported'
       ? `该候选现有合格支持为 ${qualifiedSupport.length} 派（${dimsCN}），会局总体是扶根而非拔根。`
       : '无合格支持派，现有材料不足以支持绊根扣分。';
+  const stemLeadNote = rec.stem_lead_only_day
+    ? '化神透干由日主天干单独领出（四柱天干含日干口径）。'
+    : '形式锚点已满足：两支相贴、化神透干、半合五行与候选一致。';
   const reason = [
-    '形式锚点已满足：两支相贴、化神透干、半合五行与候选一致。',
+    stemLeadNote,
     partnerNote,
     crossLayer
       ? `既有${existingLayer}属于另一层，保留既有损伤（${rec.baseline_points} 分）；不叠加半三合绊根 0.50。`
@@ -148,6 +151,8 @@ const records = eligible.map((rec, idx) => {
     partner_contains_candidate_stem: partnerContainsStem,
     adjacent: rec.adjacent,
     stem_lead: rec.stem_lead,
+    stem_lead_pillars: rec.stem_lead_pillars,
+    stem_lead_only_day: rec.stem_lead_only_day,
     element_match: rec.element_match,
     core_is_zhong: rec.core_is_zhong,
     formal_anchor_pass: rec.strict_pass,
@@ -172,6 +177,7 @@ const summary = {
   total: records.length,
   formal_anchor_pass: countBy(records, r => r.formal_anchor_pass),
   semantic_anchor_pass: countBy(records, r => r.semantic_anchor_pass),
+  stem_lead_only_day: countBy(records, r => r.stem_lead_only_day),
   decisions: {
     remove_half_bind: countBy(records, r => r.manual_decision === 'remove_half_bind'),
     remove_cross_layer_half_bind: countBy(records, r => r.manual_decision === 'remove_cross_layer_half_bind'),
@@ -196,11 +202,13 @@ const summary = {
 const DATASET_CN = { dev: '开发集', holdout: '留出集' };
 const mdRows = records.map(r => `| ${r.idx} | ${r.name} | ${r.pillars} | ${DATASET_CN[r.dataset]} | ${r.group} | ${r.stem}${r.element}/${r.ten_god} | ${r.combo} ${r.core_branch}-${r.partner_branch} | ${r.qualified_support_count} 派 | ${r.against_fuyi ? '反向' : '—'} | ${r.baseline_points}→${r.guarded_points} | ${r.manual_decision} | ${r.verdict.slice(0, 48)} |`);
 const fuyiByGroupTxt = Object.entries(summary.against_fuyi.by_group).filter(([, n]) => n > 0).map(([g, n]) => `${g} ${n}`).join('、');
+const onlyDayTxt = records.filter(r => r.stem_lead_only_day).map(r => `${r.name}（${r.pillars}，${r.group}${r.stem}${r.element}）`).join('、');
 const md = `# R18 40 条窄形式半合记录人工复核
 
 ## 复核结论
 
 - 形式锚点通过 **${summary.formal_anchor_pass}** 条；古籍语义“合绊留支”锚点通过 **${summary.semantic_anchor_pass}** 条。
+- 化神透干口径为四柱天干（含日主）；其中仅由日主天干单独领出 **${summary.stem_lead_only_day}** 条：${onlyDayTxt || '无'}。若把日主排除在“化神透干”之外，形式通过会由 ${summary.formal_anchor_pass} 条降至 ${summary.formal_anchor_pass - summary.stem_lead_only_day} 条，但语义绊根通过仍为 ${summary.semantic_anchor_pass} 条，不改变“全部移除半合绊根”的复核结论。
 - 建议移除半三合绊根：**${summary.decisions.remove_half_bind + summary.decisions.remove_cross_layer_half_bind}** 条；建议保留 **${summary.decisions.retain}** 条。
 - 跨层记录共 **${summary.by_category.stem_he + summary.by_category.controller}** 条：既有天干五合/控制器克损保留，仅移除半合叠加；其中天干五合 **${summary.by_category.stem_he}** 条、控制器 **${summary.by_category.controller}** 条。
 - 样本来源：开发集 **${summary.by_dataset.dev}** 条、留出集 **${summary.by_dataset.holdout}** 条。

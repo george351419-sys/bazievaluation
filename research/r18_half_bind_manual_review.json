@@ -9,6 +9,7 @@
     "total": 40,
     "formal_anchor_pass": 40,
     "semantic_anchor_pass": 0,
+    "stem_lead_only_day": 4,
     "decisions": {
       "remove_half_bind": 32,
       "remove_cross_layer_half_bind": 8,
@@ -84,6 +85,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -135,6 +140,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -186,6 +195,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -238,6 +251,10 @@
       "partner_contains_candidate_stem": true,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "day"
+      ],
+      "stem_lead_only_day": true,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -249,7 +266,7 @@
       "removed_half_bind_points": 0.5,
       "retained_half_bind_points": 0,
       "manual_decision": "remove_half_bind",
-      "manual_reason": "形式锚点已满足：两支相贴、化神透干、半合五行与候选一致。合作伙伴藏干为 己辛癸，含候选同干 辛，属直接同气扶根；未见合而不化、贪恋留支或根被牵向异党的古籍证据。无既有跨层损伤；半合不构成独立根气轻损。该候选现有合格支持为 1 派（扶抑），会局总体是扶根而非拔根。",
+      "manual_reason": "化神透干由日主天干单独领出（四柱天干含日干口径）。合作伙伴藏干为 己辛癸，含候选同干 辛，属直接同气扶根；未见合而不化、贪恋留支或根被牵向异党的古籍证据。无既有跨层损伤；半合不构成独立根气轻损。该候选现有合格支持为 1 派（扶抑），会局总体是扶根而非拔根。",
       "source": "滴天髓",
       "case_category": "词林",
       "verdict": "财临旺地官遇长生，印绶通根，发甲入词林",
@@ -289,6 +306,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -339,6 +360,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -390,6 +415,10 @@
       "partner_contains_candidate_stem": true,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -441,6 +470,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -495,6 +528,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -550,6 +587,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -601,6 +642,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -650,6 +695,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -701,6 +750,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -753,6 +807,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -804,6 +863,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -856,6 +920,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "month"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -904,6 +973,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month",
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -953,6 +1027,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month",
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1003,6 +1082,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1053,6 +1136,10 @@
       "partner_contains_candidate_stem": true,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1103,6 +1190,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "day"
+      ],
+      "stem_lead_only_day": true,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1114,7 +1205,7 @@
       "removed_half_bind_points": 0.5,
       "retained_half_bind_points": 0,
       "manual_decision": "remove_half_bind",
-      "manual_reason": "形式锚点已满足：两支相贴、化神透干、半合五行与候选一致。合作伙伴藏干为 丙戊庚；未见候选同干，也未见其藏干直接形成异党拔根或喜用被合住的证据，本案更像同党会局/扶根，未见合而不化、贪恋留支或根被牵向异党的古籍证据。无既有跨层损伤；半合不构成独立根气轻损。该候选现有合格支持为 1 派（扶抑），会局总体是扶根而非拔根。",
+      "manual_reason": "化神透干由日主天干单独领出（四柱天干含日干口径）。合作伙伴藏干为 丙戊庚；未见候选同干，也未见其藏干直接形成异党拔根或喜用被合住的证据，本案更像同党会局/扶根，未见合而不化、贪恋留支或根被牵向异党的古籍证据。无既有跨层损伤；半合不构成独立根气轻损。该候选现有合格支持为 1 派（扶抑），会局总体是扶根而非拔根。",
       "source": "神峰通考",
       "case_category": "富命",
       "verdict": "金火相停时上官星之格，庚金身旺透官星；大源杨洪六公富命",
@@ -1153,6 +1244,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "day"
+      ],
+      "stem_lead_only_day": true,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1164,7 +1259,7 @@
       "removed_half_bind_points": 0.5,
       "retained_half_bind_points": 0,
       "manual_decision": "remove_half_bind",
-      "manual_reason": "形式锚点已满足：两支相贴、化神透干、半合五行与候选一致。合作伙伴藏干为 丙戊庚；未见候选同干，也未见其藏干直接形成异党拔根或喜用被合住的证据，本案更像同党会局/扶根，未见合而不化、贪恋留支或根被牵向异党的古籍证据。无既有跨层损伤；半合不构成独立根气轻损。该候选现有合格支持为 1 派（扶抑），会局总体是扶根而非拔根。",
+      "manual_reason": "化神透干由日主天干单独领出（四柱天干含日干口径）。合作伙伴藏干为 丙戊庚；未见候选同干，也未见其藏干直接形成异党拔根或喜用被合住的证据，本案更像同党会局/扶根，未见合而不化、贪恋留支或根被牵向异党的古籍证据。无既有跨层损伤；半合不构成独立根气轻损。该候选现有合格支持为 1 派（扶抑），会局总体是扶根而非拔根。",
       "source": "子平真诠",
       "case_category": "尚书贵秀",
       "verdict": "金水食神而用煞，贵而且秀，金水伤官喜见官煞以调候；舒尚书命",
@@ -1201,6 +1296,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -1253,6 +1352,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "day"
+      ],
+      "stem_lead_only_day": true,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1264,7 +1367,7 @@
       "removed_half_bind_points": 0.5,
       "retained_half_bind_points": 0,
       "manual_decision": "remove_half_bind",
-      "manual_reason": "形式锚点已满足：两支相贴、化神透干、半合五行与候选一致。合作伙伴藏干为 丙戊庚；未见候选同干，也未见其藏干直接形成异党拔根或喜用被合住的证据，本案更像同党会局/扶根，未见合而不化、贪恋留支或根被牵向异党的古籍证据。无既有跨层损伤；半合不构成独立根气轻损。该候选现有合格支持为 1 派（扶抑），会局总体是扶根而非拔根。",
+      "manual_reason": "化神透干由日主天干单独领出（四柱天干含日干口径）。合作伙伴藏干为 丙戊庚；未见候选同干，也未见其藏干直接形成异党拔根或喜用被合住的证据，本案更像同党会局/扶根，未见合而不化、贪恋留支或根被牵向异党的古籍证据。无既有跨层损伤；半合不构成独立根气轻损。该候选现有合格支持为 1 派（扶抑），会局总体是扶根而非拔根。",
       "source": "子平真诠",
       "case_category": "台阁贵命",
       "verdict": "月令阳刃用官，重官不贵，妙在年上官星隔以己印，官生印印生身，专用时上官星，己土为救应之神，回翔台阁；朱古薇命造",
@@ -1302,6 +1405,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month",
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -1354,6 +1462,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -1405,6 +1517,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -1457,6 +1573,11 @@
       "partner_contains_candidate_stem": true,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "day"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1507,6 +1628,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1558,6 +1683,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "day"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1609,6 +1739,11 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "day"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1660,6 +1795,11 @@
       "partner_contains_candidate_stem": true,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "day"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1710,6 +1850,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1764,6 +1908,10 @@
       "partner_contains_candidate_stem": true,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1813,6 +1961,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -1862,6 +2014,12 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "month",
+        "day",
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1912,6 +2070,13 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year",
+        "month",
+        "day",
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": true,
       "formal_anchor_pass": true,
@@ -1961,6 +2126,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -2010,6 +2179,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "year"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
@@ -2059,6 +2232,10 @@
       "partner_contains_candidate_stem": false,
       "adjacent": true,
       "stem_lead": true,
+      "stem_lead_pillars": [
+        "hour"
+      ],
+      "stem_lead_only_day": false,
       "element_match": true,
       "core_is_zhong": false,
       "formal_anchor_pass": true,
