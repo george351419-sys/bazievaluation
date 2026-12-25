@@ -3042,6 +3042,13 @@
     "stem_lead_includes_day": 93,
     "stem_lead_only_day": 44,
     "strict_pass_only_day_lead": 4,
+    "strict_pass_no_day_lead": 36,
+    "by_proposal_no_day_lead": {
+      "retain_light": 28,
+      "retain_cross_layer": 8,
+      "remove_half_bind": 339,
+      "remove_cross_layer_half_bind": 28
+    },
     "element_match": 151,
     "core_is_zhong": 119,
     "combo_distribution": {
@@ -3110,6 +3117,28 @@
           "tier": 2,
           "n": 230,
           "mean": 61.21
+        },
+        {
+          "tier": 3,
+          "n": 138,
+          "mean": 59.68
+        }
+      ]
+    },
+    "narrow_no_day_lead": {
+      "n": 474,
+      "mean": 61.38,
+      "auc_high_vs_t3": 0.56,
+      "tier_means": [
+        {
+          "tier": 1,
+          "n": 106,
+          "mean": 63.95
+        },
+        {
+          "tier": 2,
+          "n": 230,
+          "mean": 61.22
         },
         {
           "tier": 3,
@@ -17386,6 +17415,28 @@
       ]
     },
     "narrow": {
+      "n": 120,
+      "mean": 60.31,
+      "auc_high_vs_t3": 0.572,
+      "tier_means": [
+        {
+          "tier": 1,
+          "n": 13,
+          "mean": 66.58
+        },
+        {
+          "tier": 2,
+          "n": 65,
+          "mean": 60.59
+        },
+        {
+          "tier": 3,
+          "n": 42,
+          "mean": 57.93
+        }
+      ]
+    },
+    "narrow_no_day_lead": {
       "n": 120,
       "mean": 60.31,
       "auc_high_vs_t3": 0.572,
