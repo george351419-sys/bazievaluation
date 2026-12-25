@@ -1216,3 +1216,12 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **字段命名统一**：锚点 JSON 的 `narrow_no_day_lead` 更名为 `narrow_excluding_day_only_lead`；新审计敏感性字段统一为 `formal_pass_current_scope` / `formal_pass_excluding_day_only_lead`、`narrow_simulation_current_scope` / `narrow_simulation_excluding_day_only_lead`，避免被误读为“完全不看日主天干”；记录级数值不变。
 - **交付 README 同步**：加入最终建议合并效果与第七十三轮修正说明，文件清单更新新字段名。
 - **边界与验证**：未改引擎，`halfBind` 默认关闭，R12 仍为 `used_in_total=false` 影子诊断，legacy 正式总分链路未切换。重新生成 anchor/manual/新审计 JSON 与 MD，指标与记录级结果不变；111 项引擎测试、474 例开发集回归、120 例留出集、数据完整性、锚点池、类型契约、类型检查、生产构建与 E2E 冒烟通过。
+
+## 第七十四轮：R18 文档口径三查
+
+> 复核主审计说明前后文与 README 时，发现人工复核前的过渡表述仍可能被误读为最终保留，README 的开发日志轮次范围也停留在第七十二轮。本轮只修文档口径，不改脚本数据与引擎。
+
+- **前文过渡口径补齐**：403 节“跨层叠加是否保留”与“无既有损伤 367 条”两处补注人工语义复核结果——形式通过的 2 条天干五合跨层、32 条无既有损伤新增轻损亦未通过语义复核，因此最终 16 条跨层均不保留半合叠加、367 条无既有损伤均不记半合轻损。
+- **下一步建议更新**：由“暂不落地开关；若重建…”改为“暂不启用半合绊根开关：403 条均建议移除，落地等同默认关闭、无增量”，并保留未来金标样本重评条件与非日主天干领出口径。
+- **README 同步**：开发日志范围由第六十六至七十二轮更新为第六十六至七十三轮，补第七十三轮自查摘要。
+- **边界与验证**：未改引擎，`halfBind` 默认关闭，R12 仍为 `used_in_total=false` 影子诊断，legacy 正式总分链路未切换；记录级审计结果与指标不变。111 项引擎测试、474 例开发集回归、120 例留出集、数据完整性、锚点池、类型契约、类型检查、生产构建与 E2E 冒烟通过。
