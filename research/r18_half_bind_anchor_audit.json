@@ -3126,7 +3126,7 @@
         }
       ]
     },
-    "narrow_no_day_lead": {
+    "narrow_excluding_day_only_lead": {
       "n": 474,
       "mean": 61.38,
       "auc_high_vs_t3": 0.56,
@@ -17437,7 +17437,7 @@
         }
       ]
     },
-    "narrow_no_day_lead": {
+    "narrow_excluding_day_only_lead": {
       "n": 120,
       "mean": 60.31,
       "auc_high_vs_t3": 0.572,

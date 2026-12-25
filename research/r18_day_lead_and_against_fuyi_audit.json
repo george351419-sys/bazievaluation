@@ -34,16 +34,16 @@
     },
     "sensitivity": {
       "interpretation": "形式锚点敏感性：retain_* 仅表示窄口径影子模拟中保留半合轻损；人工语义复核 40 条全部建议移除半合绊根，不因形式口径变化。",
-      "formal_pass_with_day_lead": 40,
-      "formal_pass_without_day_lead": 36,
+      "formal_pass_current_scope": 40,
+      "formal_pass_excluding_day_only_lead": 36,
       "removed_from_formal_pass": 4,
-      "narrow_simulation_with_day_lead": {
+      "narrow_simulation_current_scope": {
         "retain_light": 32,
         "retain_cross_layer": 8,
         "remove_half_bind": 335,
         "remove_cross_layer_half_bind": 28
       },
-      "narrow_simulation_without_day_lead": {
+      "narrow_simulation_excluding_day_only_lead": {
         "retain_light": 28,
         "retain_cross_layer": 8,
         "remove_half_bind": 339,
@@ -54,8 +54,59 @@
         "remove": 40,
         "note": "人工语义复核独立于形式锚点口径；40 条语义绊根通过 0，全部建议移除半合绊根。"
       },
+      "final_recommendation_effect": {
+        "note": "人工语义复核建议移除全部 40 条半合，叠加未通过形式锚点的 363 条，全部半合改分均移除；若落地，halfBind 变体等同默认关闭，评分回到基线。",
+        "changed_records": 403,
+        "half_bind_effective": false,
+        "baseline": {
+          "dev": {
+            "n": 474,
+            "mean": 61.42,
+            "auc_high_vs_t3": 0.559,
+            "tier_means": [
+              {
+                "tier": 1,
+                "n": 106,
+                "mean": 63.97
+              },
+              {
+                "tier": 2,
+                "n": 230,
+                "mean": 61.25
+              },
+              {
+                "tier": 3,
+                "n": 138,
+                "mean": 59.73
+              }
+            ]
+          },
+          "holdout": {
+            "n": 120,
+            "mean": 60.36,
+            "auc_high_vs_t3": 0.572,
+            "tier_means": [
+              {
+                "tier": 1,
+                "n": 13,
+                "mean": 66.59
+              },
+              {
+                "tier": 2,
+                "n": 65,
+                "mean": 60.65
+              },
+              {
+                "tier": 3,
+                "n": 42,
+                "mean": 57.98
+              }
+            ]
+          }
+        }
+      },
       "metrics": {
-        "narrow_with_day_lead": {
+        "narrow_current_scope": {
           "dev": {
             "n": 474,
             "mean": 61.38,
@@ -101,7 +152,7 @@
             ]
           }
         },
-        "narrow_without_day_lead": {
+        "narrow_excluding_day_only_lead": {
           "dev": {
             "n": 474,
             "mean": 61.38,

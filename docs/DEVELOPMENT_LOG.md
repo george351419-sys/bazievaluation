@@ -1194,7 +1194,7 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **裁定**：现行审计保留“四柱天干含日主”的 40 条形式通过口径不变；未来若重建独立窄口径开关，化神透干应要求至少一柱非日主天干透出，排除 `stem_lead_only_day`。
 - **敏感性**：排除后形式通过 40→36，保留 32→28、移除 335→339，跨层 8/28 不变；窄口径开发集均值 61.38 不变、AUC 0.559→0.560（+0.001）、T2 均值 61.21→61.22；留出集 60.31 / 0.572 不变；语义绊根通过仍为 0。
 - **忌神成势观察池**：16 条（14 个命例；开发集 11、留出集 5；相神 10、调候 6、扶抑 0；new_only 13、stem_he 2、controller 1）全部保有格局/调候合格支持（1 派 12、2 派 4），半合五行均与候选一致，透干 9 条、根气 ≥0.80 的 11 条、候选即日主本干 2 条。本轮不新增扣分、不作喜用根损；成势规则待用户拍板后另案校准。
-- **产物**：新增 `research/r18_day_lead_and_against_fuyi_audit.js/.json/.md`；锚点审计新增 `narrow_no_day_lead` 指标与 `by_formal_pass_excluding_day_only` 汇总；主审计说明同步第五轮复核。
+- **产物**：新增 `research/r18_day_lead_and_against_fuyi_audit.js/.json/.md`；锚点审计新增 `narrow_excluding_day_only_lead` 指标（当时名为 `narrow_no_day_lead`，第七十三轮更名为前者）与 `by_formal_pass_excluding_day_only` 汇总；主审计说明同步第五轮复核。
 - **边界与验证**：`halfBind` 继续默认关闭，R12 仍为 `used_in_total=false` 影子诊断，legacy 正式总分链路未切换。111 项引擎测试、474 例开发集回归、120 例留出集、数据完整性、锚点池、类型契约、类型检查、生产构建与 E2E 冒烟通过。
 
 ## 第七十二轮：第七十一轮交付自查修正
@@ -1205,4 +1205,14 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **口径拆分**：明确区分“形式锚点窄口径影子模拟”（保留半合轻损 32→28、移除 335→339）与“人工语义复核最终建议”（40 条全部移除半合绊根、保留 0）；主文档、审计 MD/JSON、交付 README 不再把影子模拟写成最终建议。锚点汇总字段重命名为 `by_formal_pass_excluding_day_only`，并附 `narrow_simulation_note`。
 - **展示修复**：新建审计 MD 与 40 条人工复核 MD 均取消判词截断，恢复完整判词；根气统一两位小数；观察池类别显示中文名称；补充观察池中 2 条天干五合跨层、1 条控制器克损跨层的既有层保留提醒，避免未来成势计分重复叠加。
 - **一致性护栏**：`r18_day_lead_and_against_fuyi_audit.js` 增加断言，校验人工复核 40 条与锚点形式通过 40 条记录级一一对应、仅日主领出 4 条集合一致、排除日主后的形式通过数自洽；输出指标改为从 JSON 动态读取，减少硬编码漂移。
+- **边界与验证**：未改引擎，`halfBind` 默认关闭，R12 仍为 `used_in_total=false` 影子诊断，legacy 正式总分链路未切换。重新生成 anchor/manual/新审计 JSON 与 MD，指标与记录级结果不变；111 项引擎测试、474 例开发集回归、120 例留出集、数据完整性、锚点池、类型契约、类型检查、生产构建与 E2E 冒烟通过。
+
+## 第七十三轮：R18 交付二次自查修正
+
+> 复核第七十二轮交付后，发现主审计说明边界条目仍停留在人工复核前的口径，且“最终建议全部移除”的合并效果未明确写回指标。本轮只修审计与文档，不改引擎。
+
+- **过期边界修正**：主审计说明原写“335 条未通过形式锚点记录与 28 条跨层叠加的移除建议尚未写入正式引擎规则”，漏掉 40 条形式通过但语义绊根通过 0 的记录；改为 403 条半合改分均建议移除（367 条无既有损伤记录移除半合轻损；36 条跨层记录仅移除半合叠加、既有损伤保留）。
+- **最终建议合并效果**：新增说明——若 403 条全部按建议移除，`halfBind` 变体等同默认关闭，评分回到基线（开发集 61.42 / 0.559，留出集 60.36 / 0.572）；写入新审计 JSON 的 `final_recommendation_effect` 字段与 MD 结论，提醒无新金标样本时不应启用该开关。
+- **字段命名统一**：锚点 JSON 的 `narrow_no_day_lead` 更名为 `narrow_excluding_day_only_lead`；新审计敏感性字段统一为 `formal_pass_current_scope` / `formal_pass_excluding_day_only_lead`、`narrow_simulation_current_scope` / `narrow_simulation_excluding_day_only_lead`，避免被误读为“完全不看日主天干”；记录级数值不变。
+- **交付 README 同步**：加入最终建议合并效果与第七十三轮修正说明，文件清单更新新字段名。
 - **边界与验证**：未改引擎，`halfBind` 默认关闭，R12 仍为 `used_in_total=false` 影子诊断，legacy 正式总分链路未切换。重新生成 anchor/manual/新审计 JSON 与 MD，指标与记录级结果不变；111 项引擎测试、474 例开发集回归、120 例留出集、数据完整性、锚点池、类型契约、类型检查、生产构建与 E2E 冒烟通过。

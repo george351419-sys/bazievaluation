@@ -176,7 +176,7 @@ function caseShadow(cases, variant, variantRecords, dataset) {
     } else {
       // 窄口径为离线模拟：仅保留形式通过记录的半合轻损，其余回补 0.50；日主单独领出版本额外回补仅日主领出的记录。
       // 引擎未直接出分，按回补后的各组最高分重算，精度对齐引擎 1 位小数。
-      const excludeDayLead = variant === 'narrow_no_day_lead';
+      const excludeDayLead = variant === 'narrow_excluding_day_only_lead';
       const records = narrowCase(base, guarded, { excludeDayLead });
       const best = arr => arr.reduce((m, x) => Math.max(m, Number(x.quality_score) || 0), 0);
       const consistency = base.consistency_score;
@@ -196,11 +196,11 @@ function caseShadow(cases, variant, variantRecords, dataset) {
 const baselineDev = caseShadow(CASES, 'baseline', undefined, 'dev');
 const guardedDev = caseShadow(CASES, 'guarded', undefined, 'dev');
 const narrowDev = caseShadow(CASES, 'narrow', undefined, 'dev');
-const narrowNoDayLeadDev = caseShadow(CASES, 'narrow_no_day_lead', undefined, 'dev');
+const narrowNoDayLeadDev = caseShadow(CASES, 'narrow_excluding_day_only_lead', undefined, 'dev');
 const baselineHoldout = caseShadow(HOLDOUT_CASES, 'baseline', undefined, 'holdout');
 const guardedHoldout = caseShadow(HOLDOUT_CASES, 'guarded', undefined, 'holdout');
 const narrowHoldout = caseShadow(HOLDOUT_CASES, 'narrow', undefined, 'holdout');
-const narrowNoDayLeadHoldout = caseShadow(HOLDOUT_CASES, 'narrow_no_day_lead', undefined, 'holdout');
+const narrowNoDayLeadHoldout = caseShadow(HOLDOUT_CASES, 'narrow_excluding_day_only_lead', undefined, 'holdout');
 
 function countBy(records, pred) { return records.filter(pred).length; }
 function groupCounts(records) {
@@ -245,8 +245,8 @@ const result = {
     remove_cross_layer_half_bind: all.filter(r => r.proposed === 'remove_cross_layer_half_bind').slice(0, 20),
   },
   summary,
-  dev: { baseline: baselineDev, guarded: guardedDev, narrow: narrowDev, narrow_no_day_lead: narrowNoDayLeadDev, changed: dev, by_proposal: groupCounts(dev) },
-  holdout: { baseline: baselineHoldout, guarded: guardedHoldout, narrow: narrowHoldout, narrow_no_day_lead: narrowNoDayLeadHoldout, changed: holdout, by_proposal: groupCounts(holdout) },
+  dev: { baseline: baselineDev, guarded: guardedDev, narrow: narrowDev, narrow_excluding_day_only_lead: narrowNoDayLeadDev, changed: dev, by_proposal: groupCounts(dev) },
+  holdout: { baseline: baselineHoldout, guarded: guardedHoldout, narrow: narrowHoldout, narrow_excluding_day_only_lead: narrowNoDayLeadHoldout, changed: holdout, by_proposal: groupCounts(holdout) },
   records: all,
 };
 
@@ -254,7 +254,7 @@ const outPath = path.join(root, 'research/r18_half_bind_anchor_audit.json');
 fs.writeFileSync(outPath, JSON.stringify(result, null, 2));
 console.log(JSON.stringify({
   summary,
-  dev: { baseline: baselineDev, guarded: guardedDev, narrow: narrowDev, narrow_no_day_lead: narrowNoDayLeadDev },
-  holdout: { baseline: baselineHoldout, guarded: guardedHoldout, narrow: narrowHoldout, narrow_no_day_lead: narrowNoDayLeadHoldout },
+  dev: { baseline: baselineDev, guarded: guardedDev, narrow: narrowDev, narrow_excluding_day_only_lead: narrowNoDayLeadDev },
+  holdout: { baseline: baselineHoldout, guarded: guardedHoldout, narrow: narrowHoldout, narrow_excluding_day_only_lead: narrowNoDayLeadHoldout },
   json: outPath,
 }, null, 2));

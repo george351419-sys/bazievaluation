@@ -103,43 +103,53 @@ const dayLeadSummary = {
 // 口径敏感性：若未来窄口径开关要求“至少一柱非日主天干领出化神”，形式通过面由 40 降为 36。
 // 注意：by_formal_pass_excluding_day_only / by_proposal 中的 retain_* 是窄口径影子模拟分类，
 // 不是人工语义复核后的最终保留建议；人工复核 40 条全部建议移除半合绊根。
-const formalWithDayLeadBySimulation = anchor.summary.by_proposal;
-const formalWithoutDayLeadBySimulation = anchor.summary.by_formal_pass_excluding_day_only;
+const currentSimulation = anchor.summary.by_proposal;
+const excludingDayOnlySimulation = anchor.summary.by_formal_pass_excluding_day_only;
 const manualKeep = records.filter(r => String(r.manual_decision).startsWith('retain')).length;
+const allChangedRecords = anchor.summary.by_proposal.retain_light + anchor.summary.by_proposal.retain_cross_layer
+  + anchor.summary.by_proposal.remove_half_bind + anchor.summary.by_proposal.remove_cross_layer_half_bind;
 const sensitivity = {
   interpretation: '形式锚点敏感性：retain_* 仅表示窄口径影子模拟中保留半合轻损；人工语义复核 40 条全部建议移除半合绊根，不因形式口径变化。',
-  formal_pass_with_day_lead: anchor.summary.strict_pass,
-  formal_pass_without_day_lead: anchor.summary.strict_pass_excluding_day_only,
+  formal_pass_current_scope: anchor.summary.strict_pass,
+  formal_pass_excluding_day_only_lead: anchor.summary.strict_pass_excluding_day_only,
   removed_from_formal_pass: anchor.summary.strict_pass_only_day_lead,
-  narrow_simulation_with_day_lead: formalWithDayLeadBySimulation,
-  narrow_simulation_without_day_lead: formalWithoutDayLeadBySimulation,
+  narrow_simulation_current_scope: currentSimulation,
+  narrow_simulation_excluding_day_only_lead: excludingDayOnlySimulation,
   manual_semantic_final: {
     keep: manualKeep,
     remove: records.length - manualKeep,
     note: '人工语义复核独立于形式锚点口径；40 条语义绊根通过 0，全部建议移除半合绊根。',
   },
+  final_recommendation_effect: {
+    note: '人工语义复核建议移除全部 40 条半合，叠加未通过形式锚点的 363 条，全部半合改分均移除；若落地，halfBind 变体等同默认关闭，评分回到基线。',
+    changed_records: allChangedRecords,
+    half_bind_effective: false,
+    baseline: { dev: anchor.dev.baseline, holdout: anchor.holdout.baseline },
+  },
   metrics: {
-    narrow_with_day_lead: {
+    narrow_current_scope: {
       dev: anchor.dev.narrow,
       holdout: anchor.holdout.narrow,
     },
-    narrow_without_day_lead: {
-      dev: anchor.dev.narrow_no_day_lead,
-      holdout: anchor.holdout.narrow_no_day_lead,
+    narrow_excluding_day_only_lead: {
+      dev: anchor.dev.narrow_excluding_day_only_lead,
+      holdout: anchor.holdout.narrow_excluding_day_only_lead,
     },
   },
   delta: {
-    dev_mean: Math.round((anchor.dev.narrow_no_day_lead.mean - anchor.dev.narrow.mean) * 100) / 100,
-    dev_auc: Math.round((anchor.dev.narrow_no_day_lead.auc_high_vs_t3 - anchor.dev.narrow.auc_high_vs_t3) * 1000) / 1000,
-    holdout_mean: Math.round((anchor.holdout.narrow_no_day_lead.mean - anchor.holdout.narrow.mean) * 100) / 100,
-    holdout_auc: Math.round((anchor.holdout.narrow_no_day_lead.auc_high_vs_t3 - anchor.holdout.narrow.auc_high_vs_t3) * 1000) / 1000,
+    dev_mean: Math.round((anchor.dev.narrow_excluding_day_only_lead.mean - anchor.dev.narrow.mean) * 100) / 100,
+    dev_auc: Math.round((anchor.dev.narrow_excluding_day_only_lead.auc_high_vs_t3 - anchor.dev.narrow.auc_high_vs_t3) * 1000) / 1000,
+    holdout_mean: Math.round((anchor.holdout.narrow_excluding_day_only_lead.mean - anchor.holdout.narrow.mean) * 100) / 100,
+    holdout_auc: Math.round((anchor.holdout.narrow_excluding_day_only_lead.auc_high_vs_t3 - anchor.holdout.narrow.auc_high_vs_t3) * 1000) / 1000,
   },
 };
 
-const devN = sensitivity.metrics.narrow_with_day_lead.dev;
-const devE = sensitivity.metrics.narrow_without_day_lead.dev;
-const holdN = sensitivity.metrics.narrow_with_day_lead.holdout;
-const holdE = sensitivity.metrics.narrow_without_day_lead.holdout;
+const devN = sensitivity.metrics.narrow_current_scope.dev;
+const devE = sensitivity.metrics.narrow_excluding_day_only_lead.dev;
+const holdN = sensitivity.metrics.narrow_current_scope.holdout;
+const holdE = sensitivity.metrics.narrow_excluding_day_only_lead.holdout;
+const baseDev = sensitivity.final_recommendation_effect.baseline.dev;
+const baseHold = sensitivity.final_recommendation_effect.baseline.holdout;
 
 const decision = {
   current_audit_scope: '现行锚点审计仍按“四柱天干含日主”口径记录 40 条形式通过，历史 403/40 条结果不追溯改写。',
@@ -147,7 +157,7 @@ const decision = {
   rationale: [
     '4 条均为庚/辛金日主自领同党金半合（酉-丑或酉-巳），半合五行与日主、候选五行一致，属日主自根得同气，不是异党化神领出。',
     '4 条均为扶抑组、仅扶抑合格支持、扶抑反向为否，属于同党扶根方向，不是喜用被合住或根被牵向异党，不能作为独立绊根扣分的依据。',
-    `排除日主单独领出后，形式通过 ${sensitivity.formal_pass_with_day_lead}→${sensitivity.formal_pass_without_day_lead}，窄口径开发集 AUC ${devN.auc_high_vs_t3.toFixed(3)}→${devE.auc_high_vs_t3.toFixed(3)}、均值不变，留出集均值与 AUC 均不变；语义绊根通过仍为 0。`,
+    `排除日主单独领出后，形式通过 ${sensitivity.formal_pass_current_scope}→${sensitivity.formal_pass_excluding_day_only_lead}，窄口径开发集 AUC ${devN.auc_high_vs_t3.toFixed(3)}→${devE.auc_high_vs_t3.toFixed(3)}、均值不变，留出集均值与 AUC 均不变；语义绊根通过仍为 0。`,
   ],
   engine_change: 'none：halfBind 继续默认关闭，未新增窄口径开关。',
 };
@@ -228,8 +238,8 @@ const result = {
 
 function table(rows) { return rows.join('\n'); }
 const CAT_CN = { new_only: '无既有损伤新增轻损', stem_he: '天干五合跨层', controller: '控制器克损跨层' };
-const simWith = sensitivity.narrow_simulation_with_day_lead;
-const simWithout = sensitivity.narrow_simulation_without_day_lead;
+const simWith = sensitivity.narrow_simulation_current_scope;
+const simWithout = sensitivity.narrow_simulation_excluding_day_only_lead;
 const dayLeadMd = table(dayLeadDetail.map(r => `| ${r.name} | ${r.pillars} | ${DATASET_CN[r.dataset]} | ${r.group} | ${r.stem}${r.element}/${r.ten_god} | ${r.visible ? '透干' : '藏支'} 根气${Number(r.root).toFixed(2)} | ${r.combo} ${r.core_branch}-${r.partner_branch} | ${r.day_master}${r.day_master_element} | ${r.candidate_is_day_master ? '是' : '否'} | ${r.baseline_points}→${r.guarded_points} | ${r.verdict} |`));
 const fuyiMd = table(againstFuyiDetail.map(r => `| ${r.name} | ${r.pillars} | ${DATASET_CN[r.dataset]} | ${r.group} | ${r.stem}${r.element}/${r.ten_god} | ${r.visible ? '透干' : '藏支'} 根气${Number(r.root).toFixed(2)} | ${r.combo} ${r.core_branch}-${r.partner_branch} | ${r.qualified_support_cn} | ${CAT_CN[r.category] || r.category} | ${r.baseline_points}→${r.guarded_points} |`));
 const md = `# R18 仅日主领出化神与扶抑反向观察审计
@@ -238,8 +248,9 @@ const md = `# R18 仅日主领出化神与扶抑反向观察审计
 
 - 仅由日主天干单独领出化神的形式通过记录：**${dayLeadSummary.count}** 条，全部为开发集、扶抑组、无既有损伤新增轻损（new_only）。
 - ${dayLeadSummary.count} 条均为庚/辛金日主自领同党金半合（酉-丑或酉-巳）：半合五行与日主、候选五行一致；候选为日主本干 ${dayLeadSummary.candidate_is_day_master} 条，其余 ${dayLeadSummary.count - dayLeadSummary.candidate_is_day_master} 条为同日主五行的比劫。
-- **现行审计口径保留 ${sensitivity.formal_pass_with_day_lead} 条形式通过不变**；未来若重建独立窄口径半合绊根开关，建议化神透干要求“至少一柱非日主天干透出”，即排除这 ${sensitivity.removed_from_formal_pass} 条：形式通过 ${sensitivity.formal_pass_with_day_lead}→${sensitivity.formal_pass_without_day_lead}。仅按形式锚点做窄口径影子模拟，保留半合轻损 ${simWith.retain_light}→${simWithout.retain_light}、移除半合轻损 ${simWith.remove_half_bind}→${simWithout.remove_half_bind}；跨层模拟保留/移除 ${simWith.retain_cross_layer}→${simWithout.retain_cross_layer} / ${simWith.remove_cross_layer_half_bind}→${simWithout.remove_cross_layer_half_bind}。**人工语义复核最终建议不随该敏感性变化：${records.length} 条全部移除半合绊根、保留 ${sensitivity.manual_semantic_final.keep} 条。**
+- **现行审计口径保留 ${sensitivity.formal_pass_current_scope} 条形式通过不变**；未来若重建独立窄口径半合绊根开关，建议化神透干要求“至少一柱非日主天干透出”，即排除这 ${sensitivity.removed_from_formal_pass} 条：形式通过 ${sensitivity.formal_pass_current_scope}→${sensitivity.formal_pass_excluding_day_only_lead}。仅按形式锚点做窄口径影子模拟，保留半合轻损 ${simWith.retain_light}→${simWithout.retain_light}、移除半合轻损 ${simWith.remove_half_bind}→${simWithout.remove_half_bind}；跨层模拟保留/移除 ${simWith.retain_cross_layer}→${simWithout.retain_cross_layer} / ${simWith.remove_cross_layer_half_bind}→${simWithout.remove_cross_layer_half_bind}。**人工语义复核最终建议不随该敏感性变化：${records.length} 条全部移除半合绊根、保留 ${sensitivity.manual_semantic_final.keep} 条。**
 - 口径敏感性：排除日主单独领出后，窄口径开发集均值 ${devN.mean.toFixed(2)}→${devE.mean.toFixed(2)}、AUC ${devN.auc_high_vs_t3.toFixed(3)}→${devE.auc_high_vs_t3.toFixed(3)}，留出集均值 ${holdN.mean.toFixed(2)}→${holdE.mean.toFixed(2)}、AUC ${holdN.auc_high_vs_t3.toFixed(3)}→${holdE.auc_high_vs_t3.toFixed(3)}；语义绊根通过仍为 0 条。
+- **最终建议合并效果**：363 条形式未通过记录已建议移除半合，人工语义复核对 40 条也判定通过 0、全部移除；若 ${sensitivity.final_recommendation_effect.changed_records} 条半合改分全部按建议移除，halfBind 变体等同默认关闭，评分回到基线（开发集 ${baseDev.mean.toFixed(2)} / ${baseDev.auc_high_vs_t3.toFixed(3)}，留出集 ${baseHold.mean.toFixed(2)} / ${baseHold.auc_high_vs_t3.toFixed(3)}）。
 - 扶抑反向记录：**${againstFuyiSummary.total}** 条（${againstFuyiSummary.distinct_cases} 个命例），相神 ${againstFuyiSummary.by_group.相神}、调候 ${againstFuyiSummary.by_group.调候}、扶抑 ${againstFuyiSummary.by_group.扶抑}；全部保有格局/调候合格支持，全部半合五行与候选一致。本轮列为“忌神成势”观察池，不新增扣分，也不作喜用根损。
 
 ## 一、仅由日主天干领出化神的 ${dayLeadSummary.count} 条记录
@@ -252,7 +263,7 @@ ${dayLeadMd}
 
 - **为什么保留在现行形式通过名单**：四柱天干含日主时，化神确实在天干透出，形式上满足“天干领出”；历史 403/40 条结果保持一致。
 - **为什么未来窄口径不应把它们当独立绊根**：${dayLeadSummary.count} 条都是日主自身五行的同党半合（庚/辛日主，酉-丑或酉-巳合金），属于日主自根得同气，合局方向是扶根而非把根牵向异党；且均扶抑反向为否、仅扶抑合格支持，属于同党扶根方向，不是喜用被合住或根被牵向异党。
-- **敏感性**：排除日主单独领出后，形式通过由 ${sensitivity.formal_pass_with_day_lead} 条降为 ${sensitivity.formal_pass_without_day_lead} 条；窄口径影子模拟中保留半合轻损由 ${simWith.retain_light} 降为 ${simWithout.retain_light}，移除半合轻损由 ${simWith.remove_half_bind} 升为 ${simWithout.remove_half_bind}；跨层模拟保留与移除不变（${simWithout.retain_cross_layer} / ${simWithout.remove_cross_layer_half_bind}）。上述仅为形式锚点影子模拟，**不等于最终建议**：人工语义复核结论仍是 ${records.length} 条全部移除半合绊根。窄口径开发集 AUC 由 ${devN.auc_high_vs_t3.toFixed(3)} 变为 ${devE.auc_high_vs_t3.toFixed(3)}（+${sensitivity.delta.dev_auc.toFixed(3)}），均值不变；留出集不变。
+- **敏感性**：排除日主单独领出后，形式通过由 ${sensitivity.formal_pass_current_scope} 条降为 ${sensitivity.formal_pass_excluding_day_only_lead} 条；窄口径影子模拟中保留半合轻损由 ${simWith.retain_light} 降为 ${simWithout.retain_light}，移除半合轻损由 ${simWith.remove_half_bind} 升为 ${simWithout.remove_half_bind}；跨层模拟保留与移除不变（${simWithout.retain_cross_layer} / ${simWithout.remove_cross_layer_half_bind}）。上述仅为形式锚点影子模拟，**不等于最终建议**：人工语义复核结论仍是 ${records.length} 条全部移除半合绊根。窄口径开发集 AUC 由 ${devN.auc_high_vs_t3.toFixed(3)} 变为 ${devE.auc_high_vs_t3.toFixed(3)}（+${sensitivity.delta.dev_auc.toFixed(3)}），均值不变；留出集不变。
 - **引擎**：本轮不改引擎；\`halfBind\` 继续默认关闭，未新增窄口径开关。
 
 ## 二、${againstFuyiSummary.total} 条扶抑反向记录：忌神成势观察池
@@ -269,6 +280,7 @@ ${observation.points.map(p => `- ${p}`).join('\n')}
 
 - \`halfBind\` 默认关闭；R12 仍为 \`used_in_total=false\` 影子诊断，legacy 4.1/4.2/4.3/4.4 正式总分链路未切换。
 - 本报告只做离线裁定与观察池整理，不改变 ${records.length} 条人工复核“全部移除半合绊根”的结论，不新增忌神成势扣分。
+- 若按最终建议移除全部 ${sensitivity.final_recommendation_effect.changed_records} 条半合改分，halfBind 变体没有实际增量效果，等同回到基线；因此后续没有金标样本时不应启用该开关。
 `;
 fs.writeFileSync(path.join(root, 'research/r18_day_lead_and_against_fuyi_audit.json'), JSON.stringify(result, null, 2));
 fs.writeFileSync(path.join(root, 'research/r18_day_lead_and_against_fuyi_audit.md'), md);
