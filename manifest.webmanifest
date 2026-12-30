@@ -1,16 +1,63 @@
 {
+  "id": "./",
   "name": "BaziEvaluation · 八字评分与剖腹产择时",
   "short_name": "八字评分",
   "description": "可解释、可测试、可复现的八字评分与剖腹产择时纯前端规则引擎。",
   "lang": "zh-CN",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#f4efe6",
   "theme_color": "#1a4d40",
+  "categories": ["lifestyle", "utilities"],
+  "prefer_related_applications": false,
+  "launch_handler": {"client_mode": "navigate-existing"},
   "icons": [
     {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml"}
+    {"src": "./icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshots/timing-wide.png",
+      "sizes": "1440x960",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "剖腹产择时：时辰评分与推荐"
+    },
+    {
+      "src": "./screenshots/bazi-wide.png",
+      "sizes": "1440x960",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "八字评分：分项依据与命盘摘要"
+    },
+    {
+      "src": "./screenshots/timing-narrow.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "移动端：剖腹产择时"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "剖腹产择时",
+      "short_name": "择时",
+      "description": "按真太阳时比较日期范围内的时辰评分",
+      "url": "./index.html#timing",
+      "icons": [{"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"}]
+    },
+    {
+      "name": "八字评分",
+      "short_name": "八字评分",
+      "description": "输入出生时间或四柱查看喜用与格局",
+      "url": "./index.html#bazi",
+      "icons": [{"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"}]
+    }
   ]
 }

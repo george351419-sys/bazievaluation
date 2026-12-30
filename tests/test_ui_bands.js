@@ -127,7 +127,7 @@ for (const token of ['data-app-tab="timing"','data-app-tab="bazi"','id="baziForm
 for (const token of ['BAZI_HISTORY_KEY', 'renderBaziHistoryList', 'openBaziHistoryRecord', 'saveBaziRecord', 'normalizeBaziHistoryRecord']) {
   assert(src.includes(token), `八字历史记录缺少函数或存储键：${token}`);
 }
-assert(src.includes('<div class="top-actions">') && /<div class="top-actions">[\s\S]{0,500}id="bzHistoryBtn"[\s\S]{0,500}id="bzHistoryPop"/.test(src), '八字历史记录应改为顶部右上角按钮 + 下拉列表');
+assert(src.includes('<div class="top-actions">') && /<div class="top-actions">[\s\S]{0,1400}id="bzHistoryBtn"[\s\S]{0,500}id="bzHistoryPop"/.test(src), '八字历史记录应改为顶部右上角按钮 + 下拉列表');
 assert(src.includes('.top-history-btn{display:none') && src.includes('body[data-tab="bazi"] .top-history-btn{display:inline-flex}') && src.includes('.history-pop{position:absolute'), '历史记录按钮仅在八字页显示，并以浮层形式弹出');
 assert(!src.includes('<aside class="bz-side"') && !src.includes('id="bzHistoryCard"'), '旧右侧常驻历史栏应已移除');
 assert(src.includes('function recomputeBaziHistoryRecord') && src.includes('fresh = recomputeBaziHistoryRecord(rec)') && src.includes('let c = rec.candidate, failed = false;') && src.includes('scoreText(c)'), '历史列表与详情应按当前引擎实时重算，而不是显示保存时的旧快照分数');
@@ -182,26 +182,77 @@ for (const t of ['原局评分','岁运评分','结构补充','规则封顶','�
   assert(src.includes(t), `评分细则缺少条目：${t}`);
 }
 // PWA / 离线链路：图标资源存在，构建脚本复制 PNG，且应用源码与产物不残留外部字体依赖
-for (const [asset, size] of [['icon-192.png', 192], ['icon-512.png', 512]]) {
-  const iconPath = path.join(root, asset);
-  assert(fs.existsSync(iconPath), `PWA 图标缺失：${asset}`);
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+function pngSize(file, label){
+  assert(fs.existsSync(file), `${label || 'PNG'} 缺失：${file}`);
+  const buf = fs.readFileSync(file);
+  assert(buf.slice(0, 8).equals(PNG_MAGIC), `${label || file} 不是有效 PNG`);
+  return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+}
+const pwaPngs = [
+  ['icon-192.png', 192], ['icon-512.png', 512],
+  ['icon-maskable-192.png', 192], ['icon-maskable-512.png', 512],
+  ['apple-touch-icon.png', 180]
+];
+for (const [asset, size] of pwaPngs) {
+  const [w, h] = pngSize(path.join(root, asset), asset);
+  assert(w === size && h === size, `${asset} 实际尺寸应为 ${size}×${size}，当前 ${w}×${h}`);
   assert(buildPy.includes(asset), `build.py 未复制 ${asset}`);
-  const buf = fs.readFileSync(iconPath);
-  assert(buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), `${asset} 不是有效 PNG`);
-  assert(buf.readUInt32BE(16) === size && buf.readUInt32BE(20) === size, `${asset} 实际尺寸应为 ${size}×${size}`);
+  assert(fs.existsSync(path.join(root, 'site', asset)), `site/ 缺少 PWA 资源：${asset}`);
+}
+for (const token of [
+  'viewport-fit=cover', 'mobile-web-app-capable', 'apple-mobile-web-app-capable',
+  'apple-mobile-web-app-status-bar-style', 'apple-mobile-web-app-title',
+  'rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"',
+  'id="pwaInstallBtn"', 'id="pwaInstallModal"', 'id="pwaNotice"',
+  'window.addEventListener(\'beforeinstallprompt\'', 'window.addEventListener(\'appinstalled\'',
+  'display-mode: standalone', 'env(safe-area-inset-top)', 'env(safe-area-inset-bottom)',
+  "navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'})"
+]) {
+  assert(src.includes(token), `PWA 源码缺少关键能力：${token}`);
+  assert(built.includes(token), `PWA 构建产物缺少关键能力：${token}`);
 }
 assert(!src.includes('miaoda.feishu.cn') && !built.includes('miaoda.feishu.cn'), '应用不应残留外部字体域名');
 // Service Worker：应用外壳须网络优先（缓存优先会让已安装用户长期停留在旧 index.html），并清理旧版本缓存
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert(sw.includes('网络优先') && sw.includes('req.mode === \'navigate\''), 'Service Worker 页面导航应采用网络优先策略');
-assert(!/CACHE = 'bazi-evaluation-v1\.0\.[01]'/.test(sw), 'Service Worker 缓存版本需随发布更新，避免旧缓存滞留');
+assert(sw.includes("CACHE = 'bazi-evaluation-v1.1.0'") && !/CACHE = 'bazi-evaluation-v1\.0\.[01]'/.test(sw), 'Service Worker 缓存版本需随 PWA 改造升级并清理旧缓存');
+assert(sw.includes('navigationPreload') && sw.includes('event.preloadResponse'), 'Service Worker 应启用导航预加载并在导航请求中复用');
 assert(sw.includes("caches.delete(k)"), 'Service Worker 激活时应清理旧缓存');
 assert(sw.includes("resp.status !== 200"), 'Service Worker 不应缓存非 200 响应');
 assert(sw.includes('ignoreSearch: true'), 'Service Worker 离线匹配应忽略查询串，避免带参导航无法回退缓存');
 assert(sw.includes('status: 503') && !sw.includes('catch(() => caches.match(SHELL_FALLBACK))'), '静态资源离线失败不应回退为 index.html，应返回 503 文本响应');
 assert(sw.includes('event.waitUntil(') && sw.includes('cache.put(req, copy)'), 'Service Worker 回写缓存应通过 waitUntil 维持生命周期');
+for (const asset of ['icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png']) {
+  assert(sw.includes(asset), `Service Worker 预缓存清单缺少：${asset}`);
+}
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
-assert(manifest.icons && manifest.icons.length >= 2 && manifest.icons.every(i => !i.purpose || String(i.purpose).split(/\s+/).includes('any')), 'PWA 图标应声明 any；当前图标铺满画布未留安全区，不能声明 maskable');
+assert(manifest.id === './' && manifest.start_url === './index.html' && manifest.scope === './', 'manifest 缺稳定 id / start_url / scope');
+assert(manifest.display === 'standalone' && manifest.display_override.includes('standalone'), 'manifest 应声明 standalone 与 display_override');
+assert(manifest.shortcuts && manifest.shortcuts.length >= 2 && manifest.shortcuts.some(s => s.url.endsWith('#timing')) && manifest.shortcuts.some(s => s.url.endsWith('#bazi')), 'manifest 缺少择时 / 八字评分快捷方式');
+const anyIcons = manifest.icons.filter(i => String(i.purpose || 'any').split(/\s+/).includes('any'));
+const maskableIcons = manifest.icons.filter(i => String(i.purpose || '').split(/\s+/).includes('maskable'));
+for (const size of ['192x192', '512x512']) {
+  assert(anyIcons.some(i => i.sizes === size), `manifest 缺少 ${size} any 图标`);
+  assert(maskableIcons.some(i => i.sizes === size), `manifest 缺少 ${size} maskable 图标`);
+}
+for (const icon of manifest.icons) {
+  const iconPath = path.join(root, icon.src);
+  assert(fs.existsSync(iconPath), `manifest 图标文件不存在：${icon.src}`);
+  if (icon.sizes !== 'any') {
+    const [w, h] = pngSize(iconPath, icon.src);
+    assert(`${w}x${h}` === icon.sizes, `manifest 图标 ${icon.src} 声明 ${icon.sizes}，实际 ${w}x${h}`);
+  }
+}
+assert(manifest.screenshots && manifest.screenshots.length >= 2, 'manifest 缺少安装预览截图');
+assert(manifest.screenshots.some(s => s.form_factor === 'wide') && manifest.screenshots.some(s => s.form_factor === 'narrow'), 'manifest 截图应同时包含 wide 与 narrow');
+for (const shot of manifest.screenshots) {
+  const shotPath = path.join(root, shot.src);
+  const [w, h] = pngSize(shotPath, shot.src);
+  assert(`${w}x${h}` === shot.sizes, `manifest 截图 ${shot.src} 声明 ${shot.sizes}，实际 ${w}x${h}`);
+  assert(fs.existsSync(path.join(root, 'site', shot.src)), `site/ 缺少安装预览截图：${shot.src}`);
+}
+assert(buildPy.includes('screenshots_dir') && buildPy.includes('site / "screenshots"'), 'build.py 应随站点复制 screenshots/ 安装预览截图');
 
 // 第四十轮：有合先论合但冲刑害仍计并减半；病药/结构变化最低不设0、可为负
 assert(!src.includes('有合先论合不计') && !built.includes('有合先论合不计'), '不得残留“有合先论合不计冲刑害”旧文案');

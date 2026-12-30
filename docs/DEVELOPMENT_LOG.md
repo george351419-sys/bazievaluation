@@ -1233,3 +1233,14 @@ python3 /home/user/.doubao/agent_mode/workspace/.skills/html/scripts/shot.py ind
 - **README 同步**：开发日志范围更新为第六十六至七十四轮，并补第七十四轮摘要；结论区的第七十四轮说明保留。
 - **一致性复核**：再次核对 403 条锚点唯一性、40 条人工复核唯一性、仅日主领出 4 条与扶抑反向 16 条的集合对应关系，均一致；记录级审计结果与指标未变化。
 - **边界与验证**：未改引擎，`halfBind` 默认关闭，R12 仍为 `used_in_total=false` 影子诊断，legacy 正式总分链路未切换；111 项引擎测试、474 例开发集回归、120 例留出集、数据完整性、锚点池、类型契约、类型检查、生产构建与 E2E 冒烟通过。
+
+## 第七十六轮：PWA 桌面安装体验补齐
+
+> 目标：不打包原生 App，通过浏览器把网站安装到手机/电脑桌面，获得独立窗口、快捷入口与离线可用能力。本轮只改 PWA 外壳、界面与测试，不改评分引擎与正式算分口径。
+
+- **Manifest 补齐**：新增稳定 `id`、`display_override`、`categories`、`prefer_related_applications:false`、`launch_handler`；补充 maskable 192/512 图标；加入 2 张桌面宽屏与 1 张手机窄屏安装预览截图；提供「剖腹产择时」「八字评分」两个快捷方式（`#timing` / `#bazi`）。
+- **安装入口与提示**：顶栏新增「安装到桌面」按钮（窄屏显示「安装」），弹层按 iOS / Android / 桌面 / 微信分别给出指引；监听 `beforeinstallprompt`、`appinstalled` 与独立窗口模式；standalone 下隐藏安装按钮；新增离线、恢复联网、新版本刷新提示条与安全区适配。
+- **离线检测**：Service Worker 缓存升到 `bazi-evaluation-v1.1.0`，预缓存新图标并启用导航预加载；离线重载时用不经 SW 缓存的 `HEAD` 探针确认真实联网状态，避免仅依赖 `navigator.onLine` 在部分环境误判。
+- **资源与测试**：新增 `scripts/generate_pwa_icons.py`、`scripts/generate_pwa_screenshots.py`；`build.py` 将新图标与 `screenshots/` 复制到 `site/`；UI 单测与 Playwright E2E 扩充 manifest、安装弹层、快捷方式跳转、离线重载提示与恢复联网检查。
+- **验证结果**：111 项引擎测试、474 例开发集回归、120 例留出集、数据完整性、锚点池、类型契约、`npm run typecheck`、构建与 `npm run test:e2e` 全部通过。
+- **边界**：iOS Safari 不提供 `beforeinstallprompt`，安装需按弹层指引手动“添加到主屏幕”；仍为纯前端本地存储，无云端同步、无账号体系；未做原生推送与真机全机型手工验收。

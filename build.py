@@ -41,10 +41,19 @@ def main():
         shutil.rmtree(site)
     site.mkdir(exist_ok=True)
     shutil.copy2(out, site / "index.html")
-    for name in ["manifest.webmanifest", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "README.md"]:
+    pwa_assets = [
+        "manifest.webmanifest", "sw.js", "README.md",
+        "icon.svg", "icon-192.png", "icon-512.png",
+        "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png",
+    ]
+    for name in pwa_assets:
         src_file = ROOT / name
         if src_file.exists():
             shutil.copy2(src_file, site / name)
+    # PWA manifest 安装预览截图（宽屏 / 移动端）随静态站点一并发布
+    screenshots_dir = ROOT / "screenshots"
+    if screenshots_dir.exists():
+        shutil.copytree(screenshots_dir, site / "screenshots")
     # README 引用的根目录研究报告随静态站点一并发布，避免文档相对链接 404
     for markdown in ROOT.glob("*.md"):
         shutil.copy2(markdown, site / markdown.name)

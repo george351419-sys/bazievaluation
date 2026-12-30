@@ -393,9 +393,25 @@ def main():
             assert page.locator("#detailModal").is_visible(), "移动端 Top3 点击应打开详情"
             page.click(".modal-close")
 
-            # 8) PWA 清单与 Service Worker
+            # 8) PWA 清单、安装入口与 Service Worker
             manifest = page.evaluate("fetch('./manifest.webmanifest').then(r => r.json())")
-            assert manifest["short_name"] == "八字评分" and len(manifest["icons"]) >= 2
+            assert manifest["id"] == "./" and manifest["display"] == "standalone"
+            assert manifest["short_name"] == "八字评分" and len(manifest["icons"]) >= 4
+            assert sum(1 for i in manifest["icons"] if "maskable" in i.get("purpose", "")) >= 2, "manifest 应包含 maskable 图标"
+            assert len(manifest.get("shortcuts", [])) >= 2, "manifest 应包含择时 / 八字快捷方式"
+            for shot in manifest.get("screenshots", []):
+                shot_status = page.evaluate("u => fetch(u).then(r => r.status)", shot["src"])
+                assert shot_status == 200, f"安装预览截图无法访问：{shot['src']} ({shot_status})"
+            assert page.locator("#pwaInstallBtn").is_visible(), "普通浏览器下应显示安装到桌面入口"
+            page.click("#pwaInstallBtn")
+            page.wait_for_timeout(150)
+            assert page.locator("#pwaInstallModal").is_visible(), "点击安装入口应打开安装说明"
+            install_text = page.locator("#pwaInstallModal").inner_text()
+            assert "安装到桌面" in install_text and "数据仍只存在本机浏览器" in install_text
+            assert "安装步骤" in install_text or "安装" in install_text
+            page.click("#pwaInstallClose")
+            page.wait_for_timeout(100)
+            assert page.locator("#pwaInstallModal").is_hidden(), "关闭按钮应收起安装说明"
             assert page.evaluate("fetch('./sw.js').then(r => r.status)") == 200
             sw_ok = page.evaluate("navigator.serviceWorker ? navigator.serviceWorker.ready.then(r => !!r.active) : false")
             assert sw_ok, "Service Worker 应注册成功"
@@ -403,12 +419,28 @@ def main():
             page.wait_for_timeout(300)
             assert page.evaluate("!!(navigator.serviceWorker && navigator.serviceWorker.controller)"), "Service Worker 应接管页面"
             ctx.set_offline(True)
+            page.evaluate("window.dispatchEvent(new Event('offline'))")
+            page.wait_for_timeout(100)
+            assert page.locator("#pwaNotice").is_visible() and "当前离线" in page.locator("#pwaNotice").inner_text(), "断网时应显示离线可用提示"
             miss = page.evaluate("fetch('./not-cached-offline.png').then(r => r.status).catch(() => -1)")
             assert miss == 503, f"离线未缓存静态资源应返回 503 文本而非回退 HTML，实际 {miss}"
             page.reload(wait_until="load")
             page.wait_for_timeout(300)
             assert page.locator("#runBtn").count() == 1, "离线时页面导航应回退到缓存的应用外壳"
+            assert page.locator("#pwaNotice").is_visible() and "当前离线" in page.locator("#pwaNotice").inner_text(), "离线重载后应提示使用本机缓存"
             ctx.set_offline(False)
+            page.evaluate("window.dispatchEvent(new Event('online'))")
+            page.wait_for_timeout(100)
+            assert "网络已恢复" in page.locator("#pwaNotice").inner_text(), "恢复联网后应提示网络已恢复"
+            # 8a) manifest shortcuts 的 hash 入口应直达对应 Tab
+            sc_page = ctx.new_page()
+            sc_page.goto(f"{base}/index.html#bazi", wait_until="load")
+            sc_page.wait_for_timeout(500)
+            assert sc_page.evaluate("document.body.dataset.tab") == "bazi", "manifest 八字评分快捷方式应打开八字 Tab"
+            sc_page.goto(f"{base}/index.html#timing", wait_until="load")
+            sc_page.wait_for_timeout(300)
+            assert sc_page.evaluate("document.body.dataset.tab") == "timing", "manifest 择时快捷方式应打开择时 Tab"
+            sc_page.close()
 
             # 8b) 八字出生地持久化：选择「浙江·台州」刷新后不应被旧默认值迁移逻辑重置为北京
             page.click("#tabBazi")

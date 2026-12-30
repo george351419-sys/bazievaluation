@@ -175,7 +175,7 @@ R12 候选原局（50，仅对照，不替换正式总分）：
 - **候选时辰并排对比**：默认对比 Top2，可从 4 个下拉位选 1–4 个候选并排查看四柱、综合分 / 区间、命局质量分、择日分、百分位与格局；
 - **分数区间与百分位**：不完整评分显示区间；基线色带按近 5 年综合评分分布标定，R12 色带按开发集 R12 综合分 / 命局分分布分别标定 P20 / P50 / P80 / P90，natal 单盘主分暂沿用这些阈值，留出集只作复核；
 - **报告导出**：择时方案与八字评分均可一键下载 JSON（含 `scores.tracks`、口径标记、参数与偏好），也可调用打印样式导出 PDF；
-- **离线 PWA**：`manifest.webmanifest` + `sw.js`，应用外壳与 manifest 网络优先、静态资源缓存优先，断网回退缓存（静态资源离线缺失时返回 503 文本而非误回 HTML），可安装到桌面/主屏并离线使用，同时保证发布新版后能及时更新；
+- **离线 PWA**：`manifest.webmanifest` + `sw.js`，应用外壳与 manifest 网络优先、静态资源缓存优先，断网回退缓存（静态资源离线缺失时返回 503 文本而非误回 HTML），可离线使用并保证发布新版后能及时更新。顶栏提供「安装到桌面」入口，按 iOS / Android / 桌面 / 微信给出安装指引；补充 maskable 图标、iOS `apple-touch-icon`、安装预览截图与「剖腹产择时 / 八字评分」快捷方式入口，支持安全区适配、独立窗口识别与离线/恢复联网/新版本提示；
 - **移动端 Top3 快捷条**：窄屏底部固定显示前 3 名，点击直接打开评分详情；
 - **高级偏好**：评分算法（默认「现行基线（经典子平）」，可切换「综合候选（R12 协同）」离线对照）、择时排序口径（含择日综合分 / 命局质量分）、分数色带（百分位 / 朴素）、用神流派侧重（三派综合 / 调候优先 / 格局优先 / 扶抑优先）；偏好只存本机，切换流派会真实重算三派候选次序。八字单盘主分固定按命局质量+神煞呈现，不接入择日分。
 
@@ -265,6 +265,8 @@ flowchart LR
 │   ├── solar_terms.json / lunar_starts.json / tiaohou.json / cities.json
 ├── tsconfig.json                     # tsc --strict 类型检查配置
 ├── manifest.webmanifest / sw.js / icon.svg / icon-192.png / icon-512.png  # PWA
+├── icon-maskable-192.png / icon-maskable-512.png / apple-touch-icon.png  # PWA 安装图标
+├── screenshots/                      # PWA 安装预览截图（wide / narrow）
 ├── site/                             # build.py 生成的 GitHub Pages 静态目录
 ├── tests/
 │   ├── test_engine.js                # 106 项引擎规则与边界测试
@@ -278,6 +280,8 @@ flowchart LR
 │   ├── perf_zeri.js                  # 60 天 780 时辰性能预算
 │   └── e2e_smoke.py                  # Playwright 端到端冒烟
 ├── scripts/
+│   ├── generate_pwa_icons.py         # 生成 maskable 图标与 apple-touch-icon
+│   ├── generate_pwa_screenshots.py   # 用 Playwright 生成安装预览截图
 │   ├── check_types.js                # 无依赖类型/导出契约检查
 │   └── rule_impact_ledger.js         # 自动规则影响台账
 ├── ci/workflows/ci.yml + pages.yml  # GitHub Actions 模板（需 workflow scope 后复制到 .github/workflows）
